@@ -1,20 +1,20 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw   = Tk::Tk86::MainWindow->new ( -title => 'Tcl 8.6' );
-my $eval = sub ($script) { return Tk::Tk86::eval ($script) };
+my $mw   = Tk86::MainWindow->new ( -title => 'Tcl 8.6' );
+my $eval = sub ($script) { return Tk86::eval ($script) };
 
 is_deeply (
-    [ Tk::Tk86::splitList ( $eval-> ('dict map {k v} {a 1 b 2} {expr {$v * 2}}') ) ],
+    [ Tk86::splitList ( $eval-> ('dict map {k v} {a 1 b 2} {expr {$v * 2}}') ) ],
     [ 'a', '2', 'b', '4' ],
     'Tcl 8.6 dict map'
 );
 is_deeply (
-    [ Tk::Tk86::splitList ( $eval-> ('lmap x {1 2 3} {expr {$x * $x}}') ) ],
+    [ Tk86::splitList ( $eval-> ('lmap x {1 2 3} {expr {$x * $x}}') ) ],
     [ 1, 4, 9 ],
     'Tcl 8.6 lmap'
 );
@@ -26,11 +26,11 @@ is ( $eval-> ('set l {a}; lset l end+1 b; lindex $l 1'), 'b',        'Tcl 8.6 ls
 is ( $eval-> ('string is entier -strict 42'),            1,          'Tcl 8.6 string is entier' );
 is ( $eval-> ('binary encode base64 Tcl86'),             'VGNsODY=', 'Tcl 8.6 binary encode' );
 is ( $eval-> ('zlib crc32 abc'),                         891568578,  'Tcl 8.6 zlib command' );
-is ( Tk::Tk86::invoke ( 'binary', 'encode', 'hex', Tk::Tk86::binary ("\x00\x80\xff") ),
+is ( Tk86::invoke ( 'binary', 'encode', 'hex', Tk86::binary ("\x00\x80\xff") ),
     '0080ff', 'Binary wrapper preserves raw non-UTF-8 bytes' );
 my $unicode = "\x{80}";
 utf8::upgrade ($unicode);
-is ( Tk::Tk86::invoke ( 'binary', 'encode', 'hex', Tk::Tk86::binary ($unicode) ),
+is ( Tk86::invoke ( 'binary', 'encode', 'hex', Tk86::binary ($unicode) ),
     'c280', 'Binary wrapper encodes UTF-8 characters' );
 
 $eval-> (

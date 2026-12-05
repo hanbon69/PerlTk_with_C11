@@ -3,7 +3,7 @@ use utf8;
 use Test::More;
 use Fcntl  qw(F_GETFL F_SETFL O_NONBLOCK);
 use Socket qw(AF_UNIX SOCK_STREAM sockaddr_un);
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
@@ -21,16 +21,16 @@ sub nonblocking ($fh) {
 }
 
 sub pump ($mw) {
-    return $mw->doOneEvent (Tk::Tk86::FILE_EVENTS);
+    return $mw->doOneEvent (Tk86::FILE_EVENTS);
 }
 
 sub pump_nowait ($mw) {
-    return $mw->doOneEvent ( Tk::Tk86::FILE_EVENTS | Tk::Tk86::DONT_WAIT );
+    return $mw->doOneEvent ( Tk86::FILE_EVENTS | Tk86::DONT_WAIT );
 }
 
-my $mw = Tk::Tk86::MainWindow->new;
-is ( Tk::Tk86::FILE_EVENTS, 8, 'Tcl file event flag' );
-is ( Tk::Tk86::DONT_WAIT,   2, 'Tcl nonblocking event flag' );
+my $mw = Tk86::MainWindow->new;
+is ( Tk86::FILE_EVENTS, 8, 'Tcl file event flag' );
+is ( Tk86::DONT_WAIT,   2, 'Tcl nonblocking event flag' );
 
 pipe( my $reader, my $writer ) or die "pipe: $!";
 nonblocking ($reader);
@@ -121,13 +121,13 @@ syswrite( $socket2, "x" );
 pump ($mw);
 is ( $socketRead, 1, 'combined handler still dispatches readable' );
 
-Tk::Tk86::eval ('proc ::bgerror {message} {set ::perlBgError $message}');
+Tk86::eval ('proc ::bgerror {message} {set ::perlBgError $message}');
 $mw->fileevent ( $reader, 'readable', sub { die "file boom\n" } );
 syswrite( $writer, "bad" );
 pump ($mw);
 $mw->updateIdletasks;
 is   ( $mw->fileevent ( $reader, 'readable' ), '', 'failed file callback is removed' );
-like ( Tk::Tk86::eval ('set ::perlBgError'), qr/file boom/, 'file callback error reaches bgerror' );
+like ( Tk86::eval ('set ::perlBgError'), qr/file boom/, 'file callback error reaches bgerror' );
 
 my $reentrantReplacementHits = 0;
 my $reentrantReplacement     = sub { $reentrantReplacementHits++; return };
@@ -164,7 +164,7 @@ $mw->fileeventCancel ($reader);
 
 $mw->fileevent ( $reader, 'readable', sub { } );
 $mw->destroy;
-my $mw2 = Tk::Tk86::MainWindow->new;
+my $mw2 = Tk86::MainWindow->new;
 is ( $mw2->fileevent ( $reader, 'readable' ), '', 'new interpreter has no stale fileevent' );
 $mw2->destroy;
 

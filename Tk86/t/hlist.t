@@ -1,13 +1,13 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw   = Tk::Tk86::MainWindow->new;
+my $mw   = Tk86::MainWindow->new;
 my $list = $mw->HList ( -header => 1 );
-isa_ok ( $list, 'Tk::Tk86::HList' );
-isa_ok ( $list->Subwidget ('canvas'), 'Tk::Tk86::Canvas', 'canvas subwidget' );
+isa_ok ( $list, 'Tk86::HList' );
+isa_ok ( $list->Subwidget ('canvas'), 'Tk86::Canvas', 'canvas subwidget' );
 
 $list->add ( 'top',       -text => 'top' );
 $list->add ( 'top.item1', -text => 'item1' );
@@ -83,7 +83,7 @@ is_deeply ( [ $multi->info ('selection') ],
     ['file'], 'clicking below the header selects the first row' );
 
 my $canvas = $multi->Subwidget ('canvas');
-my @items  = Tk::Tk86::splitList ( $canvas->find ('all') );
+my @items  = Tk86::splitList ( $canvas->find ('all') );
 my @texts  = grep { $canvas->type ($_) eq 'text' } @items;
 cmp_ok ( scalar @texts, '>=', 5, 'headers and multi-column items are drawn' );
 

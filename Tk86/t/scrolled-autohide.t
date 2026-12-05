@@ -1,10 +1,10 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 scrollbars' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 scrollbars' );
 
 my $scrolled = $mw->Scrolled ( 'Text', -scrollbars => 'osoe' );
 my $xsb      = $scrolled->Subwidget ('xscrollbar');

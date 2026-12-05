@@ -109,7 +109,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 7. Tk86 Phase 1
 
-- 선택적 `Tk::Tk86` 백엔드: 5개 프로그램·16건 통과
+- 선택적 `Tk86` 백엔드: 5개 프로그램·16건 통과
 - `Tk` → `Tk86`, `Tk86` → `Tk`, `Tk86` → `Tk::Event` 배타성 검증
 - Perl BEGIN + XS BOOT 2단계 가드 적용
 - Tcl/Tk 8.6.18 참조 빌드와 시스템 8.6.17 런타임 각각 통과
@@ -139,7 +139,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 9. Tk86 Phase 3
 
-- `Tk::Tk86::Variable`과 Tcl 쓰기 추적·Perl `tie` 기반 양방향 동기화 구현
+- `Tk86::Variable`과 Tcl 쓰기 추적·Perl `tie` 기반 양방향 동기화 구현
 - 스칼라·배열·해시 참조와 Tcl 문자열·리스트·딕셔너리 변환 지원
 - `-textvariable`, `-variable`, `-listvariable` 스칼라·배열 참조 지원
 - `cget`의 원래 Perl 참조 반환, 공유 변수 참조계수, 교체 실패 보존 검증
@@ -165,12 +165,12 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 11. Tk86 Phase 5
 
-- `Tk::Tk86::Event::IO`로 파일핸들 tie·fd 복제·close/untie/destroy 수명 관리
+- `Tk86::Event::IO`로 파일핸들 tie·fd 복제·close/untie/destroy 수명 관리
 - 파일핸들 close 시 네이티브 `fileevent` 자동 취소와 콜백 명령 해제 검증
 - 마지막 처리기 취소 시 자동 untie, 닫힌 핸들의 `fileno`가 `undef` 반환
 - 백엔드 파괴 후 tie·복제 fd 정리와 원본 핸들 재사용 검증
 - `Event::IO::fileevent`·`FindByFd`·`handler`·`is_readable`·`wait` 호환 API
-- `Tk::Tk86::IO`의 `exec`·`wait`·`close`·`kill`·`killpg`와 줄·자식 콜백
+- `Tk86::IO`의 `exec`·`wait`·`close`·`kill`·`killpg`와 줄·자식 콜백
 - IO 반복 `wait`, 종료 상태 보존, 자식 PID 제거, 실행 전 인자 검증
 - 콜백 자기 교체 후 예외 시 새 콜백 보존, Perl 스택 `PUSHMARK`·`PUTBACK`·`SPAGAIN` 동기화
 - Tcl/Tk 8.6.18 참조 빌드: **15개 프로그램·324건 통과**
@@ -180,7 +180,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 12. Tk86 Phase 6
 
-- `Tk::Tk86::list`·`dict`의 중첩 Perl 배열·해시·스칼라 참조 재귀 변환
+- `Tk86::list`·`dict`의 중첩 Perl 배열·해시·스칼라 참조 재귀 변환
 - Tcl 리스트·딕셔너리 객체의 Perl 배열·해시 참조 재귀 복원
 - `REF` 스칼라 참조를 통한 구조화된 스칼라 변수 동기화
 - 해시 키 정렬과 Tcl 객체 참조계수·키 수명 회귀 검증
@@ -191,7 +191,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 13. Tk86 Phase 7
 
-- `Tk::Tk86::IO` 자식 출력을 Tcl 파일 채널 기반 비블로킹 버퍼로 전환
+- `Tk86::IO` 자식 출력을 Tcl 파일 채널 기반 비블로킹 버퍼로 전환
 - 원본 Perl 파이프의 PID·종료 상태 관리와 Tcl 채널의 fd 소유권 분리
 - `channel`·`channelConfigure`·`channelCget` API와 바이너리 줄 보존
 - EOF·오류·수동 close·백엔드 파괴 시 채널·콜백·상태 정리
@@ -203,9 +203,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 14. Tk86 Phase 8
 
-- `Tk::Tk86::Toplevel`과 주요 Wm 하위 명령·프로토콜 콜백 관리
-- `Tk::Tk86::Menu` 항목 추가·삽입·삭제·콜백 교체·invoke·정리
-- `Tk::Tk86::Image` 공통 기반과 XBM `Tk::Tk86::Bitmap` 구현
+- `Tk86::Toplevel`과 주요 Wm 하위 명령·프로토콜 콜백 관리
+- `Tk86::Menu` 항목 추가·삽입·삭제·콜백 교체·invoke·정리
+- `Tk86::Image` 공통 기반과 XBM `Tk86::Bitmap` 구현
 - Photo의 Image 기반 통합과 `imageNames`·`imageTypes` 제공
 - Canvas `raise`/`lower` 및 scan/select 하위 명령 매핑 수정
 - `docs/TK86-PARITY.md`에 구현 범위·알려진 격차·우선순위 기록
@@ -228,8 +228,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 16. Tk86 Phase 10
 
-- `Tk::Tk86::ROText` 읽기 전용 편집 바인딩과 복사 정책
-- `Tk::Tk86::TextUndo` 삽입·삭제·교체 기록과 기본 undo/redo
+- `Tk86::ROText` 읽기 전용 편집 바인딩과 복사 정책
+- `Tk86::TextUndo` 삽입·삭제·교체 기록과 기본 undo/redo
 - Undo/redo 스택 크기·초기화와 가상 이벤트 바인딩
 - Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·414건 통과**
 - 시스템 Tcl/Tk 8.6.17: **16개 프로그램·414건 통과**
@@ -238,7 +238,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 17. Tk86 Phase 11
 
-- `Tk::Tk86::Scrolled` 파생 프레임과 내부 위젯 생성
+- `Tk86::Scrolled` 파생 프레임과 내부 위젯 생성
 - 가로·세로 스크롤바, `Subwidget`·`Advertise`·배치 변경·숨김
 - 내부 위젯 메서드·옵션 위임과 Tcl 스크롤 명령 연결
 - Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·422건 통과**
@@ -259,7 +259,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 ## 19. Tk86 Phase 13
 
 - `ErrorDialog` 오류 메시지·스택 추적·닫기 버튼
-- `Tk::Tk86::Error` 진입점과 MainWindow별 싱글톤
+- `Tk86::Error` 진입점과 MainWindow별 싱글톤
 - 정리 콜백·추적 추가 옵션·서브위젯 API
 - 모달 Dialog의 `DONT_WAIT` 이벤트 루프 안정화
 - Tcl/Tk 8.6.18 참조 빌드: **17개 프로그램·446건 통과**
@@ -310,7 +310,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**, 오류 보고 0건
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
+- 기존 Tk 8.4 기준선: **76개 프로그램·4371건 통과**
 - `Require.t`의 Tk86 배타성 예상 오류 처리 검증
 - Tk86 빌드: 오류·경고 0건
 
@@ -318,7 +318,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 - `Tk`와 `Tk86`은 서로 다른 배포판으로 분리한다.
 - 두 배포판은 같은 설치본에 공존할 수 있지만 서로 다른 프로세스에서 독립적으로 사용한다.
-- `Tk::Tk86` 네임스페이스는 유지하고, `Tk86`/`Tk86::*` 호환 진입점도 제공한다.
+- 실제 `Tk86::*` 네임스페이스와 `use Tk86;` 진입점을 제공한다.
 - Tk86에는 기존 Tk의 모든 위젯·API·자원이 포함되어야 한다.
 - 동일 프로세스 혼용은 미지원이며, 기존 배타성 가드는 안전장치로 유지한다.
 - callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로를 추가 회귀 대상으로 기록한다.
@@ -382,17 +382,17 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - TixGrid Tab/Shift-Tab 셀 편집 이동과 Menu::Item wrapper invoke/configure/cget/delete/type 회귀를 추가했다.
 - Dirlist Photo 아이콘·choose_image·HList image+text 렌더링 회귀를 추가했다.
 - ColorSelect palette 선택 동기화·scale 변경·swatch 갱신·invalid color 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **65개 프로그램·2312건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **65개 프로그램·2309건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
 
 `make install DESTDIR=...`로 스테이징 설치한 뒤 소스 `blib`를 제외한 설치 경로만으로 검증했다.
 
-- 설치된 `Tk/Tk86/**/*.pm`, `Tk86.pm`, `Tk86.so`, `TkBackendGuard.pm` 누락 없음
-- 설치본만으로 MainWindow·Canvas `grid`/`group`·Photo·Font·`Tk86::*` alias 스모크 통과
+- 설치된 `Tk86/**/*.pm`, `Tk86.pm`, `Tk86.so`, `TkBackendGuard.pm` 누락 없음
+- 설치본만으로 MainWindow·Canvas `grid`/`group`·Photo·Font·`Tk86::*` 클래스 스모크 통과
 - 같은 설치본에서 기존 Tk와 Tk86을 각각 별도 프로세스로 실행 성공
-- 같은 프로세스의 `Tk`/`Tk::Tk86` 혼용은 배타성 가드로 차단
+- 같은 프로세스의 `Tk`/`Tk86` 혼용은 배타성 가드로 차단
 - 절차와 명령은 `docs/TK86-INSTALL.md`에 기록
 
 ## 26. 남은 제한

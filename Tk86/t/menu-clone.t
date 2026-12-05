@@ -1,11 +1,11 @@
 use v5.44;
 use Test::More;
 use Scalar::Util qw(refaddr);
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw      = Tk::Tk86::MainWindow->new;
+my $mw      = Tk86::MainWindow->new;
 my $menu    = $mw->Menu;
 my $submenu = $mw->Menu;
 my $image   = $mw->Photo ( -width => 10, -height => 10 );
@@ -88,7 +88,7 @@ is (
         -label   => 'Wrapped',
         -command => sub { $wrapped_hits++ },
     );
-    isa_ok ( $wrapped, 'Tk::Tk86::Menu::Button', 'Command returns an item wrapper' );
+    isa_ok ( $wrapped, 'Tk86::Menu::Button', 'Command returns an item wrapper' );
     is     ( $wrapped->type, 'command', 'wrapper type' );
     $wrapped->invoke;
     is ( $wrapped_hits, 1, 'wrapper invoke calls the entry' );
@@ -102,15 +102,15 @@ is (
         -onvalue  => 1,
         -offvalue => 0,
     );
-    isa_ok ( $check_wrapper, 'Tk::Tk86::Menu::Checkbutton', 'Checkbutton wrapper' );
+    isa_ok ( $check_wrapper, 'Tk86::Menu::Checkbutton', 'Checkbutton wrapper' );
     is     ( $check_wrapper->type, 'checkbutton', 'Checkbutton wrapper type' );
     $check = 0;
     $check_wrapper->invoke;
     is ( $check, 1, 'Checkbutton wrapper invoke writes the variable' );
 
     my $cascade = $menu->Cascade ( -label => 'WrappedCascade' );
-    isa_ok ( $cascade,       'Tk::Tk86::Menu::Cascade', 'Cascade wrapper' );
-    isa_ok ( $cascade->menu, 'Tk::Tk86::Menu',          'Cascade wrapper menu' );
+    isa_ok ( $cascade,       'Tk86::Menu::Cascade', 'Cascade wrapper' );
+    isa_ok ( $cascade->menu, 'Tk86::Menu',          'Cascade wrapper menu' );
 
     my $end_index = $menu->index ('end');
     $wrapped->delete;

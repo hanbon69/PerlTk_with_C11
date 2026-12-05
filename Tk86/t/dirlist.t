@@ -2,7 +2,7 @@ use v5.44;
 use Test::More;
 use File::Temp qw(tempdir);
 use File::Spec;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
@@ -14,21 +14,21 @@ for my $file (qw(readme.txt code.c data.bin)) {
     close($fh);
 }
 
-my $mw   = Tk::Tk86::MainWindow->new;
+my $mw   = Tk86::MainWindow->new;
 my $list = $mw->Dirlist ( -directory => $dir );
-isa_ok ( $list, 'Tk::Tk86::Dirlist' );
+isa_ok ( $list, 'Tk86::Dirlist' );
 my $full = $list->fullpath ($dir);
 ok ( $list->infoExists ($full), 'directory root entry exists' );
 
 my $folder = $list->getimage ('folder');
-isa_ok ( $folder, 'Tk::Tk86::Photo', 'folder icon is a Photo' );
+isa_ok ( $folder, 'Tk86::Photo', 'folder icon is a Photo' );
 my $active = $list->getimage ('act_fold');
-isa_ok ( $active, 'Tk::Tk86::Photo', 'active folder icon is a Photo' );
+isa_ok ( $active, 'Tk86::Photo', 'active folder icon is a Photo' );
 isnt   ( $folder->Name, $active->Name, 'active folder icon is a distinct image' );
 
 my $sub_path  = File::Spec->catdir ( $dir, 'sub' );
 my $sub_image = $list->entrycget ( File::Spec->catdir ( $full, 'sub' ), '-image' );
-isa_ok ( $sub_image, 'Tk::Tk86::Photo', 'subdirectory entry has a folder image' );
+isa_ok ( $sub_image, 'Tk86::Photo', 'subdirectory entry has a folder image' );
 is     ( $list->choose_image ($sub_path), 'folder', 'directory chooses folder icon' );
 is     ( $list->choose_image ( File::Spec->catfile ( $dir, 'code.c' ) ),
     'srcfile', 'C source chooses srcfile icon' );
@@ -38,11 +38,11 @@ is ( $list->choose_image ( File::Spec->catfile ( $dir, 'data.bin' ) ),
     'file', 'binary file chooses file icon' );
 
 my $root_image = $list->entrycget ( $full, '-image' );
-isa_ok ( $root_image, 'Tk::Tk86::Photo', 'root entry uses the active folder icon' );
+isa_ok ( $root_image, 'Tk86::Photo', 'root entry uses the active folder icon' );
 is     ( $root_image->Name, $active->Name, 'root entry uses the selected active icon' );
 
 my $canvas = $list->Subwidget ('canvas');
-my @items  = Tk::Tk86::splitList ( $canvas->find ('all') );
+my @items  = Tk86::splitList ( $canvas->find ('all') );
 my @images = grep { $canvas->type ($_) eq 'image' } @items;
 my @texts  = grep { $canvas->type ($_) eq 'text' } @items;
 cmp_ok ( scalar @images, '>=', 4, 'directory entries draw icon images' );

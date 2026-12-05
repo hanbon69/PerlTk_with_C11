@@ -1,18 +1,18 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw     = Tk::Tk86::MainWindow->new;
+my $mw     = Tk86::MainWindow->new;
 my $value  = 'A';
 my $widget = $mw->LabRadiobutton (
     -radiobuttons => [ 'A', 'B', 'C' ],
     -variable     => \$value,
 );
-isa_ok ( $widget,                  'Tk::Tk86::LabRadiobutton' );
-isa_ok ( $widget->Subwidget ('A'), 'Tk::Tk86::Radiobutton', 'first radiobutton' );
-isa_ok ( $widget->Subwidget ('C'), 'Tk::Tk86::Radiobutton', 'last radiobutton' );
+isa_ok ( $widget,                  'Tk86::LabRadiobutton' );
+isa_ok ( $widget->Subwidget ('A'), 'Tk86::Radiobutton', 'first radiobutton' );
+isa_ok ( $widget->Subwidget ('C'), 'Tk86::Radiobutton', 'last radiobutton' );
 my @buttons = $widget->buttons;
 is ( scalar(@buttons),            3,       'all radiobuttons are exposed' );
 is ( $widget->cget ('-variable'), \$value, 'variable retains its Perl reference' );

@@ -1,10 +1,10 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw    = Tk::Tk86::MainWindow->new;
+my $mw    = Tk86::MainWindow->new;
 my $value = 0;
 my $bar   = $mw->ProgressBar (
     -bd       => 3,
@@ -12,7 +12,7 @@ my $bar   = $mw->ProgressBar (
     -fg       => 'blue',
     -variable => \$value,
 )->pack;
-isa_ok ( $bar, 'Tk::Tk86::ProgressBar' );
+isa_ok ( $bar, 'Tk86::ProgressBar' );
 ok     ( defined( tied($value) ), 'variable is tied' );
 is     ( $bar->cget ('-from'), 0,   'from option' );
 is     ( $bar->cget ('-to'),   100, 'to option' );
@@ -54,10 +54,10 @@ my $blocks_bar    = $mw->ProgressBar (
 )->pack;
 $mw->update;
 $blocks_bar->value (23);
-my @items_23 = Tk::Tk86::splitList ( $blocks_bar->find ('all') );
+my @items_23 = Tk86::splitList ( $blocks_bar->find ('all') );
 is ( scalar @items_23, 4, '23 percent fills three blocks plus the trough' );
 $blocked_value = 80;
-my @items_80 = Tk::Tk86::splitList ( $blocks_bar->find ('all') );
+my @items_80 = Tk86::splitList ( $blocks_bar->find ('all') );
 is ( scalar @items_80,              9,  'variable trace redraws eight filled blocks' );
 is ( $blocks_bar->cget ('-blocks'), 10, 'blocks option' );
 is ( $blocks_bar->cget ('-gap'),    2,  'gap option' );
@@ -75,8 +75,8 @@ my $reverse_bar   = $mw->ProgressBar (
 )->pack;
 $reverse_value = 50;
 $mw->update;
-my @reverse_items = Tk::Tk86::splitList ( $reverse_bar->find ('all') );
-my @reverse_box   = Tk::Tk86::splitList ( $reverse_bar->bbox ( $reverse_items[-1] ) );
+my @reverse_items = Tk86::splitList ( $reverse_bar->find ('all') );
+my @reverse_box   = Tk86::splitList ( $reverse_bar->bbox ( $reverse_items[-1] ) );
 ok ( $reverse_box[2] > 150, 'east anchor fills from the right edge' );
 
 my $resolved_value = 0;
@@ -92,7 +92,7 @@ my $resolved_bar   = $mw->ProgressBar (
 )->pack;
 $resolved_value = 23;
 $mw->update;
-my @resolved_items = Tk::Tk86::splitList ( $resolved_bar->find ('all') );
+my @resolved_items = Tk86::splitList ( $resolved_bar->find ('all') );
 is ( scalar @resolved_items,              3,  'resolution rounds the drawn value' );
 is ( $resolved_bar->cget ('-resolution'), 10, 'resolution option' );
 

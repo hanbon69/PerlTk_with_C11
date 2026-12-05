@@ -1,23 +1,23 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub pump {
     for ( 1 .. 80 ) {
-        Tk::Tk86::doOneEvent ( Tk::Tk86::ALL_EVENTS | Tk::Tk86::DONT_WAIT );
+        Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT );
         select undef, undef, undef, 0.005;
     }
     return;
 }
 
-my $mw = Tk::Tk86::MainWindow->new;
+my $mw = Tk86::MainWindow->new;
 
 {
-    require Tk::Tk86::After;
+    require Tk86::After;
     my $count = 0;
-    my $after = Tk::Tk86::After->new ( $mw, 10, sub { $count++ } );
+    my $after = Tk86::After->new ( $mw, 10, sub { $count++ } );
     pump ();
     is ( $count, 1, 'After runs once' );
     $after->cancel;
@@ -30,7 +30,7 @@ my $mw = Tk::Tk86::MainWindow->new;
 }
 
 {
-    require Tk::Tk86::Trace;
+    require Tk86::Trace;
     my $value = 0;
     my @events;
     my $write = 0;
@@ -55,7 +55,7 @@ my $mw = Tk::Tk86::MainWindow->new;
 }
 
 {
-    require Tk::Tk86::Wm;
+    require Tk86::Wm;
     $mw->wmTitle ('Tk86 support');
     is ( $mw->title, 'Tk86 support', 'wmTitle delegates to wm title' );
     my $maxsize = $mw->wmMaxsize;
@@ -63,8 +63,8 @@ my $mw = Tk::Tk86::MainWindow->new;
 }
 
 {
-    require Tk::Tk86::Region;
-    my $region = Tk::Tk86::Region->new ( $mw, -x => 2, -y => 3, -width => 10, -height => 20 );
+    require Tk86::Region;
+    my $region = Tk86::Region->new ( $mw, -x => 2, -y => 3, -width => 10, -height => 20 );
     is ( $region->x,     2,  'Region x' );
     is ( $region->width, 10, 'Region width' );
     is_deeply ( [ $region->bbox ], [ 2, 3, 12, 23 ], 'Region bbox' );
@@ -73,17 +73,17 @@ my $mw = Tk::Tk86::MainWindow->new;
 }
 
 {
-    require Tk::Tk86::X11Font;
-    my $font = Tk::Tk86::X11Font->new ( $mw, '-*-helvetica-medium-r-normal--*-120-*-*-*-*-*-*' );
-    isa_ok ( $font, 'Tk::Tk86::X11Font' );
+    require Tk86::X11Font;
+    my $font = Tk86::X11Font->new ( $mw, '-*-helvetica-medium-r-normal--*-120-*-*-*-*-*-*' );
+    isa_ok ( $font, 'Tk86::X11Font' );
     like   ( $font->Pattern, qr/helvetica/, 'X11Font pattern' );
     is     ( "$font", $font->Name, 'X11Font string overload' );
 }
 
 {
-    require Tk::Tk86::Xrm;
-    Tk::Tk86::Xrm->add ( '*Tk86Test.background', 'red', 50 );
-    is ( Tk::Tk86::Xrm->get ( 'background', 'Tk86Test', 'blue' ), 'red', 'Xrm add/get' );
+    require Tk86::Xrm;
+    Tk86::Xrm->add ( '*Tk86Test.background', 'red', 50 );
+    is ( Tk86::Xrm->get ( 'background', 'Tk86Test', 'blue' ), 'red', 'Xrm add/get' );
 }
 
 {
@@ -94,22 +94,22 @@ my $mw = Tk::Tk86::MainWindow->new;
 }
 
 {
-    require Tk::Tk86::Pretty;
-    is ( Tk::Tk86::Pretty::Pretty ( [ 1, 2 ] ), '[1,2]', 'Pretty formats arrays' );
-    require Tk::Tk86::DummyEncode;
-    my $encoding = Tk::Tk86::DummyEncode->getEncoding ('iso8859-1');
+    require Tk86::Pretty;
+    is ( Tk86::Pretty::Pretty ( [ 1, 2 ] ), '[1,2]', 'Pretty formats arrays' );
+    require Tk86::DummyEncode;
+    my $encoding = Tk86::DummyEncode->getEncoding ('iso8859-1');
     is ( $encoding->encode ('abc'), 'abc', 'DummyEncode iso8859-1 round trip' );
-    require Tk::Tk86::Clipboard;
-    ok ( Tk::Tk86::Widget->can ('clipboardOperations'), 'Clipboard installs clipboardOperations' );
+    require Tk86::Clipboard;
+    ok ( Tk86::Widget->can ('clipboardOperations'), 'Clipboard installs clipboardOperations' );
 }
 
 {
-    require Tk::Tk86::Ev;
-    my $ev = Tk::Tk86::Ev->new ('x');
+    require Tk86::Ev;
+    my $ev = Tk86::Ev->new ('x');
     is ( "$ev", '%x', 'Ev stringifies to an event substitution' );
-    require Tk::Tk86::Callback;
+    require Tk86::Callback;
     my $got;
-    my $callback = Tk::Tk86::Callback->new ( sub { $got = join ':', @_ }, 'prefix' );
+    my $callback = Tk86::Callback->new ( sub { $got = join ':', @_ }, 'prefix' );
     $callback->Call ('value');
     is ( $got, 'prefix:value', 'Callback Call prepends stored arguments' );
 }

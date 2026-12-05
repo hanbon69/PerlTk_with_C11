@@ -1,10 +1,10 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 color detail' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 color detail' );
 
 my $select  = $mw->ColorSelect ( -initialcolor => 'red' );
 my @palette = $select->palette;
@@ -58,9 +58,9 @@ $editor->Apply;
 is ( $target->cget ('-background'), 'blue', 'ColorEditor Apply updates target' );
 $editor->ApplyDefault;
 is ( $target->cget ('-background'), 'white', 'ColorEditor ApplyDefault restores target' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $editor->PathName, '<Return>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $editor->PathName, '<Return>' ) ),
     'ColorEditor binds Return' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $editor->PathName, '<Escape>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $editor->PathName, '<Escape>' ) ),
     'ColorEditor binds Escape' );
 $editor->destroy;
 

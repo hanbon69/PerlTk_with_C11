@@ -1,13 +1,13 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new;
+my $mw = Tk86::MainWindow->new;
 my $got;
 my $entry = $mw->FloatEntry ( -command => sub { $got = $_[1] } );
-isa_ok ( $entry, 'Tk::Tk86::FloatEntry' );
+isa_ok ( $entry, 'Tk86::FloatEntry' );
 $entry->value ('floating');
 is ( $entry->get,   'floating', 'value sets entry text' );
 is ( $entry->value, 'floating', 'value reads entry text' );
@@ -37,9 +37,9 @@ $entry->invoke;
 is ( $target->{value},                 'array', 'array command callback' );
 is ( ref( $entry->cget ('-command') ), 'ARRAY', 'cget command callback' );
 
-ok ( length( Tk::Tk86::invoke ( 'bind', $entry->PathName, '<Escape>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $entry->PathName, '<Escape>' ) ),
     'Escape is bound to unpost' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $entry->PathName, '<Return>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $entry->PathName, '<Return>' ) ),
     'Return is bound to invoke' );
 
 $entry->post ( 20, 20, 120, 24 );

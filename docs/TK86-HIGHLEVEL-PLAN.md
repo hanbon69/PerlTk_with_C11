@@ -1,9 +1,9 @@
 # Tcl/Tk 8.6 고수준 기능 이전 계획
 
-> 대상: `Tk::Tk86` 영구 병렬 백엔드
+> 대상: `Tk86` 영구 병렬 백엔드
 > 기준 런타임: Tcl/Tk 8.6.x, 참조 8.6.18, 시스템 8.6.17
 > Perl 기준: 5.44
-> 원칙: 기존 `Tk`와 같은 프로세스에서 혼용하지 않고, `Tk::Tk86`은 기존 Tk 구현을
+> 원칙: 기존 `Tk`와 같은 프로세스에서 혼용하지 않고, `Tk86`은 기존 Tk 구현을
 > 런타임에 호출하지 않는다.
 
 ## 1. 목표
@@ -21,7 +21,7 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 ## 2. 비목표
 
 - Tcl/Tk 8.7/9.x 전용 API
-- 같은 프로세스에서 `Tk`와 `Tk::Tk86` 동시 사용
+- 같은 프로세스에서 `Tk`와 `Tk86` 동시 사용
 - Windows 전용 고수준 기능
 - Tcl C API 전체를 Perl API로 1:1 노출하는 것
 
@@ -29,7 +29,7 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 
 ### Phase H1 — Tcl/Tk 8.6 명령 표면
 
-- `Tk::Tk86::Tk` 유틸리티 모듈
+- `Tk86::Tk` 유틸리티 모듈
   - `scaling`, `appname`, `windowingsystem`, `inactive`
   - `useinputmethods`, `caret`, `busy`, `fontchooser`
   - `setPalette`
@@ -66,7 +66,7 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 
 - `tk_messageBox`, `tk_getOpenFile`, `tk_getSaveFile`,
   `tk_chooseDirectory`, `tk_chooseColor`, `tk_dialog`
-- `Tk::Tk86::Tk`와 MainWindow/Widget에서 호출 가능한 래퍼
+- `Tk86::Tk`와 MainWindow/Widget에서 호출 가능한 래퍼
 - 기존 `MsgBox`·`FBox`·`ColorDialog`와의 역할 분리
 
 ### Phase H6 — 검증·문서
@@ -95,11 +95,11 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 
 ### 완료 내용
 
-- `Tk::Tk86::Tk`, MainWindow/Widget `tk`·`event`·`grab`·`option`·`focusNext/Prev`,
+- `Tk86::Tk`, MainWindow/Widget `tk`·`event`·`grab`·`option`·`focusNext/Prev`,
   wm manage/forget/stackorder/iconphoto
 - ttk theme/style/element/layout와 Combobox·Notebook·Panedwindow·Treeview·
   Progressbar·Spinbox·Scale 고수준 명령
 - Canvas·Text 전체 주요 명령과 Photo get/copy/transparency/blank/redither
 - `tk_messageBox`·`tk_getOpenFile`·`tk_getSaveFile`·`tk_chooseDirectory`·
   `tk_chooseColor`·`tk_dialog` 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **65개 프로그램·2312건 통과**
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **65개 프로그램·2309건 통과**

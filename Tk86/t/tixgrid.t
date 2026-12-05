@@ -1,13 +1,13 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw   = Tk::Tk86::MainWindow->new;
+my $mw   = Tk86::MainWindow->new;
 my $grid = $mw->TixGrid;
-isa_ok ( $grid, 'Tk::Tk86::TixGrid' );
-isa_ok ( $grid->Subwidget ('canvas'), 'Tk::Tk86::Canvas', 'canvas subwidget' );
+isa_ok ( $grid, 'Tk86::TixGrid' );
+isa_ok ( $grid->Subwidget ('canvas'), 'Tk86::Canvas', 'canvas subwidget' );
 is     ( $grid->grid, $grid, 'grid returns the widget' );
 
 $grid->set ( 0, 0, -itemtype => 'text', -text => '(0,0)' );
@@ -87,7 +87,7 @@ is ( $grid->get ( 2, 1, '-text' ), 'done', 'editCancel keeps the old text' );
 
 $grid->selection ( 'set', 1, 1 );
 my @selection_items =
-    Tk::Tk86::splitList ( $grid->Subwidget ('canvas')->find ( 'withtag', 'selection' ) );
+    Tk86::splitList ( $grid->Subwidget ('canvas')->find ( 'withtag', 'selection' ) );
 ok ( scalar @selection_items, 'selection is drawn on the canvas' );
 is ( $grid->cget ('-selectbackground'), '#a0a0ff', 'selectbackground option' );
 
@@ -119,7 +119,7 @@ $grid->{_editor}{entry}->insert ( 0, 'B' );
 my @prev_cell = $grid->_edit_next (-1);
 is_deeply ( \@prev_cell, [ 0, 0 ], 'Shift-Tab moves the editor back' );
 is        ( $grid->get ( 1, 0, '-text' ), 'B', 'Shift-Tab applies the next cell' );
-ok        ( length( Tk::Tk86::invoke ( 'bind', $grid->{_editor}{entry}->PathName, '<Tab>' ) ),
+ok        ( length( Tk86::invoke ( 'bind', $grid->{_editor}{entry}->PathName, '<Tab>' ) ),
     'Tab is bound on the cell editor' );
 
 $mw->destroy;

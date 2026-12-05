@@ -239,7 +239,7 @@ static SV *TclObjToSV(pTHX_ Tcl_Obj *obj) {
 
 static int IsBinarySV(SV *sv) {
     return sv_isobject(sv) && SvROK(sv) &&
-        sv_derived_from(sv, "Tk::Tk86::Binary");
+        sv_derived_from(sv, "Tk86::Binary");
 }
 
 static int SVFitsTclLength(pTHX_ SV *sv) {
@@ -493,7 +493,7 @@ static void UntrackVariableTrace(SV *target) {
 
 static void RequireInterp(pTHX_) {
     if (tk86Interp == NULL) {
-        croak("Tk::Tk86 interpreter is not initialized");
+        croak("Tk86 interpreter is not initialized");
     }
 }
 
@@ -871,13 +871,13 @@ static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
     return retval;
 }
 
-MODULE = Tk::Tk86 PACKAGE = Tk::Tk86
+MODULE = Tk86 PACKAGE = Tk86
 
 void
 new()
 CODE:
     if (tk86Interp != NULL) {
-        croak("Tk::Tk86 interpreter is already initialized");
+        croak("Tk86 interpreter is already initialized");
     }
     tk86Interp = Tcl_CreateInterp();
     tk86EvalDepth = 0;
@@ -894,7 +894,7 @@ CODE:
         croak("Tcl/Tk 8.6 init failed: %s", SvPV_nolen(error));
     }
     {
-        SV *generation = get_sv("Tk::Tk86::BACKEND_GENERATION", GV_ADD);
+        SV *generation = get_sv("Tk86::BACKEND_GENERATION", GV_ADD);
         sv_setiv(generation, SvIV(generation) + 1);
     }
     XSRETURN_YES;
@@ -1116,7 +1116,7 @@ CODE:
         Tcl_Obj *stored;
         int flags = TCL_TRACE_WRITES | TCL_TRACE_UNSETS | TCL_GLOBAL_ONLY;
         RequireInterp(aTHX);
-        if (!sv_isobject(target) || !sv_derived_from(target, "Tk::Tk86::Variable")) {
+        if (!sv_isobject(target) || !sv_derived_from(target, "Tk86::Variable")) {
             croak("Tk86 variable trace target is invalid");
         }
         CheckSVLength(aTHX_ value);

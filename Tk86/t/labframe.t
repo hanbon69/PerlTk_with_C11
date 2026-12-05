@@ -1,14 +1,14 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw  = Tk::Tk86::MainWindow->new;
+my $mw  = Tk86::MainWindow->new;
 my $lab = $mw->LabFrame ( -label => 'Group' );
-isa_ok ( $lab,                      'Tk::Tk86::LabFrame' );
-isa_ok ( $lab->Subwidget ('frame'), 'Tk::Tk86::Frame', 'inner frame' );
-isa_ok ( $lab->Subwidget ('label'), 'Tk::Tk86::Label', 'label widget' );
+isa_ok ( $lab,                      'Tk86::LabFrame' );
+isa_ok ( $lab->Subwidget ('frame'), 'Tk86::Frame', 'inner frame' );
+isa_ok ( $lab->Subwidget ('label'), 'Tk86::Label', 'label widget' );
 is     ( $lab->cget ('-label'), 'Group',     'label option' );
 is     ( $lab->labelside,       'acrosstop', 'default label side' );
 

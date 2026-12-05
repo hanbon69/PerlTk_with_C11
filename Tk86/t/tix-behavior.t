@@ -1,10 +1,10 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 Tix behavior' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 Tix behavior' );
 
 my ( $browse_hit, $command_hit );
 my $hlist = $mw->HList (

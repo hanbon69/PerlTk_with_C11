@@ -1,14 +1,14 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw    = Tk::Tk86::MainWindow->new;
+my $mw    = Tk86::MainWindow->new;
 my $frame = $mw->Frame;
 $frame->pack ( -fill => 'both', -expand => 1 );
 my $adjuster = $frame->Adjuster;
-isa_ok ( $adjuster, 'Tk::Tk86::Adjuster' );
+isa_ok ( $adjuster, 'Tk86::Adjuster' );
 is     ( $adjuster->side, 'top', 'default adjuster side' );
 $adjuster->pack ( -fill => 'x' );
 is ( $adjuster->manager, 'pack', 'adjuster can be packed' );

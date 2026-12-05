@@ -1,10 +1,10 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 safe grab' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 safe grab' );
 
 my $top = $mw->Toplevel ( -title => 'Unmapped' );
 $top->withdraw;

@@ -1,11 +1,11 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
-use Tk::Tk86::WidgetOptions;
+use Tk86::MainWindow;
+use Tk86::WidgetOptions;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 widget options' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 widget options' );
 
 my @widgets = (
     [ 'Frame'          => sub { $mw->Frame } ],
@@ -35,7 +35,7 @@ for my $spec (@widgets) {
     my $widget = eval { $factory-> () };
     ok ( $widget, "$name creates for option exposure" ) or next;
 
-    my @registered = Tk::Tk86::WidgetOptions::names ( ref($widget) );
+    my @registered = Tk86::WidgetOptions::names ( ref($widget) );
     ok ( scalar @registered, "$name registers custom options" );
 
     my $rows = $widget->configure;

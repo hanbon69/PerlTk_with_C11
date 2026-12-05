@@ -1,26 +1,26 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub callback_count () {
-    return Tk::Tk86::eval ('llength [info commands ::perlCallback*]');
+    return Tk86::eval ('llength [info commands ::perlCallback*]');
 }
 
-my $mw      = Tk::Tk86::MainWindow->new;
+my $mw      = Tk86::MainWindow->new;
 my $cleanup = 0;
 my $dialog  = $mw->ErrorDialog (
     -cleanupcode     => sub { $cleanup++ },
     -appendtraceback => 0
 );
-isa_ok ( $dialog, 'Tk::Tk86::ErrorDialog' );
+isa_ok ( $dialog, 'Tk86::ErrorDialog' );
 isa_ok ( $dialog->Subwidget ('error_dialog'),
-    'Tk::Tk86::Dialog', 'ErrorDialog owns its message dialog' );
+    'Tk86::Dialog', 'ErrorDialog owns its message dialog' );
 
 $dialog->Subwidget ('error_dialog')->SelectButton ('Stack trace');
-my $answer = Tk::Tk86::Error ( $mw, "callback boom\n", "frame one" );
+my $answer = Tk86::Error ( $mw, "callback boom\n", "frame one" );
 is ( $answer, 'Stack trace', 'ErrorDialog returns the selected action' );
 like (
     $dialog->Subwidget ('text')->Get ( '1.0', 'end-1c' ),

@@ -2,18 +2,18 @@ use v5.44;
 use utf8;
 use Test::More;
 use Scalar::Util qw(refaddr);
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub variable_name ($target) {
-    my $variable = Tk::Tk86::variable ($target);
+    my $variable = Tk86::variable ($target);
     my $name     = $variable->Name;
     $variable->Release;
     return $name;
 }
 
-my $mw = Tk::Tk86::MainWindow->new;
+my $mw = Tk86::MainWindow->new;
 
 my $text  = '초기';
 my $entry = $mw->Entry ( -textvariable => \$text )->pack;
@@ -53,11 +53,11 @@ is ( $entry->get, '다른 값', 'old scalar no longer drives the widget' );
 $other = '새 변수';
 is ( $entry->get, '새 변수', 'new scalar drives the widget' );
 
-my ($variableName) = Tk::Tk86::splitList ( Tk::Tk86::eval ('info vars ::perlVar*') );
+my ($variableName) = Tk86::splitList ( Tk86::eval ('info vars ::perlVar*') );
 ok ( $variableName, 'Tcl backing variable exists' );
 $entry->destroy;
 ok ( !tied($other), 'widget destroy unties the Perl scalar' );
-is ( Tk::Tk86::eval ("info exists $variableName"),
+is ( Tk86::eval ("info exists $variableName"),
     0, 'widget destroy removes the Tcl backing variable' );
 
 my $shared = '공유';
@@ -87,9 +87,9 @@ $ttkText = 'ttk Perl';
 is ( $ttkEntry->get, 'ttk Perl', 'Perl scalar writes ttk Entry' );
 
 my $ttkName = variable_name ( \$ttkText );
-Tk::Tk86::eval ("unset $ttkName");
-is             ( Tk::Tk86::eval ("info exists $ttkName"), 0, 'Tcl variable can be unset manually' );
-Tk::Tk86::eval ("set $ttkName {다시 연결}");
+Tk86::eval ("unset $ttkName");
+is             ( Tk86::eval ("info exists $ttkName"), 0, 'Tcl variable can be unset manually' );
+Tk86::eval ("set $ttkName {다시 연결}");
 is             ( $ttkText,       '다시 연결', 'Tcl variable trace reconnects after unset' );
 is             ( $ttkEntry->get, '다시 연결', 'widget reconnects after manual unset' );
 
@@ -113,26 +113,26 @@ splice @arrayItems, 1, 1, 'replacement';
 is_deeply ( [ $arrayList->get (1) ], ['replacement'], 'Perl array splice updates Listbox' );
 
 my $arrayName = variable_name ( \@arrayItems );
-Tk::Tk86::eval ("set $arrayName {alpha beta gamma}");
+Tk86::eval ("set $arrayName {alpha beta gamma}");
 is_deeply      ( \@arrayItems, [ 'alpha', 'beta', 'gamma' ], 'Tcl list write updates Perl array' );
-Tk::Tk86::eval ("unset $arrayName");
-Tk::Tk86::eval ("set $arrayName {delta epsilon}");
+Tk86::eval ("unset $arrayName");
+Tk86::eval ("set $arrayName {delta epsilon}");
 is_deeply      ( \@arrayItems, [ 'delta', 'epsilon' ], 'array trace reconnects after unset' );
 
 my %hash         = ( a => 1, b => 2 );
-my $hashVariable = Tk::Tk86::variable ( \%hash );
-isa_ok ( $hashVariable, 'Tk::Tk86::HashVariable', 'hash variable implementation' );
+my $hashVariable = Tk86::variable ( \%hash );
+isa_ok ( $hashVariable, 'Tk86::HashVariable', 'hash variable implementation' );
 my $hashName = $hashVariable->Name;
-is ( Tk::Tk86::variableGet ($hashName), 'a 1 b 2', 'hash initializes Tcl dictionary' );
-Tk::Tk86::variableSet ( $hashName, 'c 3 a 1' );
+is ( Tk86::variableGet ($hashName), 'a 1 b 2', 'hash initializes Tcl dictionary' );
+Tk86::variableSet ( $hashName, 'c 3 a 1' );
 is_deeply             ( \%hash, { a => 1, c => 3 }, 'Tcl dictionary write updates Perl hash' );
 $hash{d} = 4;
-is ( Tk::Tk86::variableGet ($hashName), 'a 1 c 3 d 4', 'Perl hash write updates Tcl dictionary' );
+is ( Tk86::variableGet ($hashName), 'a 1 c 3 d 4', 'Perl hash write updates Tcl dictionary' );
 delete $hash{a};
-is ( Tk::Tk86::variableGet ($hashName), 'c 3 d 4', 'Perl hash delete updates Tcl dictionary' );
+is ( Tk86::variableGet ($hashName), 'c 3 d 4', 'Perl hash delete updates Tcl dictionary' );
 $hashVariable->Set ( { x => 9 } );
 is_deeply ( \%hash, { x => 9 }, 'hash variable Set replaces contents' );
-$ok = eval { Tk::Tk86::eval ("set $hashName odd"); 1 };
+$ok = eval { Tk86::eval ("set $hashName odd"); 1 };
 ok        ( !$ok, 'invalid Tcl dictionary is rejected' );
 like      ( $@, qr/trace callback failed/, 'invalid dictionary reports trace error' );
 is_deeply ( \%hash, { x => 9 }, 'invalid dictionary leaves Perl hash unchanged' );
@@ -140,22 +140,22 @@ $hashVariable->Release;
 ok ( !tied(%hash), 'hash variable release unties hash' );
 
 is (
-    Tk::Tk86::dict ( 'a', 1, 'b', [ 2, 3 ] ),
+    Tk86::dict ( 'a', 1, 'b', [ 2, 3 ] ),
     'a 1 b {2 3}',
     'dict builder converts nested Perl structures'
 );
 
 my $cycle = [];
 push @{$cycle}, $cycle;
-my $cycleError   = eval { Tk::Tk86::variable ( [$cycle] ); 1 };
+my $cycleError   = eval { Tk86::variable ( [$cycle] ); 1 };
 my $cycleMessage = $@;
 ok   ( !$cycleError, 'cyclic Perl structures are rejected' );
 like ( $cycleMessage, qr/nesting is too deep/, 'cyclic structures report the nesting limit' );
 
 my @nestedItems = ( [ 1, 2 ], { a => [ 3, 4 ] } );
-my $nestedList  = Tk::Tk86::variable ( \@nestedItems );
+my $nestedList  = Tk86::variable ( \@nestedItems );
 my $nestedName  = $nestedList->Name;
-Tk::Tk86::eval ("set $nestedName [list [list x y] [dict create b [list 5 6]]]");
+Tk86::eval ("set $nestedName [list [list x y] [dict create b [list 5 6]]]");
 is_deeply (
     \@nestedItems,
     [ [ 'x', 'y' ], { b => [ 5, 6 ] } ],
@@ -163,27 +163,27 @@ is_deeply (
 );
 $nestedItems[0] = [ 7, 8 ];
 is (
-    Tk::Tk86::variableGet ($nestedName),
+    Tk86::variableGet ($nestedName),
     '{7 8} {b {5 6}}',
     'Perl nested structures update the Tcl list'
 );
 
 my $nestedScalar = { a => [ 1, 2 ] };
-my $nestedValue  = Tk::Tk86::variable ( \$nestedScalar );
+my $nestedValue  = Tk86::variable ( \$nestedScalar );
 my $scalarName   = $nestedValue->Name;
-Tk::Tk86::eval ("dict set $scalarName a [list 3 4]");
+Tk86::eval ("dict set $scalarName a [list 3 4]");
 is_deeply ( $nestedScalar, { a => [ 3, 4 ] }, 'Tcl dictionary updates a nested Perl scalar value' );
 $nestedScalar = { b => [ 5, 6 ] };
 is (
-    Tk::Tk86::variableGet ($scalarName),
+    Tk86::variableGet ($scalarName),
     'b {5 6}',
     'Perl nested scalar value updates Tcl dictionary'
 );
 
 my %nestedHash   = ( a => [ 1, 2 ], b => { c => 3 } );
-my $deepHash     = Tk::Tk86::variable ( \%nestedHash );
+my $deepHash     = Tk86::variable ( \%nestedHash );
 my $deepHashName = $deepHash->Name;
-Tk::Tk86::eval ("dict set $deepHashName a [list 7 8]");
+Tk86::eval ("dict set $deepHashName a [list 7 8]");
 is_deeply (
     \%nestedHash,
     { a => [ 7, 8 ], b => { c => 3 } },
@@ -191,7 +191,7 @@ is_deeply (
 );
 $nestedHash{b} = { c => 4 };
 is (
-    Tk::Tk86::variableGet ( $deepHash->Name ),
+    Tk86::variableGet ( $deepHash->Name ),
     'a {7 8} b {c 4}',
     'Perl nested hash value updates Tcl dictionary'
 );
@@ -200,20 +200,20 @@ $nestedList->Release;
 $nestedValue->Release;
 
 my $publicValue = 'A';
-my $variable    = Tk::Tk86::variable ( \$publicValue );
-isa_ok ( $variable, 'Tk::Tk86::Variable' );
+my $variable    = Tk86::variable ( \$publicValue );
+isa_ok ( $variable, 'Tk86::Variable' );
 my $publicName = $variable->Name;
 $publicValue = 'B';
-is                    ( Tk::Tk86::variableGet ($publicName), 'B', 'public variable Perl to Tcl' );
-Tk::Tk86::variableSet ( $publicName, 'C' );
+is                    ( Tk86::variableGet ($publicName), 'B', 'public variable Perl to Tcl' );
+Tk86::variableSet ( $publicName, 'C' );
 is                    ( $publicValue, 'C', 'public variable Tcl to Perl' );
 $variable->Release;
 ok ( !tied($publicValue), 'public variable release unties scalar' );
-is ( Tk::Tk86::eval ("info exists $publicName"), 0,
+is ( Tk86::eval ("info exists $publicName"), 0,
     'public variable release removes Tcl variable' );
 
 my $staleValue    = 'first';
-my $staleVariable = Tk::Tk86::variable ( \$staleValue );
+my $staleVariable = Tk86::variable ( \$staleValue );
 
 $mw->destroy;
 ok ( !tied($shared),     'MainWindow destroy releases shared variable' );
@@ -224,7 +224,7 @@ ok ( !tied($staleValue), 'MainWindow destroy detaches public variable' );
 $ok = eval { $staleVariable->Name; 1 };
 ok ( !$ok, 'public variable object is invalid after interpreter destroy' );
 
-my $mw2    = Tk::Tk86::MainWindow->new;
+my $mw2    = Tk86::MainWindow->new;
 my $entry2 = $mw2->Entry ( -textvariable => \$staleValue )->pack;
 is ( $entry2->get, 'first', 'scalar reference can be reused in a new interpreter' );
 $staleValue = 'second';

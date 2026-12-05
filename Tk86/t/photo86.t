@@ -3,7 +3,7 @@ use utf8;
 use Test::More;
 use File::Temp   qw(tempfile);
 use MIME::Base64 qw(decode_base64);
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
@@ -11,16 +11,16 @@ my $png = decode_base64 (
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg=='
 );
 
-my $mw    = Tk::Tk86::MainWindow->new ( -title => 'Tk86 PNG' );
+my $mw    = Tk86::MainWindow->new ( -title => 'Tk86 PNG' );
 my $photo = $mw->Photo ( -name => 'perl86Png' );
-isa_ok ( $photo, 'Tk::Tk86::Photo' );
+isa_ok ( $photo, 'Tk86::Photo' );
 is     ( $photo->Name, 'perl86Png', 'Photo name' );
 
 $photo->put ( $png, -format => 'png' );
 is ( $photo->width,  1, 'built-in PNG width' );
 is ( $photo->height, 1, 'built-in PNG height' );
 is_deeply (
-    [ Tk::Tk86::splitList ( $photo->get ( 0, 0 ) ) ],
+    [ Tk86::splitList ( $photo->get ( 0, 0 ) ) ],
     [ 255, 0, 0 ],
     'PNG pixel round trip'
 );
@@ -40,10 +40,10 @@ ok ( $formats{PPM},  'PPM format registered' );
 ok ( $formats{JPEG}, 'JPEG format registered' );
 
 my $copy = $mw->Photo ( -name => 'perl86PngCopy' );
-$copy->put ( Tk::Tk86::binary ($data), -format => 'png' );
+$copy->put ( Tk86::binary ($data), -format => 'png' );
 is ( $copy->width, 1, 'binary wrapper preserves PNG' );
 is_deeply (
-    [ Tk::Tk86::splitList ( $copy->get ( 0, 0 ) ) ],
+    [ Tk86::splitList ( $copy->get ( 0, 0 ) ) ],
     [ 255, 0, 0 ],
     'binary PNG copy pixel'
 );
@@ -64,7 +64,7 @@ my $loaded = $mw->Photo ( -name => 'perl86PngLoaded' );
 $loaded->read ($filename);
 is ( $loaded->width, 1, 'PNG file extension read' );
 is_deeply (
-    [ Tk::Tk86::splitList ( $loaded->get ( 0, 0 ) ) ],
+    [ Tk86::splitList ( $loaded->get ( 0, 0 ) ) ],
     [ 255, 0, 0 ],
     'PNG file pixel round trip'
 );
@@ -73,18 +73,18 @@ my $pixels = $mw->Photo ( -name => 'perl86Pixels', -width => 2, -height => 1 );
 $pixels->put ( '#ff0000', -to => 0, 0 );
 $pixels->put ( '#00ff00', -to => 1, 0 );
 is_deeply (
-    [ Tk::Tk86::splitList ( $pixels->get ( 0, 0 ) ) ],
+    [ Tk86::splitList ( $pixels->get ( 0, 0 ) ) ],
     [ 255, 0, 0 ],
     'Photo put first pixel'
 );
 is_deeply (
-    [ Tk::Tk86::splitList ( $pixels->get ( 1, 0 ) ) ],
+    [ Tk86::splitList ( $pixels->get ( 1, 0 ) ) ],
     [ 0, 255, 0 ],
     'Photo put second pixel'
 );
 
 $copy->destroy;
-ok ( !grep ( { $_ eq 'perl86PngCopy' } Tk::Tk86::splitList ( Tk::Tk86::eval ('image names') ) ),
+ok ( !grep ( { $_ eq 'perl86PngCopy' } Tk86::splitList ( Tk86::eval ('image names') ) ),
     'Photo deletion' );
 
 $mw->destroy;

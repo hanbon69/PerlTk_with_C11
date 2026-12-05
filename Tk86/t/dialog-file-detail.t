@@ -1,7 +1,7 @@
 use v5.44;
 use Test::More;
 use File::Temp qw(tempdir);
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
@@ -12,7 +12,7 @@ for my $file (qw(a.txt b.txt c.log)) {
     close($fh);
 }
 
-my $mw     = Tk::Tk86::MainWindow->new;
+my $mw     = Tk86::MainWindow->new;
 my $select = $mw->FileSelect (
     -directory => $dir,
     -multiple  => 1,
@@ -71,7 +71,7 @@ my $default = $mw->MsgBox (
 );
 $mw->after ( 1, sub { $default->Subwidget ('ok')->invoke } );
 is ( $default->Show, 'ok', 'MsgBox default button returns ok' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $default->PathName, '<Return>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $default->PathName, '<Return>' ) ),
     'MsgBox binds the Return key' );
 $default->destroy;
 
@@ -82,7 +82,7 @@ my $cancel = $mw->MsgBox (
 );
 $mw->after ( 1, sub { $cancel->Subwidget ('cancel')->invoke } );
 is ( $cancel->Show, 'cancel', 'MsgBox cancel button returns cancel' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $cancel->PathName, '<Escape>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $cancel->PathName, '<Escape>' ) ),
     'MsgBox binds the Escape key' );
 is ( $cancel->cget ('-icon'), 'info', 'MsgBox icon option' );
 $cancel->destroy;

@@ -1,14 +1,14 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
-use Tk::Tk86::Derived;
+use Tk86::MainWindow;
+use Tk86::Derived;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 {
 
     package Local::EntryBox;
-    use parent 'Tk::Tk86::Derived', 'Tk::Tk86::Frame';
+    use parent 'Tk86::Derived', 'Tk86::Frame';
 
     sub new ( $class, $parent, %args ) {
         return $class->_create ( $parent, 'frame', 'entryBox', %args );
@@ -48,11 +48,11 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
     }
 }
 
-my $mw  = Tk::Tk86::MainWindow->new;
+my $mw  = Tk86::MainWindow->new;
 my $box = Local::EntryBox->new ( $mw, -width => 30 );
 isa_ok ( $box, 'Local::EntryBox' );
-isa_ok ( $box, 'Tk::Tk86::Derived' );
-isa_ok ( $box->Subwidget ('entry'), 'Tk::Tk86::Entry', 'Component advertises a subwidget' );
+isa_ok ( $box, 'Tk86::Derived' );
+isa_ok ( $box->Subwidget ('entry'), 'Tk86::Entry', 'Component advertises a subwidget' );
 is     ( $box->cget ('-width'), 30, 'DEFAULT ConfigSpecs cget delegates' );
 $box->configure ( -width => 40 );
 is ( $box->cget ('-width'), 40, 'DEFAULT ConfigSpecs configure delegates' );

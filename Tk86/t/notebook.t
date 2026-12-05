@@ -1,16 +1,16 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new;
+my $mw = Tk86::MainWindow->new;
 my $nb = $mw->NoteBook;
-isa_ok ( $nb, 'Tk::Tk86::NoteBook' );
+isa_ok ( $nb, 'Tk86::NoteBook' );
 $nb->pack ( -fill => 'both', -expand => 1 );
 
 my $page1 = $nb->add ( 'page1', -label => 'page(1)' );
-isa_ok    ( $page1, 'Tk::Tk86::Frame' );
+isa_ok    ( $page1, 'Tk86::Frame' );
 is_deeply ( [ $nb->pages ], ['page1'], 'pages returns page names' );
 is ( $nb->page_widget ('page1'),          $page1,    'page_widget returns the page frame' );
 is ( $nb->pagecget ( 'page1', '-label' ), 'page(1)', 'pagecget returns metadata' );
@@ -69,7 +69,7 @@ is ( $nb->FindPage ('i'), 'page3', 'FindPage matches the underlined character' )
 is ( $nb->FindMenu ('i'), $nb,     'FindMenu raises the matching page' );
 is ( $nb->{_active},      'page3', 'FindMenu changes the active page' );
 
-ok ( length( Tk::Tk86::invoke ( 'bind', $nb->PathName, '<Control-Tab>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $nb->PathName, '<Control-Tab>' ) ),
     'Control-Tab is bound' );
 $nb->delete ('page3');
 is ( $nb->{_active}, 'page1', 'deleting the active page selects the next page' );

@@ -1,13 +1,13 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw   = Tk::Tk86::MainWindow->new;
+my $mw   = Tk86::MainWindow->new;
 my $edit = $mw->TextEdit ( -width => 30, -height => 5 );
-isa_ok ( $edit, 'Tk::Tk86::TextEdit' );
-isa_ok ( $edit, 'Tk::Tk86::TextUndo' );
+isa_ok ( $edit, 'Tk86::TextEdit' );
+isa_ok ( $edit, 'Tk86::TextUndo' );
 
 $edit->Insert ( '1.0', "one\ntwo\nthree" );
 is ( $edit->Get ( '1.0', 'end-1c' ), "one\ntwo\nthree", 'Insert records text' );
@@ -35,7 +35,7 @@ $edit->Insert  ( '1.0', "foo (bar) baz\n{x} [y]\n\"hi\" 'yo'" );
 $edit->markSet ( 'insert', '1.6' );
 $edit->HighlightParenthesisAroundCursor;
 is_deeply (
-    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_PARENS') ) ],
+    [ Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_PARENS') ) ],
     [ '1.4', '1.5', '1.8', '1.9' ],
     'parenthesis pair is highlighted'
 );
@@ -43,7 +43,7 @@ is_deeply (
 $edit->markSet ( 'insert', '2.1' );
 $edit->HighlightCurlyBracesAroundCursor;
 is_deeply (
-    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_CURLIES') ) ],
+    [ Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_CURLIES') ) ],
     [ '2.0', '2.1', '2.2', '2.3' ],
     'curly brace pair is highlighted'
 );
@@ -51,7 +51,7 @@ is_deeply (
 $edit->markSet ( 'insert', '2.5' );
 $edit->HighlightBracesAroundCursor;
 is_deeply (
-    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_BRACES') ) ],
+    [ Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_BRACES') ) ],
     [ '2.4', '2.5', '2.6', '2.7' ],
     'square bracket pair is highlighted'
 );
@@ -59,7 +59,7 @@ is_deeply (
 $edit->markSet ( 'insert', '3.1' );
 $edit->HighlightDoubleQuotesAroundCursor;
 is_deeply (
-    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_DOUBLEQUOTE') ) ],
+    [ Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_DOUBLEQUOTE') ) ],
     [ '3.0', '3.1', '3.3', '3.4' ],
     'double quote pair is highlighted'
 );
@@ -67,7 +67,7 @@ is_deeply (
 $edit->markSet ( 'insert', '3.6' );
 $edit->HighlightSingleQuotesAroundCursor;
 is_deeply (
-    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_SINGLEQUOTE') ) ],
+    [ Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_SINGLEQUOTE') ) ],
     [ '3.5', '3.6', '3.8', '3.9' ],
     'single quote pair is highlighted'
 );
@@ -76,7 +76,7 @@ $edit->Insert  ( 'end', "\n(a) [b] {c} \"d\" 'e'" );
 $edit->markSet ( 'insert', '4.1' );
 $edit->HighlightAllPairsBracketingCursor;
 is_deeply (
-    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_PARENS') ) ],
+    [ Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_PARENS') ) ],
     [ '4.0', '4.1', '4.2', '4.3' ],
     'HighlightAllPairs highlights the bracketing pair'
 );

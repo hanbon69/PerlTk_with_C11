@@ -1,18 +1,18 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 widgets' );
-isa_ok ( $mw, 'Tk::Tk86::MainWindow' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 widgets' );
+isa_ok ( $mw, 'Tk86::MainWindow' );
 is     ( $mw->PathName (), '.', 'main window path' );
-is     ( Tk::Tk86::invoke ( 'llength', [ 'a', 'b' ] ),
+is     ( Tk86::invoke ( 'llength', [ 'a', 'b' ] ),
     2, 'invoke converts nested Perl arrays to Tcl lists' );
 
 my $button = $mw->Button ( -text => '한글' )->pack;
-isa_ok ( $button, 'Tk::Tk86::Button' );
+isa_ok ( $button, 'Tk86::Button' );
 is     ( $button->PathName (),    '.button', 'button path' );
 is     ( $button->cget ('-text'), '한글',      'Unicode option round trip' );
 $button->configure ( -text => 'OK' );
@@ -38,13 +38,13 @@ is ( $unnamed->PathName, '.button1', 'unnamed widget avoids a named path collisi
 is ( $named->MainWindow, $mw,        'MainWindow resolves the root widget' );
 is_deeply (
     [ $button->bindtags ],
-    [ 'Tk::Tk86::Button', 'Button', '.button', '.', 'all' ],
+    [ 'Tk86::Button', 'Button', '.button', '.', 'all' ],
     'bindtags include Perl and native Tk classes'
 );
-$button->bindtags ( [ 'Tk::Tk86::Button', '.button', '.', 'all' ] );
+$button->bindtags ( [ 'Tk86::Button', '.button', '.', 'all' ] );
 is_deeply (
     [ $button->bindtags ],
-    [ 'Tk::Tk86::Button', '.button', '.', 'all' ],
+    [ 'Tk86::Button', '.button', '.', 'all' ],
     'bindtags can be replaced like Tk'
 );
 
@@ -74,7 +74,7 @@ $button->invoke;
 is ( $called, 1, 'Button command callback' );
 
 my $label = $mw->Label ( -text => '라벨' )->pack;
-isa_ok ( $label, 'Tk::Tk86::Label' );
+isa_ok ( $label, 'Tk86::Label' );
 
 my $entry = $mw->Entry ()->pack;
 $entry->insert ( 'end', '입력' );
@@ -107,7 +107,7 @@ my $pane      = $mw->Panedwindow ()->pack;
 my $paneLabel = $pane->Label ( -text => '창' );
 $pane->add ($paneLabel);
 is_deeply (
-    [ Tk::Tk86::splitList ( $pane->panes ) ],
+    [ Tk86::splitList ( $pane->panes ) ],
     [ $paneLabel->PathName ],
     'Panedwindow add/panes'
 );
@@ -127,11 +127,11 @@ my $scrollFrame  = $mw->Frame         ( Name => 'scrolls' );
 my $scrolledText = $scrollFrame->Text ( -width => 20, -height => 3 );
 $scrollFrame->AddScrollbars ($scrolledText);
 isa_ok ( $scrollFrame->Subwidget ('scrolled'),
-    'Tk::Tk86::Text', 'AddScrollbars advertises its widget' );
+    'Tk86::Text', 'AddScrollbars advertises its widget' );
 isa_ok ( $scrollFrame->Subwidget ('xscrollbar'),
-    'Tk::Tk86::Scrollbar', 'AddScrollbars creates xscrollbar' );
+    'Tk86::Scrollbar', 'AddScrollbars creates xscrollbar' );
 isa_ok ( $scrollFrame->Subwidget ('yscrollbar'),
-    'Tk::Tk86::Scrollbar', 'AddScrollbars creates yscrollbar' );
+    'Tk86::Scrollbar', 'AddScrollbars creates yscrollbar' );
 is ( $scrollFrame->cget ('-scrollbars'), 'sw', 'AddScrollbars default placement' );
 $scrollFrame->scrollbars ('ne');
 is ( $scrollFrame->scrollbars, 'ne', 'AddScrollbars placement changes' );

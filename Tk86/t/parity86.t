@@ -1,18 +1,18 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub callback_count () {
-    return Tk::Tk86::eval ('llength [info commands ::perlCallback*]');
+    return Tk86::eval ('llength [info commands ::perlCallback*]');
 }
 
-my $mw = Tk::Tk86::MainWindow->new;
+my $mw = Tk86::MainWindow->new;
 
 my $top = $mw->Toplevel ( -title => 'Tk86 child', -geometry => '320x240+0+0' );
-isa_ok ( $top, 'Tk::Tk86::Toplevel' );
+isa_ok ( $top, 'Tk86::Toplevel' );
 is     ( $top->PathName, '.toplevel',  'Toplevel receives a Tk-style path' );
 is     ( $top->title,    'Tk86 child', 'Toplevel title option' );
 $top->update;
@@ -66,8 +66,8 @@ my $menuItem = $itemMenu->Command (
     -label   => '~First',
     -command => sub { $itemHits++ }
 );
-isa_ok ( $menuItem, 'Tk::Tk86::Menu::Item' );
-isa_ok ( $menuItem, 'Tk::Tk86::Menu::Button' );
+isa_ok ( $menuItem, 'Tk86::Menu::Item' );
+isa_ok ( $menuItem, 'Tk86::Menu::Button' );
 is     ( $menuItem->cget ('-label'),     'First', 'Menu::Item supports tilde labels' );
 is     ( $menuItem->cget ('-underline'), 0,       'Menu::Item sets underline from tilde' );
 $itemMenu->invoke ( $menuItem->index );
@@ -83,7 +83,7 @@ my $cascade = $itemMenu->Cascade (
     -label     => 'Child',
     -menuitems => [ [ 'Command', 'Leaf', -command => sub { $itemHits++ } ] ]
 );
-isa_ok ( $cascade->menu, 'Tk::Tk86::Menu', 'Menu::Cascade creates a submenu' );
+isa_ok ( $cascade->menu, 'Tk86::Menu', 'Menu::Cascade creates a submenu' );
 $cascade->menu->invoke ('end');
 is ( $itemHits, 2, 'Cascade submenu command is callable' );
 $itemMenu->destroy;
@@ -94,8 +94,8 @@ my $menubutton     = $mw->Menubutton (
     -text      => 'Menu',
     -menuitems => [ [ 'Command', 'One', -command => sub { $menubuttonHits++ } ] ]
 );
-isa_ok ( $menubutton, 'Tk::Tk86::Menubutton' );
-isa_ok ( $menubutton->menu, 'Tk::Tk86::Menu', 'Menubutton creates its menu' );
+isa_ok ( $menubutton, 'Tk86::Menubutton' );
+isa_ok ( $menubutton->menu, 'Tk86::Menu', 'Menubutton creates its menu' );
 $menubutton->menu->invoke ('end');
 is ( $menubuttonHits, 1, 'Menubutton menu command is callable' );
 
@@ -106,7 +106,7 @@ my $optionmenu = $mw->Optionmenu (
     -command  => sub { $optionCommand = shift },
     -options  => [ [ 'One', 1 ], [ 'Two', 2 ] ]
 );
-isa_ok ( $optionmenu, 'Tk::Tk86::Optionmenu' );
+isa_ok ( $optionmenu, 'Tk86::Optionmenu' );
 is     ( $selected,                   1,     'Optionmenu selects its first value' );
 is     ( $optionmenu->cget ('-text'), 'One', 'Optionmenu displays its first label' );
 is_deeply (
@@ -126,15 +126,15 @@ $optionmenu->destroy;
 is ( callback_count (), 0, 'Menubutton and Optionmenu destroy release menu callbacks' );
 
 my $readOnly = $mw->ROText ( -width => 20, -height => 3 );
-isa_ok    ( $readOnly, 'Tk::Tk86::ROText' );
+isa_ok    ( $readOnly, 'Tk86::ROText' );
 is_deeply ( [ $readOnly->clipEvents ], ['Copy'], 'ROText allows clipboard copy' );
 $readOnly->Insert ( 'end', 'read only' );
 is ( $readOnly->Get ( '1.0', 'end-1c' ), 'read only', 'ROText supports programmatic insert' );
-is ( Tk::Tk86::invoke ( 'bind', $readOnly->PathName, '<BackSpace>' ),
+is ( Tk86::invoke ( 'bind', $readOnly->PathName, '<BackSpace>' ),
     'break', 'ROText blocks editing key bindings' );
 
 my $undoText = $mw->TextUndo ( -width => 20, -height => 3 );
-isa_ok ( $undoText, 'Tk::Tk86::TextUndo' );
+isa_ok ( $undoText, 'Tk86::TextUndo' );
 $undoText->Insert ( 'end', 'one' );
 $undoText->Insert ( 'end', ' two' );
 is ( $undoText->Get ( '1.0', 'end-1c' ), 'one two', 'TextUndo records inserts' );
@@ -160,12 +160,12 @@ my $scrolled = $mw->Scrolled (
     -width      => 20,
     -height     => 3
 );
-isa_ok ( $scrolled, 'Tk::Tk86::Scrolled' );
-isa_ok ( $scrolled->Subwidget ('scrolled'), 'Tk::Tk86::Text', 'Scrolled exposes its inner widget' );
+isa_ok ( $scrolled, 'Tk86::Scrolled' );
+isa_ok ( $scrolled->Subwidget ('scrolled'), 'Tk86::Text', 'Scrolled exposes its inner widget' );
 isa_ok ( $scrolled->Subwidget ('xscrollbar'),
-    'Tk::Tk86::Scrollbar', 'Scrolled creates a horizontal scrollbar' );
+    'Tk86::Scrollbar', 'Scrolled creates a horizontal scrollbar' );
 isa_ok ( $scrolled->Subwidget ('yscrollbar'),
-    'Tk::Tk86::Scrollbar', 'Scrolled creates a vertical scrollbar' );
+    'Tk86::Scrollbar', 'Scrolled creates a vertical scrollbar' );
 $scrolled->Insert ( 'end', 'scrolled text' );
 is ( $scrolled->Get ( '1.0', 'end-1c' ), 'scrolled text', 'Scrolled delegates text methods' );
 is ( $scrolled->cget ('-width'),         20,              'Scrolled delegates widget options' );
@@ -185,16 +185,16 @@ my $dialog = $mw->Dialog (
     -cancel_button => 'Cancel',
     -command       => sub { $dialogSelection = shift }
 );
-isa_ok ( $dialog, 'Tk::Tk86::Dialog' );
+isa_ok ( $dialog, 'Tk86::Dialog' );
 is     ( $dialog->cget ('-text'), 'Proceed?', 'Dialog exposes its message' );
-isa_ok ( $dialog->Subwidget ('message'), 'Tk::Tk86::Label', 'Dialog advertises its message label' );
+isa_ok ( $dialog->Subwidget ('message'), 'Tk86::Label', 'Dialog advertises its message label' );
 $mw->after ( 1, sub { return $dialog->SelectButton ('OK') } );
 is ( $dialog->Show,    'OK', 'Dialog Show waits for a button selection' );
 is ( $dialogSelection, 'OK', 'Dialog command receives the selected button' );
 $dialog->destroy;
 
 my $font = $mw->Font ( -family => 'fixed', -size => 10 );
-isa_ok ( $font, 'Tk::Tk86::Font' );
+isa_ok ( $font, 'Tk86::Font' );
 like   ( "$font", qr/^font\d+\z/, 'Font stringifies to its Tcl name' );
 $font->configure ( -weight => 'bold' );
 is     ( $font->cget ('-weight'), 'bold', 'Font configure updates attributes' );
@@ -213,8 +213,8 @@ is ( $entry->get, 'clipboard text', 'Clipboard paste inserts into Entry' );
 
 my $afterHits  = 0;
 my $afterId    = $mw->after ( 1, sub { $afterHits++ } );
-my $afterFlags = Tk::Tk86::WINDOW_EVENTS | Tk::Tk86::FILE_EVENTS | Tk::Tk86::TIMER_EVENTS |
-    Tk::Tk86::IDLE_EVENTS | Tk::Tk86::DONT_WAIT;
+my $afterFlags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS |
+    Tk86::IDLE_EVENTS | Tk86::DONT_WAIT;
 for ( 1 .. 100 ) {
     $mw->doOneEvent ($afterFlags);
     last if $afterHits;
@@ -237,8 +237,8 @@ static char im_bits[] = {
 };
 XBM
 my $bitmap = $mw->Bitmap ( -data => $bitmapData );
-isa_ok ( $bitmap, 'Tk::Tk86::Image' );
-isa_ok ( $bitmap, 'Tk::Tk86::Bitmap' );
+isa_ok ( $bitmap, 'Tk86::Image' );
+isa_ok ( $bitmap, 'Tk86::Bitmap' );
 is     ( $bitmap->type,   'bitmap', 'Bitmap image type' );
 is     ( $bitmap->width,  2,        'Bitmap XBM width' );
 is     ( $bitmap->height, 2,        'Bitmap XBM height' );

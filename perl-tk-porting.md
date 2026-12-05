@@ -116,7 +116,7 @@ sudo apt install -y \
 
 ### Tk86 Phase 2 — 8.6 위젯·기능
 
-- `Tk::Tk86`에 Perl 위젯·Photo·ttk 18개 위젯과 테마·스타일 API 구현
+- `Tk86`에 Perl 위젯·Photo·ttk 18개 위젯과 테마·스타일 API 구현
 - Tk 8.6의 PNG, busy, fontchooser, Canvas/Text 신규 API와 Tcl 8.6 언어 기능 검증
 - 콜백 중 창 파괴 안전화, 콜백 누수 제거, raw PGM·화면 캡처 검증
 - Perl 스칼라·배열·해시 참조와 Tcl 변수의 양방향 동기화·공유·파괴 정리 검증

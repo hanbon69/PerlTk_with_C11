@@ -1,0 +1,158 @@
+package Tk86::ColorDialog;
+use v5.44;
+use utf8;
+use Carp;
+use Time::HiRes qw(sleep);
+use parent 'Tk86::Toplevel';
+use Tk86 ();
+
+sub new ( $class, $parent, %args ) {
+    my $color = delete $args{-color} // delete $args{-initialcolor};
+    my $space = delete $args{-color_space};
+    my $self  = $class->_create ( $parent, 'toplevel', 'colordialog', %args );
+    $self->title     ('Color Selection');
+    $self->transient ( $parent->PathName );
+    $self->{_done}   = 0;
+    $self->{_result} = undef;
+    my $select = $self->ColorSelect (
+        -color => $color,
+        defined($space) ? ( -color_space => $space ) : ()
+    );
+    $select->pack ( -side => 'top', -fill => 'both', -expand => 1 );
+    my $buttons = $self->Frame;
+    $buttons->pack ( -side => 'bottom', -fill => 'x' );
+    my $accept = $self->Button (
+        -text    => 'Accept',
+        -command => sub { return $self->Accept }
+    );
+    my $cancel = $self->Button (
+        -text    => 'Cancel',
+        -command => sub { return $self->Cancel }
+    );
+    $accept->pack ( -side => 'left', -expand => 1, -padx => 3, -pady => 3 );
+    $cancel->pack ( -side => 'left', -expand => 1, -padx => 3, -pady => 3 );
+    $self->{_select} = $select;
+    $self->{_accept} = $accept;
+    $self->{_cancel} = $cancel;
+    $self->protocol ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
+    $self->withdraw;
+    return $self;
+}
+
+sub color ( $self, $value = undef ) {
+    $self->{_select}->color ($value) if defined($value);
+    return $self->{_select}->color;
+}
+
+sub color_space ( $self, $value = undef ) {
+    $self->{_select}->color_space ($value) if defined($value);
+    return $self->{_select}->color_space;
+}
+
+sub Accept ($self) {
+    $self->{_result} = $self->{_select}->cget ('-color');
+    $self->{_done}   = 1;
+    return;
+}
+
+sub Cancel ($self) {
+    $self->{_result} = 'cancel';
+    $self->{_done}   = 1;
+    return;
+}
+
+sub Show ( $self, @args ) {
+    $self->configure (@args) if @args;
+    $self->_require_alive;
+    $self->{_done} = 0;
+    $self->deiconify;
+    $self->safeGrab;
+    $self->{_accept}->focus;
+    my $flags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS |
+        Tk86::IDLE_EVENTS | Tk86::DONT_WAIT;
+    while ( !$self->{_done} ) {
+        my $events = Tk86::doOneEvent ($flags);
+        sleep(0.005) unless $events;
+    }
+    $self->safeGrabRelease;
+    $self->withdraw if $self->Exists;
+    return $self->{_result};
+}
+
+sub configure ( $self, %args ) {
+    if ( exists $args{-color} || exists $args{-initialcolor} ) {
+        my $color = exists $args{-color} ? delete $args{-color} : delete $args{-initialcolor};
+        $self->{_select}->configure ( -color => $color );
+    }
+    $self->{_select}->configure ( -color_space => delete $args{-color_space} )
+        if exists $args{-color_space};
+    return $self->SUPER::configure (%args);
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_select}->cget ($option)
+        if $option eq '-color' || $option eq '-initialcolor' || $option eq '-color_space';
+    return $self->SUPER::cget ($option);
+}
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -color -color_space -initialcolor ) );
+
+# Tk86 option exposure wrapper
+{
+    my $tk86_original_configure = \&configure;
+    no warnings 'redefine';
+    *configure = sub {
+        my ( $self, @args ) = @_;
+        if ( !@args ) {
+            my @rows = eval { $self->$tk86_original_configure (@args) };
+            @rows = Tk86::Widget::configure ($self)
+                if !@rows || ref( $rows[0] ) ne 'ARRAY';
+            my @merged = $self->_merge_custom_option_rows (@rows);
+            return wantarray ? @merged : \@merged;
+        }
+        if ( @args == 1 ) {
+            if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
+                return $row;
+            }
+        }
+        if ( @args % 2 ) {
+            return $self->$tk86_original_configure (@args);
+        }
+        for ( my $index = 0 ; $index < @args ; $index += 2 ) {
+            my ( $option, $value ) = @args[ $index, $index + 1 ];
+            if ( $self->_custom_option_registered ($option) && !defined($value) ) {
+                $self->_exposed_option_set ( $option, $value );
+                next;
+            }
+            my $ok = eval { $self->$tk86_original_configure ( $option => $value ); 1 };
+            if ( !$ok ) {
+                my $error = $@;
+                if ( $error =~ /(?:unknown|bad|invalid) option/i ) {
+                    $self->_exposed_option_set ( $option, $value );
+                }
+                else {
+                    die $error;
+                }
+            }
+        }
+        return $self;
+    };
+}
+
+# Tk86 option cget wrapper
+{
+    my $tk86_original_cget = \&cget;
+    no warnings 'redefine';
+    *cget = sub {
+        my ( $self, $option ) = @_;
+        if ( $self->_custom_option_registered ($option) ) {
+            my $value = eval { $self->$tk86_original_cget ($option) };
+            return $value unless $@;
+            return $self->{_exposed_options}{$option};
+        }
+        return $self->$tk86_original_cget ($option);
+    };
+}
+
+1;

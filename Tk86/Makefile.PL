@@ -165,8 +165,8 @@ my $libs =
     . ( $system_jpeg_libs ? " $system_jpeg_libs" : '' ) . ' -lm';
 
 my %make_args = (
-    NAME         => 'Tk::Tk86',
-    VERSION_FROM => 'lib/Tk/Tk86.pm',
+    NAME         => 'Tk86',
+    VERSION_FROM => 'lib/Tk86.pm',
     XS           => { 'Tk86.xs' => 'Tk86.c' },
     INC          => join( ' ', @include ),
     LIBS         => [$libs],

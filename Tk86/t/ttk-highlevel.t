@@ -1,22 +1,22 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
-use Tk::Tk86::Ttk;
+use Tk86::MainWindow;
+use Tk86::Ttk;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 ttk high level' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 ttk high level' );
 
-my %themes = map { $_ => 1 } Tk::Tk86::Ttk->themeNames;
+my %themes = map { $_ => 1 } Tk86::Ttk->themeNames;
 ok ( $themes{default}, 'ttk theme names contains default' );
 ok ( $themes{clam},    'ttk theme names contains clam' );
 
-Tk::Tk86::Ttk->themeCreate   ( 'Tk86Test', 'default' );
-Tk::Tk86::Ttk->themeSettings ('Tk86Test');
-ok ( ( grep { $_ eq 'Tk86Test' } Tk::Tk86::Ttk->themeNames ), 'ttk theme create/settings' );
+Tk86::Ttk->themeCreate   ( 'Tk86Test', 'default' );
+Tk86::Ttk->themeSettings ('Tk86Test');
+ok ( ( grep { $_ eq 'Tk86Test' } Tk86::Ttk->themeNames ), 'ttk theme create/settings' );
 
-my @elements = Tk::Tk86::Ttk->elementNames;
+my @elements = Tk86::Ttk->elementNames;
 ok ( scalar(@elements), 'ttk element names' );
 
 my $button = $mw->TtkButton ( -text => 'state' )->pack;
@@ -87,7 +87,7 @@ my $tree  = $mw->TtkTreeview ( -columns => ['value'], -show => 'tree headings' )
 my $root  = $tree->insert    ( '',    'end', -text => 'root' );
 my $child = $tree->insert    ( $root, 'end', -text => 'child' );
 $tree->item ( $child, -values => ['changed'] );
-is_deeply ( [ Tk::Tk86::splitList ( $tree->item ( $child, '-values' ) ) ],
+is_deeply ( [ Tk86::splitList ( $tree->item ( $child, '-values' ) ) ],
     ['changed'], 'ttk Treeview item query' );
 $tree->set ( $child, 'value', 'seven' );
 is ( $tree->get ( $child, 'value' ), 'seven', 'ttk Treeview set/get' );
@@ -98,7 +98,7 @@ is ( $tree->column ( 'value', '-width' ), '100', 'ttk Treeview column' );
 $tree->heading ( 'value', -text => 'Value' );
 is ( $tree->heading ( 'value', '-text' ), 'Value', 'ttk Treeview heading' );
 
-my $style = Tk::Tk86::Ttk->style ('Tk86.TButton');
+my $style = Tk86::Ttk->style ('Tk86.TButton');
 ok ( defined( $style->layout ),      'ttk style layout query' );
 ok ( scalar( $style->elementNames ), 'ttk style element names' );
 

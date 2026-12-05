@@ -1,14 +1,14 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
-use Tk::Tk86::Configure;
-use Tk::Tk86::Submethods;
+use Tk86::MainWindow;
+use Tk86::Configure;
+use Tk86::Submethods;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw    = Tk::Tk86::MainWindow->new;
+my $mw    = Tk86::MainWindow->new;
 my $entry = $mw->Entry ( -text => 'initial' );
-my $alias = Tk::Tk86::Configure->new ( $entry, '-text' );
+my $alias = Tk86::Configure->new ( $entry, '-text' );
 is ( $alias->cget, 'initial', 'Configure cget delegates to the target' );
 $alias->configure ('changed');
 is ( $entry->cget ('-text'), 'changed', 'Configure delegates setting' );
@@ -22,7 +22,7 @@ cmp_ok ( $entry->winfoWidth, '>=', 0, 'winfoWidth returns a number' );
 {
 
     package Local::Tk86Submethods;
-    use Tk::Tk86::Submethods ( target => [qw(alpha beta)] );
+    use Tk86::Submethods ( target => [qw(alpha beta)] );
 
     sub target {
         my $self = shift;

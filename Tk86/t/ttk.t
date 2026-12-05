@@ -1,12 +1,12 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
-use Tk::Tk86::Ttk;
+use Tk86::MainWindow;
+use Tk86::Ttk;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 ttk' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 ttk' );
 
 my @widgets = qw(
     Button Checkbutton Combobox Entry Frame Label Labelframe Menubutton
@@ -16,13 +16,13 @@ my @widgets = qw(
 for my $name (@widgets) {
     my $method = "Ttk$name";
     my $widget = $mw->$method ();
-    isa_ok ( $widget, "Tk::Tk86::Ttk::$name", "$name widget" );
+    isa_ok ( $widget, "Tk86::Ttk::$name", "$name widget" );
     ok     ( $widget->PathName =~ /^\.ttk\Q$name\E/, "$name widget path" );
 }
 
 my $called = 0;
 my $button = $mw->TtkButton ( -text => '한글' )->pack;
-isa_ok ( $button, 'Tk::Tk86::Ttk::Button' );
+isa_ok ( $button, 'Tk86::Ttk::Button' );
 is     ( $button->cget ('-text'), '한글', 'ttk Unicode option' );
 $button->configure ( -command => sub { $called++ } );
 $button->invoke;
@@ -34,7 +34,7 @@ is ( $entry->get, '입력한글', 'ttk Entry insert/get' );
 
 my $combo = $mw->TtkCombobox ( -values => [ '하나', '둘', '셋' ] )->pack;
 is_deeply (
-    [ Tk::Tk86::splitList ( $combo->cget ('-values') ) ],
+    [ Tk86::splitList ( $combo->cget ('-values') ) ],
     [ '하나', '둘', '셋' ],
     'ttk Combobox Tcl list values'
 );
@@ -50,10 +50,10 @@ my $tree  = $mw->TtkTreeview ( -columns => ['value'], -show => 'tree' )->pack;
 my $root  = $tree->insert    ( '',    'end', -text => '루트', -values => ['한글'] );
 my $child = $tree->insert    ( $root, 'end', -text => '자식', -values => ['값'] );
 is_deeply ( [ $tree->children ($root) ], [$child], 'Treeview children' );
-is_deeply ( [ Tk::Tk86::splitList ( $tree->item ( $child, '-values' ) ) ],
+is_deeply ( [ Tk86::splitList ( $tree->item ( $child, '-values' ) ) ],
     ['값'], 'Treeview values' );
 $tree->tagAdd ( 'marked', $child );
-is_deeply ( [ Tk::Tk86::splitList ( $tree->tag ('names') ) ],
+is_deeply ( [ Tk86::splitList ( $tree->tag ('names') ) ],
     ['marked'], 'Treeview tag names added in Tk 8.6' );
 $tree->tagRemove ( 'marked', $child );
 is ( $tree->tag ( 'has', 'marked', $child ), 0, 'Treeview tag remove added in Tk 8.6' );
@@ -78,15 +78,15 @@ my $paneChild = $mw->Frame          ( -width => 80, -height => 40 )->pack;
 $pane->add ($paneChild);
 is ( $pane->pane ( $paneChild, '-weight' ), '0', 'Panedwindow pane lookup' );
 
-my %themes = map { $_ => 1 } Tk::Tk86::Ttk->themes;
+my %themes = map { $_ => 1 } Tk86::Ttk->themes;
 ok ( $themes{default}, 'default ttk theme' );
 ok ( $themes{clam},    'portable clam ttk theme' );
-my $originalTheme = Tk::Tk86::Ttk->theme;
-Tk::Tk86::Ttk->setTheme ('clam');
-is ( Tk::Tk86::Ttk->theme, 'clam', 'ttk theme selection' );
-Tk::Tk86::Ttk->setTheme ($originalTheme);
+my $originalTheme = Tk86::Ttk->theme;
+Tk86::Ttk->setTheme ('clam');
+is ( Tk86::Ttk->theme, 'clam', 'ttk theme selection' );
+Tk86::Ttk->setTheme ($originalTheme);
 
-my $style = Tk::Tk86::Ttk->style ('Perl86.TButton');
+my $style = Tk86::Ttk->style ('Perl86.TButton');
 $style->configure ( -padding => 7, -background => '#123456' );
 is ( $style->lookup ('-padding'), '7', 'ttk style configure/lookup' );
 $style->map ( '-background', [ 'disabled', '#654321', 'active', '#abcdef' ] );

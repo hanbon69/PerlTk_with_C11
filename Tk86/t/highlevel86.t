@@ -1,15 +1,15 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 high level' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 high level' );
 
-require Tk::Tk86::Tk;
-ok ( Tk::Tk86::Tk->can ('messageBox'),  'Tk utility exposes messageBox' );
-ok ( Tk::Tk86::Tk->can ('getOpenFile'), 'Tk utility exposes getOpenFile' );
-ok ( Tk::Tk86::Tk->can ('chooseColor'), 'Tk utility exposes chooseColor' );
+require Tk86::Tk;
+ok ( Tk86::Tk->can ('messageBox'),  'Tk utility exposes messageBox' );
+ok ( Tk86::Tk->can ('getOpenFile'), 'Tk utility exposes getOpenFile' );
+ok ( Tk86::Tk->can ('chooseColor'), 'Tk utility exposes chooseColor' );
 
 my $system = $mw->windowingsystem;
 ok ( defined($system) && length($system), 'tk windowingsystem' );
@@ -30,9 +30,9 @@ $mw->optionAdd ( '*background', '#123456', 60 );
 is ( $mw->optionGet ( 'background', 'Tk86HighLevel' ), '#123456', 'option add/get' );
 $mw->optionClear ('*Tk86HighLevel.background');
 
-Tk::Tk86::invoke ( 'event', 'add', '<<Tk86HighLevel>>', '<Control-Key-h>' );
+Tk86::invoke ( 'event', 'add', '<<Tk86HighLevel>>', '<Control-Key-h>' );
 like ( $mw->event ( 'info', '<<Tk86HighLevel>>' ), qr/Control-Key-h/, 'event add/info' );
-Tk::Tk86::invoke ( 'event', 'delete', '<<Tk86HighLevel>>' );
+Tk86::invoke ( 'event', 'delete', '<<Tk86HighLevel>>' );
 
 my $frame = $mw->Frame ( -width => 40, -height => 30 )->pack;
 $mw->updateIdletasks;
@@ -46,7 +46,7 @@ ok ( defined( $frame->focusNext ), 'focusNext returns a widget path' );
 ok ( defined( $frame->focusPrev ), 'focusPrev returns a widget path' );
 
 my $top = $mw->Toplevel ( -title => 'High level child' );
-isa_ok ( $top, 'Tk::Tk86::Toplevel' );
+isa_ok ( $top, 'Tk86::Toplevel' );
 ok     ( defined( $top->wmStackorder ), 'wm stackorder' );
 $top->wmIconphoto ( $mw->Photo );
 $top->destroy;

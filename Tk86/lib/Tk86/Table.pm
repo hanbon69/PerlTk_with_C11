@@ -1,0 +1,492 @@
+package Tk86::Table;
+use v5.44;
+use Carp         ();
+use List::Util   qw(max);
+use Scalar::Util qw(blessed);
+use parent 'Tk86::Frame';
+use Tk86            ();
+use Tk86::Canvas    ();
+use Tk86::Frame     ();
+use Tk86::Label     ();
+use Tk86::Scrollbar ();
+
+my %DEFAULT = (
+    -rows               => 0,
+    -columns            => 0,
+    -scrollbars         => 'se',
+    -fixedrows          => 0,
+    -fixedcolumns       => 0,
+    -takefocus          => 1,
+    -highlightthickness => 0,
+);
+
+my $MIN_CELL_WIDTH  = 20;
+my $MIN_CELL_HEIGHT = 20;
+
+sub new ( $class, $parent, %args ) {
+    my %custom;
+    for my $option ( keys %DEFAULT ) {
+        $custom{$option} = delete $args{$option} if exists $args{$option};
+    }
+    $custom{-rows}         //= $DEFAULT{-rows};
+    $custom{-columns}      //= $DEFAULT{-columns};
+    $custom{-scrollbars}   //= $DEFAULT{-scrollbars};
+    $custom{-fixedrows}    //= $DEFAULT{-fixedrows};
+    $custom{-fixedcolumns} //= $DEFAULT{-fixedcolumns};
+    my $self = $class->_create ( $parent, 'frame', 'table', %args );
+    $self->{_options} = {%custom};
+
+    my $body   = Tk86::Frame->new ($self);
+    my $canvas = Tk86::Canvas->new (
+        $body,
+        -bd                 => 0,
+        -highlightthickness => 0,
+    );
+    my $inner  = Tk86::Frame->new ($canvas);
+    my $window = $canvas->createWindow ( 0, 0, -anchor => 'nw', -window => $inner );
+    $body->pack   ( -side => 'top',  -expand => 1, -fill => 'both' );
+    $canvas->pack ( -side => 'left', -expand => 1, -fill => 'both' );
+
+    $self->{_body}     = $body;
+    $self->{_canvas}   = $canvas;
+    $self->{_inner}    = $inner;
+    $self->{_window}   = $window;
+    $self->{_cells}    = {};
+    $self->{_scroll_x} = 0;
+    $self->{_scroll_y} = 0;
+
+    my $mask_color = eval { $self->cget ('-background') } // '#d9d9d9';
+    $self->{_top_mask}  = Tk86::Frame->new ( $inner, -bd => 0, -background => $mask_color );
+    $self->{_left_mask} = Tk86::Frame->new ( $inner, -bd => 0, -background => $mask_color );
+
+    $self->Advertise ( canvas => $canvas );
+    $self->Advertise ( body   => $body );
+    $canvas->bind    ( '<Configure>', sub { $self->_layout_cells } );
+    return $self;
+}
+
+sub _key ( $row, $column ) {
+    return "$row,$column";
+}
+
+sub _option ( $self, $name ) {
+    return $self->{_options}{$name};
+}
+
+sub _cell_size ( $self, $widget ) {
+    my $width  = eval { $widget->ReqWidth }  || $MIN_CELL_WIDTH;
+    my $height = eval { $widget->ReqHeight } || $MIN_CELL_HEIGHT;
+    return ( $width, $height );
+}
+
+sub _grid_metrics ($self) {
+    my ( $max_row, $max_col ) = ( -1, -1 );
+    for my $key ( keys %{ $self->{_cells} } ) {
+        my ( $row, $col ) = split /,/, $key;
+        $max_row = $row if $row > $max_row;
+        $max_col = $col if $col > $max_col;
+    }
+    return ( -1, -1, [], [], [], [] ) if $max_row < 0 || $max_col < 0;
+    my @col_width  = map { $MIN_CELL_WIDTH } 0 .. $max_col;
+    my @row_height = map { $MIN_CELL_HEIGHT } 0 .. $max_row;
+    for my $key ( keys %{ $self->{_cells} } ) {
+        my ( $row, $col ) = split /,/, $key;
+        my ( $width, $height ) = $self->_cell_size ( $self->{_cells}{$key} );
+        $col_width[$col]  = $width  if $width > $col_width[$col];
+        $row_height[$row] = $height if $height > $row_height[$row];
+    }
+    my @x_prefix = (0);
+    push @x_prefix, $x_prefix[-1] + $col_width[$_] for 0 .. $#col_width;
+    my @y_prefix = (0);
+    push @y_prefix, $y_prefix[-1] + $row_height[$_] for 0 .. $#row_height;
+    return ( $max_row, $max_col, \@col_width, \@row_height, \@x_prefix, \@y_prefix );
+}
+
+sub _fixed_metrics ($self) {
+    my ( $max_row, $max_col, $col_width, $row_height, $x_prefix, $y_prefix ) = $self->_grid_metrics;
+    return ( 0, 0, 0, 0, 0, 0 ) if $max_row < 0;
+    my $fixed_rows = $self->{_options}{-fixedrows}    // 0;
+    my $fixed_cols = $self->{_options}{-fixedcolumns} // 0;
+    $fixed_rows = $max_row + 1 if $fixed_rows > $max_row + 1;
+    $fixed_cols = $max_col + 1 if $fixed_cols > $max_col + 1;
+    my $fixed_width  = $fixed_cols > 0 ? $x_prefix->[$fixed_cols] : 0;
+    my $fixed_height = $fixed_rows > 0 ? $y_prefix->[$fixed_rows] : 0;
+    return ( $fixed_rows, $fixed_cols, $fixed_width, $fixed_height,
+        $x_prefix->[-1], $y_prefix->[-1] );
+}
+
+sub _layout_cells ($self) {
+    my $canvas = $self->{_canvas} // return;
+    my $inner  = $self->{_inner}  // return;
+    my ( $max_row, $max_col, $col_width, $row_height, $x_prefix, $y_prefix ) = $self->_grid_metrics;
+    return unless defined($max_row) && $max_row >= 0;
+
+    my $view_width  = $canvas->Width  || $canvas->ReqWidth  || 1;
+    my $view_height = $canvas->Height || $canvas->ReqHeight || 1;
+    $canvas->itemconfigure ( $self->{_window}, -width => $view_width, -height => $view_height );
+
+    my ( $fixed_rows, $fixed_cols, $fixed_width, $fixed_height, $total_width, $total_height ) =
+        $self->_fixed_metrics;
+    my $fixed_cols_width  = $fixed_width;
+    my $fixed_rows_height = $fixed_height;
+
+    my $visible_width     = max ( 0, $view_width - $fixed_cols_width );
+    my $visible_height    = max ( 0, $view_height - $fixed_rows_height );
+    my $scrollable_width  = max ( 0, $total_width - $fixed_cols_width );
+    my $scrollable_height = max ( 0, $total_height - $fixed_rows_height );
+    my $max_x             = max ( 0, $scrollable_width - $visible_width );
+    my $max_y             = max ( 0, $scrollable_height - $visible_height );
+    $self->{_scroll_x} = 0      if $self->{_scroll_x} < 0;
+    $self->{_scroll_y} = 0      if $self->{_scroll_y} < 0;
+    $self->{_scroll_x} = $max_x if $self->{_scroll_x} > $max_x;
+    $self->{_scroll_y} = $max_y if $self->{_scroll_y} > $max_y;
+
+    my $top_mask  = $self->{_top_mask};
+    my $left_mask = $self->{_left_mask};
+    if ( $fixed_rows > 0 ) {
+        $top_mask->place (
+            -in     => $inner,
+            -x      => 0,
+            -y      => 0,
+            -width  => max ( $view_width, 1 ),
+            -height => $fixed_height,
+        );
+        $top_mask->lift;
+    }
+    else {
+        Tk86::invoke ( 'place', 'forget', $top_mask->PathName );
+    }
+    if ( $fixed_cols > 0 ) {
+        $left_mask->place (
+            -in     => $inner,
+            -x      => 0,
+            -y      => 0,
+            -width  => $fixed_width,
+            -height => max ( $view_height, 1 ),
+        );
+        $left_mask->lift;
+    }
+    else {
+        Tk86::invoke ( 'place', 'forget', $left_mask->PathName );
+    }
+
+    for my $key ( sort keys %{ $self->{_cells} } ) {
+        my ( $row, $col ) = split /,/, $key;
+        my $widget = $self->{_cells}{$key};
+        next unless $widget->Exists;
+        my $x = $x_prefix->[$col];
+        my $y = $y_prefix->[$row];
+        $x -= $self->{_scroll_x} if $col >= $fixed_cols;
+        $y -= $self->{_scroll_y} if $row >= $fixed_rows;
+        $widget->place (
+            -in     => $inner,
+            -x      => $x,
+            -y      => $y,
+            -width  => $col_width->[$col],
+            -height => $row_height->[$row],
+        );
+    }
+    for my $key ( sort keys %{ $self->{_cells} } ) {
+        my ( $row, $col ) = split /,/, $key;
+        next unless $row < $fixed_rows || $col < $fixed_cols;
+        $self->{_cells}{$key}->lift;
+    }
+
+    $canvas->configure (
+        -scrollregion => [ 0, 0, max ( $total_width, 1 ), max ( $total_height, 1 ) ] );
+    $self->_update_scrollbars;
+    return;
+}
+
+sub _scroll_fractions ($self) {
+    my ( $max_row, $max_col, $col_width, $row_height, $x_prefix, $y_prefix ) = $self->_grid_metrics;
+    return ( 0, 1, 0, 1 ) unless defined($max_row) && $max_row >= 0;
+    my $canvas      = $self->{_canvas};
+    my $view_width  = $canvas->Width  || $canvas->ReqWidth  || 1;
+    my $view_height = $canvas->Height || $canvas->ReqHeight || 1;
+    my ( $fixed_rows, $fixed_cols, $fixed_width, $fixed_height, $total_width, $total_height ) =
+        $self->_fixed_metrics;
+    my $visible_width     = max ( 0, $view_width - $fixed_width );
+    my $visible_height    = max ( 0, $view_height - $fixed_height );
+    my $scrollable_width  = max ( 0, $total_width - $fixed_width );
+    my $scrollable_height = max ( 0, $total_height - $fixed_height );
+    my ( $x0, $x1 ) = ( 0, 1 );
+    my ( $y0, $y1 ) = ( 0, 1 );
+
+    if ( $scrollable_width > $visible_width && $scrollable_width > 0 ) {
+        $x0 = $self->{_scroll_x} / $scrollable_width;
+        $x1 = ( $self->{_scroll_x} + $visible_width ) / $scrollable_width;
+    }
+    if ( $scrollable_height > $visible_height && $scrollable_height > 0 ) {
+        $y0 = $self->{_scroll_y} / $scrollable_height;
+        $y1 = ( $self->{_scroll_y} + $visible_height ) / $scrollable_height;
+    }
+    return ( $x0, $x1, $y0, $y1 );
+}
+
+sub _update_scrollbars ($self) {
+    my ( $x0, $x1, $y0, $y1 ) = $self->_scroll_fractions;
+    Tk86::invoke ( $self->{_xbar}->PathName, 'set', $x0, $x1 )
+        if $self->{_xbar};
+    Tk86::invoke ( $self->{_ybar}->PathName, 'set', $y0, $y1 )
+        if $self->{_ybar};
+    return;
+}
+
+sub _scroll_axis ( $self, $axis, $args ) {
+    my ( $max_row, $max_col, $col_width, $row_height, $x_prefix, $y_prefix ) = $self->_grid_metrics;
+    return ( 0, 1 ) unless defined($max_row) && $max_row >= 0;
+    my $canvas = $self->{_canvas};
+    my ( $fixed_rows, $fixed_cols, $fixed_width, $fixed_height, $total_width, $total_height ) =
+        $self->_fixed_metrics;
+    my ( $scrollable, $visible, $current ) =
+        $axis eq 'x'
+        ? (
+        max ( 0, $total_width - $fixed_width ),
+        max ( 0, ( $canvas->Width || 1 ) - $fixed_width ),
+        $self->{_scroll_x}
+        )
+        : (
+        max ( 0, $total_height - $fixed_height ),
+        max ( 0, ( $canvas->Height || 1 ) - $fixed_height ),
+        $self->{_scroll_y}
+        );
+    my $max = max ( 0, $scrollable - $visible );
+    my ( $op, $arg, $unit ) = @{$args};
+    if ( defined($op) && $op eq 'moveto' ) {
+        $current = int( ( $arg // 0 ) * $scrollable );
+    }
+    elsif ( defined($op) && $op eq 'scroll' ) {
+        my $delta = $arg // 0;
+        $delta   *= $visible * 0.9 if defined($unit) && $unit eq 'pages';
+        $delta   *= 20             if !defined($unit) || $unit ne 'pages';
+        $current += $delta;
+    }
+    $current = 0    if $current < 0;
+    $current = $max if $current > $max;
+    if ( $axis eq 'x' ) {
+        $self->{_scroll_x} = $current;
+    }
+    else {
+        $self->{_scroll_y} = $current;
+    }
+    $self->_layout_cells;
+    my ( $x0, $x1, $y0, $y1 ) = $self->_scroll_fractions;
+    return $axis eq 'x' ? ( $x0, $x1 ) : ( $y0, $y1 );
+}
+
+sub xview ( $self, @args ) {
+    return $self->_scroll_axis ( 'x', \@args ) if @args;
+    my ( $x0, $x1 ) = $self->_scroll_fractions;
+    return wantarray ? ( $x0, $x1 ) : "$x0 $x1";
+}
+
+sub yview ( $self, @args ) {
+    return $self->_scroll_axis ( 'y', \@args ) if @args;
+    my ( undef, undef, $y0, $y1 ) = $self->_scroll_fractions;
+    return wantarray ? ( $y0, $y1 ) : "$y0 $y1";
+}
+
+sub _xview ( $self, @args ) { return $self->_scroll_axis ( 'x', \@args ) }
+sub _yview ( $self, @args ) { return $self->_scroll_axis ( 'y', \@args ) }
+
+sub _ensure_scrollbars ($self) {
+    my $spec  = $self->{_options}{-scrollbars} // 'se';
+    my $needx = $spec =~ /[ns]/ ? 1 : 0;
+    my $needy = $spec =~ /[ew]/ ? 1 : 0;
+
+    if ($needx) {
+        unless ( $self->{_xbar} ) {
+            my $bar = Tk86::Scrollbar->new (
+                $self,
+                -orient  => 'horizontal',
+                -command => sub { $self->_xview (@_) },
+            );
+            $bar->pack ( -side => $spec =~ /n/ ? 'top' : 'bottom', -fill => 'x' );
+            $self->{_xbar} = $bar;
+            $self->Advertise ( xscrollbar => $bar );
+        }
+    }
+    elsif ( $self->{_xbar} ) {
+        $self->{_xbar}->destroy;
+        delete $self->{_xbar};
+        delete $self->{_advertised}{xscrollbar};
+    }
+
+    if ($needy) {
+        unless ( $self->{_ybar} ) {
+            my $bar = Tk86::Scrollbar->new (
+                $self->{_body},
+                -orient  => 'vertical',
+                -command => sub { $self->_yview (@_) },
+            );
+            $bar->pack ( -side => $spec =~ /w/ ? 'left' : 'right', -fill => 'y' );
+            $self->{_ybar} = $bar;
+            $self->Advertise ( yscrollbar => $bar );
+        }
+    }
+    elsif ( $self->{_ybar} ) {
+        $self->{_ybar}->destroy;
+        delete $self->{_ybar};
+        delete $self->{_advertised}{yscrollbar};
+    }
+    $self->_update_scrollbars;
+    return;
+}
+
+sub put ( $self, $row, $column, $value ) {
+    my $key = _key ( $row, $column );
+    if ( my $existing = $self->{_cells}{$key} ) {
+        if ( blessed ($value) ) {
+            $self->{_cells}{$key} = $value;
+        }
+        else {
+            $existing->configure ( -text => $value );
+        }
+        $self->_layout_cells;
+        return $existing;
+    }
+    my $widget;
+    if ( blessed ($value) ) {
+        $widget = $value;
+    }
+    else {
+        $widget = Tk86::Label->new ( $self->{_inner}, -text => $value );
+    }
+    $self->{_cells}{$key} = $widget;
+    $self->_layout_cells;
+    return $widget;
+}
+
+sub get ( $self, $row, $column ) {
+    return $self->{_cells}{ _key ( $row, $column ) };
+}
+
+sub totalRows ($self) {
+    my $max = -1;
+    for my $key ( keys %{ $self->{_cells} } ) {
+        my ($row) = split /,/, $key;
+        $max = $row if $row > $max;
+    }
+    return $max + 1;
+}
+
+sub totalColumns ($self) {
+    my $max = -1;
+    for my $key ( keys %{ $self->{_cells} } ) {
+        my ( undef, $column ) = split /,/, $key;
+        $max = $column if $column > $max;
+    }
+    return $max + 1;
+}
+
+sub Posn ( $self, $widget ) {
+    for my $key ( keys %{ $self->{_cells} } ) {
+        next unless $self->{_cells}{$key} == $widget;
+        return split /,/, $key;
+    }
+    return;
+}
+
+sub see ( $self, @args ) {
+    my ( $row, $column );
+    if ( @args >= 2 ) {
+        ( $row, $column ) = @args;
+    }
+    elsif ( @args == 1 && blessed ( $args[0] ) ) {
+        ( $row, $column ) = $self->Posn ( $args[0] );
+        return unless defined($row);
+    }
+    else {
+        return;
+    }
+    $self->_layout_cells;
+    my ( $max_row, $max_col, $col_width, $row_height, $x_prefix, $y_prefix ) = $self->_grid_metrics;
+    return unless defined($max_row) && $row <= $max_row && $column <= $max_col;
+    my ( $fixed_rows, $fixed_cols, $fixed_width, $fixed_height, $total_width, $total_height ) =
+        $self->_fixed_metrics;
+    my $canvas      = $self->{_canvas};
+    my $view_width  = $canvas->Width  || $canvas->ReqWidth  || 1;
+    my $view_height = $canvas->Height || $canvas->ReqHeight || 1;
+
+    if ( $column >= $fixed_cols ) {
+        my $x = $x_prefix->[$column];
+        my $w = $col_width->[$column];
+        $self->{_scroll_x} = $x - $fixed_width
+            if $x - $self->{_scroll_x} < $fixed_width;
+        $self->{_scroll_x} = $x + $w - $view_width
+            if $x + $w - $self->{_scroll_x} > $view_width;
+    }
+    if ( $row >= $fixed_rows ) {
+        my $y = $y_prefix->[$row];
+        my $h = $row_height->[$row];
+        $self->{_scroll_y} = $y - $fixed_height
+            if $y - $self->{_scroll_y} < $fixed_height;
+        $self->{_scroll_y} = $y + $h - $view_height
+            if $y + $h - $self->{_scroll_y} > $view_height;
+    }
+    $self->_layout_cells;
+    return;
+}
+
+sub clear ($self) {
+    for my $widget ( values %{ $self->{_cells} } ) {
+        $widget->destroy if $widget->Exists;
+    }
+    $self->{_cells}    = {};
+    $self->{_scroll_x} = 0;
+    $self->{_scroll_y} = 0;
+    Tk86::invoke ( 'place', 'forget', $self->{_top_mask}->PathName );
+    Tk86::invoke ( 'place', 'forget', $self->{_left_mask}->PathName );
+    $self->{_canvas}->configure ( -scrollregion => [ 0, 0, 1, 1 ] );
+    $self->_update_scrollbars;
+    return;
+}
+
+sub update ($self) {
+    $self->_ensure_scrollbars;
+    $self->_layout_cells;
+    return $self->SUPER::update;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args ) {
+        my $native = Tk86::Widget::configure ($self);
+        my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ();
+        my %have   = map { $_->[0] => 1 } @rows;
+        for my $option ( sort keys %{ $self->{_options} } ) {
+            next if $have{$option};
+            push @rows, $self->_custom_option_row ($option);
+        }
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        my $option = $args[0];
+        return $self->_custom_option_row ($option)
+            if exists $self->{_options}{$option};
+        return Tk86::Widget::configure ( $self, $option );
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
+    my %custom;
+    for my $name ( keys %args ) {
+        $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
+    }
+    $self->{_options}{$_} = $custom{$_} for keys %custom;
+    $self->_ensure_scrollbars if exists $custom{-scrollbars};
+    $self->_layout_cells
+        if grep { exists $custom{$_} } qw(-fixedrows -fixedcolumns -rows -columns);
+    Tk86::Widget::configure ( $self, %args ) if %args;
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_options}{$option} if exists $self->{_options}{$option};
+    return Tk86::Widget::cget ( $self, $option );
+}
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -scrollbars -takefocus -rows -fixedrows -columns -fixedcolumns -highlightthickness ) );
+
+1;

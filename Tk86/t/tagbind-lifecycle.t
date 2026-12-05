@@ -1,14 +1,14 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub callback_count () {
-    return Tk::Tk86::eval ('llength [info commands ::perlCallback*]');
+    return Tk86::eval ('llength [info commands ::perlCallback*]');
 }
 
-my $mw = Tk::Tk86::MainWindow->new;
+my $mw = Tk86::MainWindow->new;
 
 my $canvas          = $mw->Canvas;
 my $canvas_hits     = 0;
@@ -37,14 +37,14 @@ my $array_hits = 0;
 $button->bind ( '<<ArrayCallback>>', [ sub { $array_hits++ }, 'ignored' ] );
 is ( callback_count (),                          1, 'array bind registers its code callback' );
 is ( ref( $button->bind ('<<ArrayCallback>>') ), 'ARRAY', 'array bind is tracked for query' );
-Tk::Tk86::invoke ( 'wm', 'deiconify', '.' );
+Tk86::invoke ( 'wm', 'deiconify', '.' );
 $mw->update;
 $button->eventGenerate ('<<ArrayCallback>>');
 $mw->update;
 is ( $array_hits, 1, 'array bind invokes its code callback' );
 $button->destroy;
 is               ( callback_count (), 0, 'array bind callback is released on destroy' );
-Tk::Tk86::invoke ( 'event', 'delete', '<<ArrayCallback>>' );
+Tk86::invoke ( 'event', 'delete', '<<ArrayCallback>>' );
 
 $mw->destroy;
 done_testing;

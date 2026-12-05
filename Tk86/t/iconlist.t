@@ -1,14 +1,14 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw   = Tk::Tk86::MainWindow->new;
+my $mw   = Tk86::MainWindow->new;
 my $list = $mw->IconList;
-isa_ok ( $list,                       'Tk::Tk86::IconList' );
-isa_ok ( $list->Subwidget ('canvas'), 'Tk::Tk86::Canvas',    'canvas subwidget' );
-isa_ok ( $list->Subwidget ('sbar'),   'Tk::Tk86::Scrollbar', 'scrollbar subwidget' );
+isa_ok ( $list,                       'Tk86::IconList' );
+isa_ok ( $list->Subwidget ('canvas'), 'Tk86::Canvas',    'canvas subwidget' );
+isa_ok ( $list->Subwidget ('sbar'),   'Tk86::Scrollbar', 'scrollbar subwidget' );
 
 $list->Add ( undef, 'one', 'two', 'three' );
 is ( $list->Size,    3,     'Add creates items' );
@@ -29,13 +29,13 @@ my $photo = $mw->Photo ( -width => 16, -height => 16 );
 $list->Add ( $photo, 'alpha', 'beta', 'gamma' );
 is ( $list->Size, 3, 'Add accepts an icon image' );
 my $canvas = $list->Subwidget ('canvas');
-is ( scalar @{ [ Tk::Tk86::splitList ( $canvas->find ( 'withtag', 'icon' ) ) ] },
+is ( scalar @{ [ Tk86::splitList ( $canvas->find ( 'withtag', 'icon' ) ) ] },
     3, 'icon image items are created' );
-is ( scalar @{ [ Tk::Tk86::splitList ( $canvas->find ( 'withtag', 'iconText' ) ) ] },
+is ( scalar @{ [ Tk86::splitList ( $canvas->find ( 'withtag', 'iconText' ) ) ] },
     3, 'icon text items are created' );
 $list->Arrange;
 ok ( $list->{_items_per_column} >= 1, 'Arrange computes items per column' );
-my @rect = Tk::Tk86::splitList ( $canvas->bbox ( $list->{_items}[0]{rect_id} ) );
+my @rect = Tk86::splitList ( $canvas->bbox ( $list->{_items}[0]{rect_id} ) );
 ok ( $rect[2] - $rect[0] > 0, 'item rect has a width' );
 ok ( $rect[3] - $rect[1] > 0, 'item rect has a height' );
 
@@ -52,7 +52,7 @@ $list->Selection ( 'anchor', 1 );
 is ( $list->Selection ('anchor'), 1, 'selection anchor getter/setter' );
 
 $mw->update;
-my @first   = Tk::Tk86::splitList ( $canvas->bbox ( $list->{_items}[0]{rect_id} ) );
+my @first   = Tk86::splitList ( $canvas->bbox ( $list->{_items}[0]{rect_id} ) );
 my $click_x = $first[0] + 2 - $canvas->canvasx (0);
 my $click_y = $first[1] + 2 - $canvas->canvasy (0);
 $list->Btn1 ( $click_x, $click_y );

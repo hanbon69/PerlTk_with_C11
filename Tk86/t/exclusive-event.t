@@ -19,7 +19,7 @@ sub guarded_module_available ($module) {
 plan skip_all => 'guard-enabled legacy Tk::Event is not installed'
     unless guarded_module_available ('Tk::Event');
 
-use Tk::Tk86;
+use Tk86;
 my $loaded = eval { require Tk::Event; 1 };
 ok   ( !$loaded, 'legacy Event cannot load after Tk86' );
 like ( $@, qr/mutually exclusive/, 'direct Event load is guarded' );

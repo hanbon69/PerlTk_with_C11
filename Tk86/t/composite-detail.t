@@ -1,11 +1,11 @@
 use v5.44;
 use Test::More;
 use File::Temp qw(tempdir);
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 composite detail' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 composite detail' );
 
 my $pane  = $mw->Pane ( -width => 200, -height => 100 );
 my $inner = $pane->Subwidget ('frame');
@@ -36,9 +36,9 @@ $nb->destroy;
 my $dir    = tempdir ( CLEANUP => 1 );
 my $dialog = $mw->DirTreeDialog ( -initialdir => $dir, -mustexist => 1 );
 is ( $dialog->directory, $dir, 'DirTreeDialog directory accessor' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $dialog->PathName, '<Return>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $dialog->PathName, '<Return>' ) ),
     'DirTreeDialog binds Return' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $dialog->PathName, '<Escape>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $dialog->PathName, '<Escape>' ) ),
     'DirTreeDialog binds Escape' );
 $mw->after ( 1, sub { $dialog->{ok} = 1 } );
 is ( $dialog->Show, $dir, 'DirTreeDialog mustexist returns an existing directory' );

@@ -1,12 +1,12 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
-use Tk::Tk86::Ttk;
+use Tk86::MainWindow;
+use Tk86::Ttk;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 ttk detail' );
+my $mw = Tk86::MainWindow->new ( -title => 'Tk86 ttk detail' );
 
 my $tree  = $mw->TtkTreeview ( -columns => ['value'], -show => 'tree headings' )->pack;
 my $root  = $tree->insert    ( '',    'end', -text => 'root' );
@@ -16,7 +16,7 @@ is ( $tree->exists ('none'), 0, 'ttk Treeview missing item' );
 is ( $tree->index ($child),  0, 'ttk Treeview index' );
 is_deeply ( [ $tree->tag ('names') ], [], 'ttk Treeview tag names query' );
 $tree->tag ( 'add', 'marked', $child );
-is_deeply ( [ Tk::Tk86::splitList ( $tree->tag ('names') ) ],
+is_deeply ( [ Tk86::splitList ( $tree->tag ('names') ) ],
     ['marked'], 'ttk Treeview generic tag add' );
 $tree->tag   ( 'remove', 'marked', $child );
 $tree->focus ($child);
@@ -52,10 +52,10 @@ my $combo = $mw->TtkCombobox ( -values => [ 'a', 'b' ] )->pack;
 $mw->update;
 ok ( defined( $combo->popdownWindow ), 'ttk Combobox popdown window' );
 
-my $style  = Tk::Tk86::Ttk->style ('Tk86Detail.TButton');
+my $style  = Tk86::Ttk->style ('Tk86Detail.TButton');
 my $layout = $style->layout;
 ok ( defined($layout), 'ttk style layout exists' );
-my @elements = Tk::Tk86::Ttk->elementNames;
+my @elements = Tk86::Ttk->elementNames;
 ok ( scalar(@elements), 'ttk element names' );
 
 $mw->destroy;

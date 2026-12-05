@@ -1,0 +1,487 @@
+package Tk86::IconList;
+use v5.44;
+use Carp ();
+use parent 'Tk86::Frame';
+use Tk86            ();
+use Tk86::Canvas    ();
+use Tk86::Ev        ();
+use Tk86::Scrollbar ();
+
+my @CUSTOM_OPTIONS =
+    qw( -browsecmd -command -font -foreground -fg -multiple -selectmode -selectbackground );
+
+sub new ( $class, $parent, %args ) {
+    my %custom;
+    for my $option (@CUSTOM_OPTIONS) {
+        $custom{$option} = delete $args{$option} if exists $args{$option};
+    }
+    $custom{-foreground} = delete $custom{-fg} if exists $custom{-fg};
+    my $self = $class->_create ( $parent, 'frame', 'iconList', %args );
+    $self->{_exposed_options} = {%custom};
+
+    my $canvas = Tk86::Canvas->new (
+        $self,
+        -bd     => 2,
+        -relief => 'sunken',
+        -width  => 400,
+        -height => 120,
+    );
+    my $sbar = Tk86::Scrollbar->new (
+        $self,
+        -orient             => 'horizontal',
+        -highlightthickness => 0,
+    );
+    $canvas->pack      ( -expand => 1,        -fill => 'both' );
+    $sbar->pack        ( -side   => 'bottom', -fill => 'x' );
+    $canvas->configure ( -xscrollcommand => [ 'set',   $sbar ] );
+    $sbar->configure   ( -command        => [ 'xview', $canvas ] );
+    $self->Advertise   ( canvas => $canvas );
+    $self->Advertise   ( sbar   => $sbar );
+
+    $self->{_items}            = [];
+    $self->{_selection}        = [];
+    $self->{_anchor}           = undef;
+    $self->{_items_per_column} = 1;
+    $self->{_max_iw}           = 1;
+    $self->{_max_ih}           = 1;
+    $self->{_max_tw}           = 1;
+    $self->{_max_th}           = 1;
+    $self->{_accel}            = '';
+    $self->_bind_events ($canvas);
+    return $self;
+}
+
+sub _bind_events ( $self, $canvas ) {
+    my $xy = sub ($code) {
+        return [ $code, Tk86::Ev->new ('x'), Tk86::Ev->new ('y') ];
+    };
+    $canvas->bind ( '<Configure>',        sub { $self->Arrange } );
+    $canvas->bind ( '<Button-1>',         $xy-> ( sub { $self->Btn1 (@_) } ) );
+    $canvas->bind ( '<B1-Motion>',        $xy-> ( sub { $self->Motion1 (@_) } ) );
+    $canvas->bind ( '<Control-Button-1>', $xy-> ( sub { $self->CtrlBtn1 (@_) } ) );
+    $canvas->bind ( '<Shift-Button-1>',   $xy-> ( sub { $self->ShiftBtn1 (@_) } ) );
+    $canvas->bind ( '<Double-Button-1>',  sub { $self->Invoke } );
+    $canvas->bind ( '<Return>',           sub { $self->Invoke } );
+    $canvas->bind ( '<Up>',               sub { $self->UpDown (-1) } );
+    $canvas->bind ( '<Down>',             sub { $self->UpDown (1) } );
+    $canvas->bind ( '<Left>',             sub { $self->LeftRight (-1) } );
+    $canvas->bind ( '<Right>',            sub { $self->LeftRight (1) } );
+    $canvas->bind ( '<Home>',             sub { $self->See (0) } );
+    $canvas->bind ( '<End>',              sub { $self->See ('end') } );
+    $canvas->bind ( '<KeyPress>',
+        [ sub { my ( $widget, $char ) = @_; $self->KeyPress ($char) }, Tk86::Ev->new ('A') ] );
+    return;
+}
+
+sub _option ( $self, $name, $default = undef ) {
+    my $value = eval { $self->cget ($name) };
+    return $@ || !defined($value) ? $default : $value;
+}
+
+sub _callback ( $self, $name, $value, $index = undef ) {
+    my $callback = $self->_option ($name);
+    return unless defined $callback;
+    if ( ref($callback) eq 'CODE' ) {
+        $callback-> ( $self, $value, $index );
+    }
+    elsif ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        $target->$method ( @extra, $value, $index );
+    }
+    elsif ( ref($callback) && $callback->can ('Call') ) {
+        $callback->Call ( $self, $value, $index );
+    }
+    return;
+}
+
+sub Add ( $self, $image, @items ) {
+    my $canvas = $self->Subwidget ('canvas');
+    my $font   = $self->_option ('-font');
+    my $fg     = $self->_option ('-foreground');
+    for my $text (@items) {
+        my $index = scalar @{ $self->{_items} };
+        my $image_id;
+        if ( defined($image) ) {
+            $image_id = $canvas->createImage (
+                0, 0,
+                -image  => $image,
+                -anchor => 'nw',
+                -tags   => [ 'icon', 'item' . $index ],
+            );
+        }
+        my $text_id = $canvas->createText (
+            0, 0,
+            -text   => $text,
+            -anchor => 'nw',
+            ( defined($fg)   ? ( -fill => $fg )   : () ),
+            ( defined($font) ? ( -font => $font ) : () ),
+            -tags => [ 'iconText', 'item' . $index ],
+        );
+        my $rect_id = $canvas->createRectangle (
+            0, 0, 1, 1,
+            -outline => undef,
+            -fill    => undef,
+            -tags    => [ 'iconRect', 'item' . $index ],
+        );
+        my @image_box = $image_id ? Tk86::splitList ( $canvas->bbox ($image_id) ) : ();
+        my @text_box  = Tk86::splitList ( $canvas->bbox ($text_id) );
+        my $iw        = @image_box ? $image_box[2] - $image_box[0] : 0;
+        my $ih        = @image_box ? $image_box[3] - $image_box[1] : 0;
+        my $tw        = @text_box  ? $text_box[2] - $text_box[0]   : 0;
+        my $th        = @text_box  ? $text_box[3] - $text_box[1]   : 0;
+        push @{ $self->{_items} },
+            {
+            text     => $text,
+            image    => $image,
+            image_id => $image_id,
+            text_id  => $text_id,
+            rect_id  => $rect_id,
+            iw       => $iw,
+            ih       => $ih,
+            tw       => $tw,
+            th       => $th,
+            };
+        $self->{_max_iw} = $iw if $iw > $self->{_max_iw};
+        $self->{_max_ih} = $ih if $ih > $self->{_max_ih};
+        $self->{_max_tw} = $tw if $tw > $self->{_max_tw};
+        $self->{_max_th} = $th if $th > $self->{_max_th};
+    }
+    $self->Arrange;
+    return;
+}
+
+sub insert ( $self, @args ) { return $self->Add (@args) }
+sub add    ( $self, @args ) { return $self->Add (@args) }
+
+sub Get ( $self, $index ) {
+    return unless defined($index);
+    $index = $self->Index ($index);
+    return $self->{_items}[$index]{text};
+}
+
+sub Size ($self) {
+    return scalar @{ $self->{_items} };
+}
+
+sub Index ( $self, $index ) {
+    return unless defined($index) && length($index);
+    if ( $index =~ /\A-?\d+\z/ ) {
+        $index = 0               if $index < 0;
+        $index = $self->Size - 1 if $index >= $self->Size;
+        return $index;
+    }
+    if ( $index =~ /\A\@(-?\d+),(-?\d+)\z/ ) {
+        my ( $x, $y ) = ( $1, $2 );
+        my $canvas = $self->Subwidget ('canvas');
+        for my $position ( 0 .. $#{ $self->{_items} } ) {
+            my $item = $self->{_items}[$position];
+            my @box  = Tk86::splitList ( $canvas->bbox ( $item->{rect_id} ) );
+            next unless @box == 4;
+            return $position
+                if $x >= $box[0] && $x <= $box[2] && $y >= $box[1] && $y <= $box[3];
+        }
+        return '';
+    }
+    return $self->{_anchor} // $self->{_selection}[0] if $index eq 'active';
+    return $self->{_anchor} // $self->{_selection}[0] if $index eq 'anchor';
+    return $self->Size if $index eq 'end';
+    Carp::croak ("unrecognized IconList index: $index");
+}
+
+sub _range ( $self, $first, $last ) {
+    $first = $self->Index ($first);
+    $last  = $self->Index ($last);
+    $last  = $self->Size - 1 if $last >= $self->Size;
+    return unless $first >= 0 && $last >= 0;
+    ( $first, $last ) = ( $last, $first ) if $first > $last;
+    return ( $first, $last );
+}
+
+sub _notify ($self) {
+    my $index = @{ $self->{_selection} } ? $self->{_selection}[-1] : undef;
+    my $value = defined($index)          ? $self->Get ($index)     : undef;
+    $self->_callback     ( '-browsecmd', $value, $index );
+    $self->eventGenerate ('<<ListboxSelect>>') if $self->Exists;
+    return;
+}
+
+sub Selection ( $self, $operation, @args ) {
+    if ( $operation eq 'set' ) {
+        my ( $first, $last ) = @args;
+        $last = $first if @args < 2;
+        my ( $low, $high ) = $self->_range ( $first, $last );
+        return unless defined($low);
+        for my $index ( $low .. $high ) {
+            push @{ $self->{_selection} }, $index;
+        }
+        my %seen = map { $_ => 1 } @{ $self->{_selection} };
+        $self->{_selection} = [ sort { $a <=> $b } keys %seen ];
+    }
+    elsif ( $operation eq 'clear' ) {
+        if (@args) {
+            my ( $low, $high ) = $self->_range ( @args[ 0, @args > 1 ? 1 : 0 ] );
+            if ( defined($low) ) {
+                $self->{_selection} = [ grep { $_ < $low || $_ > $high } @{ $self->{_selection} } ];
+            }
+        }
+        else {
+            $self->{_selection} = [];
+        }
+    }
+    elsif ( $operation eq 'includes' ) {
+        return 0 unless @args;
+        my $index = $self->Index ( $args[0] );
+        return scalar grep { $_ == $index } @{ $self->{_selection} };
+    }
+    elsif ( $operation eq 'anchor' ) {
+        if (@args) {
+            $self->{_anchor} = $self->Index ( $args[0] );
+        }
+        return $self->{_anchor};
+    }
+    else {
+        Carp::croak ("unrecognized IconList selection operation: $operation");
+    }
+    $self->DrawSelection;
+    $self->_notify;
+    return;
+}
+
+sub Curselection ($self) {
+    return @{ $self->{_selection} };
+}
+
+sub DrawSelection ($self) {
+    my $canvas = $self->Subwidget ('canvas');
+    $canvas->delete ('selection');
+    my $background = $self->_option ( '-selectbackground', '#a0a0ff' );
+    for my $index ( @{ $self->{_selection} } ) {
+        my $item = $self->{_items}[$index] or next;
+        my @box  = Tk86::splitList ( $canvas->bbox ( $item->{rect_id} ) );
+        next unless @box == 4;
+        $canvas->createRectangle (
+            @box,
+            -fill    => $background,
+            -outline => $background,
+            -tags    => 'selection',
+        );
+    }
+    $canvas->lower ('selection');
+    return;
+}
+
+sub Delete ( $self, $first, $last = undef ) {
+    my ( $low, $high ) = $self->_range ( $first, defined($last) ? $last : $first );
+    return unless defined($low);
+    my $canvas = $self->Subwidget ('canvas');
+    for my $index ( reverse $low .. $high ) {
+        my $item = splice @{ $self->{_items} }, $index, 1;
+        next unless $item;
+        $canvas->delete ( $item->{text_id} );
+        $canvas->delete ( $item->{image_id} ) if $item->{image_id};
+        $canvas->delete ( $item->{rect_id} );
+    }
+    $self->{_selection} = [];
+    $self->{_anchor}    = undef;
+    $self->Arrange;
+    return;
+}
+
+sub DeleteAll ($self) {
+    my $canvas = $self->Subwidget ('canvas');
+    $canvas->delete ('all');
+    $self->{_items}            = [];
+    $self->{_selection}        = [];
+    $self->{_anchor}           = undef;
+    $self->{_items_per_column} = 1;
+    $self->{_max_iw}           = 1;
+    $self->{_max_ih}           = 1;
+    $self->{_max_tw}           = 1;
+    $self->{_max_th}           = 1;
+    return;
+}
+
+sub See ( $self, $index ) {
+    my $position = $self->Index ($index);
+    $position = $self->Size - 1 if $position >= $self->Size;
+    return if $position < 0;
+    my $item   = $self->{_items}[$position] or return;
+    my $canvas = $self->Subwidget ('canvas');
+    my @box    = Tk86::splitList ( $canvas->bbox ( $item->{rect_id} ) );
+    return unless @box == 4;
+    my @region = Tk86::splitList ( $canvas->cget ('-scrollregion') );
+    return unless @region == 4;
+    my $pad = $canvas->cget ('-bd') + $canvas->cget ('-highlightthickness');
+    $pad = 2 if $pad < 2;
+    my $width  = $canvas->Width - $pad * 2;
+    my $scroll = $region[2] - $region[0] + 1;
+    return unless $scroll > 0 && $width > 0;
+    my ( $visible, $end ) = Tk86::splitList ( $canvas->xview );
+    my $display = int( $visible * $scroll );
+    my $left    = $box[0] - $pad * 2;
+    my $right   = $box[2] - $pad;
+    $display = $right - $width if $right - $display >= $width;
+    $display = $left           if $left - $display < 0;
+    $canvas->xview ( 'moveto', $display / $scroll );
+    return;
+}
+
+sub Arrange ($self) {
+    my $canvas = $self->Subwidget ('canvas');
+    my $pad    = $canvas->cget ('-bd') + $canvas->cget ('-highlightthickness');
+    $pad = 2 if $pad < 2;
+    my $height = $canvas->Height - $pad * 2;
+    $height = 1 if $height < 1;
+    my $dx = $self->{_max_iw} + $self->{_max_tw} + 8;
+    $dx = 8 if $dx < 8;
+    my $dy = $self->{_max_th} > $self->{_max_ih} ? $self->{_max_th} : $self->{_max_ih};
+    $dy += 2;
+    $dy = 2 if $dy < 2;
+    my $shift = $self->{_max_iw} + 4;
+    my $x     = $pad;
+    my $y     = $pad;
+    my $used  = 0;
+
+    for my $index ( 0 .. $#{ $self->{_items} } ) {
+        my $item    = $self->{_items}[$index];
+        my $image_y = $y + ( $dy - $item->{ih} ) / 2;
+        my $text_y  = $y + ( $dy - $item->{th} ) / 2;
+        $canvas->coords ( $item->{image_id}, $x,          $image_y ) if $item->{image_id};
+        $canvas->coords ( $item->{text_id},  $x + $shift, $text_y );
+        $canvas->coords ( $item->{rect_id},  $x,          $y, $x + $dx, $y + $dy );
+        $used = 1;
+        $y += $dy;
+
+        if ( $y + $dy > $height ) {
+            $y = $pad;
+            $x += $dx;
+            $used = 0;
+        }
+    }
+    my $scroll_width = $used ? $x + $dx : $x;
+    $scroll_width = $dx if $scroll_width < $dx;
+    $canvas->configure ( -scrollregion => [ $pad, $pad, $scroll_width, $height ] );
+    $self->{_items_per_column} = int( $height / $dy );
+    $self->{_items_per_column} = 1 if $self->{_items_per_column} < 1;
+    $self->DrawSelection;
+    return;
+}
+
+sub Invoke ( $self, $index = undef ) {
+    if ( !defined($index) ) {
+        $index = @{ $self->{_selection} } ? $self->{_selection}[-1] : undef;
+    }
+    return unless defined($index);
+    my $value = $self->Get ($index);
+    $self->_callback ( '-command', $value, $index );
+    return $value;
+}
+
+sub _point_index ( $self, $x, $y ) {
+    return '' unless defined($x) && defined($y);
+    my $canvas = $self->Subwidget ('canvas');
+    my $cx     = int( $canvas->canvasx ($x) );
+    my $cy     = int( $canvas->canvasy ($y) );
+    return $self->Index ("\@$cx,$cy");
+}
+
+sub Btn1 ( $self, $x, $y ) {
+    my $index = $self->_point_index ( $x, $y );
+    return if !defined($index) || $index eq '';
+    $self->Selection ('clear');
+    $self->Selection ( 'set', $index );
+    $self->{_anchor} = $index;
+    return;
+}
+
+sub Motion1 ( $self, $x, $y ) {
+    my $index = $self->_point_index ( $x, $y );
+    return if !defined($index) || $index eq '';
+    $self->Selection ('clear');
+    $self->Selection ( 'set', $index );
+    return;
+}
+
+sub CtrlBtn1 ( $self, $x, $y ) {
+    return unless $self->_multiple;
+    my $index = $self->_point_index ( $x, $y );
+    return if !defined($index) || $index eq '';
+    if ( $self->Selection ( 'includes', $index ) ) {
+        $self->Selection ( 'clear', $index );
+    }
+    else {
+        $self->Selection ( 'set', $index );
+        $self->{_anchor} = $index;
+    }
+    return;
+}
+
+sub ShiftBtn1 ( $self, $x, $y ) {
+    return unless $self->_multiple;
+    my $index = $self->_point_index ( $x, $y );
+    return if !defined($index) || $index eq '';
+    my $anchor = $self->{_anchor} // $index;
+    $self->Selection ('clear');
+    $self->Selection ( 'set', $anchor, $index );
+    return;
+}
+
+sub _multiple ($self) {
+    my $multiple = $self->_option ( '-multiple',   0 );
+    my $mode     = $self->_option ( '-selectmode', 'browse' );
+    return 1 if $multiple;
+    return 1 if defined($mode) && $mode =~ /\A(?:multiple|extended)\z/;
+    return 0;
+}
+
+sub UpDown ( $self, $amount ) {
+    my $anchor = $self->{_anchor} // ( @{ $self->{_selection} } ? $self->{_selection}[-1] : 0 );
+    my $index  = $anchor + $amount;
+    $index = 0               if $index < 0;
+    $index = $self->Size - 1 if $index >= $self->Size;
+    $self->Selection ('clear');
+    $self->Selection ( 'set', $index );
+    $self->{_anchor} = $index;
+    $self->See ($index);
+    return;
+}
+
+sub LeftRight ( $self, $amount ) {
+    my $anchor = $self->{_anchor} // ( @{ $self->{_selection} } ? $self->{_selection}[-1] : 0 );
+    my $index  = $anchor + $amount * $self->{_items_per_column};
+    $index = 0               if $index < 0;
+    $index = $self->Size - 1 if $index >= $self->Size;
+    $self->Selection ('clear');
+    $self->Selection ( 'set', $index );
+    $self->{_anchor} = $index;
+    $self->See ($index);
+    return;
+}
+
+sub KeyPress ( $self, $char ) {
+    return unless defined($char) && length($char);
+    $self->{_accel} .= $char;
+    $self->Goto ( $self->{_accel} );
+    return;
+}
+
+sub Goto ( $self, $text ) {
+    return unless defined($text) && length($text);
+    my $needle = lc($text);
+    my $length = length($needle);
+    for my $index ( 0 .. $#{ $self->{_items} } ) {
+        my $candidate = lc( $self->{_items}[$index]{text} // '' );
+        next unless substr( $candidate, 0, $length ) eq $needle;
+        $self->Selection ('clear');
+        $self->Selection ( 'set', $index );
+        $self->{_anchor} = $index;
+        $self->See ($index);
+        return 1;
+    }
+    return 0;
+}
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__, @CUSTOM_OPTIONS );
+
+1;

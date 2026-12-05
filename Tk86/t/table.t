@@ -1,10 +1,10 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw    = Tk::Tk86::MainWindow->new;
+my $mw    = Tk86::MainWindow->new;
 my $table = $mw->Table (
     -rows         => 10,
     -columns      => 10,
@@ -12,11 +12,11 @@ my $table = $mw->Table (
     -fixedrows    => 1,
     -fixedcolumns => 1,
 );
-isa_ok ( $table, 'Tk::Tk86::Table' );
+isa_ok ( $table, 'Tk86::Table' );
 $table->pack ( -fill => 'both', -expand => 1 );
 
 my $label = $table->put ( 0, 0, 'Simple Label' );
-isa_ok ( $label, 'Tk::Tk86::Label' );
+isa_ok ( $label, 'Tk86::Label' );
 is     ( $table->get ( 0, 0 )->cget ('-text'), 'Simple Label', 'put/get string cell' );
 
 my $button = $table->Button ( -text => 'Simple Button' );
@@ -30,8 +30,8 @@ $table->see ( 0, 0 );
 $table->see ($button);
 is ( $table->Subwidget ('xscrollbar'), undef, 'scrollbars are lazy' );
 $table->update;
-isa_ok ( $table->Subwidget ('xscrollbar'), 'Tk::Tk86::Scrollbar', 'x scrollbar created' );
-isa_ok ( $table->Subwidget ('yscrollbar'), 'Tk::Tk86::Scrollbar', 'y scrollbar created' );
+isa_ok ( $table->Subwidget ('xscrollbar'), 'Tk86::Scrollbar', 'x scrollbar created' );
+isa_ok ( $table->Subwidget ('yscrollbar'), 'Tk86::Scrollbar', 'y scrollbar created' );
 
 my $second = $table->Button ( -text => 'Second' );
 $table->put ( 0, 1, $second );
@@ -44,7 +44,7 @@ is     ( $table->cget ('-rows'),         10, 'rows option' );
 is     ( $table->cget ('-columns'),      10, 'columns option' );
 is     ( $table->cget ('-fixedrows'),    1,  'fixedrows option' );
 is     ( $table->cget ('-fixedcolumns'), 1,  'fixedcolumns option' );
-isa_ok ( $table->Subwidget ('canvas'), 'Tk::Tk86::Canvas', 'canvas viewport' );
+isa_ok ( $table->Subwidget ('canvas'), 'Tk86::Canvas', 'canvas viewport' );
 
 my $scroll = $mw->Table (
     -rows       => 20,
@@ -58,7 +58,7 @@ for my $row ( 0 .. 19 ) {
 }
 $mw->update;
 my $canvas = $scroll->Subwidget ('canvas');
-my @region = Tk::Tk86::splitList ( $canvas->cget ('-scrollregion') );
+my @region = Tk86::splitList ( $canvas->cget ('-scrollregion') );
 cmp_ok ( $region[2], '>', $canvas->Width,  'scrollregion is wider than the viewport' );
 cmp_ok ( $region[3], '>', $canvas->Height, 'scrollregion is taller than the viewport' );
 

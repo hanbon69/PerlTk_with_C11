@@ -1,0 +1,111 @@
+package Tk86::Dialog;
+use v5.44;
+use utf8;
+use parent 'Tk86::DialogBox';
+use Tk86 ();
+
+sub new ( $class, $parent, %args ) {
+    my $text   = delete $args{-text} // '';
+    my $bitmap = delete $args{-bitmap};
+    my $image  = delete $args{-image};
+    my $font   = delete $args{-font};
+    my $self   = $class->SUPER::new ( $parent, %args );
+    my $top    = $self->Subwidget ('top');
+    my $icon   = $top->Label;
+    $icon->configure ( -bitmap => $bitmap ) if defined($bitmap);
+    $icon->configure ( -image  => $image )  if defined($image);
+    $icon->pack      ( -side => 'left', -padx => '3m', -pady => '3m' );
+    my $message = $top->Label ( -wraplength => '3i', -justify => 'left', -text => $text );
+    $message->configure ( -font => $font ) if defined($font);
+    $message->pack (
+        -side   => 'right',
+        -expand => 1,
+        -fill   => 'both',
+        -padx   => '3m',
+        -pady   => '3m'
+    );
+    $self->Advertise ( 'message' => $message );
+    $self->Advertise ( 'bitmap'  => $icon );
+    return $self;
+}
+
+sub configure ( $self, %args ) {
+    my $message = $self->Subwidget ('message');
+    my $icon    = $self->Subwidget ('bitmap');
+    $message->configure ( -text   => $args{-text} )   if exists $args{-text};
+    $message->configure ( -font   => $args{-font} )   if exists $args{-font};
+    $icon->configure    ( -bitmap => $args{-bitmap} ) if exists $args{-bitmap};
+    $icon->configure    ( -image  => $args{-image} )  if exists $args{-image};
+    delete @args{qw(-text -font -bitmap -image)};
+    return $self->SUPER::configure (%args);
+}
+
+sub cget ( $self, $option ) {
+    return $self->Subwidget   ('message')->cget ('-text')  if $option eq '-text';
+    return $self->Subwidget   ('message')->cget ('-font')  if $option eq '-font';
+    return $self->Subwidget   ('bitmap')->cget ('-bitmap') if $option eq '-bitmap';
+    return $self->Subwidget   ('bitmap')->cget ('-image')  if $option eq '-image';
+    return $self->SUPER::cget ($option);
+}
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -bitmap -font -image -text ) );
+
+# Tk86 option exposure wrapper
+{
+    my $tk86_original_configure = \&configure;
+    no warnings 'redefine';
+    *configure = sub {
+        my ( $self, @args ) = @_;
+        if ( !@args ) {
+            my @rows = eval { $self->$tk86_original_configure (@args) };
+            @rows = Tk86::Widget::configure ($self)
+                if !@rows || ref( $rows[0] ) ne 'ARRAY';
+            my @merged = $self->_merge_custom_option_rows (@rows);
+            return wantarray ? @merged : \@merged;
+        }
+        if ( @args == 1 ) {
+            if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
+                return $row;
+            }
+        }
+        if ( @args % 2 ) {
+            return $self->$tk86_original_configure (@args);
+        }
+        for ( my $index = 0 ; $index < @args ; $index += 2 ) {
+            my ( $option, $value ) = @args[ $index, $index + 1 ];
+            if ( $self->_custom_option_registered ($option) && !defined($value) ) {
+                $self->_exposed_option_set ( $option, $value );
+                next;
+            }
+            my $ok = eval { $self->$tk86_original_configure ( $option => $value ); 1 };
+            if ( !$ok ) {
+                my $error = $@;
+                if ( $error =~ /(?:unknown|bad|invalid) option/i ) {
+                    $self->_exposed_option_set ( $option, $value );
+                }
+                else {
+                    die $error;
+                }
+            }
+        }
+        return $self;
+    };
+}
+
+# Tk86 option cget wrapper
+{
+    my $tk86_original_cget = \&cget;
+    no warnings 'redefine';
+    *cget = sub {
+        my ( $self, $option ) = @_;
+        if ( $self->_custom_option_registered ($option) ) {
+            my $value = eval { $self->$tk86_original_cget ($option) };
+            return $value unless $@;
+            return $self->{_exposed_options}{$option};
+        }
+        return $self->$tk86_original_cget ($option);
+    };
+}
+
+1;

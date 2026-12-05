@@ -1,42 +1,42 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub callback_count () {
-    return Tk::Tk86::eval ('llength [info commands ::perlCallback*]');
+    return Tk86::eval ('llength [info commands ::perlCallback*]');
 }
 
-my $mw = Tk::Tk86::MainWindow->new;
+my $mw = Tk86::MainWindow->new;
 for ( 1 .. 3 ) {
-    is ( Tk::Tk86::call ( sub { return 'ok' } ), 'ok', 'temporary call completes' );
+    is ( Tk86::call ( sub { return 'ok' } ), 'ok', 'temporary call completes' );
 }
 is ( callback_count (), 0, 'call removes temporary callbacks' );
 
 my $ok = eval {
-    Tk::Tk86::call ( sub { die "call boom\n" } );
+    Tk86::call ( sub { die "call boom\n" } );
     1;
 };
 ok ( !$ok, 'call propagates callback exception' );
 is ( callback_count (), 0, 'failed call removes temporary callback' );
 $mw->destroy;
 
-$mw = Tk::Tk86::MainWindow->new;
+$mw = Tk86::MainWindow->new;
 my $fired = 0;
-Tk::Tk86::after ( 1, sub { $fired++ } );
+Tk86::after ( 1, sub { $fired++ } );
 $mw->update;
 is ( $fired,            1, 'one-shot after fires' );
 is ( callback_count (), 0, 'fired after removes callback' );
 
-my $cancelled = Tk::Tk86::after ( 60000, sub { } );
-Tk::Tk86::afterCancel ($cancelled);
-is ( Tk::Tk86::afterInfo ($cancelled), '', 'cancelled after is removed' );
+my $cancelled = Tk86::after ( 60000, sub { } );
+Tk86::afterCancel ($cancelled);
+is ( Tk86::afterInfo ($cancelled), '', 'cancelled after is removed' );
 is ( callback_count (),                0,  'cancelled after removes callback' );
 $mw->destroy;
 
-$mw = Tk::Tk86::MainWindow->new;
+$mw = Tk86::MainWindow->new;
 my ( $oldCommand, $newCommand ) = ( 0, 0 );
 my $button = $mw->Button ( -command => sub { $oldCommand++ } )->pack;
 is ( callback_count (), 1, 'widget option callback registered' );
@@ -54,7 +54,7 @@ is ( callback_count (), 1, 'configure replaces option callback' );
 
 my $oldBind = 0;
 $mw->update;
-Tk::Tk86::invoke ( 'event', 'add', '<<PerlBindTest>>', '<Control-Key-p>' );
+Tk86::invoke ( 'event', 'add', '<<PerlBindTest>>', '<Control-Key-p>' );
 $button->bind ( '<<PerlBindTest>>', sub { $oldBind++ } );
 $ok = eval {
     $button->bind ( '<<PerlBindTest', sub { } );
@@ -66,7 +66,7 @@ $button->eventGenerate ('<<PerlBindTest>>');
 is ( $oldBind, 1, 'failed bind keeps the previous binding' );
 $button->bind ( '<<PerlBindTest>>', sub { } );
 is               ( callback_count (), 2, 'bind replaces previous callback' );
-Tk::Tk86::invoke ( 'event', 'delete', '<<PerlBindTest>>' );
+Tk86::invoke ( 'event', 'delete', '<<PerlBindTest>>' );
 $button->destroy;
 is ( callback_count (), 0, 'widget destroy removes callbacks' );
 
@@ -82,17 +82,17 @@ $mw->bind ( '<Destroy>', sub { $mainDestroyed++ } );
 $mw->destroy;
 is ( $mainDestroyed, 1, 'MainWindow Destroy binding runs' );
 
-$mw     = Tk::Tk86::MainWindow->new;
+$mw     = Tk86::MainWindow->new;
 $button = $mw->Button ( -command => sub { $mw->destroy } )->pack;
 my $survived = eval { $button->invoke; 1 };
 ok ( $survived, 'main window may be destroyed inside callback' );
 is ( $button->Exists, 0, 'widget is destroyed after callback' );
-$ok = eval { Tk::Tk86::eval ('info patchlevel'); 1 };
+$ok = eval { Tk86::eval ('info patchlevel'); 1 };
 ok   ( !$ok, 'interpreter is removed after outer Tcl evaluation' );
 like ( $@, qr/interpreter is not initialized/, 'deferred destroy completes safely' );
 
-$mw = Tk::Tk86::MainWindow->new;
-Tk::Tk86::after ( 1, sub { $mw->destroy } );
+$mw = Tk86::MainWindow->new;
+Tk86::after ( 1, sub { $mw->destroy } );
 $survived = eval { $mw->mainLoop; 1 };
 ok ( $survived, 'main window may be destroyed inside event loop' );
 is ( $mw->Exists, 0, 'main loop exits after window destruction' );

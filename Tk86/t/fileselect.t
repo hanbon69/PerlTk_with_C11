@@ -2,12 +2,12 @@ use v5.44;
 use utf8;
 use Test::More;
 use File::Temp qw(tempdir);
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub callback_count () {
-    return Tk::Tk86::eval ('llength [info commands ::perlCallback*]');
+    return Tk86::eval ('llength [info commands ::perlCallback*]');
 }
 
 my $dir = tempdir ( CLEANUP => 1 );
@@ -18,13 +18,13 @@ for my $file ( 'a.txt', 'b.log' ) {
     close($fh);
 }
 
-my $mw     = Tk::Tk86::MainWindow->new;
+my $mw     = Tk86::MainWindow->new;
 my $select = $mw->FileSelect (
     -directory   => $dir,
     -filter      => '*.txt',
     -initialfile => 'a.txt'
 );
-isa_ok ( $select, 'Tk::Tk86::FileSelect' );
+isa_ok ( $select, 'Tk86::FileSelect' );
 is     ( $select->cget ('-directory'), $dir,    'FileSelect opens its initial directory' );
 is     ( $select->cget ('-filter'),    '*.txt', 'FileSelect stores its glob filter' );
 is     ( $select->Subwidget ('file_list')->Subwidget ('scrolled')->size,

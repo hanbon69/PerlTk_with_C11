@@ -1,12 +1,12 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw    = Tk::Tk86::MainWindow->new;
+my $mw    = Tk86::MainWindow->new;
 my $tiler = $mw->Tiler ( -rows => 2, -columns => 2 );
-isa_ok ( $tiler, 'Tk::Tk86::Tiler' );
+isa_ok ( $tiler, 'Tk86::Tiler' );
 
 my @labels = map { $tiler->Label ( -text => "item $_" ) } 1 .. 6;
 $tiler->Manage (@labels);

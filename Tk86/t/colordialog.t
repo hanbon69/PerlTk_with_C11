@@ -1,17 +1,17 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub callback_count () {
-    return Tk::Tk86::eval ('llength [info commands ::perlCallback*]');
+    return Tk86::eval ('llength [info commands ::perlCallback*]');
 }
 
-my $mw     = Tk::Tk86::MainWindow->new;
+my $mw     = Tk86::MainWindow->new;
 my $select = $mw->ColorSelect ( -initialcolor => 'red' );
-isa_ok    ( $select, 'Tk::Tk86::ColorSelect' );
+isa_ok    ( $select, 'Tk86::ColorSelect' );
 is        ( $select->cget ('-color'), 'red', 'ColorSelect initializes its color' );
 is_deeply ( [ $select->rgb ('red') ], [ 65535, 0, 0 ], 'ColorSelect resolves named RGB values' );
 is        ( $select->Hex ( 65535, 0, 0 ), '#ffff00000000', 'ColorSelect formats 16-bit RGB hex' );
@@ -28,7 +28,7 @@ is_deeply (
 $select->destroy;
 
 my $dialog = $mw->ColorDialog ( -initialcolor => 'red' );
-isa_ok ( $dialog, 'Tk::Tk86::ColorDialog' );
+isa_ok ( $dialog, 'Tk86::ColorDialog' );
 is     ( $dialog->cget ('-color'), 'red', 'ColorDialog initializes its selection' );
 $dialog->configure ( -color => 'blue' );
 my $acceptWatchdog = $mw->after ( 100, sub { return $dialog->Accept } );

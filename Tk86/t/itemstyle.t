@@ -1,12 +1,12 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw    = Tk::Tk86::MainWindow->new;
+my $mw    = Tk86::MainWindow->new;
 my $style = $mw->ItemStyle ( 'text', -anchor => 'nw', -foreground => 'red' );
-isa_ok ( $style, 'Tk::Tk86::ItemStyle' );
+isa_ok ( $style, 'Tk86::ItemStyle' );
 is     ( $style->type,             'text', 'ItemStyle type' );
 is     ( $style->cget ('-anchor'), 'nw',   'ItemStyle cget' );
 $style->configure ( -foreground => 'blue' );

@@ -1,13 +1,13 @@
 # Tk86 API 패리티 현황
 
 > 기준: `tk86-porting` Phase 17
-> 공개 네임스페이스: `Tk::Tk86`
-> `Tk::Tk86`은 기존 `Tk`를 대체하지 않는 영구 병렬 백엔드다.
+> 공개 네임스페이스: `Tk86`
+> `Tk86`은 기존 `Tk`를 대체하지 않는 영구 병렬 백엔드다.
 > 완성 조건은 기존 Tk의 모든 위젯·API·자원을 독립적으로 제공하는 것이다.
 
 ## 공존과 독립성 전제
 
-- 같은 설치본에 `Tk`와 `Tk::Tk86`가 포함된다.
+- 같은 설치본에 `Tk`와 `Tk86`가 포함된다.
 - 두 백엔드는 서로 다른 프로세스에서 각각 독립적으로 사용한다.
 - Tk86은 기존 Tk 모듈을 런타임에 로드하거나 호출하지 않고 독립 동작해야 한다.
 - 같은 프로세스 혼용은 지원하지 않으며, `TkBackendGuard`는 미지원 혼용 방지용 안전장치로 유지한다.
@@ -56,7 +56,7 @@
 | FBox·FDialog | 부분 구현 | FileSelect 기반 파일 선택 래퍼 |
 | LabEntry·LabFrame·LabRadiobutton | 부분 구현 | 기본 Label+Entry, Label+내부 Frame, 다중 Radiobutton. `ConfigSpecs`·조회·acrosstop 배치는 미완 |
 | Font | 부분 구현 | 생성·설정·metrics·measure 기본 경로. `Pattern`·X11 field·리스트 문맥은 미완 |
-| Clipboard·After | 부분 구현 | Widget 메서드, 함수형 타이머, `Tk::Tk86::After` 객체·repeat·widget 파괴 시 취소 |
+| Clipboard·After | 부분 구현 | Widget 메서드, 함수형 타이머, `Tk86::After` 객체·repeat·widget 파괴 시 취소 |
 | ttk | 부분 구현 | 18개 위젯 기본 생성·일부 동작. 전체 옵션·수명 의미는 미검증 |
 | Photo·Bitmap | 부분 구현 | 공통 Image 기반, PNG/GIF/PPM, libjpeg JPEG 읽기·쓰기, XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower, `group`/`grid` 호환 계층 |
@@ -67,7 +67,7 @@
 
 JPEG는 시스템 libjpeg을 우선 사용하고, 없으면 C11/PIC로 빌드한 번들 JPEG 6b로
 폴백한다. `Photo::data(-format => 'jpeg')`는 base64 JPEG을 반환하고 `write`는 raw
-JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk::Tk86::Binary`
+JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk86::Binary`
 입력을 내용으로 자동 감지하며, 그 외 형식은 Tcl/Tk에 위임한다. `-fast` 읽기 옵션과
 `-quality`·`-smooth`·`-optimize`·`-progressive`·`-grayscale`·`-from`·`-background`
 쓰기 옵션을 지원한다. Tcl 옵션 약어, 1~4개 좌표, Tcl 정수 표기, 중복 `-format`의
@@ -75,13 +75,13 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 알려진 격차
 
-- `Tk::Tk86::Derived`는 `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·`DESCENDANTS`·`ADVERTISED`·`CALLBACK`·다중 대상·`ConfigDefault`·`ConfigAlias`·`Configured`를 지원한다. `ConfigChanged`는 idle 단위로 병합되고 파괴 시 취소된다. 원본의 모든 특수 ConfigSpecs 조합은 추가 검증 대상이다.
+- `Tk86::Derived`는 `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·`DESCENDANTS`·`ADVERTISED`·`CALLBACK`·다중 대상·`ConfigDefault`·`ConfigAlias`·`Configured`를 지원한다. `ConfigChanged`는 idle 단위로 병합되고 파괴 시 취소된다. 원본의 모든 특수 ConfigSpecs 조합은 추가 검증 대상이다.
 - `Menu::add`와 `Menu::insert`는 Tcl 숫자 인덱스를 반환한다. Perl 스타일 항목은 `Command`·`Cascade` 등만 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 label·accelerator·state·image·compound·variable·value/onvalue/offvalue·menu·색상/폰트와 command callback을 복사한다. clone과 원본은 같은 Perl variable·callback을 공유하며, `Menu::Item` wrapper는 invoke/configure/cget/delete/type을 제공한다.
 - `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
 - `ColorSelect`는 named color 팔레트·palette 선택 동기화·RGB/HSB/CMY·미리보기·hex 변환·scale 변경 반영을 제공한다. `ColorDialog`는 color space를 전달하고 `ColorEditor`는 ApplyDefault·키 바인딩을 제공한다. 원본의 모든 팔레트 편집 UI는 추가 보완 대상이다.
 - `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인을 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes` 등 옵션을 전달한다. 완전한 filetype 메뉴 UI는 추가 보완 대상이다.
-- `Tk::Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. 외부 bind 교체 통지는 추가 검증 대상이다.
+- `Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. 외부 bind 교체 통지는 추가 검증 대상이다.
 - 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
@@ -120,7 +120,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - widget별 `after`는 위젯 파괴 시 취소되고, 외부 Tcl 취소 시 Perl callback registry도 정리됨을 검증했다.
 - `tagBind`·item callback은 위젯 파괴 시 추적·정리되어야 한다.
 - `Event::IO`의 read/readline/getc 혼합 읽기는 PerlIO 버퍼를 공유해 데이터를 보존함을 검증했다.
-- `Tk::Tk86::IO`의 linecommand 예외는 채널·callback·버퍼·자식 프로세스 상태를 정리해야 한다.
+- `Tk86::IO`의 linecommand 예외는 채널·callback·버퍼·자식 프로세스 상태를 정리해야 한다.
 - 배열·해시 변수 동기화 실패 시 Perl/Tcl 상태가 일치해야 하고, 중첩 컨테이너의 직접 수정 정책을 명확히 해야 한다.
 - Binary·bytearray·invalid UTF-8·NUL·non-BMP·taint 경계를 callback·bind·variable trace까지 검증해야 한다.
 - Image·Font wrapper는 백엔드 generation을 기록해 이전 세대 자원 접근을 거부한다. 외부 Tcl `image delete`·`font delete`도 감지하고 `delete`는 idempotent하게 동작한다.
@@ -130,7 +130,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 ## 필수 이식 우선순위
 
 1. `Derived` 원본 의미 완성: 복잡한 ConfigSpecs 조합·파괴 수명·`ConfigChanged` 전체 계약
-2. callback widget-first 인자, `Tk::Callback`/`Tk::Ev`, 배열 callback·tagBind 추적
+2. callback widget-first 인자, `Tk86::Callback`/`Tk86::Ev`, 배열 callback·tagBind 추적
 3. 컨텍스트별 리스트·배열 참조와 위젯 객체 반환, 전역 `MainWindow`/`MainLoop`/Exporter
 4. 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀
 5. Tix·TixPixmap 기본형 완료와 각 위젯 세부 API 보완
@@ -145,7 +145,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **65개 프로그램·2312건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **65개 프로그램·2312건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **65개 프로그램·2309건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **65개 프로그램·2309건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
-- 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
+- 기존 Tk 8.4 기준선: **76개 프로그램·4371건 통과**

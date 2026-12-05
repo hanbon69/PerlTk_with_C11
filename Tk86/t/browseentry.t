@@ -1,10 +1,10 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw          = Tk::Tk86::MainWindow->new;
+my $mw          = Tk86::MainWindow->new;
 my $listcmdHits = 0;
 my $browseHits  = 0;
 my $browseValue;
@@ -15,12 +15,12 @@ my $be   = $mw->BrowseEntry (
     -listcmd      => sub { $listcmdHits++ },
     -browsecmd    => sub { $browseHits++; $browseValue = $_[1] },
 );
-isa_ok ( $be,                         'Tk::Tk86::BrowseEntry' );
-isa_ok ( $be->Subwidget ('entry'),    'Tk::Tk86::LabEntry', 'entry subwidget' );
-isa_ok ( $be->Subwidget ('arrow'),    'Tk::Tk86::Button',   'arrow subwidget' );
-isa_ok ( $be->Subwidget ('slistbox'), 'Tk::Tk86::Scrolled', 'scrolled listbox subwidget' );
+isa_ok ( $be,                         'Tk86::BrowseEntry' );
+isa_ok ( $be->Subwidget ('entry'),    'Tk86::LabEntry', 'entry subwidget' );
+isa_ok ( $be->Subwidget ('arrow'),    'Tk86::Button',   'arrow subwidget' );
+isa_ok ( $be->Subwidget ('slistbox'), 'Tk86::Scrolled', 'scrolled listbox subwidget' );
 isa_ok ( $be->Subwidget ('slistbox')->Subwidget ('listbox'),
-    'Tk::Tk86::Listbox', 'inner listbox subwidget' );
+    'Tk86::Listbox', 'inner listbox subwidget' );
 is ( $be->size, 3, 'choices initialize the listbox' );
 my @first = $be->get (0);
 is ( $first[0], 'alpha', 'listbox get delegates' );
@@ -59,9 +59,9 @@ my $geometry = $popup->geometry;
 my ($popup_width) = $geometry =~ /^(\d+)x/;
 ok ( defined($popup_width) && $popup_width > 40, 'autolistwidth grows the popup' );
 
-ok ( length( Tk::Tk86::invoke ( 'bind', $popup_list->PathName, '<Return>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $popup_list->PathName, '<Return>' ) ),
     'Return is bound on the popup listbox' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $popup_list->PathName, '<Escape>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $popup_list->PathName, '<Escape>' ) ),
     'Escape is bound on the popup listbox' );
 $popup_list->selectionClear ( 0, 'end' );
 $popup_list->selectionSet   (2);

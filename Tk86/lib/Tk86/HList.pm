@@ -1,0 +1,775 @@
+package Tk86::HList;
+use v5.44;
+use Carp         ();
+use List::Util   qw(max);
+use Scalar::Util qw(blessed);
+use parent 'Tk86::Frame';
+use Tk86            ();
+use Tk86::Canvas    ();
+use Tk86::Ev        ();
+use Tk86::Scrollbar ();
+
+my %DEFAULT = (
+    -separator        => '.',
+    -indent           => 20,
+    -indicator        => 1,
+    -selectmode       => 'browse',
+    -selectbackground => '#a0a0ff',
+    -selectforeground => '',
+    -header           => 0,
+    -itemtype         => 'text',
+    -width            => 300,
+    -height           => 160,
+    -columns          => 1,
+    -browsecmd        => undef,
+    -command          => undef,
+    -deselect         => 1,
+    -draws            => 1,
+    -dropcommand      => undef,
+    -ignoreinvoke     => 0,
+    -opencmd          => undef,
+    -closecmd         => undef,
+    -indicatorcmd     => undef,
+    -foreground       => undef,
+);
+
+sub _options_from_args ($args) {
+    my %options = %DEFAULT;
+    for my $name ( keys %DEFAULT ) {
+        $options{$name} = delete $args->{$name} if exists $args->{$name};
+    }
+    return \%options;
+}
+
+sub new ( $class, $parent, %args ) {
+    my $options = _options_from_args ( \%args );
+    my $self    = $class->_create ( $parent, 'frame', 'hlist', %args );
+    my $canvas  = Tk86::Canvas->new (
+        $self,
+        -width  => $options->{-width},
+        -height => $options->{-height}
+    );
+    my $sbar = Tk86::Scrollbar->new ( $self, -orient => 'vertical' );
+    $canvas->pack      ( -side => 'left',  -expand => 1, -fill => 'both' );
+    $sbar->pack        ( -side => 'right', -fill   => 'y' );
+    $canvas->configure ( -yscrollcommand => [ 'set',   $sbar ] );
+    $sbar->configure   ( -command        => [ 'yview', $canvas ] );
+    $self->Advertise   ( canvas => $canvas );
+    $self->Advertise   ( sbar   => $sbar );
+    $self->{_entries}   = [];
+    $self->{_index}     = {};
+    $self->{_selection} = [];
+    $self->{_anchor}    = undef;
+    $self->{_headers}   = {};
+    $self->{_options}   = $options;
+    $self->{_header}    = $options->{-header};
+    $self->{_child_seq} = 0;
+    $canvas->bind (
+        '<ButtonPress-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_button1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<B1-Motion>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_motion1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind ( '<ButtonRelease-1>',
+        [ sub { my ( $widget, $x, $y ) = @_; return $self->_release1 ( $x, $y ) } ] );
+    $canvas->bind ( '<Double-Button-1>',
+        [ sub { return $self->_double1 ( $_[0] ) }, Tk86::Ev->new ('y') ] );
+    return $self;
+}
+
+sub _option ( $self, $name ) {
+    return $self->{_options}{$name};
+}
+
+sub _parent_name ( $self, $name ) {
+    my $separator = $self->_option ('-separator');
+    return '' unless defined($name) && length($separator) && index( $name, $separator ) >= 0;
+    my $index = rindex( $name, $separator );
+    return substr( $name, 0, $index );
+}
+
+sub _depth ( $self, $name ) {
+    my $separator = $self->_option ('-separator');
+    return 0 unless defined($name) && length($separator);
+    my $count = () = $name =~ /\Q$separator\E/g;
+    return $count;
+}
+
+sub _call_callback ( $self, $callback, @args ) {
+    return unless defined($callback);
+    if ( ref($callback) eq 'CODE' ) {
+        return $callback-> ( $self, @args );
+    }
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        return $target->$method ( @extra, @args );
+    }
+    return $callback->Call ( $self, @args ) if $callback->can ('Call');
+    return;
+}
+
+sub _visible_entries ($self) {
+    return grep { !$_->{hidden} && !$self->_ancestor_hidden ( $_->{name} ) } @{ $self->{_entries} };
+}
+
+sub _row_at_y ( $self, $y ) {
+    my $header  = $self->{_header} && %{ $self->{_headers} } ? 20 : 0;
+    my $row     = int( ( $y - $header ) / 20 );
+    my @visible = $self->_visible_entries;
+    return $visible[$row] if $row >= 0 && $row < @visible;
+    return;
+}
+
+sub _select_entry ( $self, $entry ) {
+    return unless $entry;
+    my $mode = $self->_option ('-selectmode');
+    if ( $mode ne 'multiple' && $mode ne 'extended' ) {
+        $self->{_selection} = [];
+    }
+    push @{ $self->{_selection} }, $entry
+        unless grep { $_ == $entry } @{ $self->{_selection} };
+    $self->{_anchor} = $entry;
+    return;
+}
+
+sub _button1 ( $self, $x, $y = undef ) {
+    if ( !defined($y) ) {
+        $y = $x;
+        $x = 0;
+    }
+    my $header = $self->{_header} && keys %{ $self->{_headers} } ? 20 : 0;
+    if ( $header && $y >= 0 && $y < $header ) {
+        my $column = $self->_header_divider_at ($x);
+        if ( defined($column) ) {
+            $self->{_resize} = {
+                column => $column,
+                start  => $x,
+                width  => $self->{_headers}{$column}{-width} // 100,
+            };
+        }
+        return;
+    }
+    my $entry = $self->_row_at_y ($y) or return;
+    $self->_select_entry ($entry);
+    $self->_draw;
+    $self->_call_callback ( $self->_option ('-browsecmd'), $entry->{name} );
+    return;
+}
+
+sub _header_divider_at ( $self, $x ) {
+    my $offsets = $self->{_column_offsets} or return;
+    for my $column ( 0 .. $#$offsets - 1 ) {
+        my $edge = $offsets->[ $column + 1 ];
+        return $column if abs( $x - $edge ) <= 3;
+    }
+    return;
+}
+
+sub _motion1 ( $self, $x, $y = undef ) {
+    $x = 0  unless defined($x);
+    $y = $x unless defined($y);
+    my $resize = $self->{_resize} or return;
+    my $width  = $resize->{width} + $x - $resize->{start};
+    $width = 20 if $width < 20;
+    $self->{_headers}{ $resize->{column} }{-width} = $width;
+    $self->_draw;
+    return;
+}
+
+sub _release1 ( $self, $x = undef, $y = undef ) {
+    delete $self->{_resize};
+    return;
+}
+
+sub _double1 ( $self, $y ) {
+    my $entry = $self->_row_at_y ($y) or return;
+    $self->_call_callback ( $self->_option ('-command'), $entry->{name} );
+    return;
+}
+
+sub _entry ( $self, $name ) {
+    return unless defined $name;
+    return $self->{_index}{$name};
+}
+
+sub add ( $self, $name, %args ) {
+    Carp::croak ('HList entry name is required') unless defined($name) && length($name);
+    my $text  = delete $args{-text} // ( split /\./, $name )[-1];
+    my $entry = {
+        name   => $name,
+        text   => $text,
+        hidden => 0,
+        args   => {%args},
+        items  => { 0 => { -text => $text, %args } },
+    };
+    push @{ $self->{_entries} }, $entry;
+    $self->{_index}{$name} = $entry;
+    $self->_draw;
+    return $name;
+}
+
+sub addchild ( $self, $parent = '' ) {
+    my $separator = $self->_option ('-separator');
+    my $name;
+    do {
+        $name =
+            length($parent)
+            ? $parent . $separator . 'item' . ++$self->{_child_seq}
+            : 'item' . ++$self->{_child_seq};
+    } while ( $self->_entry ($name) );
+    $self->add  ( $name, -text => 'item' . $self->{_child_seq} );
+    $self->hide ( 'entry', $name ) if length($parent);
+    return $name;
+}
+
+sub delete ( $self, $operation, @args ) {
+    if ( $operation eq 'all' ) {
+        $self->{_entries}   = [];
+        $self->{_index}     = {};
+        $self->{_selection} = [];
+        $self->_draw;
+        return;
+    }
+    my $target = $operation eq 'entry' ? $args[0] : $operation;
+    my $entry  = $self->_entry ($target) or return;
+    my $prefix = $entry->{name} . $self->_option ('-separator');
+    my %remove = map { $_ => 1 } $entry->{name},
+        grep { index( $_, $prefix ) == 0 } keys %{ $self->{_index} };
+    $self->{_entries} = [ grep { !$remove{ $_->{name} } } @{ $self->{_entries} } ];
+    delete $self->{_index}{$_} for keys %remove;
+    $self->{_selection} = [ grep { !$remove{ $_->{name} } } @{ $self->{_selection} } ];
+    $self->_draw;
+    return;
+}
+
+sub entrycget ( $self, $name, $option ) {
+    my $entry = $self->_entry ($name) or return;
+    return $entry->{text} if $option eq '-text';
+    return $entry->{items}{0}{$option}
+        if $entry->{items}{0} && exists $entry->{items}{0}{$option};
+    return $entry->{args}{$option};
+}
+
+sub entryconfigure ( $self, $name, %args ) {
+    my $entry = $self->_entry ($name) or return $self;
+    $self->_validate_style ( $args{-style} ) if exists $args{-style};
+    if ( exists $args{-text} ) {
+        $entry->{text} = delete $args{-text};
+        $entry->{items}{0}{-text} = $entry->{text};
+    }
+    @{ $entry->{args} }{ keys %args } = values %args;
+    $self->_draw;
+    return $self;
+}
+
+sub itemCreate ( $self, $name, $column = 0, %args ) {
+    my $entry = $self->_entry ($name) or return;
+    $column                  = 0 unless defined($column) && $column =~ /\A\d+\z/;
+    $entry->{items}{$column} = {%args};
+    $entry->{text}           = $entry->{items}{$column}{-text}
+        if $column == 0 && exists $entry->{items}{$column}{-text};
+    $self->_draw;
+    return $entry->{items}{$column};
+}
+
+sub itemDelete ( $self, $name, $column = 0 ) {
+    my $entry = $self->_entry ($name) or return;
+    delete $entry->{items}{$column};
+    $self->_draw;
+    return;
+}
+
+sub itemExists ( $self, $name, $column = 0 ) {
+    my $entry = $self->_entry ($name) or return 0;
+    return $entry->{items}{$column} ? 1 : 0;
+}
+
+sub itemCget ( $self, $name, $column, $option ) {
+    my $entry = $self->_entry ($name) or return;
+    return unless $entry->{items}{$column};
+    return $entry->{items}{$column}{$option};
+}
+
+sub itemConfigure ( $self, $name, $column, %args ) {
+    my $entry = $self->_entry ($name) or return $self;
+    return $self unless $entry->{items}{$column};
+    @{ $entry->{items}{$column} }{ keys %args } = values %args;
+    if ( $column == 0 && exists $args{-text} ) {
+        $entry->{text} = $args{-text};
+    }
+    $self->_draw;
+    return $self;
+}
+
+sub itemNames ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return;
+    return sort { $a <=> $b } keys %{ $entry->{items} };
+}
+
+sub _validate_style ( $self, $style ) {
+    return unless defined($style);
+    return if ref($style)  && eval { $style->isa ('Tk86::ItemStyle') };
+    return if !ref($style) && $style =~ /\A(?:text|window|image)\z/;
+    Carp::croak (qq{Display style "$style" not found});
+}
+
+sub headerCreate ( $self, $index, %args ) {
+    $self->_validate_style ( $args{-style} ) if exists $args{-style};
+    $self->{_headers}{$index} = {%args};
+    $self->{_header} = 1;
+    $self->_draw;
+    return $index;
+}
+
+sub headerSize ( $self, $index = 0 ) {
+    Carp::croak ("Column \"$index\" does not exist") unless exists $self->{_headers}{$index};
+    my $width = $self->{_headers}{$index}{-width} // 100;
+    $width = 100 if ref($width);
+    return ( $width, 20 );
+}
+
+sub header ( $self, $operation, @args ) {
+    return $self->headerSize   (@args) if $operation eq 'size';
+    return $self->headerCreate (@args) if $operation eq 'create';
+    if ( $operation eq 'cget' ) {
+        my ( $index, $option ) = @args;
+        return unless exists $self->{_headers}{$index};
+        return $self->{_headers}{$index}{$option};
+    }
+    if ( $operation eq 'configure' ) {
+        my ( $index, %args ) = @args;
+        return unless exists $self->{_headers}{$index};
+        @{ $self->{_headers}{$index} }{ keys %args } = values %args;
+        $self->_draw;
+        return $self;
+    }
+    if ( $operation eq 'delete' ) {
+        my ($index) = @args;
+        my $existed = delete $self->{_headers}{$index};
+        $self->_draw if $existed;
+        return;
+    }
+    if ( $operation eq 'exists' ) {
+        return exists $self->{_headers}{ $args[0] } ? 1 : 0;
+    }
+    return;
+}
+
+sub dragsiteSet ( $self, $entry ) {
+    $self->{_dragsite} = $self->_entry ($entry);
+    $self->_draw;
+    return $entry;
+}
+
+sub dragsiteClear ($self) {
+    delete $self->{_dragsite};
+    $self->_draw;
+    return;
+}
+
+sub dropsiteSet ( $self, $entry ) {
+    $self->{_dropsite} = $self->_entry ($entry);
+    $self->_draw;
+    return $entry;
+}
+
+sub dropsiteClear ($self) {
+    delete $self->{_dropsite};
+    $self->_draw;
+    return;
+}
+
+sub infoBbox ( $self, $name ) {
+    my @bbox = $self->info ( 'bbox', $name );
+    return wantarray ? @bbox : \@bbox;
+}
+
+sub _children_names ( $self, $name ) {
+    $name //= '';
+    my @children;
+    for my $entry ( @{ $self->{_entries} } ) {
+        next unless $self->_parent_name ( $entry->{name} ) eq $name;
+        push @children, $entry->{name};
+    }
+    return @children;
+}
+
+sub info ( $self, $what, @args ) {
+    if ( $what eq 'bbox' ) {
+        my $entry  = $self->_entry ( $args[0] ) or return;
+        my $canvas = $self->Subwidget ('canvas');
+        if ( $entry->{item} ) {
+            my @bbox = Tk86::splitList ( $canvas->bbox ( $entry->{item} ) );
+            return @bbox if @bbox == 4;
+        }
+        my @visible = $self->_visible_entries;
+        my $index   = 0;
+        for my $row (@visible) {
+            last if $row == $entry;
+            $index++;
+        }
+        my $header = $self->{_header} && keys %{ $self->{_headers} } ? 20 : 0;
+        my $indent = $self->_depth ( $entry->{name} ) * $self->_option ('-indent');
+        return ( 4 + $indent, $header + $index * 20, 200, $header + $index * 20 + 18 );
+    }
+    if ( $what eq 'item' ) {
+        my $header  = $self->{_header} && %{ $self->{_headers} } ? 20 : 0;
+        my $index   = int( ( $args[1] - $header ) / 20 );
+        my @visible = $self->_visible_entries;
+        return unless $index >= 0 && $index < @visible;
+        return $visible[$index]{name};
+    }
+    if ( $what eq 'hidden' ) {
+        my $entry = $self->_entry ( $args[0] ) or return 0;
+        return $entry->{hidden};
+    }
+    if ( $what eq 'exists' ) {
+        return $self->_entry ( $args[0] ) ? 1 : 0;
+    }
+    if ( $what eq 'selection' ) {
+        return map { $_->{name} } @{ $self->{_selection} };
+    }
+    if ( $what eq 'children' ) {
+        return $self->_children_names ( $args[0] );
+    }
+    if ( $what eq 'parent' ) {
+        my $entry = $self->_entry ( $args[0] ) or return;
+        return $self->_parent_name ( $entry->{name} );
+    }
+    if ( $what eq 'dragsite' ) {
+        return $self->{_dragsite} ? $self->{_dragsite}{name} : '';
+    }
+    if ( $what eq 'dropsite' ) {
+        return $self->{_dropsite} ? $self->{_dropsite}{name} : '';
+    }
+    return;
+}
+
+sub infoChildren ( $self, $name = undef ) {
+    return $self->info ( 'children', $name );
+}
+
+sub infoExists ( $self, $name ) {
+    return $self->info ( 'exists', $name );
+}
+
+sub infoHidden ( $self, $name ) {
+    return $self->info ( 'hidden', $name );
+}
+
+sub indicatorCreate ( $self, $name, %args ) {
+    my $entry = $self->_entry ($name) or return;
+    $entry->{indicator} = {%args};
+    $self->_draw;
+    return $name;
+}
+
+sub indicatorConfigure ( $self, $name, %args ) {
+    my $entry = $self->_entry ($name) or return;
+    $entry->{indicator} //= {};
+    @{ $entry->{indicator} }{ keys %args } = values %args;
+    $self->_draw;
+    return $self;
+}
+
+sub indicatorDelete ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return;
+    delete $entry->{indicator};
+    $self->_draw;
+    return;
+}
+
+sub indicatorExists ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return 0;
+    return $entry->{indicator} ? 1 : 0;
+}
+
+sub privateData ($self) {
+    $self->{_private_data} //= {};
+    return $self->{_private_data};
+}
+
+sub infoSelection ($self) {
+    return @{ $self->{_selection} };
+}
+
+sub _entry_index ( $self, $entry ) {
+    for my $index ( 0 .. $#{ $self->{_entries} } ) {
+        return $index if $self->{_entries}[$index] == $entry;
+    }
+    return 0;
+}
+
+sub nearest ( $self, $y ) {
+    my $index = int( $y / 20 );
+    return unless $index >= 0 && $index < @{ $self->{_entries} };
+    return $self->{_entries}[$index]{name};
+}
+
+sub selection ( $self, $operation, @args ) {
+    if ( $operation eq 'clear' ) {
+        $self->{_selection} = [];
+    }
+    elsif ( $operation eq 'set' ) {
+        for my $name (@args) {
+            my $entry = $self->_entry ($name) or next;
+            $self->_select_entry ($entry);
+        }
+    }
+    elsif ( $operation eq 'deselect' ) {
+        my %remove = map { $_ => 1 } @args;
+        $self->{_selection} = [ grep { !$remove{ $_->{name} } } @{ $self->{_selection} } ];
+    }
+    elsif ( $operation eq 'includes' ) {
+        my $entry = $self->_entry ( $args[0] ) or return 0;
+        return scalar grep { $_ == $entry } @{ $self->{_selection} };
+    }
+    elsif ( $operation eq 'get' ) {
+        return map { $_->{name} } @{ $self->{_selection} };
+    }
+    $self->_draw;
+    return;
+}
+
+sub _unique_entries {
+    my %seen;
+    return grep { !$seen{$_}++ } @_;
+}
+
+sub anchor ( $self, $operation, @args ) {
+    if ( $operation eq 'set' ) {
+        $self->{_anchor} = $self->_entry ( $args[0] ) if @args;
+    }
+    elsif ( $operation eq 'clear' ) {
+        $self->{_anchor} = undef;
+    }
+    return $self->{_anchor} ? $self->{_anchor}{name} : undef;
+}
+
+sub hide ( $self, $operation, @names ) {
+    for my $name (@names) {
+        my $entry = $self->_entry ($name) or next;
+        $entry->{hidden} = 1;
+    }
+    $self->_draw;
+    return;
+}
+
+sub show ( $self, $operation, @names ) {
+    for my $name (@names) {
+        my $entry = $self->_entry ($name) or next;
+        $entry->{hidden} = 0;
+    }
+    $self->_draw;
+    return;
+}
+
+sub hideEntry ( $self, @names ) { return $self->hide ( 'entry', @names ) }
+
+sub see ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return;
+    my $index = _entry_index ( $self, $entry );
+    $self->Subwidget ('canvas')->yview ( 'moveto', $index / ( @{ $self->{_entries} } || 1 ) );
+    return;
+}
+
+sub _ancestor_hidden ( $self, $name ) {
+    my $parent = $self->_parent_name ($name);
+    while ( defined($parent) && length($parent) ) {
+        my $entry = $self->_entry ($parent) or last;
+        return 1 if $entry->{hidden};
+        $parent = $self->_parent_name ($parent);
+    }
+    return 0;
+}
+
+sub _draw ($self) {
+    my $canvas   = $self->Subwidget ('canvas');
+    my $indent   = $self->_option ('-indent');
+    my $selectbg = $self->_option ('-selectbackground');
+    my $selectfg = $self->_option ('-selectforeground');
+    my $columns  = $self->_option ('-columns') // 1;
+    $columns = ref($columns) eq 'ARRAY' ? scalar @{$columns} : int($columns);
+    $columns = 1 if $columns < 1;
+    my $header_shown  = $self->{_header} && keys %{ $self->{_headers} } ? 1  : 0;
+    my $header_height = $header_shown                                   ? 20 : 0;
+    my @widths;
+
+    for my $column ( 0 .. $columns - 1 ) {
+        my $header = $self->{_headers}{$column};
+        my $width  = $header && defined( $header->{-width} ) ? $header->{-width} : 100;
+        $width = 100 if ref($width);
+        $widths[$column] = $width;
+    }
+    my @x_offsets = (0);
+    push @x_offsets, $x_offsets[-1] + $widths[$_] for 0 .. $#widths;
+    $self->{_column_widths}  = \@widths;
+    $self->{_column_offsets} = \@x_offsets;
+    my $total_width = $x_offsets[-1] || 100;
+
+    my %selected = map { $_->{name} => 1 } @{ $self->{_selection} };
+    my $drag     = $self->{_dragsite};
+    my $drop     = $self->{_dropsite};
+    $canvas->delete ('all');
+    if ($header_shown) {
+        $canvas->createRectangle (
+            0, 0, $total_width, $header_height,
+            -fill    => $self->_option ('-selectbackground'),
+            -outline => $self->_option ('-selectbackground'),
+        );
+        for my $column ( 0 .. $columns - 1 ) {
+            my $header = $self->{_headers}{$column} or next;
+            my $x      = $x_offsets[$column] + 4;
+            if ( defined( $header->{-image} ) ) {
+                $canvas->createImage ( $x, 2, -image => $header->{-image}, -anchor => 'nw' );
+            }
+            else {
+                $canvas->createText (
+                    $x, 2,
+                    -text   => $header->{-text} // '',
+                    -anchor => 'nw',
+                    -fill   => $header->{-foreground} // 'black',
+                );
+            }
+        }
+    }
+
+    my $y = $header_height;
+    for my $entry ( $self->_visible_entries ) {
+        my $depth = $self->_depth ( $entry->{name} );
+        my $base  = 4 + $depth * $indent;
+        if ( $selected{ $entry->{name} } ) {
+            $canvas->createRectangle (
+                0, $y, $total_width, $y + 19,
+                -fill    => $selectbg,
+                -outline => $selectbg,
+            );
+        }
+        if ( $drag && $drag == $entry ) {
+            $canvas->createRectangle ( 0, $y, $total_width, $y + 19, -outline => 'black', );
+        }
+        if ( $drop && $drop == $entry ) {
+            $canvas->createRectangle (
+                0, $y, $total_width, $y + 19,
+                -outline => 'blue',
+                -width   => 2,
+            );
+        }
+
+        my $first_x = $base;
+        if ( $self->_option ('-indicator') && $entry->{indicator} ) {
+            if (
+                defined( $entry->{indicator}{-image} ) && !ref( $entry->{indicator}{-image} )
+                || ( blessed ( $entry->{indicator}{-image} )
+                    && $entry->{indicator}{-image}->isa ('Tk86::Image') )
+                )
+            {
+                $canvas->createImage (
+                    $first_x, $y + 2,
+                    -image  => $entry->{indicator}{-image},
+                    -anchor => 'nw',
+                );
+                $first_x += 20;
+            }
+            else {
+                my $glyph = $entry->{indicator}{-text} // '+';
+                $canvas->createText ( $first_x, $y + 2, -text => $glyph, -anchor => 'nw' );
+                $first_x += 14;
+            }
+        }
+
+        my @column_x = @x_offsets;
+        $column_x[0] = $first_x;
+        for my $column ( 0 .. $columns - 1 ) {
+            my $item = $entry->{items}{$column};
+            next unless $item;
+            my $x         = $column_x[$column];
+            my $has_image = defined( $item->{-image} );
+            my $has_text  = defined( $item->{-text} ) && length( $item->{-text} );
+            if ($has_image) {
+                my $image_id = $canvas->createImage (
+                    $x, $y + 2,
+                    -image  => $item->{-image},
+                    -anchor => 'nw',
+                );
+                $entry->{item} = $image_id if $column == 0;
+                $x += 18;
+            }
+            if ( $has_text || !$has_image ) {
+                my @options = ( -text => $item->{-text} // '', -anchor => 'nw' );
+                my $fill    = $item->{-foreground} // $item->{-fg};
+                $fill = $selectfg
+                    if $selected{ $entry->{name} }
+                    && defined($selectfg)
+                    && length($selectfg);
+                push @options, ( -fill => $fill )          if defined($fill) && length($fill);
+                push @options, ( -font => $item->{-font} ) if defined( $item->{-font} );
+                my $id = $canvas->createText ( $x, $y + 2, @options );
+                $entry->{item} = $id if $column == 0;
+            }
+        }
+        $entry->{row_y} = $y;
+        $y += 20;
+    }
+    $canvas->configure (
+        -scrollregion => [ 0, 0, max ( $total_width, $self->_option ('-width') ), $y ] );
+    return;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args ) {
+        my $native = Tk86::Widget::configure ($self);
+        my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ();
+        my %have   = map { $_->[0] => 1 } @rows;
+        for my $option ( sort keys %{ $self->{_options} } ) {
+            next if $have{$option};
+            push @rows, $self->_custom_option_row ($option);
+        }
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        my $option = $args[0];
+        return $self->_custom_option_row ($option)
+            if exists $self->{_options}{$option};
+        return Tk86::Widget::configure ( $self, $option );
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
+    my %custom;
+    for my $name ( keys %args ) {
+        $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
+    }
+    $self->{_options}{$_} = $custom{$_} for keys %custom;
+    if ( exists $custom{-width} ) {
+        $self->Subwidget ('canvas')->configure ( -width => $custom{-width} );
+    }
+    if ( exists $custom{-height} ) {
+        $self->Subwidget ('canvas')->configure ( -height => $custom{-height} );
+    }
+    $self->{_header} = $custom{-header}          if exists $custom{-header};
+    $self->_draw                                 if %custom;
+    Tk86::Widget::configure ( $self, %args ) if %args;
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_options}{$option} if exists $self->{_options}{$option};
+    return Tk86::Widget::cget ( $self, $option );
+}
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -browsecmd -command -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -dropcommand )
+);
+
+1;

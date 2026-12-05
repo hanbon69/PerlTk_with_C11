@@ -9,9 +9,9 @@
 
 ## 0. 현재 확정 전제
 
-- `Tk`와 `Tk::Tk86`은 같은 설치본에 공존한다.
+- `Tk`와 `Tk86`은 같은 설치본에 공존한다.
 - 사용은 서로 다른 프로세스에서 독립적으로 수행한다.
-- `Tk::Tk86`은 영구 네임스페이스이며 `Tk`로 승격하지 않는다.
+- `Tk86`은 영구 네임스페이스이며 `Tk`로 승격하지 않는다.
 - Tk86에는 기존 Tk의 모든 위젯·API·자원이 포함되어야 한다.
 - 동일 프로세스 혼용은 미지원이며, 기존 가드는 안전장치로 유지한다.
 
@@ -105,28 +105,28 @@ Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/
 > (`Tk86/`)이다. 아래 `WITH_TK86` 설명은 초기 통합 빌드 이력으로만 남긴다.
 > 현재 빌드·설치 방법은 [`TK86-INSTALL.md`](TK86-INSTALL.md)를 따른다.
 
-선택적 외부 백엔드 모듈 `Tk::Tk86`을 추가했다.
+선택적 외부 백엔드 모듈 `Tk86`을 추가했다.
 
 - `WITH_TK86=1`과 `TK86_PREFIX`가 있을 때만 빌드 대상에 포함
 - 기본 Tk 8.4 빌드 설정은 그대로 유지
 - 외부 Tcl/Tk 8.6.x에 실제 `Tcl_Interp`/`Tcl_Obj`로 연결
-- `Tk::Tk86::eval`, `Tk::Tk86::call` 제공
+- `Tk86::eval`, `Tk86::call` 제공
 - Perl `SV` ↔ Tcl UTF-8 문자열 변환과 콜백 결과 변환
 - `TkBackendGuard`의 Perl BEGIN + XS BOOT 2단계 배타성 가드 적용
-- `Tk` 로드 후 `Tk::Tk86`, `Tk::Tk86` 로드 후 `Tk`/`Tk::Event`를 모두 차단
+- `Tk` 로드 후 `Tk86`, `Tk86` 로드 후 `Tk`/`Tk::Event`를 모두 차단
 - 같은 백엔드의 반복 로드는 허용
 - 백엔드 테스트 5개 프로그램·16건 통과
 - 기존 Tk 8.4 클린 빌드·전체 테스트 통과
 - 참조 Tcl/Tk 8.6.18과 시스템 Tcl/Tk 8.6.17에서 각각 기본·콜백 테스트 통과
 
-`Tk::Tk86`은 기존 Tk와 별도 프로세스에서 독립 동작하는 백엔드의 출발점이다.
+`Tk86`은 기존 Tk와 별도 프로세스에서 독립 동작하는 백엔드의 출발점이다.
 
 ### 배타성
 
-`Tk`와 `Tk::Tk86`은 한 Perl 프로세스에서 함께 사용할 수 없다. 이 제한은 설치 공존을 막는 정책이 아니라, 검증되지 않은 혼용을 조기에 차단하기 위한 안전장치다.
+`Tk`와 `Tk86`은 한 Perl 프로세스에서 함께 사용할 수 없다. 이 제한은 설치 공존을 막는 정책이 아니라, 검증되지 않은 혼용을 조기에 차단하기 위한 안전장치다.
 
 - `Tk.pm`와 `Event.pm`는 XS 로드 전에 `TkBackendGuard::claim('Tk')` 호출
-- `Tk::Tk86`은 XS 로드 전에 `claim('Tk86')` 호출
+- `Tk86`은 XS 로드 전에 `claim('Tk86')` 호출
 - `Tk.xs`, `Event.xs`, `Tk86.xs`의 BOOT 단계에서도 C 가드 실행
 - 일반 `use`/`require`와 저수준 XS 부트 모두 차단
 - 충돌 시 백엔드 초기화 전에 명확한 예외 발생
@@ -141,7 +141,7 @@ Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/
 
 ## 6. Phase 2 결과
 
-`Tk::Tk86`은 영구 공개 네임스페이스로 유지한다. 기존 `Tk`와는 같은 설치본에 공존하되 서로 다른 프로세스에서 독립적으로 사용하며, Perl 위젯 객체와 Tcl 8.6 기능은 이 네임스페이스에서 바로 사용할 수 있다.
+`Tk86`은 영구 공개 네임스페이스로 유지한다. 기존 `Tk`와는 같은 설치본에 공존하되 서로 다른 프로세스에서 독립적으로 사용하며, Perl 위젯 객체와 Tcl 8.6 기능은 이 네임스페이스에서 바로 사용할 수 있다.
 
 ### 8.6 브리지
 
@@ -151,7 +151,7 @@ Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/
 - 콜백·타이머·이벤트 루프 안의 `MainWindow` 파괴를 Tcl 평가 종료 후로 지연
 - `call`, 일회성 `after`, 위젯 옵션·바인딩의 교체형 콜백을 사용 후 정리
 - `configure`·`bind` 교체 실패 시 기존 콜백을 보존하고 `<Destroy>` 이벤트는 실행 후 정리
-- `Tk::Tk86::binary`로 PNG 같은 바이너리를 UTF-8 변환 없이 전달
+- `Tk86::binary`로 PNG 같은 바이너리를 UTF-8 변환 없이 전달
 - `after`, `afterCancel`, `afterInfo`, `mainLoop`로 기본 타이머와 이벤트 루프 진입 API 제공
 - `splitList` 결과는 문맥에 따라 Perl 리스트 또는 배열 참조로 반환
 
@@ -175,7 +175,7 @@ Ttk 자체는 Tk 8.5에서 도입됐다. 8.4에서 8.6으로 올라오는 사용
 - `Button`, `Checkbutton`, `Combobox`, `Entry`, `Frame`, `Label`, `Labelframe`,
   `Menubutton`, `Notebook`, `Panedwindow`, `Progressbar`, `Radiobutton`,
   `Scale`, `Scrollbar`, `Separator`, `Sizegrip`, `Spinbox`, `Treeview`
-- `Tk::Tk86::Ttk`의 테마·스타일 API와 `Tk::Tk86::Ttk::Style` 제공
+- `Tk86::Ttk`의 테마·스타일 API와 `Tk86::Ttk::Style` 제공
 - `ttk::spinbox`는 Tk 8.6에서 추가된 위젯이다
 - Treeview의 `tag names/add/remove`는 Tk 8.6에서 추가된 하위 명령이다
 
@@ -193,10 +193,10 @@ Ttk 자체는 Tk 8.5에서 도입됐다. 8.4에서 8.6으로 올라오는 사용
 
 ```perl
 use v5.44;
-use Tk::Tk86::MainWindow;
-use Tk::Tk86::Ttk;
+use Tk86::MainWindow;
+use Tk86::Ttk;
 
-my $mw = Tk::Tk86::MainWindow->new(-title => 'Tk 8.6');
+my $mw = Tk86::MainWindow->new(-title => 'Tk 8.6');
 my $button = $mw->TtkButton(-text => '한글')->pack;
 my $combo = $mw->TtkCombobox(-values => ['하나', '둘'])->pack;
 my $spin = $mw->TtkSpinbox(-from => 0, -to => 10)->pack;
@@ -219,11 +219,11 @@ $mw->destroy;
 - Phase 3에서 Perl 스칼라·배열·해시 참조 기반 Tcl 변수 동기화를 구현했다
 - Phase 6에서 중첩 리스트·딕셔너리와 `REF` 스칼라의 구조 변환을 완성했다
 - 파일 핸들러와 완전한 Perl/Tk 이벤트 모델은 다음 단계로 남긴다
-- `Tk::Tk86`은 영구 병렬 네임스페이스이며, 기존 Tk와 별도 프로세스에서 독립 동작하도록 API 패리티를 완성하는 중이다
+- `Tk86`은 영구 병렬 네임스페이스이며, 기존 Tk와 별도 프로세스에서 독립 동작하도록 API 패리티를 완성하는 중이다
 
 ## 7. Phase 3 결과
 
-`Tk::Tk86::Variable`을 추가해 Perl 스칼라·배열·해시 참조와 Tcl 변수를
+`Tk86::Variable`을 추가해 Perl 스칼라·배열·해시 참조와 Tcl 변수를
 양방향으로 연결했다.
 
 - `-textvariable`, `-variable`, `-listvariable` 등 `variable`로 끝나는 옵션에
@@ -235,7 +235,7 @@ $mw->destroy;
 - `configure` 교체 실패 시 기존 변수 연결을 유지하고 새 연결만 해제
 - 수동 Tcl `unset` 후에도 undefined 변수에 추적을 다시 등록해 재생성 시 동기화 복구
 - 위젯·MainWindow·직접 백엔드 파괴 시 추적·Tcl 변수·tie를 정리하고 공개 변수 객체를 무효화
-- 공개 API: `Tk::Tk86::variable`, `variableGet`, `variableSet`
+- 공개 API: `Tk86::variable`, `variableGet`, `variableSet`
 - 변수 객체 API: `Name`, `Ref`, `Get`, `Set`, `Acquire`, `Release`, `Detach`
 
 ```perl
@@ -246,7 +246,7 @@ my @items = ('하나', '둘');
 my $list = $mw->Listbox(-listvariable => \@items)->pack;
 
 my %options = (mode => 'fast');
-my $variable = Tk::Tk86::variable(\%options);
+my $variable = Tk86::variable(\%options);
 ```
 
 `-listvariable`는 Tcl 리스트 문자열을 담은 스칼라 참조와 배열 참조를 모두 지원한다.
@@ -275,16 +275,16 @@ $mw->fileevent($reader, 'readable', sub {
     say "받은 데이터: $buffer";
 });
 syswrite($writer, "hello\n");
-$mw->doOneEvent(Tk::Tk86::FILE_EVENTS);
+$mw->doOneEvent(Tk86::FILE_EVENTS);
 $mw->fileeventCancel($reader);
 ```
 
-Unix raw fd 기반이지만 파일핸들을 `Tk::Tk86::Event::IO`로 tie해 닫기를 감지하고
+Unix raw fd 기반이지만 파일핸들을 `Tk86::Event::IO`로 tie해 닫기를 감지하고
 처리기를 자동 취소한다.
 
 ## 9. Phase 5 결과
 
-파일핸들 수명과 고수준 IO를 `Tk::Tk86::Event::IO`·`Tk::Tk86::IO`로 분리했다.
+파일핸들 수명과 고수준 IO를 `Tk86::Event::IO`·`Tk86::IO`로 분리했다.
 
 - `fileevent`에 전달한 파일핸들을 자동으로 tie하고 `close`·`untie`·`DESTROY`에서
   처리기와 복제 fd를 정리
@@ -292,9 +292,9 @@ Unix raw fd 기반이지만 파일핸들을 `Tk::Tk86::Event::IO`로 tie해 닫�
   독립적으로 관리
 - 마지막 처리기가 취소되면 자동 untie하고, 닫힌 뒤에는 `fileno`가 `undef` 반환
 - 백엔드 파괴 시 남은 tie·복제 fd를 정리하고 원본 파일핸들은 열어 둠
-- `Tk::Tk86::Event::IO::fileevent`·`FindByFd`·`handler`와 `is_readable`,
+- `Tk86::Event::IO::fileevent`·`FindByFd`·`handler`와 `is_readable`,
   `is_writable`, `has_exception`, `wait` 호환 API 제공
-- `Tk::Tk86::IO`의 `exec`·`wait`·`close`·`kill`·`killpg`와 `-linecommand`,
+- `Tk86::IO`의 `exec`·`wait`·`close`·`kill`·`killpg`와 `-linecommand`,
   `-childcommand`, `pending` 구현
 - IO 종료 상태를 보존해 반복 `wait`가 가능하고 종료된 자식 PID는 즉시 제거
 - 콜백이 자신을 교체한 뒤 예외를 던져도 새 콜백을 보존
@@ -309,7 +309,7 @@ Unix raw fd 기반이지만 파일핸들을 `Tk::Tk86::Event::IO`로 tie해 닫�
 
 Perl 배열·해시와 Tcl 리스트·딕셔너리를 중첩 구조까지 보존하며 변환한다.
 
-- `Tk::Tk86::list`·`dict`에서 중첩 Perl 배열·해시·스칼라 참조를 재귀 변환
+- `Tk86::list`·`dict`에서 중첩 Perl 배열·해시·스칼라 참조를 재귀 변환
 - Tcl 리스트·딕셔너리 객체를 Perl 배열·해시 참조로 재귀 복원
 - 스칼라 변수에 담긴 구조화된 값은 Perl `REF` 참조로도 동기화
 - 해시 키를 정렬해 Tcl 딕셔너리 문자열을 결정적으로 생성
@@ -321,7 +321,7 @@ Perl 배열·해시와 Tcl 리스트·딕셔너리를 중첩 구조까지 보존
 
 ## 11. Phase 7 결과
 
-`Tk::Tk86::IO`의 자식 표준출력을 Tcl 파일 채널로 읽도록 전환했다.
+`Tk86::IO`의 자식 표준출력을 Tcl 파일 채널로 읽도록 전환했다.
 
 - 원본 Perl 파이프는 자식 상태·PID 관리에 유지하고, 복제 fd는 Tcl 채널이 소유
 - `-blocking 0`, `-buffering none`, `-translation binary`로 비블로킹 바이트 읽기
@@ -340,9 +340,9 @@ Perl 배열·해시와 Tcl 리스트·딕셔너리를 중첩 구조까지 보존
 Toplevel·Menu·Bitmap와 공통 Image 기반을 추가하고 Canvas 하위 명령 패리티를
 보완했다.
 
-- `Tk::Tk86::Toplevel`과 주요 Wm 하위 명령·`WM_DELETE_WINDOW` 콜백 관리
-- `Tk::Tk86::Menu`의 항목 추가·삽입·삭제·콜백 교체·invoke와 수명 정리
-- `Tk::Tk86::Image` 공통 기반과 `Tk::Tk86::Bitmap`의 XBM 데이터·위젯 이미지 연동
+- `Tk86::Toplevel`과 주요 Wm 하위 명령·`WM_DELETE_WINDOW` 콜백 관리
+- `Tk86::Menu`의 항목 추가·삽입·삭제·콜백 교체·invoke와 수명 정리
+- `Tk86::Image` 공통 기반과 `Tk86::Bitmap`의 XBM 데이터·위젯 이미지 연동
 - Photo를 Image 기반으로 통합하고 `imageNames`·`imageTypes` 제공
 - Canvas `raise`/`lower`, `scan mark`/`scan dragto`, `select` 하위 명령 매핑 수정
 - API 패리티 현황과 남은 격차를 `docs/TK86-PARITY.md`로 분리
@@ -355,12 +355,12 @@ Toplevel·Menu·Bitmap와 공통 Image 기반을 추가하고 Canvas 하위 명�
 
 메뉴를 Perl/Tk 스타일 항목 객체와 복합 위젯까지 확장했다.
 
-- `Tk::Tk86::Menu::Item`와 Button·Command·Separator·Cascade·Checkbutton·
+- `Tk86::Menu::Item`와 Button·Command·Separator·Cascade·Checkbutton·
   Radiobutton 항목 클래스 구현
 - 삽입·삭제로 항목 인덱스가 바뀌어도 라벨을 추적하는 `Menu::Item` 수명 관리
 - Cascade 하위 메뉴 생성·조회와 항목별 콜백 교체·정리
-- `Tk::Tk86::Menubutton`의 메뉴 생성·`-menuitems`·invoke 지원
-- `Tk::Tk86::Optionmenu`의 선택 라벨·값·명령·옵션 교체 구현
+- `Tk86::Menubutton`의 메뉴 생성·`-menuitems`·invoke 지원
+- `Tk86::Optionmenu`의 선택 라벨·값·명령·옵션 교체 구현
 - Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·400건 통과**
 - 시스템 Tcl/Tk 8.6.17: **16개 프로그램·400건 통과**
 - Tk86 ASan/UBSan: **16개 프로그램·400건 통과**, 오류 보고 0건
@@ -370,8 +370,8 @@ Toplevel·Menu·Bitmap와 공통 Image 기반을 추가하고 Canvas 하위 명�
 
 Text 파생 위젯의 기본 API를 추가했다.
 
-- `Tk::Tk86::ROText`의 읽기 전용 편집 키·붙여넣기 바인딩과 복사 정책
-- `Tk::Tk86::TextUndo`의 삽입·삭제·교체 기록과 기본 undo/redo
+- `Tk86::ROText`의 읽기 전용 편집 키·붙여넣기 바인딩과 복사 정책
+- `Tk86::TextUndo`의 삽입·삭제·교체 기록과 기본 undo/redo
 - `ResetUndo`, `numberChanges`, `SizeRedo`, 가상 이벤트 바인딩 제공
 - Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·414건 통과**
 - 시스템 Tcl/Tk 8.6.17: **16개 프로그램·414건 통과**
@@ -382,7 +382,7 @@ Text 파생 위젯의 기본 API를 추가했다.
 
 `Scrolled` 파생 프레임으로 스크롤 가능한 위젯을 구성하는 공통 API를 추가했다.
 
-- `Tk::Tk86::Scrolled`의 내부 위젯·가로·세로 스크롤바 생성
+- `Tk86::Scrolled`의 내부 위젯·가로·세로 스크롤바 생성
 - `Subwidget`, `Advertise`, `scrollbars`, `configure`, `cget` 지원
 - `n`/`s`/`e`/`w` 배치 변경과 스크롤바 숨김
 - Text 등 내부 위젯 메서드·옵션 위임
@@ -395,9 +395,9 @@ Text 파생 위젯의 기본 API를 추가했다.
 
 대화상자와 Font·Clipboard·After 래퍼를 추가했다.
 
-- `Tk::Tk86::DialogBox`의 버튼·서브위젯·grab·선택 대기·명령 콜백
-- `Tk::Tk86::Dialog`의 메시지·비트맵·이미지·글꼴 표시
-- `Tk::Tk86::Font` 생성·설정·actual·metrics·measure·위젯 옵션
+- `Tk86::DialogBox`의 버튼·서브위젯·grab·선택 대기·명령 콜백
+- `Tk86::Dialog`의 메시지·비트맵·이미지·글꼴 표시
+- `Tk86::Font` 생성·설정·actual·metrics·measure·위젯 옵션
 - Widget `clipboard*`·`SelectionGet`·`after`·`afterCancel`·`afterInfo`
 - Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·439건 통과**
 - 시스템 Tcl/Tk 8.6.17: **16개 프로그램·439건 통과**
@@ -408,8 +408,8 @@ Text 파생 위젯의 기본 API를 추가했다.
 
 오류 보고 전용 `ErrorDialog`와 스택 추적 창을 추가했다.
 
-- `Tk::Tk86::ErrorDialog`의 오류 메시지 Dialog·스택 추적 Text·닫기 버튼
-- `Tk::Tk86::Error` 진입점과 MainWindow별 싱글톤 재사용
+- `Tk86::ErrorDialog`의 오류 메시지 Dialog·스택 추적 Text·닫기 버튼
+- `Tk86::Error` 진입점과 MainWindow별 싱글톤 재사용
 - `-cleanupcode`, `-appendtraceback`, `Subwidget` 지원
 - 모달 Dialog 대기를 `DONT_WAIT` 이벤트 루프로 안정화
 - Tcl/Tk 8.6.18 참조 빌드: **17개 프로그램·446건 통과**
@@ -421,9 +421,9 @@ Text 파생 위젯의 기본 API를 추가했다.
 
 색상 선택 위젯과 모달 대화상기를 추가했다.
 
-- `Tk::Tk86::ColorSelect`의 named color 목록·RGB/HSB/CMY 스케일·미리보기
+- `Tk86::ColorSelect`의 named color 목록·RGB/HSB/CMY 스케일·미리보기
 - `rgb`, `Hex`, `hsvToRgb`, `rgbToHsv`, `color`, `color_space` API
-- `Tk::Tk86::ColorDialog`의 Accept·Cancel·grab·선택 대기
+- `Tk86::ColorDialog`의 Accept·Cancel·grab·선택 대기
 - Tcl/Tk 8.6.18 참조 빌드: **18개 프로그램·458건 통과**
 - 시스템 Tcl/Tk 8.6.17: **18개 프로그램·458건 통과**
 - Tk86 ASan/UBSan: **18개 프로그램·458건 통과**, 오류 보고 0건
@@ -433,7 +433,7 @@ Text 파생 위젯의 기본 API를 추가했다.
 
 파일 선택 대화상기를 추가했다.
 
-- `Tk::Tk86::FileSelect`의 디렉터리·파일 목록과 홈·리셋·탐색
+- `Tk86::FileSelect`의 디렉터리·파일 목록과 홈·리셋·탐색
 - 글로브·정규식 필터, `-create`, `-verify`, `-accept`, `-command`
 - Accept·Cancel·Create 모달 선택과 스칼라/리스트 컨텍스트 반환
 - Tcl/Tk 8.6.18 참조 빌드: **19개 프로그램·469건 통과**
@@ -445,8 +445,8 @@ Text 파생 위젯의 기본 API를 추가했다.
 
 시스템 libjpeg를 이용한 JPEG 읽기 경로를 추가했다.
 
-- `Tk::Tk86::jpegToPpm`으로 JPEG를 RGB PPM으로 디코딩
-- `Tk::Tk86::Photo`의 `-file`, `-data -format jpeg`, `read` 경로 연동
+- `Tk86::jpegToPpm`으로 JPEG를 RGB PPM으로 디코딩
+- `Tk86::Photo`의 `-file`, `-data -format jpeg`, `read` 경로 연동
 - 그레이스케일 확장, 크기·오버플로 검사, libjpeg 오류 전달
 - 기존 PNG·PGM Photo 읽기 회귀 유지
 - Tcl/Tk 8.6.18 참조 빌드: **20개 프로그램·480건 통과**
@@ -458,7 +458,7 @@ Text 파생 위젯의 기본 API를 추가했다.
 
 JPEG 읽기·쓰기와 libjpeg 폴백을 완성했다.
 
-- `Tk::Tk86::jpegEncode`과 PPM 파서·메모리 source/destination manager 추가
+- `Tk86::jpegEncode`과 PPM 파서·메모리 source/destination manager 추가
 - `Photo::data(-format => 'jpeg')`는 base64 JPEG을 반환하고 `write`는 raw JPEG 파일을 기록
 - `read`·`put`의 raw·base64·Binary 자동 감지와 `-fast` 읽기 옵션
 - quality·smooth·optimize·progressive·grayscale·from·background 쓰기 옵션
@@ -466,15 +466,15 @@ JPEG 읽기·쓰기와 libjpeg 폴백을 완성했다.
 - Tcl 옵션 약어·1~4좌표·Tcl 정수 표기·중복 `-format`의 마지막 값 호환
 - 임시 PPM의 성공·오류 경로 즉시 정리
 - 투명 픽셀의 배경색 병합, 그레이스케일 확장, 8-bit libjpeg 요구
-- `Tk::Tk86::Binary`가 raw 바이트를 보존하고 Tcl bytearray로 전달
+- `Tk86::Binary`가 raw 바이트를 보존하고 Tcl bytearray로 전달
 - 시스템 libjpeg 검사와 번들 JPEG 6b의 C11/PIC 폴백 빌드
 - Tcl/Tk 8.6.18 참조 빌드: **20개 프로그램·581건 통과**
 - 시스템 Tcl/Tk 8.6.17: **20개 프로그램·581건 통과**
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**, 오류 보고 0건
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
-- `Require.t`가 `Tk::Tk86`의 의도적인 배타성 오류를 정상적으로 검증
+- 기존 Tk 8.4 기준선: **76개 프로그램·4371건 통과**
+- `Require.t`가 `Tk86`의 의도적인 배타성 오류를 정상적으로 검증
 - Tk86 빌드: 오류·경고 0건
 
 ## 22. 재현 방법
@@ -526,10 +526,10 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 위젯 `Pane`·`TextList`·`Reindex*`·`Animation`, 파일 UI `FBox`·`FDialog`의 기본
 모듈을 추가했다. 공통 지원 계층도 `After` 객체, `Wm`, `Trace`, `Region`,
 `X11Font`, `Xrm`, `AddScrollbars`, `widgets`, `Callback`, `Ev`, `Menu::clone`으로
-확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk::Tk86::Tk`, `tk`·`wm`·`event`·
+확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk86::Tk`, `tk`·`wm`·`event`·
 `option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **65개 프로그램·2312건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스에서 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **65개 프로그램·2309건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스에서 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -537,7 +537,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **65개 프로그램·231
 ## 24. 다음 단계
 
 - `Derived` 원본 의미 완성: 복잡한 ConfigSpecs 조합·파괴 수명·`ConfigChanged` 전체 계약 (`PASSIVE`·`METHOD`·`SETMETHOD`·다중 대상·`Configured`는 완료)
-- widget-first callback, `Tk::Callback`/`Tk::Ev`, 배열 callback·tagBind 추적 호환 계층 구현
+- widget-first callback, `Tk86::Callback`/`Tk86::Ev`, 배열 callback·tagBind 추적 호환 계층 구현
 - [`TK86-WIDGETS.md`](TK86-WIDGETS.md)의 전체 위젯 1:1 인벤토리를 기준으로 남은 항목 이식
 - `configure`/`cget`, 전역 함수, 클래스 계층의 호환 계층 구현
 - 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀 확장
@@ -556,7 +556,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **65개 프로그램·231
 - `FloatEntry`의 focus/grab·selection 세부와 TixGrid 통합
 - `AddScrollbars`·`Scrolled`의 코너 위젯과 기존 구현 복합위젯의 레거시 동작 완성
 - Tix·TixPixmap 세부 옵션·이미지·drag/drop 보완과 X11/XS 필수 계층 이식
-- Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
+- Tcl 채널 쓰기·변환 필터와 추가 `Tk86::IO` API 확장
 - callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
 - Text/Canvas scrollcommand·`AddScrollbars`·`Scrolled` 회귀 유지
 - Tk86 단독 설치·실행 및 두 백엔드 병행 설치에서의 별도 프로세스 검증 완료 ([`TK86-INSTALL.md`](TK86-INSTALL.md))

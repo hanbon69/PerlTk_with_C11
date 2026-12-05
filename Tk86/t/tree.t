@@ -1,12 +1,12 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw   = Tk::Tk86::MainWindow->new;
+my $mw   = Tk86::MainWindow->new;
 my $tree = $mw->Tree;
-isa_ok ( $tree, 'Tk::Tk86::Tree' );
+isa_ok ( $tree, 'Tk86::Tree' );
 $tree->add ( 'root',   -text => 'root' );
 $tree->add ( 'root.a', -text => 'a' );
 $tree->add ( 'root.b', -text => 'b' );
@@ -39,7 +39,7 @@ $tree->setmode ( 'root', 'open' );
 my $open_indicator = $tree->_entry ('root')->{indicator}{-image};
 is ( $open_indicator->Name, $open_image->Name, 'open uses the open image' );
 
-my @canvas_items = Tk::Tk86::splitList ( $tree->Subwidget ('canvas')->find ('all') );
+my @canvas_items = Tk86::splitList ( $tree->Subwidget ('canvas')->find ('all') );
 my @image_items  = grep { $tree->Subwidget ('canvas')->type ($_) eq 'image' } @canvas_items;
 ok ( scalar @image_items, 'indicator images are drawn on the canvas' );
 
@@ -75,9 +75,9 @@ ok ( !defined($return_name), 'ignoreinvoke suppresses Return command' );
 $tree->configure ( -ignoreinvoke => 0 );
 
 my $canvas = $tree->Subwidget ('canvas');
-ok ( length( Tk::Tk86::invoke ( 'bind', $canvas->PathName, '<Up>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $canvas->PathName, '<Up>' ) ),
     'Up key is bound on the tree canvas' );
-ok ( length( Tk::Tk86::invoke ( 'bind', $canvas->PathName, '<Return>' ) ),
+ok ( length( Tk86::invoke ( 'bind', $canvas->PathName, '<Return>' ) ),
     'Return key is bound on the tree canvas' );
 
 my ( $open_hits, $close_hits );

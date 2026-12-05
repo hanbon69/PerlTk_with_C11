@@ -1,14 +1,14 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
-use Tk::Tk86::Derived;
+use Tk86::MainWindow;
+use Tk86::Derived;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 {
 
     package Local::RichBox;
-    use parent 'Tk::Tk86::Derived', 'Tk::Tk86::Frame';
+    use parent 'Tk86::Derived', 'Tk86::Frame';
 
     sub new ( $class, $parent, %args ) {
         return $class->_create ( $parent, 'frame', 'richBox', %args );
@@ -53,7 +53,7 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
     }
 }
 
-my $mw  = Tk::Tk86::MainWindow->new;
+my $mw  = Tk86::MainWindow->new;
 my $box = Local::RichBox->new ($mw);
 isa_ok ( $box, 'Local::RichBox' );
 

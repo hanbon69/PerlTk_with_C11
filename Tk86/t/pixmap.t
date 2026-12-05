@@ -1,6 +1,6 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
@@ -15,15 +15,15 @@ static char * test_xpm[] = {
 "X "};
 END
 
-my $mw     = Tk::Tk86::MainWindow->new;
+my $mw     = Tk86::MainWindow->new;
 my $pixmap = $mw->Pixmap ( -data => $xpm );
-isa_ok ( $pixmap, 'Tk::Tk86::Pixmap' );
-isa_ok ( $pixmap, 'Tk::Tk86::Photo' );
+isa_ok ( $pixmap, 'Tk86::Pixmap' );
+isa_ok ( $pixmap, 'Tk86::Photo' );
 is     ( $pixmap->width,  2, 'pixmap width' );
 is     ( $pixmap->height, 2, 'pixmap height' );
 
 my $alias = $mw->TixPixmap ( -data => $xpm );
-isa_ok ( $alias, 'Tk::Tk86::Pixmap' );
+isa_ok ( $alias, 'Tk86::Pixmap' );
 
 my $error = eval { $mw->Pixmap ( -file => '/definitely/missing/tk86.xpm' ); 1 };
 ok   ( !$error, 'missing pixmap is rejected' );

@@ -1,17 +1,17 @@
 use v5.44;
 use Test::More;
 use File::Temp qw(tempdir);
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw = Tk::Tk86::MainWindow->new;
+my $mw = Tk86::MainWindow->new;
 
 {
     my $pane = $mw->Pane ( -width => 200, -height => 120 );
-    isa_ok ( $pane, 'Tk::Tk86::Pane' );
+    isa_ok ( $pane, 'Tk86::Pane' );
     my $inner = $pane->Subwidget ('frame');
-    isa_ok ( $inner, 'Tk::Tk86::Frame', 'Pane inner frame' );
+    isa_ok ( $inner, 'Tk86::Frame', 'Pane inner frame' );
     my $label = $inner->Label ( -text => 'inside' );
     $label->pack;
     $mw->updateIdletasks;
@@ -22,12 +22,12 @@ my $mw = Tk::Tk86::MainWindow->new;
 
 {
     my $menubar = $mw->Menubar;
-    isa_ok ( $menubar, 'Tk::Tk86::Menubar' );
+    isa_ok ( $menubar, 'Tk86::Menubar' );
 }
 
 {
     my $nb = $mw->NBFrame;
-    isa_ok ( $nb, 'Tk::Tk86::NBFrame' );
+    isa_ok ( $nb, 'Tk86::NBFrame' );
     my $one = $nb->add ( 'one', -label => 'One' );
     my $two = $nb->add ( 'two', -label => 'Two' );
     is_deeply ( [ $nb->pages ], [ 'one', 'two' ], 'NBFrame pages' );
@@ -41,7 +41,7 @@ my $mw = Tk::Tk86::MainWindow->new;
 
 {
     my $list = $mw->TextList;
-    isa_ok ( $list, 'Tk::Tk86::TextList' );
+    isa_ok ( $list, 'Tk86::TextList' );
     $list->insert ( 'end', 'alpha', 'beta' );
     is ( $list->size,    2,       'TextList size' );
     is ( $list->get (0), 'alpha', 'TextList get' );
@@ -53,7 +53,7 @@ my $mw = Tk::Tk86::MainWindow->new;
 
 {
     my $animation = $mw->Animation;
-    isa_ok ( $animation, 'Tk::Tk86::Animation' );
+    isa_ok ( $animation, 'Tk86::Animation' );
     my $one = $mw->Photo;
     my $two = $mw->Photo;
     $animation->add_frame ( $one, $two );
@@ -67,7 +67,7 @@ my $mw = Tk::Tk86::MainWindow->new;
 
 {
     my $balloon = $mw->Balloon ( -initwait => 10 );
-    isa_ok ( $balloon, 'Tk::Tk86::Balloon' );
+    isa_ok ( $balloon, 'Tk86::Balloon' );
     my $label = $mw->Label ( -text => 'target' );
     $label->pack;
     $mw->updateIdletasks;
@@ -82,22 +82,22 @@ my $mw = Tk::Tk86::MainWindow->new;
 {
     my $dir  = tempdir ( CLEANUP => 1 );
     my $list = $mw->Dirlist ( -directory => $dir );
-    isa_ok ( $list, 'Tk::Tk86::Dirlist' );
+    isa_ok ( $list, 'Tk86::Dirlist' );
     ok     ( $list->infoExists ( $list->fullpath ($dir) ), 'Dirlist root entry' );
 }
 
 {
     my $box = $mw->FBox ( -title => 'Choose', -initialdir => '.' );
-    isa_ok ( $box, 'Tk::Tk86::FBox' );
-    isa_ok ( $box, 'Tk::Tk86::FileSelect' );
+    isa_ok ( $box, 'Tk86::FBox' );
+    isa_ok ( $box, 'Tk86::FileSelect' );
     $box->destroy;
 }
 
 {
-    require Tk::Tk86::AddScrollbars;
-    require Tk::Tk86::widgets;
-    Tk::Tk86::widgets->import (qw(Button Label Menu));
-    ok ( Tk::Tk86::Button->can ('new'), 'widgets loader loaded Button' );
+    require Tk86::AddScrollbars;
+    require Tk86::widgets;
+    Tk86::widgets->import (qw(Button Label Menu));
+    ok ( Tk86::Button->can ('new'), 'widgets loader loaded Button' );
 }
 
 $mw->destroy;

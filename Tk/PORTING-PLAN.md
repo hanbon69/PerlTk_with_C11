@@ -383,7 +383,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 
 ### Tk86 Phase 2 — Perl 위젯 API와 8.6 기능
 
-- `Tk::Tk86`에 MainWindow·Widget·Button·Entry·Text·Canvas·Photo API 구현.
+- `Tk86`에 MainWindow·Widget·Button·Entry·Text·Canvas·Photo API 구현.
 - Ttk 18개 위젯과 테마·스타일 API 추가.
 - Tk 8.6의 ttk Spinbox, Treeview 태그, Canvas 이동·각도·문자 교체,
   Text 삽입 모드, PNG, busy, fontchooser 기능 검증.
@@ -395,7 +395,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 
 ### Tk86 Phase 3 — Tcl 변수 동기화
 
-- Perl 스칼라·배열·해시 참조를 Tcl 변수에 연결하는 `Tk::Tk86::Variable` 구현.
+- Perl 스칼라·배열·해시 참조를 Tcl 변수에 연결하는 `Tk86::Variable` 구현.
 - Tcl 쓰기 추적과 Perl `tie`를 통한 양방향 동기화.
 - `-textvariable`, `-variable`, `-listvariable`, `cget` 참조 반환 지원.
 - 수동 Tcl `unset` 후 추적 재등록과 재연결 검증.
@@ -412,9 +412,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 
 ### Tk86 Phase 5 — 파일핸들 수명과 IO
 
-- `Tk::Tk86::Event::IO`의 tie·fd 복제·close/untie/destroy 수명 관리.
+- `Tk86::Event::IO`의 tie·fd 복제·close/untie/destroy 수명 관리.
 - 파일핸들 close와 백엔드 파괴 시 네이티브 파일 이벤트·콜백·복제 fd 정리.
-- `Tk::Tk86::IO`의 자식 프로세스·줄 버퍼·종료 상태·반복 `wait` 지원.
+- `Tk86::IO`의 자식 프로세스·줄 버퍼·종료 상태·반복 `wait` 지원.
 - 8.6.18과 시스템 8.6.17 각각에서 15개 프로그램·324건 통과.
 
 ### Tk86 Phase 6 — 중첩 구조 변환
@@ -426,7 +426,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 
 ### Tk86 Phase 7 — Tcl 채널 IO
 
-- `Tk::Tk86::IO`의 자식 출력을 Tcl 파일 채널 기반 비블로킹 버퍼로 전환.
+- `Tk86::IO`의 자식 출력을 Tcl 파일 채널 기반 비블로킹 버퍼로 전환.
 - 원본 Perl 파이프와 복제 fd의 Tcl 채널 소유권 분리.
 - 채널 설정·조회 API, 바이너리 줄, 백엔드 파괴 및 새 인터프리터 콜백 보호.
 - 8.6.18과 시스템 8.6.17 각각에서 15개 프로그램·348건 통과.
@@ -465,7 +465,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 ### Tk86 Phase 13 — 오류 대화상자
 
 - ErrorDialog의 오류 메시지·스택 추적·싱글톤·정리 콜백.
-- `Tk::Tk86::Error` 진입점과 모달 이벤트 루프 안정화.
+- `Tk86::Error` 진입점과 모달 이벤트 루프 안정화.
 - 8.6.18과 시스템 8.6.17 각각에서 17개 프로그램·446건 통과.
 
 ### Tk86 Phase 14 — 색상 선택
@@ -494,12 +494,12 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Tcl 옵션 약어·1~4좌표·중복 `-format` 호환과 임시 PPM 정리.
 - Binary raw 바이트 보존과 시스템 libjpeg 우선 검사·번들 JPEG 6b C11/PIC 폴백.
 - 8.6.18·시스템 8.6.17·번들 JPEG·ASan/UBSan 각각에서 20개 프로그램·581건 통과.
-- 기존 Tk 8.4 기준선은 76개 프로그램·4309건 통과.
+- 기존 Tk 8.4 기준선은 76개 프로그램·4371건 통과.
 
 ### Tk86 전제 변경 — 영구 병렬 백엔드와 전체 패리티
 
-- `Tk`와 `Tk::Tk86`을 같은 설치본에 제공하고 서로 다른 프로세스에서 독립적으로 사용한다.
-- `Tk::Tk86`은 영구 네임스페이스로 유지하며 최종 `Tk` 승격 계획은 폐기한다.
+- `Tk`와 `Tk86`을 같은 설치본에 제공하고 서로 다른 프로세스에서 독립적으로 사용한다.
+- `Tk86`은 영구 네임스페이스로 유지하며 최종 `Tk` 승격 계획은 폐기한다.
 - 같은 프로세스 혼용은 지원하지 않으며, 기존 배타성 가드는 미지원 혼용 방지용으로만 유지한다.
 - Tk86의 완성 조건은 기존 Tk의 모든 위젯·API·문서·이미지 자원을 독립적으로 제공하는 것이다.
 - 다음 단계는 `Derived`/`Configure`/`Submethods`/callback 호환 계층을 먼저 이식한 뒤, 인벤토리·핵심 회귀·파생/Tix 위젯·독립 설치 검증 순으로 진행한다.
@@ -529,7 +529,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   `FBox`·`FDialog`의 기본 API를 이식했다.
 - `After` 객체·`Wm`·`Trace`·`Region`·`X11Font`·`Xrm`·`AddScrollbars`·`widgets`·
   `Callback`·`Ev`·`Menu::clone` 지원을 추가했다.
-- `Tk::Tk86::Tk`와 MainWindow/Widget의 `tk`·`event`·`option`·`grab`·focus 순회,
+- `Tk86::Tk`와 MainWindow/Widget의 `tk`·`event`·`option`·`grab`·focus 순회,
   wm manage/forget/stackorder/iconphoto, tk 대화상자 래퍼를 추가했다.
 - ttk theme/style/element/layout와 Combobox·Notebook·Panedwindow·Treeview·
   Progressbar·Spinbox·Scale 고수준 명령을 추가했다.
@@ -570,7 +570,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Dirlist Photo 아이콘과 HList image+text 렌더링을 보강했다.
 - ColorSelect palette 선택 동기화와 scale 변경 반영을 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **65개 프로그램·2312건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **65개 프로그램·2309건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

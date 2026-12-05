@@ -1,13 +1,13 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw   = Tk::Tk86::MainWindow->new;
+my $mw   = Tk86::MainWindow->new;
 my $list = $mw->TList;
-isa_ok ( $list, 'Tk::Tk86::TList' );
-isa_ok ( $list->Subwidget ('listbox'), 'Tk::Tk86::Listbox', 'inner listbox' );
+isa_ok ( $list, 'Tk86::TList' );
+isa_ok ( $list->Subwidget ('listbox'), 'Tk86::Listbox', 'inner listbox' );
 $list->pack ( -fill => 'both', -expand => 1 );
 
 $list->insert ( 'end', 'one', 'two', 'three' );

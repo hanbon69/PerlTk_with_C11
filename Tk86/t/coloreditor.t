@@ -1,10 +1,10 @@
 use v5.44;
 use Test::More;
-use Tk::Tk86::MainWindow;
+use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw      = Tk::Tk86::MainWindow->new;
+my $mw      = Tk86::MainWindow->new;
 my $target  = $mw->Label ( -text => 'target', -background => 'white' );
 my $applied = 0;
 my $editor  = $mw->ColorEditor (
@@ -13,8 +13,8 @@ my $editor  = $mw->ColorEditor (
     -highlight => 'background',
     -command   => sub { $applied++ },
 );
-isa_ok ( $editor, 'Tk::Tk86::ColorEditor' );
-isa_ok ( $editor->Subwidget ('colorselect'), 'Tk::Tk86::ColorSelect', 'embedded ColorSelect' );
+isa_ok ( $editor, 'Tk86::ColorEditor' );
+isa_ok ( $editor->Subwidget ('colorselect'), 'Tk86::ColorSelect', 'embedded ColorSelect' );
 is     ( $editor->cget ('-color'), 'red',        'initial color' );
 is     ( $editor->highlight,       'background', 'highlight attribute' );
 
@@ -31,11 +31,11 @@ is ( $editor->state, 'normal', 'Show deiconifies the editor' );
 $editor->Close;
 is ( $editor->state, 'withdrawn', 'Close withdraws the editor' );
 
-isa_ok ( $editor->Subwidget ('menubar'),   'Tk::Tk86::Frame',      'menu bar' );
-isa_ok ( $editor->Subwidget ('filemenu'),  'Tk::Tk86::Menubutton', 'File menu' );
-isa_ok ( $editor->Subwidget ('colors'),    'Tk::Tk86::Menubutton', 'Colors menu' );
-isa_ok ( $editor->Subwidget ('colormenu'), 'Tk::Tk86::Menu',       'Colors submenu' );
-isa_ok ( $editor->Subwidget ('status'),    'Tk::Tk86::Label',      'status label' );
+isa_ok ( $editor->Subwidget ('menubar'),   'Tk86::Frame',      'menu bar' );
+isa_ok ( $editor->Subwidget ('filemenu'),  'Tk86::Menubutton', 'File menu' );
+isa_ok ( $editor->Subwidget ('colors'),    'Tk86::Menubutton', 'Colors menu' );
+isa_ok ( $editor->Subwidget ('colormenu'), 'Tk86::Menu',       'Colors submenu' );
+isa_ok ( $editor->Subwidget ('status'),    'Tk86::Label',      'status label' );
 
 my $color_menu = $editor->Subwidget ('colormenu');
 my ( $foreground_index, $apply_default_index );

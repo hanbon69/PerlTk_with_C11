@@ -1,0 +1,14 @@
+^MANIFEST$
+^MANIFEST\.SKIP$
+^Makefile$
+^Makefile\.old$
+^MYMETA\.
+^blib/
+^pm_to_blib$
+\.o$
+\.so$
+\.bs$
+^Tk86\.c$
+\.a$
+^JPEG/jpeg/(?:Makefile|config\.status|config\.log|jconfig\.h)$
+^\.git/

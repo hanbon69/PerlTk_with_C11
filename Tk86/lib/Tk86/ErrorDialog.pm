@@ -1,0 +1,185 @@
+package Tk86::ErrorDialog;
+use v5.44;
+use utf8;
+use Carp;
+use Scalar::Util qw(refaddr);
+use parent 'Tk86::Toplevel';
+use Tk86 ();
+
+my %ERROR_DIALOGS;
+
+sub new ( $class, $parent, %args ) {
+    my $cleanup = delete $args{-cleanupcode};
+    my $append  = delete $args{-appendtraceback};
+    $append = 1 unless defined($append);
+    my $self = $class->_create ( $parent, 'toplevel', 'errordialog', %args );
+    $self->title    ('Stack Trace for Error');
+    $self->iconname ('Stack Trace');
+    $self->minsize  ( 1, 1 );
+    $self->{_cleanupcode}     = $cleanup;
+    $self->{_appendtraceback} = $append;
+
+    my $text = $self->Scrolled (
+        'ROText',
+        -scrollbars => 'se',
+        -relief     => 'sunken',
+        -bd         => 2,
+        -setgrid    => 'true',
+        -width      => 60,
+        -height     => 20
+    );
+    my $close = $self->Button (
+        -text    => 'OK',
+        -command => sub { return $self->withdraw }
+    );
+    $close->pack     ( -side => 'bottom', -padx   => '3m', -pady => '2m' );
+    $text->pack      ( -side => 'left',   -expand => 1,    -fill => 'both' );
+    $self->Advertise ( 'text' => $text );
+
+    my $dialog = $parent->Dialog (
+        -title   => 'Error',
+        -text    => '',
+        -bitmap  => 'error',
+        -buttons => [ 'OK', 'Skip Messages', 'Stack trace' ]
+    );
+    $self->{_error_dialog} = $dialog;
+    $self->Advertise ( 'error_dialog' => $dialog );
+    $self->protocol  ( 'WM_DELETE_WINDOW', sub { return $self->withdraw } );
+    $self->withdraw;
+    my $root = $parent;
+    $root                             = $root->{_parent} while $root && $root->{_parent};
+    $self->{_error_root}              = $root;
+    $ERROR_DIALOGS{ refaddr ($root) } = $self;
+    return $self;
+}
+
+sub Advertise ( $self, $name, $widget = undef ) {
+    if ( defined($widget) ) {
+        $self->{_advertised}{$name} = $widget;
+    }
+    return $self->{_advertised}{$name};
+}
+
+sub Subwidget ( $self, $name ) {
+    return $self->{_advertised}{$name};
+}
+
+sub _invoke_cleanup ($self) {
+    my $callback = $self->{_cleanupcode};
+    return unless defined($callback);
+    return $callback-> ($self) if ref($callback) eq 'CODE';
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        return $target->$method ( @extra, $self );
+    }
+    return $callback->Call ($self) if $callback->can ('Call');
+    croak ('invalid Tk86 ErrorDialog cleanup callback');
+}
+
+sub ShowError ( $self, $error, @messages ) {
+    $self->_require_alive;
+    my $dialog = $self->Subwidget ('error_dialog');
+    $dialog->configure ( -text => "Error: $error" );
+    Tk86::invoke ('bell');
+    my $answer = $dialog->Show;
+    my $text   = $self->Subwidget ('text');
+    $text->Delete ( '1.0', 'end' ) unless $self->{_appendtraceback};
+    $text->Insert ( 'end', "\n--- Begin Traceback ---\n$error\n" );
+    $text->Insert ( 'end', "$_\n" ) for @messages;
+    $text->See    ('end');
+    $self->deiconify if defined($answer) && $answer =~ /trace/i;
+    $self->_invoke_cleanup;
+    return $answer;
+}
+
+sub configure ( $self, %args ) {
+    $self->{_cleanupcode}     = $args{-cleanupcode}     if exists $args{-cleanupcode};
+    $self->{_appendtraceback} = $args{-appendtraceback} if exists $args{-appendtraceback};
+    delete @args{qw(-cleanupcode -appendtraceback)};
+    return $self->SUPER::configure (%args);
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_cleanupcode}     if $option eq '-cleanupcode';
+    return $self->{_appendtraceback} if $option eq '-appendtraceback';
+    return $self->SUPER::cget ($option);
+}
+
+sub destroy ($self) {
+    return if $self->{_destroyed};
+    my $dialog = delete $self->{_error_dialog};
+    $dialog->destroy                                          if $dialog && !$dialog->{_destroyed};
+    delete $ERROR_DIALOGS{ refaddr ( $self->{_error_root} ) } if $self->{_error_root};
+    return $self->SUPER::destroy;
+}
+
+sub Tk86::Error ( $widget, $error, @messages ) {
+    my $root = $widget;
+    $root = $root->{_parent} while $root && $root->{_parent};
+    croak ('Tk86 error reporter requires a widget') unless $root;
+    my $dialog = $ERROR_DIALOGS{ refaddr ($root) };
+    $dialog = $root->ErrorDialog unless $dialog && !$dialog->{_destroyed};
+    return $dialog->ShowError ( $error, @messages );
+}
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -appendtraceback -cleanupcode ) );
+
+# Tk86 option exposure wrapper
+{
+    my $tk86_original_configure = \&configure;
+    no warnings 'redefine';
+    *configure = sub {
+        my ( $self, @args ) = @_;
+        if ( !@args ) {
+            my @rows = eval { $self->$tk86_original_configure (@args) };
+            @rows = Tk86::Widget::configure ($self)
+                if !@rows || ref( $rows[0] ) ne 'ARRAY';
+            my @merged = $self->_merge_custom_option_rows (@rows);
+            return wantarray ? @merged : \@merged;
+        }
+        if ( @args == 1 ) {
+            if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
+                return $row;
+            }
+        }
+        if ( @args % 2 ) {
+            return $self->$tk86_original_configure (@args);
+        }
+        for ( my $index = 0 ; $index < @args ; $index += 2 ) {
+            my ( $option, $value ) = @args[ $index, $index + 1 ];
+            if ( $self->_custom_option_registered ($option) && !defined($value) ) {
+                $self->_exposed_option_set ( $option, $value );
+                next;
+            }
+            my $ok = eval { $self->$tk86_original_configure ( $option => $value ); 1 };
+            if ( !$ok ) {
+                my $error = $@;
+                if ( $error =~ /(?:unknown|bad|invalid) option/i ) {
+                    $self->_exposed_option_set ( $option, $value );
+                }
+                else {
+                    die $error;
+                }
+            }
+        }
+        return $self;
+    };
+}
+
+# Tk86 option cget wrapper
+{
+    my $tk86_original_cget = \&cget;
+    no warnings 'redefine';
+    *cget = sub {
+        my ( $self, $option ) = @_;
+        if ( $self->_custom_option_registered ($option) ) {
+            my $value = eval { $self->$tk86_original_cget ($option) };
+            return $value unless $@;
+            return $self->{_exposed_options}{$option};
+        }
+        return $self->$tk86_original_cget ($option);
+    };
+}
+
+1;
