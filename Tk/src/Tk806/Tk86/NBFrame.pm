@@ -22,24 +22,35 @@ sub new ( $class, $parent, %args ) {
     $self->{_pages}   = {};
     $self->{_order}   = [];
     $self->{_active}  = undef;
-    $self->{_options} = \%args;
+    $self->{_options} = {
+        -font          => undef,
+        -gap           => 1,
+        -underline     => undef,
+        -dynamiclayout => 0,
+        -takefocus     => 0,
+    };
+    $self->{_options}{$_} = $args{$_} for keys %args;
     return $self;
 }
 
 sub add ( $self, $name, %args ) {
     Carp::croak ("page $name already exists") if exists $self->{_pages}{$name};
-    my $label = delete $args{-label} // $name;
-    my $page  = Tk::Tk86::Frame->new ( $self->{_body}, -relief => 'raised' );
-    my $tab   = Tk::Tk86::Button->new (
-        $self->{_tabs},
-        -text    => $label,
-        -command => sub { $self->activate ($name) },
+    my $label    = delete $args{-label} // $name;
+    my $page     = Tk::Tk86::Frame->new ( $self->{_body}, -relief => 'raised' );
+    my %tab_args = (
+        -text      => $label,
+        -underline => ( defined $self->{_options}{-underline} ? $self->{_options}{-underline} : 0 ),
+        -command   => sub { $self->activate ($name) },
     );
-    $tab->pack ( -side => 'left' );
+    $tab_args{-font} = $self->{_options}{-font}
+        if defined $self->{_options}{-font};
+    my $tab = Tk::Tk86::Button->new ( $self->{_tabs}, %tab_args );
+    $tab->pack ( -side => 'left', -padx => $self->{_options}{-gap} );
     $self->{_pages}{$name} = {
         page  => $page,
         tab   => $tab,
         label => $label,
+        state => 'normal',
         args  => {%args},
     };
     push @{ $self->{_order} }, $name;
@@ -62,13 +73,17 @@ sub delete ( $self, $name, $destroy = 0 ) {
     $entry->{tab}->destroy;
     $entry->{page}->destroy if $destroy;
     @{ $self->{_order} } = grep { $_ ne $name } @{ $self->{_order} };
-    $self->{_active} = undef if ( $self->{_active} // '' ) eq $name;
+    if ( ( $self->{_active} // '' ) eq $name ) {
+        $self->{_active} = undef;
+        $self->activate ( $self->{_order}[0] ) if @{ $self->{_order} };
+    }
     return;
 }
 
 sub pagecget ( $self, $name, $option ) {
     my $entry = $self->{_pages}{$name} or return;
     $option =~ s/\A-//;
+    return $entry->{state} if $option eq 'state';
     return $entry->{$option};
 }
 
@@ -77,6 +92,14 @@ sub pageconfigure ( $self, $name, %args ) {
     if ( exists $args{-label} ) {
         $entry->{label} = $args{-label};
         $entry->{tab}->configure ( -text => $args{-label} );
+    }
+    if ( exists $args{-underline} ) {
+        $entry->{tab}->configure ( -underline => $args{-underline} );
+    }
+    if ( exists $args{-state} ) {
+        $entry->{state} = $args{-state};
+        my $state = $args{-state} eq 'disabled' ? 'disabled' : 'normal';
+        $entry->{tab}->configure ( -state => $state );
     }
     @{ $entry->{args} }{ keys %args } = values %args;
     return $self;
@@ -114,12 +137,66 @@ sub info ( $self, @args ) {
 
 sub geometryinfo ($self) { return $self->{_tabs}->ReqHeight }
 
-sub identify ( $self, $x, $y ) { return $self->{_active} }
+sub identify ( $self, $x, $y ) {
+    return undef unless defined $x && defined $y && $y >= 0;
+    for my $name ( @{ $self->{_order} } ) {
+        my $tab = $self->{_pages}{$name}{tab};
+        my $tx  = $tab->x;
+        my $ty  = $tab->y;
+        return $name
+            if $x >= $tx
+            && $x <= $tx + $tab->Width
+            && $y >= $ty
+            && $y <= $ty + $tab->Height;
+    }
+    return undef;
+}
 
 sub focus ( $self, $name = undef ) {
     return $self->{_active} unless defined($name);
     $self->{_active} = $name if exists $self->{_pages}{$name};
     return $self->{_active};
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args ) {
+        my $native = Tk::Tk86::Widget::configure ($self);
+        my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ();
+        my %have   = map { $_->[0] => 1 } @rows;
+        for my $option ( sort keys %{ $self->{_options} } ) {
+            next if $have{$option};
+            push @rows, $self->_custom_option_row ($option);
+        }
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        my $option = $args[0];
+        return $self->_custom_option_row ($option)
+            if exists $self->{_options}{$option};
+        return Tk::Tk86::Widget::configure ( $self, $option );
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
+    my %custom;
+    for my $name ( keys %args ) {
+        $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
+    }
+    $self->{_options}{$_} = $custom{$_} for keys %custom;
+    for my $name ( @{ $self->{_order} } ) {
+        my $tab = $self->{_pages}{$name}{tab};
+        $tab->configure ( -font      => $custom{-font} ) if exists $custom{-font};
+        $tab->configure ( -underline => $custom{-underline} )
+            if exists $custom{-underline};
+        $tab->pack ( -side => 'left', -padx => $custom{-gap} )
+            if exists $custom{-gap};
+    }
+    Tk::Tk86::Widget::configure ( $self, %args ) if %args;
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_options}{$option} if exists $self->{_options}{$option};
+    return Tk::Tk86::Widget::cget ( $self, $option );
 }
 
 use Tk::Tk86::WidgetOptions ();

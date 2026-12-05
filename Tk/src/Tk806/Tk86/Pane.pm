@@ -26,10 +26,15 @@ sub new ( $class, $parent, %args ) {
     $xsb->configure    ( -command        => [ 'xview', $canvas ] );
     $ysb->configure    ( -command        => [ 'yview', $canvas ] );
     my $window = $canvas->createWindow ( 0, 0, -anchor => 'nw', -window => $inner );
-    $self->{_canvas}      = $canvas;
-    $self->{_inner}       = $inner;
-    $self->{_window}      = $window;
-    $self->{_options}     = {};
+    $self->{_canvas}  = $canvas;
+    $self->{_inner}   = $inner;
+    $self->{_window}  = $window;
+    $self->{_options} = {
+        -sticky         => '',
+        -gridded        => 1,
+        -xscrollcommand => undef,
+        -yscrollcommand => undef,
+    };
     $self->{_options}{$_} = $args{$_} for keys %args;
     $self->Advertise ( 'frame'      => $inner );
     $self->Advertise ( 'canvas'     => $canvas );
@@ -40,13 +45,35 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub _sticky_anchor ($self) {
+    my $sticky = $self->{_options}{-sticky} // '';
+    my $north  = $sticky =~ /n/;
+    my $south  = $sticky =~ /s/;
+    my $west   = $sticky =~ /w/;
+    my $east   = $sticky =~ /e/;
+    return 'nw' if $north && $west;
+    return 'ne' if $north && $east;
+    return 'sw' if $south && $west;
+    return 'se' if $south && $east;
+    return 'n'  if $north;
+    return 's'  if $south;
+    return 'w'  if $west;
+    return 'e'  if $east;
+    return 'center';
+}
+
 sub _layout ($self) {
     return unless $self->{_inner} && $self->{_inner}->Exists;
     my ( $width, $height ) = ( $self->{_inner}->ReqWidth, $self->{_inner}->ReqHeight );
     $width  ||= 1;
     $height ||= 1;
-    $self->{_canvas}->configure     ( -scrollregion => [ 0, 0, $width, $height ] );
-    $self->{_canvas}->itemconfigure ( $self->{_window}, -width => $width, -height => $height );
+    $self->{_canvas}->configure ( -scrollregion => [ 0, 0, $width, $height ] );
+    $self->{_canvas}->itemconfigure (
+        $self->{_window},
+        -width  => $width,
+        -height => $height,
+        -anchor => $self->_sticky_anchor,
+    );
     return;
 }
 
@@ -92,7 +119,12 @@ sub configure ( $self, @args ) {
             if $name =~ /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand)\z/;
     }
     $self->{_options}{$_} = $pane{$_} for keys %pane;
+    $self->{_canvas}->configure ( -xscrollcommand => $pane{-xscrollcommand} )
+        if exists $pane{-xscrollcommand};
+    $self->{_canvas}->configure ( -yscrollcommand => $pane{-yscrollcommand} )
+        if exists $pane{-yscrollcommand};
     $self->SUPER::configure (%args) if %args;
+    $self->_layout                  if %pane;
     return $self;
 }
 

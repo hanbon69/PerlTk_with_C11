@@ -529,7 +529,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk::Tk86::Tk`, `tk`·`wm`·`event`·
 `option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **58개 프로그램·1896건 통과**한다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **59개 프로그램·1907건 통과**한다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
