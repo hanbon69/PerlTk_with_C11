@@ -1,6 +1,7 @@
 package Tk::Tk86::HList;
 use v5.44;
 use Carp         ();
+use List::Util   qw(max);
 use Scalar::Util qw(blessed);
 use parent 'Tk::Tk86::Frame';
 use Tk::Tk86            ();
@@ -24,6 +25,7 @@ my %DEFAULT = (
     -command          => undef,
     -deselect         => 1,
     -draws            => 1,
+    -dropcommand      => undef,
 );
 
 sub _options_from_args ($args) {
@@ -100,7 +102,8 @@ sub _visible_entries ($self) {
 }
 
 sub _row_at_y ( $self, $y ) {
-    my $row     = int( $y / 20 );
+    my $header  = $self->{_header} && %{ $self->{_headers} } ? 20 : 0;
+    my $row     = int( ( $y - $header ) / 20 );
     my @visible = $self->_visible_entries;
     return $visible[$row] if $row >= 0 && $row < @visible;
     return;
@@ -145,6 +148,7 @@ sub add ( $self, $name, %args ) {
         text   => $text,
         hidden => 0,
         args   => {%args},
+        items  => { 0 => { -text => $text, %args } },
     };
     push @{ $self->{_entries} }, $entry;
     $self->{_index}{$name} = $entry;
@@ -195,10 +199,57 @@ sub entrycget ( $self, $name, $option ) {
 sub entryconfigure ( $self, $name, %args ) {
     my $entry = $self->_entry ($name) or return $self;
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
-    $entry->{text} = delete $args{-text} if exists $args{-text};
+    if ( exists $args{-text} ) {
+        $entry->{text} = delete $args{-text};
+        $entry->{items}{0}{-text} = $entry->{text};
+    }
     @{ $entry->{args} }{ keys %args } = values %args;
     $self->_draw;
     return $self;
+}
+
+sub itemCreate ( $self, $name, $column = 0, %args ) {
+    my $entry = $self->_entry ($name) or return;
+    $column                  = 0 unless defined($column) && $column =~ /\A\d+\z/;
+    $entry->{items}{$column} = {%args};
+    $entry->{text}           = $entry->{items}{$column}{-text}
+        if $column == 0 && exists $entry->{items}{$column}{-text};
+    $self->_draw;
+    return $entry->{items}{$column};
+}
+
+sub itemDelete ( $self, $name, $column = 0 ) {
+    my $entry = $self->_entry ($name) or return;
+    delete $entry->{items}{$column};
+    $self->_draw;
+    return;
+}
+
+sub itemExists ( $self, $name, $column = 0 ) {
+    my $entry = $self->_entry ($name) or return 0;
+    return $entry->{items}{$column} ? 1 : 0;
+}
+
+sub itemCget ( $self, $name, $column, $option ) {
+    my $entry = $self->_entry ($name) or return;
+    return unless $entry->{items}{$column};
+    return $entry->{items}{$column}{$option};
+}
+
+sub itemConfigure ( $self, $name, $column, %args ) {
+    my $entry = $self->_entry ($name) or return $self;
+    return $self unless $entry->{items}{$column};
+    @{ $entry->{items}{$column} }{ keys %args } = values %args;
+    if ( $column == 0 && exists $args{-text} ) {
+        $entry->{text} = $args{-text};
+    }
+    $self->_draw;
+    return $self;
+}
+
+sub itemNames ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return;
+    return sort { $a <=> $b } keys %{ $entry->{items} };
 }
 
 sub _validate_style ( $self, $style ) {
@@ -212,17 +263,65 @@ sub headerCreate ( $self, $index, %args ) {
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
     $self->{_headers}{$index} = {%args};
     $self->{_header} = 1;
+    $self->_draw;
     return $index;
 }
 
 sub headerSize ( $self, $index = 0 ) {
     Carp::croak ("Column \"$index\" does not exist") unless exists $self->{_headers}{$index};
-    return ( 0, 0 );
+    my $width = $self->{_headers}{$index}{-width} // 100;
+    $width = 100 if ref($width);
+    return ( $width, 20 );
 }
 
 sub header ( $self, $operation, @args ) {
     return $self->headerSize   (@args) if $operation eq 'size';
     return $self->headerCreate (@args) if $operation eq 'create';
+    if ( $operation eq 'cget' ) {
+        my ( $index, $option ) = @args;
+        return unless exists $self->{_headers}{$index};
+        return $self->{_headers}{$index}{$option};
+    }
+    if ( $operation eq 'configure' ) {
+        my ( $index, %args ) = @args;
+        return unless exists $self->{_headers}{$index};
+        @{ $self->{_headers}{$index} }{ keys %args } = values %args;
+        $self->_draw;
+        return $self;
+    }
+    if ( $operation eq 'delete' ) {
+        my ($index) = @args;
+        my $existed = delete $self->{_headers}{$index};
+        $self->_draw if $existed;
+        return;
+    }
+    if ( $operation eq 'exists' ) {
+        return exists $self->{_headers}{ $args[0] } ? 1 : 0;
+    }
+    return;
+}
+
+sub dragsiteSet ( $self, $entry ) {
+    $self->{_dragsite} = $self->_entry ($entry);
+    $self->_draw;
+    return $entry;
+}
+
+sub dragsiteClear ($self) {
+    delete $self->{_dragsite};
+    $self->_draw;
+    return;
+}
+
+sub dropsiteSet ( $self, $entry ) {
+    $self->{_dropsite} = $self->_entry ($entry);
+    $self->_draw;
+    return $entry;
+}
+
+sub dropsiteClear ($self) {
+    delete $self->{_dropsite};
+    $self->_draw;
     return;
 }
 
@@ -243,20 +342,28 @@ sub _children_names ( $self, $name ) {
 
 sub info ( $self, $what, @args ) {
     if ( $what eq 'bbox' ) {
-        my $entry   = $self->_entry ( $args[0] ) or return;
+        my $entry  = $self->_entry ( $args[0] ) or return;
+        my $canvas = $self->Subwidget ('canvas');
+        if ( $entry->{item} ) {
+            my @bbox = Tk::Tk86::splitList ( $canvas->bbox ( $entry->{item} ) );
+            return @bbox if @bbox == 4;
+        }
         my @visible = $self->_visible_entries;
         my $index   = 0;
         for my $row (@visible) {
             last if $row == $entry;
             $index++;
         }
+        my $header = $self->{_header} && keys %{ $self->{_headers} } ? 20 : 0;
         my $indent = $self->_depth ( $entry->{name} ) * $self->_option ('-indent');
-        return ( 4 + $indent, $index * 20, 200, $index * 20 + 18 );
+        return ( 4 + $indent, $header + $index * 20, 200, $header + $index * 20 + 18 );
     }
     if ( $what eq 'item' ) {
-        my $index = int( $args[1] / 20 );
-        return unless $index >= 0 && $index < @{ $self->{_entries} };
-        return $self->{_entries}[$index]{name};
+        my $header  = $self->{_header} && %{ $self->{_headers} } ? 20 : 0;
+        my $index   = int( ( $args[1] - $header ) / 20 );
+        my @visible = $self->_visible_entries;
+        return unless $index >= 0 && $index < @visible;
+        return $visible[$index]{name};
     }
     if ( $what eq 'hidden' ) {
         my $entry = $self->_entry ( $args[0] ) or return 0;
@@ -274,6 +381,12 @@ sub info ( $self, $what, @args ) {
     if ( $what eq 'parent' ) {
         my $entry = $self->_entry ( $args[0] ) or return;
         return $self->_parent_name ( $entry->{name} );
+    }
+    if ( $what eq 'dragsite' ) {
+        return $self->{_dragsite} ? $self->{_dragsite}{name} : '';
+    }
+    if ( $what eq 'dropsite' ) {
+        return $self->{_dropsite} ? $self->{_dropsite}{name} : '';
     }
     return;
 }
@@ -421,19 +534,73 @@ sub _draw ($self) {
     my $indent   = $self->_option ('-indent');
     my $selectbg = $self->_option ('-selectbackground');
     my $selectfg = $self->_option ('-selectforeground');
+    my $columns  = $self->_option ('-columns') // 1;
+    $columns = ref($columns) eq 'ARRAY' ? scalar @{$columns} : int($columns);
+    $columns = 1 if $columns < 1;
+    my $header_shown  = $self->{_header} && keys %{ $self->{_headers} } ? 1  : 0;
+    my $header_height = $header_shown                                   ? 20 : 0;
+    my @widths;
+
+    for my $column ( 0 .. $columns - 1 ) {
+        my $header = $self->{_headers}{$column};
+        my $width  = $header && defined( $header->{-width} ) ? $header->{-width} : 100;
+        $width = 100 if ref($width);
+        $widths[$column] = $width;
+    }
+    my @x_offsets = (0);
+    push @x_offsets, $x_offsets[-1] + $widths[$_] for 0 .. $#widths;
+    my $total_width = $x_offsets[-1] || 100;
+
     my %selected = map { $_->{name} => 1 } @{ $self->{_selection} };
+    my $drag     = $self->{_dragsite};
+    my $drop     = $self->{_dropsite};
     $canvas->delete ('all');
-    my $y = 0;
+    if ($header_shown) {
+        $canvas->createRectangle (
+            0, 0, $total_width, $header_height,
+            -fill    => $self->_option ('-selectbackground'),
+            -outline => $self->_option ('-selectbackground'),
+        );
+        for my $column ( 0 .. $columns - 1 ) {
+            my $header = $self->{_headers}{$column} or next;
+            my $x      = $x_offsets[$column] + 4;
+            if ( defined( $header->{-image} ) ) {
+                $canvas->createImage ( $x, 2, -image => $header->{-image}, -anchor => 'nw' );
+            }
+            else {
+                $canvas->createText (
+                    $x, 2,
+                    -text   => $header->{-text} // '',
+                    -anchor => 'nw',
+                    -fill   => $header->{-foreground} // 'black',
+                );
+            }
+        }
+    }
+
+    my $y = $header_height;
     for my $entry ( $self->_visible_entries ) {
         my $depth = $self->_depth ( $entry->{name} );
-        my $x     = 4 + $depth * $indent;
+        my $base  = 4 + $depth * $indent;
         if ( $selected{ $entry->{name} } ) {
             $canvas->createRectangle (
-                0, $y, 300, $y + 19,
+                0, $y, $total_width, $y + 19,
                 -fill    => $selectbg,
-                -outline => $selectbg
+                -outline => $selectbg,
             );
         }
+        if ( $drag && $drag == $entry ) {
+            $canvas->createRectangle ( 0, $y, $total_width, $y + 19, -outline => 'black', );
+        }
+        if ( $drop && $drop == $entry ) {
+            $canvas->createRectangle (
+                0, $y, $total_width, $y + 19,
+                -outline => 'blue',
+                -width   => 2,
+            );
+        }
+
+        my $first_x = $base;
         if ( $self->_option ('-indicator') && $entry->{indicator} ) {
             if (
                 defined( $entry->{indicator}{-image} ) && !ref( $entry->{indicator}{-image} )
@@ -442,29 +609,50 @@ sub _draw ($self) {
                 )
             {
                 $canvas->createImage (
-                    $x, $y + 2,
+                    $first_x, $y + 2,
                     -image  => $entry->{indicator}{-image},
                     -anchor => 'nw',
                 );
-                $x += 20;
+                $first_x += 20;
             }
             else {
                 my $glyph = $entry->{indicator}{-text} // '+';
-                $canvas->createText ( $x, $y + 2, -text => $glyph, -anchor => 'nw' );
-                $x += 14;
+                $canvas->createText ( $first_x, $y + 2, -text => $glyph, -anchor => 'nw' );
+                $first_x += 14;
             }
         }
-        my @options = ( -text => $entry->{text}, -anchor => 'nw' );
-        push @options, ( -fill => $selectfg )
-            if $selected{ $entry->{name} }
-            && defined($selectfg)
-            && length($selectfg);
-        my $item = $canvas->createText ( $x, $y + 2, @options );
-        $entry->{item}  = $item;
+
+        my @column_x = @x_offsets;
+        $column_x[0] = $first_x;
+        for my $column ( 0 .. $columns - 1 ) {
+            my $item = $entry->{items}{$column};
+            next unless $item;
+            my $x = $column_x[$column];
+            if ( defined( $item->{-image} ) ) {
+                $canvas->createImage (
+                    $x, $y + 2,
+                    -image  => $item->{-image},
+                    -anchor => 'nw',
+                );
+            }
+            else {
+                my @options = ( -text => $item->{-text} // '', -anchor => 'nw' );
+                my $fill    = $item->{-foreground} // $item->{-fg};
+                $fill = $selectfg
+                    if $selected{ $entry->{name} }
+                    && defined($selectfg)
+                    && length($selectfg);
+                push @options, ( -fill => $fill )          if defined($fill) && length($fill);
+                push @options, ( -font => $item->{-font} ) if defined( $item->{-font} );
+                my $id = $canvas->createText ( $x, $y + 2, @options );
+                $entry->{item} = $id if $column == 0;
+            }
+        }
         $entry->{row_y} = $y;
         $y += 20;
     }
-    $canvas->configure ( -scrollregion => [ 0, 0, $self->_option ('-width'), $y ] );
+    $canvas->configure (
+        -scrollregion => [ 0, 0, max ( $total_width, $self->_option ('-width') ), $y ] );
     return;
 }
 
@@ -511,7 +699,7 @@ sub cget ( $self, $option ) {
 
 use Tk::Tk86::WidgetOptions ();
 Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height )
+    qw( -browsecmd -command -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -dropcommand )
 );
 
 1;

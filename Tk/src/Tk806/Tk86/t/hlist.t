@@ -38,5 +38,57 @@ $list->delete ( 'entry', 'top.item2' );
 my @selection = $list->info ('selection');
 is ( scalar(@selection), 0, 'delete clears selection' );
 
+my $multi = $mw->HList (
+    -columns => 3,
+    -header  => 1,
+    -width   => 300,
+);
+$multi->headerCreate ( 0, -text => 'Name', -width => 120 );
+$multi->headerCreate ( 1, -text => 'Size', -width => 80 );
+$multi->headerCreate ( 2, -text => 'Type', -width => 100 );
+my ( $header_width, $header_height ) = $multi->header ( 'size', 0 );
+is ( $header_width,                         120,    'header size reports the width' );
+is ( $header_height,                        20,     'header size reports the height' );
+is ( $multi->header ( 'exists', 1 ),        1,      'header exists' );
+is ( $multi->header ( 'cget', 0, '-text' ), 'Name', 'header cget' );
+$multi->header ( 'configure', 1, -text => 'Bytes' );
+is ( $multi->header ( 'cget', 1, '-text' ), 'Bytes', 'header configure' );
+
+$multi->add        ( 'file', -text => 'file.txt' );
+$multi->itemCreate ( 'file', 1, -text => '12K' );
+$multi->itemCreate ( 'file', 2, -text => 'text' );
+ok        ( $multi->itemExists ( 'file', 2 ), 'itemExists sees a column item' );
+is        ( $multi->itemCget ( 'file', 1, '-text' ), '12K', 'itemCget text' );
+is_deeply ( [ $multi->itemNames ('file') ], [ 0, 1, 2 ], 'itemNames lists columns' );
+my @multi_bbox = $multi->info ( 'bbox', 'file' );
+cmp_ok ( $multi_bbox[1], '>=', 20, 'header offsets the first row' );
+is ( $multi->info ( 'item', $multi_bbox[0], $multi_bbox[1] ),
+    'file', 'info item accounts for the header row' );
+$multi->itemConfigure ( 'file', 1, -text => '13K' );
+is ( $multi->itemCget ( 'file', 1, '-text' ), '13K', 'itemConfigure updates a column' );
+$multi->itemDelete ( 'file', 2 );
+ok ( !$multi->itemExists ( 'file', 2 ), 'itemDelete removes a column item' );
+
+$multi->dragsiteSet ('file');
+is ( $multi->info ('dragsite'), 'file', 'dragsite is stored' );
+$multi->dropsiteSet ('file');
+is ( $multi->info ('dropsite'), 'file', 'dropsite is stored' );
+$multi->dragsiteClear;
+$multi->dropsiteClear;
+is ( $multi->info ('dragsite'), '', 'dragsite clears' );
+is ( $multi->info ('dropsite'), '', 'dropsite clears' );
+
+$multi->_button1 (25);
+is_deeply ( [ $multi->info ('selection') ],
+    ['file'], 'clicking below the header selects the first row' );
+
+my $canvas = $multi->Subwidget ('canvas');
+my @items  = Tk::Tk86::splitList ( $canvas->find ('all') );
+my @texts  = grep { $canvas->type ($_) eq 'text' } @items;
+cmp_ok ( scalar @texts, '>=', 5, 'headers and multi-column items are drawn' );
+
+$multi->header ( 'delete', 1 );
+ok ( !$multi->header ( 'exists', 1 ), 'header delete removes a header' );
+
 $mw->destroy;
 done_testing ();
