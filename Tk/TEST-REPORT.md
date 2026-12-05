@@ -364,7 +364,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - ProgressBar 블록/gap·variable trace 재도색·east anchor 역방향·resolution 반올림 회귀를 추가했다.
 - MsgBox builtin bitmap/Image 아이콘·default 검증·underline·재구성 회귀를 추가했다.
 - NoteBook underline/state·createcmd 1회·raisecmd·Next/Prev·FindPage/FindMenu·활성 페이지 삭제 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·2036건 통과**.
+- Tree `add_pathimage` regex·open/close Photo indicator·text fallback·HList image indicator 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·2041건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증

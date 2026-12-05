@@ -1,6 +1,7 @@
 package Tk::Tk86::HList;
 use v5.44;
-use Carp ();
+use Carp         ();
+use Scalar::Util qw(blessed);
 use parent 'Tk::Tk86::Frame';
 use Tk::Tk86            ();
 use Tk::Tk86::Canvas    ();
@@ -434,9 +435,24 @@ sub _draw ($self) {
             );
         }
         if ( $self->_option ('-indicator') && $entry->{indicator} ) {
-            my $glyph = $entry->{indicator}{-text} // '+';
-            $canvas->createText ( $x, $y + 2, -text => $glyph, -anchor => 'nw' );
-            $x += 14;
+            if (
+                defined( $entry->{indicator}{-image} ) && !ref( $entry->{indicator}{-image} )
+                || ( blessed ( $entry->{indicator}{-image} )
+                    && $entry->{indicator}{-image}->isa ('Tk::Tk86::Image') )
+                )
+            {
+                $canvas->createImage (
+                    $x, $y + 2,
+                    -image  => $entry->{indicator}{-image},
+                    -anchor => 'nw',
+                );
+                $x += 20;
+            }
+            else {
+                my $glyph = $entry->{indicator}{-text} // '+';
+                $canvas->createText ( $x, $y + 2, -text => $glyph, -anchor => 'nw' );
+                $x += 14;
+            }
         }
         my @options = ( -text => $entry->{text}, -anchor => 'nw' );
         push @options, ( -fill => $selectfg )

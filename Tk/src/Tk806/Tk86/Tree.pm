@@ -1,6 +1,7 @@
 package Tk::Tk86::Tree;
 use v5.44;
-use Carp ();
+use Carp         ();
+use Scalar::Util qw(blessed);
 use parent 'Tk::Tk86::HList';
 
 sub new ( $class, $parent, %args ) {
@@ -11,7 +12,33 @@ sub new ( $class, $parent, %args ) {
 }
 
 sub add_pathimage ( $self, $path, $imgopen, $imgclose ) {
-    push @{ $self->{Images} }, [ $path, $imgopen // 'minusarm', $imgclose // 'plusarm' ];
+    $imgopen  //= 'minusarm';
+    $imgclose //= 'plusarm';
+    my $separator = $self->{_options}{-separator} // '.';
+    my $pattern   = $path;
+    $pattern =~ s/([\.?()|])/\\$1/g;
+    $pattern =~ s/\$/\\\$/g;
+    $pattern =~ s/\\\$$/\$/;
+    $pattern =~ s/\*/[^\Q$separator\E]+/g;
+    push @{ $self->{Images} }, [ qr/$pattern/, $imgopen, $imgclose ];
+    return;
+}
+
+sub _image_available ( $self, $image ) {
+    return 0 unless defined($image);
+    return 1 if blessed ($image) && $image->isa ('Tk::Tk86::Image');
+    return 0 if ref($image);
+    my @names = eval { Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'image', 'names' ) ) };
+    return scalar grep { $_ eq $image } @names;
+}
+
+sub _path_images ( $self, $ent ) {
+    return unless defined($ent);
+    for my $spec ( @{ $self->{Images} } ) {
+        my ( $pattern, $open, $close ) = @{$spec};
+        next unless $ent =~ $pattern;
+        return ( $open, $close );
+    }
     return;
 }
 
@@ -28,9 +55,9 @@ sub getmode ( $self, $ent ) {
 sub _indicator_image ( $self, $ent, $image = undef ) {
     my $data = $self->privateData;
     if ( defined($image) ) {
-        $self->indicatorCreate ( $ent, -text => $image, -itemtype => 'text' )
+        $self->indicatorCreate ( $ent, -text => $image )
             unless $self->indicatorExists ($ent);
-        $self->indicatorConfigure ( $ent, -text => $image );
+        $self->indicatorConfigure ( $ent, -image => undef, -text => $image );
         $data->{$ent} = $image;
     }
     else {
@@ -41,11 +68,16 @@ sub _indicator_image ( $self, $ent, $image = undef ) {
 }
 
 sub _set_indicator ( $self, $ent, $mode ) {
-    if ( $mode eq 'open' ) {
-        $self->_indicator_image ( $ent, '-' );
+    my ( $open, $close ) = $self->_path_images ($ent);
+    my $image = $mode eq 'open' ? $open : $mode eq 'close' ? $close : undef;
+    if ( defined($image) && $self->_image_available ($image) ) {
+        $self->indicatorCreate ( $ent, -itemtype => 'image' )
+            unless $self->indicatorExists ($ent);
+        $self->indicatorConfigure ( $ent, -text => undef, -image => $image );
+        $self->privateData->{$ent} = $image;
     }
-    elsif ( $mode eq 'close' ) {
-        $self->_indicator_image ( $ent, '+' );
+    elsif ( $mode eq 'open' || $mode eq 'close' ) {
+        $self->_indicator_image ( $ent, $mode eq 'open' ? '-' : '+' );
     }
     else {
         $self->_indicator_image ( $ent, undef );
@@ -65,6 +97,7 @@ sub setmode ( $self, $ent = undef, $mode = undef ) {
     }
     $mode //= 'close';
     $self->{_tree_mode}{$ent} = $mode;
+    $self->_set_indicator ( $ent, $mode );
     if ( $mode eq 'open' ) {
         my @children = $self->infoChildren ($ent);
         $self->show ( 'entry', @children ) if @children;
@@ -73,7 +106,6 @@ sub setmode ( $self, $ent = undef, $mode = undef ) {
         my @children = $self->infoChildren ($ent);
         $self->hide ( 'entry', @children ) if @children;
     }
-    $self->_set_indicator ( $ent, $mode );
     return;
 }
 
@@ -108,19 +140,19 @@ sub Command ( $self, $ent ) {
 sub OpenCmd ( $self, $ent ) {
     my @children = $self->infoChildren ($ent);
     $self->add_to_tree ( $_, $_ ) for grep { !$self->infoExists ($_) } @children;
-    $self->show        ( 'entry', @children ) if @children;
     $self->{_tree_mode}{$ent} = 'open';
     $self->_set_indicator ( $ent, 'open' );
+    $self->show           ( 'entry', @children ) if @children;
     return;
 }
 
 sub CloseCmd ( $self, $ent ) {
+    $self->{_tree_mode}{$ent} = 'close';
+    $self->_set_indicator ( $ent, 'close' );
     for my $child ( $self->infoChildren ($ent) ) {
         $self->hide     ( 'entry', $child );
         $self->CloseCmd ($child) if $self->getmode ($child) eq 'open';
     }
-    $self->{_tree_mode}{$ent} = 'close';
-    $self->_set_indicator ( $ent, 'close' );
     return;
 }
 
