@@ -21,6 +21,8 @@ my %DEFAULT = (
     -indicator        => 1,
     -browsecmd        => undef,
     -command          => undef,
+    -dragcommand      => undef,
+    -dropcommand      => undef,
 );
 
 sub _options_from_args ($args) {
@@ -53,7 +55,30 @@ sub new ( $class, $parent, %args ) {
     $self->{_anchor}    = undef;
     $self->{_browsecmd} = $options->{-browsecmd};
     $self->{_command}   = $options->{-command};
-    $list->bind ( '<ButtonRelease-1>', sub { return $self->_browse_selection } );
+    $list->bind (
+        '<ButtonPress-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_button_press ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $list->bind (
+        '<B1-Motion>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_drag_motion ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $list->bind (
+        '<ButtonRelease-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_release_selection ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
     $list->bind ( '<Double-Button-1>', sub { return $self->_invoke_selection } );
     $list->bind ( '<Return>',          sub { return $self->_invoke_selection } );
     return $self;
@@ -166,6 +191,7 @@ sub _refresh ($self) {
         $list->activate ( $entry->{visible_index} )
             if $entry && defined( $entry->{visible_index} );
     }
+    $self->_site_marks_apply;
     return;
 }
 
@@ -346,6 +372,122 @@ sub _selected_entries ($self) {
     return map { $self->{_visible}[$_]{entry_index} } grep { $self->{_visible}[$_] } @rows;
 }
 
+sub _index_of_entry ( $self, $entry ) {
+    return unless $entry;
+    for my $index ( 0 .. $#{ $self->{_entries} } ) {
+        return $index if $self->{_entries}[$index] == $entry;
+    }
+    return;
+}
+
+sub _entry_for_row ( $self, $row ) {
+    return unless defined($row) && $row =~ /\A\d+\z/;
+    return $self->{_visible}[$row];
+}
+
+sub _entry_at_y ( $self, $y ) {
+    return unless defined($y);
+    return $self->_entry_for_row ( $self->{_list}->Nearest ($y) );
+}
+
+sub _generate_drag_event ( $self, $event ) {
+    my $list = $self->{_list} or return;
+    eval { $list->eventGenerate ( $event, -when => 'now' ) };
+    return;
+}
+
+sub _site_mark_clear ( $self, $entry ) {
+    return unless $entry;
+    my $row = $entry->{visible_index};
+    return unless defined($row);
+    $self->{_list}->itemconfigure ( $row,
+        -background => $entry->{item_options}{-background}
+            // $self->{_list}->cget ('-background') );
+    return;
+}
+
+sub _site_marks_apply ($self) {
+    for my $spec ( [ _dragsite => '#e0e8ff' ], [ _dropsite => '#c8dcff' ], ) {
+        my ( $name, $color ) = @{$spec};
+        my $entry = $self->{$name} or next;
+        my $row   = $entry->{visible_index};
+        next unless defined($row);
+        $self->{_list}->itemconfigure ( $row, -background => $color );
+    }
+    return;
+}
+
+sub _button_press ( $self, $x, $y ) {
+    my $entry = $self->_entry_at_y ($y) or return;
+    $self->{_drag_entry}    = $entry;
+    $self->{_drag_happened} = 0;
+    return;
+}
+
+sub _drag_motion ( $self, $x, $y ) {
+    my $source = $self->{_drag_entry}    or return;
+    my $target = $self->_entry_at_y ($y) or return;
+    $self->{_drag_happened} = 1;
+    $self->{_dragsite}      = $source;
+    my $old = $self->{_dropsite};
+    return if $old && $old == $target;
+    $self->{_dropsite} = $target;
+    $self->_site_marks_apply;
+    my ( $source_index, $target_index ) =
+        ( $self->_index_of_entry ($source), $self->_index_of_entry ($target) );
+    $self->_call_callback       ( $self->_option ('-dragcommand'), $source_index, $target_index, );
+    $self->_generate_drag_event ('<<TListDrag>>');
+    return;
+}
+
+sub _release_selection ( $self, $x, $y ) {
+    my $source   = delete $self->{_drag_entry};
+    my $happened = delete $self->{_drag_happened};
+    if ( $source && $happened ) {
+        my $target = $self->_entry_at_y ($y);
+        $self->{_dropsite} = $target if $target;
+        $self->_site_marks_apply;
+        if ( $target && $target != $source ) {
+            my ( $source_index, $target_index ) =
+                ( $self->_index_of_entry ($source), $self->_index_of_entry ($target) );
+            $self->_call_callback ( $self->_option ('-dropcommand'), $source_index,
+                $target_index, );
+            $self->_generate_drag_event ('<<TListDrop>>');
+        }
+    }
+    return $self->_browse_selection;
+}
+
+sub dragsiteSet ( $self, $index ) {
+    my $entry = $self->_entry ($index) or return;
+    $self->_site_mark_clear ( $self->{_dragsite} ) if $self->{_dragsite};
+    $self->{_dragsite} = $entry;
+    $self->_site_marks_apply;
+    return $self->_index_of_entry ($entry);
+}
+
+sub dragsiteClear ($self) {
+    $self->_site_mark_clear ( $self->{_dragsite} ) if $self->{_dragsite};
+    delete $self->{_dragsite};
+    $self->_site_marks_apply;
+    return;
+}
+
+sub dropsiteSet ( $self, $index ) {
+    my $entry = $self->_entry ($index) or return;
+    $self->_site_mark_clear ( $self->{_dropsite} ) if $self->{_dropsite};
+    $self->{_dropsite} = $entry;
+    $self->_site_marks_apply;
+    return $self->_index_of_entry ($entry);
+}
+
+sub dropsiteClear ($self) {
+    $self->_site_mark_clear ( $self->{_dropsite} ) if $self->{_dropsite};
+    delete $self->{_dropsite};
+    $self->_site_marks_apply;
+    return;
+}
+
 sub _browse_selection ($self) {
     my @selected = $self->_selected_entries;
     return unless @selected;
@@ -368,10 +510,18 @@ sub info ( $self, $what, @args ) {
     if ( $what eq 'selection' ) {
         return $self->_selected_entries;
     }
-    if ( $what eq 'anchor' || $what eq 'dragsite' || $what eq 'dropsite' ) {
+    if ( $what eq 'anchor' ) {
         return $self->{_anchor} if defined $self->{_anchor};
         my @selected = $self->_selected_entries;
         return $selected[0] // 0;
+    }
+    if ( $what eq 'dragsite' ) {
+        return '' unless $self->{_dragsite};
+        return $self->_index_of_entry ( $self->{_dragsite} );
+    }
+    if ( $what eq 'dropsite' ) {
+        return '' unless $self->{_dropsite};
+        return $self->_index_of_entry ( $self->{_dropsite} );
     }
     return;
 }

@@ -384,7 +384,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - ColorSelect palette 선택 동기화·scale 변경·swatch 갱신·invalid color 회귀를 추가했다.
 - TixGrid dragsite/dropsite get/set/clear·실제 ButtonPress/B1-Motion/ButtonRelease·dragcmd/dropcmd·가상 이벤트·드래그 피드백 제거 회귀를 추가했다.
 - Tk86·Tk86::TixGrid POD, demos/images 자원과 `Tk86::Resources` 경로 조회 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **66개 프로그램·2335건 통과**.
+- TList/HList dragsite·dropsite, 실제 ButtonPress/B1-Motion/ButtonRelease, dragcommand/dropcommand, 가상 이벤트 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **67개 프로그램·2365건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증

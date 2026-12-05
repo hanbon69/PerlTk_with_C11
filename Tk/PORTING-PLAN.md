@@ -572,7 +572,8 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
 - TixGrid에 `dragsite`/`dropsite` get/set/clear, 마우스 드래그 바인딩, `-dragcmd`/`-dropcmd`, 점선 피드백, `<<TixGridDrag>>`/`<<TixGridDrop>>` 가상 이벤트를 추가했다.
 - Tk86·Tk86::TixGrid POD, 데모 2개, 이미지 6개, `Tk86::Resources` 경로 조회와 `make install` 자원 설치를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **66개 프로그램·2335건 통과**.
+- TList/HList에 실제 dragsite/dropsite, 마우스 드래그/드롭 콜백, `<<TListDrag>>`·`<<TListDrop>>`·`<<HListDrag>>`·`<<HListDrop>>` 가상 이벤트를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **67개 프로그램·2365건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

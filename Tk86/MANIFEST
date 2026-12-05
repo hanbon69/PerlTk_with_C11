@@ -323,6 +323,7 @@ t/jpeg.t
 t/labentry.t
 t/labframe.t
 t/labradiobutton.t
+t/list-dragdrop.t
 t/menu-clone.t
 t/msgbox.t
 t/notebook.t

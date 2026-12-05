@@ -529,16 +529,19 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk86::Tk`, `tk`·`wm`·`event`·
 `option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **66개 프로그램·2335건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **67개 프로그램·2365건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
 
 `TixGrid`에는 실제 `dragsite`/`dropsite` 상태와 마우스 드래그 바인딩을 추가했다.
 드래그 중 점선 피드백과 `-dragcmd`, 드롭 시 `-dropcmd`, 캔버스 가상 이벤트
-`<<TixGridDrag>>`·`<<TixGridDrop>>`을 제공한다. 배포판에는 `Tk86`·`Tk86::TixGrid`
-POD, `demos/` 예제 2개, `images/` 자원 6개와 `Tk86::Resources` 경로 조회를
-포함했고, `make install`이 데모·이미지와 man page를 함께 설치한다.
+`<<TixGridDrag>>`·`<<TixGridDrop>>`을 제공한다. 이어서 `TList`와 `HList`에도
+드래그/드롭 소스·대상 상태, `-dragcommand`·`-dropcommand` 콜백,
+`<<TListDrag>>`·`<<TListDrop>>`·`<<HListDrag>>`·`<<HListDrop>>` 가상 이벤트를
+추가했다. 배포판에는 `Tk86`·`Tk86::TixGrid` POD, `demos/` 예제 2개, `images/`
+자원 6개와 `Tk86::Resources` 경로 조회를 포함했고, `make install`이 데모·이미지와
+man page를 함께 설치한다.
 
 ## 24. 다음 단계
 

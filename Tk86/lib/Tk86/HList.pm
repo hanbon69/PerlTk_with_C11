@@ -23,6 +23,7 @@ my %DEFAULT = (
     -columns          => 1,
     -browsecmd        => undef,
     -command          => undef,
+    -dragcommand      => undef,
     -deselect         => 1,
     -draws            => 1,
     -dropcommand      => undef,
@@ -80,8 +81,14 @@ sub new ( $class, $parent, %args ) {
             Tk86::Ev->new ('y')
         ]
     );
-    $canvas->bind ( '<ButtonRelease-1>',
-        [ sub { my ( $widget, $x, $y ) = @_; return $self->_release1 ( $x, $y ) } ] );
+    $canvas->bind (
+        '<ButtonRelease-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_release1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
     $canvas->bind ( '<Double-Button-1>',
         [ sub { return $self->_double1 ( $_[0] ) }, Tk86::Ev->new ('y') ] );
     return $self;
@@ -115,6 +122,12 @@ sub _call_callback ( $self, $callback, @args ) {
         return $target->$method ( @extra, @args );
     }
     return $callback->Call ( $self, @args ) if $callback->can ('Call');
+    return;
+}
+
+sub _generate_drag_event ( $self, $event ) {
+    my $canvas = $self->Subwidget ('canvas') or return;
+    eval { $canvas->eventGenerate ( $event, -when => 'now' ) };
     return;
 }
 
@@ -160,6 +173,8 @@ sub _button1 ( $self, $x, $y = undef ) {
         return;
     }
     my $entry = $self->_row_at_y ($y) or return;
+    $self->{_drag_entry}    = $entry;
+    $self->{_drag_happened} = 0;
     $self->_select_entry ($entry);
     $self->_draw;
     $self->_call_callback ( $self->_option ('-browsecmd'), $entry->{name} );
@@ -178,16 +193,43 @@ sub _header_divider_at ( $self, $x ) {
 sub _motion1 ( $self, $x, $y = undef ) {
     $x = 0  unless defined($x);
     $y = $x unless defined($y);
-    my $resize = $self->{_resize} or return;
-    my $width  = $resize->{width} + $x - $resize->{start};
-    $width = 20 if $width < 20;
-    $self->{_headers}{ $resize->{column} }{-width} = $width;
+    if ( my $resize = $self->{_resize} ) {
+        my $width = $resize->{width} + $x - $resize->{start};
+        $width = 20 if $width < 20;
+        $self->{_headers}{ $resize->{column} }{-width} = $width;
+        $self->_draw;
+        return;
+    }
+    my $source = $self->{_drag_entry}  or return;
+    my $target = $self->_row_at_y ($y) or return;
+    $self->{_dragsite}      = $source;
+    $self->{_drag_happened} = 1;
+    my $old = $self->{_dropsite};
+    return if $old && $old == $target;
+    $self->{_dropsite} = $target;
     $self->_draw;
+    $self->_call_callback ( $self->_option ('-dragcommand'), $source->{name}, $target->{name}, );
+    $self->_generate_drag_event ('<<HListDrag>>');
     return;
 }
 
 sub _release1 ( $self, $x = undef, $y = undef ) {
-    delete $self->{_resize};
+    if ( $self->{_resize} ) {
+        delete $self->{_resize};
+        return;
+    }
+    my $source   = delete $self->{_drag_entry} or return;
+    my $happened = delete $self->{_drag_happened};
+    return unless $happened;
+    if ( defined($y) ) {
+        my $target = $self->_row_at_y ($y);
+        $self->{_dropsite} = $target if $target;
+    }
+    $self->_draw;
+    my $target = $self->{_dropsite} or return;
+    return if $target == $source;
+    $self->_call_callback ( $self->_option ('-dropcommand'), $source->{name}, $target->{name}, );
+    $self->_generate_drag_event ('<<HListDrop>>');
     return;
 }
 
@@ -756,8 +798,8 @@ sub configure ( $self, @args ) {
     if ( exists $custom{-height} ) {
         $self->Subwidget ('canvas')->configure ( -height => $custom{-height} );
     }
-    $self->{_header} = $custom{-header}          if exists $custom{-header};
-    $self->_draw                                 if %custom;
+    $self->{_header} = $custom{-header}      if exists $custom{-header};
+    $self->_draw                             if %custom;
     Tk86::Widget::configure ( $self, %args ) if %args;
     return $self;
 }
@@ -769,7 +811,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -dropcommand )
+    qw( -browsecmd -command -dragcommand -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height )
 );
 
 1;
