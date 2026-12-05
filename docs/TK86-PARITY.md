@@ -59,7 +59,7 @@
 | Clipboard·After | 부분 구현 | Widget 메서드, 함수형 타이머, `Tk::Tk86::After` 객체·repeat·widget 파괴 시 취소 |
 | ttk | 부분 구현 | 18개 위젯 기본 생성·일부 동작. 전체 옵션·수명 의미는 미검증 |
 | Photo·Bitmap | 부분 구현 | 공통 Image 기반, PNG/GIF/PPM, libjpeg JPEG 읽기·쓰기, XBM Bitmap |
-| Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower |
+| Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower, `group`/`grid` 호환 계층 |
 | Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo 기본 undo/redo |
 | 이벤트·타이머 | 부분 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트. Canvas·Text tagBind와 배열 bind 정리 완료, 외부 취소 통지는 미완 |
 | 변수 | 부분 구현 | 스칼라·배열·해시, 중첩 리스트·딕셔너리, `REF` 스칼라. 실패 롤백·중첩 직접 수정은 미완 |
@@ -106,7 +106,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `TextList`는 Text 기반 0기반 목록 API와 selection 기본형을 제공한다. 읽기 전용 바인딩·태그 보존·원본의 모든 편집 동작은 단순화되어 있다.
 - `Animation`은 Photo 프레임·재생·주기·중지 기본형을 제공한다. GIF 다중 프레임 자동 분해와 disposal 의미는 아직 아니다.
 - `Scrolled`와 `AddScrollbars`는 `o` 자동 숨김, 재표시, 배치 변경까지 지원한다. 두 스크롤바가 동시에 보일 때의 코너 위젯과 세밀한 자동 숨김 타이밍은 추가 보완 대상이다.
-- Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
+- Canvas `group`/`grid`는 업스트림 Tcl/Tk 8.6에 없는 기존 Tk 사용자 정의 아이템이다. Tk86은 투명 앵커 아이템, 부품 추적, `type`/`coords`/`bbox`/`itemconfigure`/`find`/`move`/`scale`/`delete` 위임으로 호환 계층을 제공한다. PostScript 출력과 스크롤 영역 자동 재계산은 단순화되어 있다.
 - Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle)와 Tixish 계열(Tree·DirTree·Balloon·NBFrame 등)은 기본 모듈·생성 경로를 제공한다. 원본 Tix의 모든 옵션·이미지·drag/drop·수명 의미는 아직 완전히 재현하지 못했다.
 - 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
 - Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름은 필수 호환 항목이다.
@@ -133,7 +133,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 2. callback widget-first 인자, `Tk::Callback`/`Tk::Ev`, 배열 callback·tagBind 추적
 3. 컨텍스트별 리스트·배열 참조와 위젯 객체 반환, 전역 `MainWindow`/`MainLoop`/Exporter
 4. 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀
-5. Tix·TixPixmap 기본형 완료, Canvas `group`/`grid`와 각 위젯 세부 API 보완
+5. Tix·TixPixmap 기본형 완료와 각 위젯 세부 API 보완
 6. callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
 7. Tk86 단독 설치·실행과 두 백엔드 병행 설치에서의 별도 프로세스 검증
 8. Tk86 전용 POD·데모·이미지 리소스 정비
@@ -145,6 +145,6 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **59개 프로그램·1907건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **59개 프로그램·1907건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **60개 프로그램·1936건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **60개 프로그램·1936건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

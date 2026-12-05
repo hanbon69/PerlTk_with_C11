@@ -1,0 +1,85 @@
+use v5.44;
+use Test::More;
+use Tk::Tk86::MainWindow;
+
+plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
+
+sub nums {
+    return [ map { $_ + 0 } Tk::Tk86::splitList ( $_[0] ) ];
+}
+
+my $mw     = Tk::Tk86::MainWindow->new ( -title => 'Tk86 canvas group and grid' );
+my $canvas = $mw->Canvas ( -width => 200, -height => 100 )->pack;
+$mw->update;
+
+my $grid = $canvas->createGrid ( 0, 0, 20, 20, -color => 'blue', -lines => 1, -tags => 'gridtag' );
+is        ( $canvas->type ($grid), 'grid', 'createGrid returns a grid item' );
+is_deeply ( nums ( $canvas->coords ($grid) ), [ 0, 0, 20, 20 ], 'grid coords round trip' );
+is        ( $canvas->itemcget ( $grid, '-color' ), 'blue', 'grid color option' );
+is        ( $canvas->itemCget ( $grid, '-fill' ),  'blue', 'grid fill alias' );
+is        ( $canvas->itemcget ( $grid, '-lines' ), 1,      'grid lines option' );
+$canvas->itemconfigure ( $grid, '-color', 'red' );
+is ( $canvas->itemcget ( $grid, '-color' ), 'red', 'grid itemconfigure updates color' );
+$canvas->itemConfigure ( $grid, '-fill', 'green' );
+is ( $canvas->itemcget ( $grid, '-color' ), 'green', 'grid itemConfigure fill alias' );
+is ( scalar @{ [ Tk::Tk86::splitList ( $canvas->bbox ($grid) ) ] }, 4, 'grid bbox' );
+is_deeply ( [ Tk::Tk86::splitList ( $canvas->find ( 'withtag', 'gridtag' ) ) ],
+    [$grid], 'grid find with tag' );
+is_deeply ( [ Tk::Tk86::splitList ( $canvas->find ('all') ) ],
+    [$grid], 'grid parts are hidden behind the grid id' );
+
+$canvas->itemconfigure ( $grid, -lines => 0 );
+is ( $canvas->itemcget ( $grid, '-lines' ), 0, 'grid switches to dots' );
+$canvas->move ( $grid, 5, 0 );
+is_deeply ( nums ( $canvas->coords ($grid) ), [ 5, 0, 25, 20 ], 'grid move updates coords' );
+$canvas->coords ( $grid, 0, 0, 10, 10 );
+is_deeply ( nums ( $canvas->coords ($grid) ), [ 0, 0, 10, 10 ], 'grid coords setter' );
+$canvas->scale ( $grid, 0, 0, 2, 2 );
+is_deeply ( nums ( $canvas->coords ($grid) ), [ 0, 0, 20, 20 ], 'grid scale updates coords' );
+$canvas->delete ($grid);
+is_deeply ( [ Tk::Tk86::splitList ( $canvas->find ('all') ) ],
+    [], 'grid delete removes hidden parts' );
+
+my $left  = $canvas->createRectangle ( 10, 10, 30, 30, -fill => 'red' );
+my $right = $canvas->createOval      ( 50, 20, 80, 50, -fill => 'green' );
+my $group = $canvas->createGroup     ( 0, 0, -members => [ $left, $right ], -tags => 'grouptag' );
+is ( $canvas->type ($group),                   'group',        'createGroup returns a group item' );
+is ( $canvas->itemcget ( $group, '-members' ), "$left $right", 'group members option' );
+is_deeply ( nums ( $canvas->coords ($group) ), [ 0, 0 ], 'group position' );
+my @left_box  = Tk::Tk86::splitList ( $canvas->bbox ($left) );
+my @right_box = Tk::Tk86::splitList ( $canvas->bbox ($right) );
+is_deeply (
+    nums ( $canvas->bbox ($group) ),
+    [ $left_box[0], $left_box[1], $right_box[2], $right_box[3] ],
+    'group bbox is the union of members'
+);
+is_deeply ( [ Tk::Tk86::splitList ( $canvas->find ( 'withtag', 'grouptag' ) ) ],
+    [$group], 'group find with tag' );
+
+$canvas->move ( $group, 5, 5 );
+is_deeply ( nums ( $canvas->coords ($left) ), [ 15, 15, 35, 35 ], 'group move translates members' );
+is_deeply ( nums ( $canvas->coords ($group) ), [ 5, 5 ], 'group move updates position' );
+$canvas->coords ( $group, 0, 0 );
+is_deeply (
+    nums ( $canvas->coords ($left) ),
+    [ 10, 10, 30, 30 ],
+    'group coords setter translates members'
+);
+$canvas->scale ( $group, 0, 0, 2, 2 );
+is_deeply ( nums ( $canvas->coords ($right) ), [ 100, 40, 160, 100 ],
+    'group scale scales members' );
+$canvas->itemconfigure ( $group, '-members', [$right] );
+is ( $canvas->itemcget ( $group, '-members' ), "$right", 'group members can be replaced' );
+$canvas->delete ($group);
+is ( $canvas->type ($left), 'rectangle', 'group delete keeps its members' );
+
+my $again = $canvas->createGrid ( 0, 0, 10, 10 );
+ok ( defined $again, 'grid can be recreated after group delete' );
+my @before = Tk::Tk86::splitList ( $canvas->find ('all') );
+ok ( ( grep { $_ eq $again } @before ), 'recreated grid is visible' );
+$canvas->delete ('all');
+is_deeply ( [ Tk::Tk86::splitList ( $canvas->find ('all') ) ],
+    [], 'delete all clears canvas and compatibility registry' );
+
+$mw->destroy;
+done_testing;

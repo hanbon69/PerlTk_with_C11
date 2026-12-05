@@ -2210,6 +2210,7 @@ Tk86/t/adjuster.t
 Tk86/t/basic.t
 Tk86/t/browseentry.t
 Tk86/t/callback-lifecycle.t
+Tk86/t/canvas-group-grid.t
 Tk86/t/canvas-text-highlevel.t
 Tk86/t/colordialog.t
 Tk86/t/color-detail.t
