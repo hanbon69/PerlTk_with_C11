@@ -32,6 +32,10 @@ Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준�
 
 ## 빌드 방법
 
+`Tk`와 `Tk86`은 서로 다른 배포판으로 분리되어 있다.
+
+### 기존 Tk (Tk 8.4 계열)
+
 ```bash
 cd Tk/src/Tk806
 
@@ -40,6 +44,20 @@ cd Tk/src/Tk806
 
 make
 ```
+
+### Tk86 (Tcl/Tk 8.6.x)
+
+```bash
+cd Tk86
+
+TK86_PREFIX=/path/to/tcltk-8.6.18 \
+  /home/jtkim/localperl/bin/perl Makefile.PL
+
+TK86_PREFIX=/path/to/tcltk-8.6.18 make
+DISPLAY=:0 TK86_PREFIX=/path/to/tcltk-8.6.18 make test
+```
+
+`Tk86` 빌드는 기존 `Tk` 소스나 설치본에 의존하지 않는다.
 
 클린 재현 빌드는 다음 스크립트를 사용할 수 있습니다.
 
@@ -90,10 +108,16 @@ DISPLAY=:0 make test
 ├── setup-env.sh                # Ubuntu/WSL 부트스트랩
 ├── perl-tk-porting.md           # Tk 이식 문제·해결 기록
 ├── Tk/
-│   ├── INVENTORY.md            # 소스 구성 inventory
-│   ├── PORTING-PLAN.md          # Phase 계획 및 진행 현황
+│   ├── INVENTORY.md            # 기존 Tk 소스 inventory
+│   ├── PORTING-PLAN.md          # 기존 Tk Phase 계획
 │   ├── tools/                   # K&R 변환 등 포팅 도구
-│   └── src/Tk806/               # Tcl/Tk 8.6 포팅 소스
+│   └── src/Tk806/               # 기존 Tk 8.4 계열 소스
+└── Tk86/                        # 독립 Tcl/Tk 8.6 배포판
+    ├── lib/Tk/Tk86.pm           # Tk::Tk86 본체
+    ├── lib/Tk/Tk86/             # 위젯·지원 모듈
+    ├── lib/Tk86.pm              # Tk86 별칭 진입점
+    ├── t/                       # Tk86 회귀 테스트
+    └── JPEG/jpeg/               # 번들 JPEG 폴백
 ```
 
 ## 주요 설계 결정
@@ -125,7 +149,8 @@ DISPLAY=:0 make test
   - `/home/jtkim/tk86-porting`의 독립 저장소에서 운영
   - Tcl/Tk 8.6.x 업스트림 기반으로 Perl/Tk 브리지를 재설계
   - 8.6.18은 참조 빌드 버전이며, 8.6 제품군 전체를 지원 대상으로 함
-  - 영구 병렬 `Tk::Tk86` 백엔드와 기존 Tk 8.4를 같은 설치본에 제공하고 별도 프로세스에서 독립 사용
+  - `Tk`와 별도 배포판인 `Tk86` 패키지를 제공하고 같은 설치본에서 별도 프로세스로 사용
+  - `Tk::Tk86` 네임스페이스와 `use Tk86;`/`Tk86::*` 호환 진입점을 함께 제공
   - Phase 2: Perl 위젯·Photo·ttk 18개 위젯과 Tcl/Tk 8.6 신규 기능 구현
   - Phase 3: Perl 스칼라·배열·해시 참조와 Tcl 변수 양방향 동기화
   - Phase 4: `fileevent`·`doOneEvent` 기반 파일 이벤트 연동
@@ -145,7 +170,7 @@ DISPLAY=:0 make test
   - 8.6.18·8.6.17·번들 JPEG 6b·ASan/UBSan 각각에서 Tk86 테스트 20개 프로그램·581건 통과
   - 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가
   - Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 추가
-  - 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`·`cget`에 노출하고 별칭 행을 정규화한 뒤 현재 8.6.18 빌드에서 64개 프로그램·2304건 통과
+  - 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`·`cget`에 노출하고 별칭 행을 정규화한 뒤 현재 8.6.18 빌드에서 65개 프로그램·2312건 통과
   - 기존 Tk 8.4 기준선: 76개 프로그램·4309건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리하고, Tk86 전체 위젯·API·자원 패리티를 완성 목표로 검증
 
@@ -167,6 +192,7 @@ LLM은 보조 도구이며 최종 판단은 GCC 빌드, Perl/X11 실행 테스�
 - [`docs/CODE-STYLE.md`](docs/CODE-STYLE.md)
 - [`docs/TK86-PORTING.md`](docs/TK86-PORTING.md)
 - [`docs/TK86-INSTALL.md`](docs/TK86-INSTALL.md)
+- [`Tk86/README.md`](Tk86/README.md)
 - [`docs/TK86-PARITY.md`](docs/TK86-PARITY.md)
 - [`docs/TK86-WIDGETS.md`](docs/TK86-WIDGETS.md)
 - [`Tk/INVENTORY.md`](Tk/INVENTORY.md)

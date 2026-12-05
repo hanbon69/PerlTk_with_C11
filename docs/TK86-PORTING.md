@@ -101,6 +101,10 @@ Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/
 
 ## 5. Phase 1 결과
 
+> 2026-12-05 계획 변경: `Tk86`은 이제 `Tk`와 분리된 독립 배포판
+> (`Tk86/`)이다. 아래 `WITH_TK86` 설명은 초기 통합 빌드 이력으로만 남긴다.
+> 현재 빌드·설치 방법은 [`TK86-INSTALL.md`](TK86-INSTALL.md)를 따른다.
+
 선택적 외부 백엔드 모듈 `Tk::Tk86`을 추가했다.
 
 - `WITH_TK86=1`과 `TK86_PREFIX`가 있을 때만 빌드 대상에 포함
@@ -481,31 +485,27 @@ TCLTK_VERSION=8.6.18
 TK86_PREFIX="$HOME/.local/tcltk-$TCLTK_VERSION"
 Tk/tools/build-tcltk86.sh --jobs 2
 
-# WITH_TK86 전환 시 make realclean 후 기본 Tk 8.4 설정에 백엔드를 선택적으로 포함
-cd Tk/src/Tk806
-make realclean
-WITH_TK86=1 TK86_PREFIX="$TK86_PREFIX" \
+# Tk86 독립 배포판 빌드
+cd Tk86
+TK86_PREFIX="$TK86_PREFIX" \
   /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"
 make -j2
-TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 make -C Tk86 test
+TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 make test
 
-# Tk86 하위 빌드에서 시스템 libjpeg 강제
+# Tk86에서 시스템 libjpeg 강제
 # (기본 탐색 순서: pkg-config → TK86_JPEG_PREFIX/lib64·lib → Tcl/Tk prefix → 시스템)
-cd Tk86
 make clean
-WITH_TK86=1 TK86_SYSTEM_JPEG=1 TK86_PREFIX="$TK86_PREFIX" \
+TK86_SYSTEM_JPEG=1 TK86_PREFIX="$TK86_PREFIX" \
   /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"
-make all INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
-TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
-  make test INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
+make -j2
+TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 make test
 
 # 시스템 libjpeg 부재 환경을 재현하는 번들 폴백 강제
 make clean
-WITH_TK86=1 TK86_BUNDLED_JPEG=1 TK86_PREFIX="$TK86_PREFIX" \
+TK86_BUNDLED_JPEG=1 TK86_PREFIX="$TK86_PREFIX" \
   /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"
-make all INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
-TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
-  make test INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
+make -j2
+TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 make test
 
 # 독립 XS 왕복 프로브
 cd ../../../tools/tk86-probe
@@ -529,7 +529,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk::Tk86::Tk`, `tk`·`wm`·`event`·
 `option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **64개 프로그램·2304건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스에서 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **65개 프로그램·2312건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스에서 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.

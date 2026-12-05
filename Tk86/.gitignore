@@ -1,0 +1,16 @@
+Makefile
+Makefile.old
+MYMETA.json
+MYMETA.yml
+blib/
+pm_to_blib
+*.o
+*.so
+*.bs
+Tk86.c
+*.a
+JPEG/jpeg/Makefile
+JPEG/jpeg/config.status
+JPEG/jpeg/config.log
+JPEG/jpeg/jconfig.h
+JPEG/jpeg/libjpeg.a

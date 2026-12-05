@@ -17,17 +17,17 @@
 - X11 개발 헤더와 런타임
 - 시스템 JPEG/PNG/zlib 개발 패키지(선택, 없으면 번들 JPEG 폴백)
 
-`TK86_PREFIX`는 Tcl/Tk 프리픽스를 가리킨다. `WITH_TK86`을 명시하지 않아도
-`TK86_PREFIX`가 있으면 `Tk86` 하위 디렉터리가 빌드 대상에 포함된다.
+`TK86_PREFIX`는 Tcl/Tk 프리픽스를 가리킨다. `Tk86`은 `Tk`와 분리된
+독립 배포판이므로 `Tk86/` 디렉터리에서 별도로 빌드한다. `WITH_TK86`
+환경 변수는 더 이상 사용하지 않는다.
 
 ## 2. 빌드와 회귀 테스트
 
 ```bash
-cd Tk/src/Tk806
+cd Tk86
 TK86_PREFIX=/path/to/tcltk-8.6.18 perl Makefile.PL
 TK86_PREFIX=/path/to/tcltk-8.6.18 make
-DISPLAY=:0 TK86_PREFIX=/path/to/tcltk-8.6.18 \
-  make test INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
+DISPLAY=:0 TK86_PREFIX=/path/to/tcltk-8.6.18 make test
 ```
 
 이 저장소의 기준 검증 결과는 Tcl/Tk 8.6.18과 시스템 8.6.17에서 각각
@@ -40,7 +40,7 @@ DISPLAY=:0 TK86_PREFIX=/path/to/tcltk-8.6.18 \
 ```bash
 rm -rf /tmp/tk86-install
 mkdir -p /tmp/tk86-install
-cd Tk/src/Tk806
+cd Tk86
 TK86_PREFIX=/path/to/tcltk-8.6.18 \
   make install DESTDIR=/tmp/tk86-install
 ```
@@ -48,7 +48,7 @@ TK86_PREFIX=/path/to/tcltk-8.6.18 \
 설치 트리에는 다음이 포함된다.
 
 - `Tk.pm`과 기존 `Tk` 위젯·문서·데모·이미지 자원
-- `Tk::Tk86` 모듈 115개(`Tk/Tk86/**/*.pm`, ttk 포함)
+- `Tk::Tk86` 모듈과 `Tk86.pm`/`Tk86::*` 별칭 진입점
 - `auto/Tk/Tk86/Tk86.so`
 - `TkBackendGuard.pm`
 - `ptksh`·`ptked`·`gedi`·`widget`·`tkjpeg` 실행 파일
@@ -109,11 +109,11 @@ perl -MTk -MTk::Tk86 -e 'say "unexpected"'
 
 ## 6. 확인된 결과
 
-- Tk86 설치본만으로 MainWindow·Canvas `grid`/`group`·Photo·Font 생성 성공
+- Tk86 설치본만으로 MainWindow·Canvas `grid`/`group`·Photo·Font·`Tk86::*` alias 생성 성공
 - 같은 설치본에서 기존 Tk와 Tk86을 각각 별도 프로세스로 실행 성공
 - 같은 프로세스 혼용은 배타성 가드로 차단
 - 8.6.18 참조 프리픽스와 시스템 8.6.17 런타임 모두에서 회귀 통과
-- 설치 모듈 누락 없음(`Tk/Tk86/**/*.pm` 115개, `Tk86.so`, `TkBackendGuard.pm`)
+- 설치 모듈 누락 없음(`Tk/Tk86/**/*.pm`, `Tk86.pm`, `Tk86.so`, `TkBackendGuard.pm`)
 
 ## 7. 문제 해결
 

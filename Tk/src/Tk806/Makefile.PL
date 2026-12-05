@@ -59,8 +59,7 @@ else {
 
 my $dir = Tk::MMutil::find_subdir ();
 delete $dir->{'pTk'};
-my $with_tk86 = $ENV{WITH_TK86} // ( exists( $ENV{TK86_PREFIX} ) ? 1 : 0 );
-delete $dir->{'Tk86'} unless $with_tk86;
+delete $dir->{'Tk86'};
 
 my $eumm_recent_enough = $ExtUtils::MakeMaker::VERSION >= 6.54;
 

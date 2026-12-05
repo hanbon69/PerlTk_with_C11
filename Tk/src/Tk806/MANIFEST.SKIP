@@ -77,7 +77,6 @@ Text/Text\.c$
 TixGrid/TixGrid\.c$
 TixPixmap/Pixmap\.c$
 Tk\.c$
-Tk86/Tk86\.c$
 WinPhoto/WinPhoto\.c$
 Xlib/X/X\.c$
 Xlib/Xlib\.c$

@@ -1,0 +1,370 @@
+package Tk::Tk86;
+use v5.44;
+use Carp;
+use Symbol ();
+use XSLoader;
+use Exporter         qw(import);
+use Scalar::Util     qw(blessed);
+use Tk::Tk86::Binary ();
+
+our $VERSION            = '0.01';
+our $BACKEND_GENERATION = 0;
+our @EXPORT             = qw(Exists exit MainLoop DoOneEvent tkinit);
+our @EXPORT_OK          = qw(
+    MainLoop tkinit NoOp after lsearch catch
+    DONT_WAIT WINDOW_EVENTS FILE_EVENTS TIMER_EVENTS IDLE_EVENTS ALL_EVENTS
+    NORMAL_BG ACTIVE_BG SELECT_BG SELECT_FG TROUGH INDICATOR DISABLED BLACK WHITE
+);
+my %AFTER_CALLBACKS;
+my %FILE_EVENTS;
+my %FILE_MODE_INDEX = ( readable => 0, writable => 1, exception => 2 );
+
+use constant {
+    DONT_WAIT     => 2,
+    WINDOW_EVENTS => 4,
+    FILE_EVENTS   => 8,
+    TIMER_EVENTS  => 16,
+    IDLE_EVENTS   => 32,
+    ALL_EVENTS    => ~2,
+};
+
+BEGIN {
+    require TkBackendGuard;
+    TkBackendGuard::claim ('Tk86');
+    if ( my $prefix = $ENV{TK86_PREFIX} ) {
+        $ENV{TK_LIBRARY}  //= "$prefix/lib/tk8.6";
+        $ENV{TCL_LIBRARY} //= "$prefix/lib/tcl8.6";
+    }
+}
+
+sub binary ($value) {
+    return Tk::Tk86::Binary->new ($value);
+}
+
+sub Exists ($widget) {
+    return 0 unless blessed ($widget);
+    return eval { $widget->Exists } ? 1 : 0;
+}
+
+sub DoOneEvent ( $flags = ALL_EVENTS ) {
+    return doOneEvent ($flags);
+}
+
+sub exit ( $status = 0 ) {
+    CORE::exit($status);
+}
+
+sub variable ($target) {
+    require Tk::Tk86::Variable;
+    return Tk::Tk86::Variable->new ($target);
+}
+
+sub splitList ($value) {
+    my $list = _split_list ($value);
+    return wantarray ? @{$list} : $list;
+}
+
+sub busyCurrent () {
+    return splitList ( invoke ( 'tk', 'busy', 'current' ) );
+}
+
+sub _file_reference ( $file, $package ) {
+    return $file if ref($file);
+    return undef if $file =~ /^\d+$/;
+    no strict 'refs';
+    $package = 'main' if $file =~ /^(?:STDIN|STDOUT|STDERR|ARGV|DATA)\z/;
+    my $name = Symbol::qualify ( $file, $package );
+    return \*{$name};
+}
+
+sub _file_descriptor ($file) {
+    if ( ref($file) ) {
+        my $object = tied(*$file);
+        if ( $object && $object->isa ('Tk::Tk86::Event::IO') ) {
+            my $fd = $object->_tk86_fd;
+            croak ("Tk86 fileevent requires an open filehandle or file descriptor")
+                unless defined($fd);
+            return $fd;
+        }
+
+        my $fd = fileno($file);
+        croak ("Tk86 fileevent requires an open filehandle or file descriptor")
+            unless defined($fd) && $fd =~ /^\d+$/ && $fd >= 0;
+        $fd = 0 + $fd;
+        return $fd if $FILE_EVENTS{$fd};
+
+        require Tk::Tk86::Event::IO;
+        $object = tie( *$file, 'Tk::Tk86::Event::IO', $file );
+        return $object->_tk86_fd;
+    }
+
+    my $fd = $file;
+    croak ("Tk86 fileevent requires an open filehandle or file descriptor")
+        unless defined($fd) && $fd =~ /^\d+$/ && $fd >= 0;
+    $fd = 0 + $fd;
+    require Tk::Tk86::Event::IO;
+    if ( my $object = Tk::Tk86::Event::IO->FindByFd ($fd) ) {
+        return $object->_tk86_fd;
+    }
+    return $fd;
+}
+
+sub _untie_if_idle ( $file, $fd ) {
+    return if !ref($file) || $FILE_EVENTS{$fd};
+    my $object = tied(*$file);
+    untie(*$file) if $object && $object->isa ('Tk::Tk86::Event::IO');
+    return;
+}
+
+sub _prune_file_event ( $file, $fd, $mode, $index ) {
+    return if defined fileeventGet ( $fd, $index );
+    if ( my $old = delete $FILE_EVENTS{$fd}{$mode} ) {
+        callbackDelete ( $old->[0] );
+    }
+    delete $FILE_EVENTS{$fd} if !%{ $FILE_EVENTS{$fd} // {} };
+    _untie_if_idle ( $file, $fd );
+    return;
+}
+
+sub _file_callback ($callback) {
+    return $callback if ref($callback) eq 'CODE';
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @args ) = @{$callback};
+        croak ("invalid Tk86 fileevent callback") unless $method;
+        return sub { return $target->$method (@args) };
+    }
+    if ( ref($callback) && $callback->can ('Call') ) {
+        my $target = $callback;
+        return sub { return $target->Call (@_) };
+    }
+    croak ("invalid Tk86 fileevent callback");
+}
+
+sub fileevent ( $file, $mode, $callback = undef ) {
+    my $index = $FILE_MODE_INDEX{$mode};
+    croak ("invalid Tk86 fileevent mode: $mode") unless defined($index);
+    my $handle = _file_reference ( $file, (caller)[0] );
+    my $fd     = _file_descriptor ( defined($handle) ? $handle : $file );
+
+    if ( !defined($callback) ) {
+        if ( defined( fileeventGet ( $fd, $index ) ) ) {
+            return $FILE_EVENTS{$fd}{$mode}[1] // '';
+        }
+        _prune_file_event ( $handle, $fd, $mode, $index );
+        return '';
+    }
+    if ( $callback eq '' ) {
+        fileeventSet ( $fd, $index, '' );
+        if ( my $old = delete $FILE_EVENTS{$fd}{$mode} ) {
+            callbackDelete ( $old->[0] );
+        }
+        delete $FILE_EVENTS{$fd} if !%{ $FILE_EVENTS{$fd} // {} };
+        _untie_if_idle ( $handle, $fd );
+        return '';
+    }
+
+    my $command = callback ( _file_callback ($callback) );
+    my $ok      = eval { fileeventSet ( $fd, $index, $command ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        callbackDelete ($command);
+        _untie_if_idle ( $handle, $fd );
+        croak ($error);
+    }
+    if ( my $old = delete $FILE_EVENTS{$fd}{$mode} ) {
+        callbackDelete ( $old->[0] );
+    }
+    $FILE_EVENTS{$fd}{$mode} = [ $command, $callback ];
+    return '';
+}
+
+sub fileeventCancel ( $file, $mode = undef ) {
+    my $handle = _file_reference ( $file, (caller)[0] );
+    my $fd     = _file_descriptor ( defined($handle) ? $handle : $file );
+    if ( defined($mode) ) {
+        fileevent ( defined($handle) ? $handle : $file, $mode, '' );
+        return;
+    }
+    _fileevent_cancel_fd ($fd);
+    if ( my $events = delete $FILE_EVENTS{$fd} ) {
+        callbackDelete ( $_->[0] ) for values %{$events};
+    }
+    _untie_if_idle ( $handle, $fd );
+    return;
+}
+
+sub fileeventInfo ($file) {
+    my $handle = _file_reference ( $file, (caller)[0] );
+    my $fd     = _file_descriptor ( defined($handle) ? $handle : $file );
+    my %info;
+    for my $mode ( keys %FILE_MODE_INDEX ) {
+        my $index = $FILE_MODE_INDEX{$mode};
+        $info{$mode} = $FILE_EVENTS{$fd}{$mode}[1]
+            if defined( fileeventGet ( $fd, $index ) );
+        _prune_file_event ( $handle, $fd, $mode, $index );
+    }
+    _untie_if_idle ( $handle, $fd );
+    return \%info;
+}
+
+sub resetFileEvents () {
+    fileeventCancelAll ();
+    for my $events ( values %FILE_EVENTS ) {
+        callbackDelete ( $_->[0] ) for values %{$events};
+    }
+    %FILE_EVENTS = ();
+    require Tk::Tk86::Event::IO;
+    Tk::Tk86::Event::IO->ResetAll;
+    require Tk::Tk86::IO;
+    Tk::Tk86::IO->ResetAll;
+    return;
+}
+
+sub doOneEvent ( $flags = ALL_EVENTS ) {
+    return _do_one_event ($flags);
+}
+
+sub call ( $cv, @args ) {
+    my $command = callback ($cv);
+    my $result;
+    my $ok    = eval { $result = invoke ( $command, @args ); 1 };
+    my $error = $@;
+    callbackDelete ($command);
+    croak          ($error) if !$ok;
+    return $result;
+}
+
+sub _prune_after_callbacks () {
+    return unless %AFTER_CALLBACKS;
+    my %live = map { $_ => 1 } splitList ( invoke ( 'after', 'info' ) );
+    for my $id ( keys %AFTER_CALLBACKS ) {
+        next if $live{$id};
+        my $command = delete $AFTER_CALLBACKS{$id};
+        callbackDelete ($command) if defined($command);
+    }
+    return;
+}
+
+sub after ( $milliseconds, $callback ) {
+    _prune_after_callbacks ();
+    my $id;
+    my $command;
+    my $wrapped = sub {
+        delete $AFTER_CALLBACKS{$id} if defined($id);
+        return $callback-> (@_);
+    };
+    $command = callbackOnce ($wrapped);
+    my $ok = eval { $id = invoke ( 'after', $milliseconds, $command ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        callbackDelete ($command);
+        croak          ($error);
+    }
+    $AFTER_CALLBACKS{$id} = $command;
+    return $id;
+}
+
+sub afterIdle ($callback) {
+    _prune_after_callbacks ();
+    my $id;
+    my $command;
+    my $wrapped = sub {
+        delete $AFTER_CALLBACKS{$id} if defined($id);
+        return $callback-> (@_);
+    };
+    $command = callbackOnce ($wrapped);
+    my $ok = eval { $id = invoke ( 'after', 'idle', $command ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        callbackDelete ($command);
+        croak          ($error);
+    }
+    $AFTER_CALLBACKS{$id} = $command;
+    return $id;
+}
+
+sub afterCancel ($id) {
+    _prune_after_callbacks ();
+    if ( afterInfo ($id) ne '' ) {
+        invoke ( 'after', 'cancel', $id );
+    }
+    if ( my $command = delete( $AFTER_CALLBACKS{$id} ) ) {
+        callbackDelete ($command);
+    }
+    return;
+}
+
+sub afterInfo ( $id = undef ) {
+    _prune_after_callbacks ();
+    return invoke ( 'after', 'info' ) if !defined($id);
+    my $info = eval { invoke ( 'after', 'info', $id ) };
+    return $@ ? '' : $info;
+}
+
+sub fontChooser (%args) {
+    require Tk::Tk86::FontChooser;
+    return Tk::Tk86::FontChooser->new (%args);
+}
+
+sub mainLoop () {
+    _main_loop ();
+    return;
+}
+
+sub MainLoop {
+    return mainLoop ();
+}
+
+sub NoOp { return }
+
+sub lsearch ( $pattern, $list ) {
+    my @items = ref($list) eq 'ARRAY' ? @{$list} : split /\s+/, ( defined($list) ? $list : '' );
+    for my $index ( 0 .. $#items ) {
+        return $index if $items[$index] =~ /\Q$pattern\E/;
+    }
+    return -1;
+}
+
+sub catch {
+    my ($code) = @_;
+    my $result;
+    my $ok = eval { $result = $code-> (); 1 };
+    return $ok ? $result : undef;
+}
+
+sub tkinit {
+    require Tk::Tk86::MainWindow;
+    return Tk::Tk86::MainWindow->new (@_);
+}
+
+package MainWindow;
+
+sub new {
+    shift;
+    require Tk::Tk86::MainWindow;
+    return Tk::Tk86::MainWindow->new (@_);
+}
+
+package Tk::Tk86;
+
+sub resetAfterCallbacks () {
+    %AFTER_CALLBACKS = ();
+    return;
+}
+
+sub resetVariables () {
+    require Tk::Tk86::Variable;
+    Tk::Tk86::Variable->ResetAll;
+    return;
+}
+
+sub destroy () {
+    resetFileEvents     ();
+    resetVariables      ();
+    resetAfterCallbacks ();
+    _destroy ();
+    return;
+}
+
+XSLoader::load ( __PACKAGE__, $VERSION );
+1;
