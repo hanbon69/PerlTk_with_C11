@@ -79,7 +79,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Menu::add`와 소문자 helper는 Tcl 숫자 인덱스를 반환하고, `Menu::insert`는 현재 `undef`를 반환한다. Perl 스타일 항목은 `Command`·`Cascade` 등만 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 새 Perl 메뉴 객체를 만들고 label·accelerator·state·callback을 복사하지만, 이미지·variable·compound 전체 의미와 완전한 항목 래퍼는 아직 단순화되어 있다.
 - `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
-- `ColorSelect`는 named color·RGB/HSB/CMY·미리보기 하위 집합을 제공하며 원본의 모든 색상 변환·팔레트 기능은 아니다.
+- `ColorSelect`는 named color 팔레트·RGB/HSB/CMY·미리보기·hex 변환을 제공한다. `ColorDialog`는 color space를 전달하고 `ColorEditor`는 ApplyDefault·키 바인딩을 제공한다. 원본의 모든 팔레트 편집 UI는 추가 보완 대상이다.
 - `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인을 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes` 등 옵션을 전달한다. 완전한 filetype 메뉴 UI는 추가 보완 대상이다.
 - `Tk::Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. 외부 Tcl `after cancel`·bind 교체 통지는 추가 검증 대상이다.
 - 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
@@ -145,6 +145,6 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **57개 프로그램·1884건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **57개 프로그램·1884건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **58개 프로그램·1896건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **58개 프로그램·1896건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

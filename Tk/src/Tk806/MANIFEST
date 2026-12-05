@@ -2212,6 +2212,7 @@ Tk86/t/browseentry.t
 Tk86/t/callback-lifecycle.t
 Tk86/t/canvas-text-highlevel.t
 Tk86/t/colordialog.t
+Tk86/t/color-detail.t
 Tk86/t/coloreditor.t
 Tk86/t/compat.t
 Tk86/t/derived-lifecycle.t

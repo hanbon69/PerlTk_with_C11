@@ -8,12 +8,16 @@ use Tk::Tk86 ();
 
 sub new ( $class, $parent, %args ) {
     my $color = delete $args{-color} // delete $args{-initialcolor};
+    my $space = delete $args{-color_space};
     my $self  = $class->_create ( $parent, 'toplevel', 'colordialog', %args );
     $self->title     ('Color Selection');
     $self->transient ( $parent->PathName );
     $self->{_done}   = 0;
     $self->{_result} = undef;
-    my $select = $self->ColorSelect ( -color => $color );
+    my $select = $self->ColorSelect (
+        -color => $color,
+        defined($space) ? ( -color_space => $space ) : ()
+    );
     $select->pack ( -side => 'top', -fill => 'both', -expand => 1 );
     my $buttons = $self->Frame;
     $buttons->pack ( -side => 'bottom', -fill => 'x' );
@@ -33,6 +37,16 @@ sub new ( $class, $parent, %args ) {
     $self->protocol ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
     $self->withdraw;
     return $self;
+}
+
+sub color ( $self, $value = undef ) {
+    $self->{_select}->color ($value) if defined($value);
+    return $self->{_select}->color;
+}
+
+sub color_space ( $self, $value = undef ) {
+    $self->{_select}->color_space ($value) if defined($value);
+    return $self->{_select}->color_space;
 }
 
 sub Accept ($self) {
@@ -70,6 +84,8 @@ sub configure ( $self, %args ) {
         my $color = exists $args{-color} ? delete $args{-color} : delete $args{-initialcolor};
         $self->{_select}->configure ( -color => $color );
     }
+    $self->{_select}->configure ( -color_space => delete $args{-color_space} )
+        if exists $args{-color_space};
     return $self->SUPER::configure (%args);
 }
 

@@ -11,14 +11,20 @@ sub new ( $class, $parent, %args ) {
     my $highlight = delete $args{-highlight} // 'background';
     my $widgets   = delete $args{-widgets};
     my $command   = delete $args{-command};
+    my $space     = delete $args{-color_space};
     my $title     = delete $args{-title} // 'Color Editor';
     my $self      = $class->SUPER::new ( $parent, -title => $title, %args );
-    $self->{_color}     = $color;
-    $self->{_highlight} = $highlight;
-    $self->{_widgets}   = $widgets // [];
-    $self->{_command}   = $command;
-    $self->{_title}     = $title;
-    my $select = Tk::Tk86::ColorSelect->new ( $self, -color => $color );
+    $self->{_color}       = $color;
+    $self->{_highlight}   = $highlight;
+    $self->{_widgets}     = $widgets // [];
+    $self->{_command}     = $command;
+    $self->{_title}       = $title;
+    $self->{_color_space} = $space;
+    my $select = Tk::Tk86::ColorSelect->new (
+        $self,
+        -color => $color,
+        defined($space) ? ( -color_space => $space ) : ()
+    );
     $select->pack ( -side => 'top', -expand => 1, -fill => 'both' );
     my $buttons = Tk::Tk86::Frame->new ($self);
     $buttons->pack ( -side => 'bottom', -fill => 'x' );
@@ -31,6 +37,16 @@ sub new ( $class, $parent, %args ) {
     $self->Advertise  ( colorselect => $select );
     $self->Advertise  ( apply       => $apply );
     $self->Advertise  ( close       => $close );
+    $self->{_defaults} = [];
+
+    for my $widget ( @{ $self->{_widgets} } ) {
+        next unless $widget && $widget->can ('cget');
+        my $option = '-' . lc($highlight);
+        my $value  = eval { $widget->cget ($option) };
+        push @{ $self->{_defaults} }, [ $widget, $option, $value ] if defined($value);
+    }
+    $self->bind ( '<Return>', sub { $self->Apply } );
+    $self->bind ( '<Escape>', sub { $self->Close } );
     $self->withdraw;
     return $self;
 }
@@ -78,8 +94,17 @@ sub Apply ($self) {
 }
 
 sub ApplyDefault ($self) {
-    $self->set_colors ( $self->{_highlight}, undef );
+    for my $entry ( @{ $self->{_defaults} } ) {
+        my ( $widget, $option, $value ) = @{$entry};
+        next unless $widget && $widget->Exists;
+        eval { $widget->configure ( $option => $value ) };
+    }
     return;
+}
+
+sub color_space ( $self, $value = undef ) {
+    $self->Subwidget ('colorselect')->color_space ($value) if defined($value);
+    return $self->Subwidget ('colorselect')->color_space;
 }
 
 sub set_colors ( $self, $type, $color ) {
@@ -115,8 +140,9 @@ sub configure ( $self, @args ) {
         $self->highlight ( $args{-highlight} ) if exists $args{-highlight};
         $self->widgets   ( $args{-widgets} )   if exists $args{-widgets};
         $self->{_command} = $args{-command} if exists $args{-command};
-        $self->title ( $args{-title} )      if exists $args{-title};
-        delete @args{qw(-color -highlight -widgets -command -title)};
+        $self->title       ( $args{-title} )       if exists $args{-title};
+        $self->color_space ( $args{-color_space} ) if exists $args{-color_space};
+        delete @args{qw(-color -highlight -widgets -command -title -color_space)};
         return $self->SUPER::configure (%args) if %args;
         return $self;
     }
@@ -124,16 +150,18 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
-    return $self->color      if $option eq '-color';
-    return $self->highlight  if $option eq '-highlight';
-    return $self->widgets    if $option eq '-widgets';
-    return $self->{_command} if $option eq '-command';
-    return $self->{_title}   if $option eq '-title';
+    return $self->color       if $option eq '-color';
+    return $self->highlight   if $option eq '-highlight';
+    return $self->widgets     if $option eq '-widgets';
+    return $self->{_command}  if $option eq '-command';
+    return $self->{_title}    if $option eq '-title';
+    return $self->color_space if $option eq '-color_space';
     return $self->SUPER::cget ($option);
 }
 
 use Tk::Tk86::WidgetOptions ();
-Tk::Tk86::WidgetOptions::register ( __PACKAGE__, qw( -color -highlight -widgets -command -title ) );
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -color -highlight -widgets -command -title -color_space ) );
 
 # Tk86 option exposure wrapper
 {

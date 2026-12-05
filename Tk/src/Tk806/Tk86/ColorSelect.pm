@@ -96,6 +96,7 @@ sub new ( $class, $parent, %args ) {
             return;
         }
     );
+    $self->color_space ($space);
     $self->_load_names;
     $self->color ( $self->{_color} );
     return $self;
@@ -118,6 +119,7 @@ sub _load_names ($self) {
             push @names, $name if $ok;
         }
         close($fh);
+        $self->{_palette} = [@names];
         $self->{_names}->insert ( 'end', @names ) if @names;
         last;
     }
@@ -173,6 +175,18 @@ sub rgbToHsv ( $self, $red, $green, $blue ) {
     $hue /= 6;
     $hue++ if $hue < 0;
     return ( $hue, $delta / $max, $max );
+}
+
+sub palette ($self) {
+    return wantarray ? @{ $self->{_palette} // [] } : [ @{ $self->{_palette} // [] } ];
+}
+
+sub names ($self) {
+    return $self->palette;
+}
+
+sub hex ( $self, @rgb ) {
+    return $self->Hex (@rgb);
 }
 
 sub color_space ( $self, $space = undef ) {

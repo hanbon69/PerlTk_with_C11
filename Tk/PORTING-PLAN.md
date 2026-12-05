@@ -543,8 +543,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TList의 entry 옵션·anchor·주요 표시 옵션과 TixGrid의 nearest·grid line·이미지 셀·dragsite/dropsite를 보강했다.
 - ttk Treeview exists/index/tag/xview/yview, Notebook tab/hide/show, Panedwindow pane/identify, Combobox popdown을 보강했다.
 - FileSelect 다중 선택·filetypes·기본 확장자와 FBox 옵션 전달, MsgBox 키 바인딩을 보강했다.
+- ColorSelect palette/hex, ColorDialog color space, ColorEditor ApplyDefault·키 바인딩을 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **57개 프로그램·1884건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **58개 프로그램·1896건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 
