@@ -45,6 +45,8 @@ sub new ( $class, $parent, %args ) {
     if ( $custom{-variable} ) {
         $self->{_variable} = Tk::Tk86::variable ( $custom{-variable} );
         $self->{_value}    = $self->{_variable}->Get if !exists $custom{-value};
+        $self->{_trace}    = sub { $self->_trace_draw (@_) };
+        $self->{_variable}->AddTrace ( 'w', $self->{_trace} );
     }
     $self->value ( $self->{_value} ) if exists $custom{-value};
     $self->_draw;
@@ -53,11 +55,21 @@ sub new ( $class, $parent, %args ) {
 }
 
 sub _current_value ($self) {
+    return $self->{_trace_value} if defined( $self->{_trace_value} );
     if ( $self->{_variable} ) {
         my $value = $self->{_variable}->Get;
         return defined($value) ? $value : $self->{_from};
     }
     return $self->{_value};
+}
+
+sub _trace_draw ( $self, $index, $value, @extra ) {
+    $self->{_trace_value} = $value;
+    my $ok    = eval { $self->_draw; 1 };
+    my $error = $@;
+    delete $self->{_trace_value};
+    die $error if !$ok;
+    return;
 }
 
 sub _color_for ( $self, $value ) {
@@ -74,18 +86,41 @@ sub _color_for ( $self, $value ) {
 }
 
 sub _draw ($self) {
-    my $length = $self->{_length};
-    my $thick  = $self->{_width};
-    my $anchor = $self->{_anchor};
-    my $horz   = $anchor =~ /[ew]/;
-    my $x     = $self->{_padx} + $self->cget ('-borderwidth') + $self->cget ('-highlightthickness');
-    my $y     = $self->{_pady} + $self->cget ('-borderwidth') + $self->cget ('-highlightthickness');
+    my $anchor  = $self->{_anchor};
+    my $horz    = $anchor =~ /[ew]/;
+    my $reverse = $anchor =~ /[se]/;
+    my $border  = $self->cget ('-borderwidth') + $self->cget ('-highlightthickness');
+    my $x       = abs( $self->{_padx} ) + $border;
+    my $y       = abs( $self->{_pady} ) + $border;
+    my $length  = $horz ? $self->Width - 2 * $x  : $self->Height - 2 * $y;
+    my $thick   = $horz ? $self->Height - 2 * $y : $self->Width - 2 * $x;
+    $length = $self->{_length} if $length <= 1;
+    $thick  = $self->{_width}  if $thick <= 1;
+    $length = 1                if $length < 1;
+    $thick  = 1                if $thick < 1;
+
     my $value = $self->_current_value;
-    my $range = $self->{_to} - $self->{_from};
-    my $ratio = $range == 0 ? 0 : ( $value - $self->{_from} ) / $range;
+    my $from  = $self->{_from};
+    my $to    = $self->{_to};
+    my ( $min, $max ) = $from < $to ? ( $from, $to ) : ( $to, $from );
+    my $resolution = $self->{_resolution};
+    $value = int( $value / $resolution ) * $resolution
+        if defined($resolution) && $resolution > 0;
+    my $range = $max - $min;
+    my $ratio = $range == 0 ? 0 : ( $value - $min ) / $range;
     $ratio = 0 if $ratio < 0;
     $ratio = 1 if $ratio > 1;
-    my $color = $self->_color_for ($value);
+
+    my $blocks = int( $self->{_blocks} // 1 );
+    my $gap    = int( $self->{_gap}    // 0 );
+    $blocks = 1 if $blocks < 1;
+    my $gwidth = $gap * ( $blocks - 1 );
+    my $bwidth = ( $length - $gwidth ) / $blocks;
+    if ( $blocks <= 1 || $gap <= 0 || $bwidth < 3 ) {
+        $blocks = 1;
+        $bwidth = $length;
+        $gap    = 0;
+    }
 
     $self->delete ('all');
     if ($horz) {
@@ -95,15 +130,6 @@ sub _draw ($self) {
             -width   => 0,
             -outline => undef
         );
-        my $fillLength = $length * $ratio;
-        my $x0         = $anchor eq 'e' ? $x + $length - $fillLength : $x;
-        my $x1         = $anchor eq 'e' ? $x + $length               : $x + $fillLength;
-        $self->createRectangle (
-            $x0, $y, $x1, $y + $thick,
-            -fill    => $color,
-            -width   => 0,
-            -outline => undef
-        ) if $fillLength > 0;
     }
     else {
         $self->createRectangle (
@@ -112,15 +138,50 @@ sub _draw ($self) {
             -width   => 0,
             -outline => undef
         );
-        my $fillLength = $length * $ratio;
-        my $y0         = $anchor eq 's' ? $y + $length - $fillLength : $y;
-        my $y1         = $anchor eq 's' ? $y + $length               : $y + $fillLength;
-        $self->createRectangle (
-            $x, $y0, $x + $thick, $y1,
-            -fill    => $color,
-            -width   => 0,
-            -outline => undef
-        ) if $fillLength > 0;
+    }
+
+    for my $block ( 0 .. $blocks - 1 ) {
+        my $start = $block / $blocks;
+        my $fill  = ( $ratio - $start ) * $blocks;
+        $fill = 0 if $fill < 0;
+        $fill = 1 if $fill > 1;
+        next if $fill <= 0;
+
+        my $block_value = $min + ( $max - $min ) * $start;
+        my $color       = $self->_color_for ($block_value);
+        my $filled      = $bwidth * $fill;
+        if ($horz) {
+            my $base =
+                  $reverse
+                ? $x + $length - $block * ( $bwidth + $gap ) - $bwidth
+                : $x + $block * ( $bwidth + $gap );
+            my ( $x0, $x1 ) =
+                $reverse
+                ? ( $base + $bwidth - $filled, $base + $bwidth )
+                : ( $base, $base + $filled );
+            $self->createRectangle (
+                $x0, $y, $x1, $y + $thick,
+                -fill    => $color,
+                -width   => 0,
+                -outline => undef
+            );
+        }
+        else {
+            my $base =
+                  $reverse
+                ? $y + $length - $block * ( $bwidth + $gap ) - $bwidth
+                : $y + $block * ( $bwidth + $gap );
+            my ( $y0, $y1 ) =
+                $reverse
+                ? ( $base + $bwidth - $filled, $base + $bwidth )
+                : ( $base, $base + $filled );
+            $self->createRectangle (
+                $x, $y0, $x + $thick, $y1,
+                -fill    => $color,
+                -width   => 0,
+                -outline => undef
+            );
+        }
     }
     return;
 }
@@ -183,8 +244,13 @@ sub configure ( $self, @args ) {
         }
         if ( exists $args{-variable} ) {
             my $ref = delete $args{-variable};
-            $self->{_variable}->Release if $self->{_variable};
+            if ( $self->{_variable} ) {
+                $self->{_variable}->RemoveTrace ( 'w', $self->{_trace} ) if $self->{_trace};
+                $self->{_variable}->Release;
+            }
             $self->{_variable} = Tk::Tk86::variable ($ref);
+            $self->{_trace}    = sub { $self->_trace_draw (@_) };
+            $self->{_variable}->AddTrace ( 'w', $self->{_trace} );
             $needs_draw = 1;
         }
         $self->_apply_geometry if $needs_geometry;
@@ -198,8 +264,10 @@ sub configure ( $self, @args ) {
 
 sub destroy ($self) {
     if ( $self->{_variable} ) {
+        $self->{_variable}->RemoveTrace ( 'w', $self->{_trace} ) if $self->{_trace};
         $self->{_variable}->Release;
         delete $self->{_variable};
+        delete $self->{_trace};
     }
     return $self->SUPER::destroy;
 }
@@ -214,6 +282,11 @@ sub cget ( $self, $option ) {
     return $self->{_length}        if $option eq '-length';
     return $self->{_width}         if $option eq '-width';
     return $self->{_anchor}        if $option eq '-anchor';
+    return $self->{_resolution}    if $option eq '-resolution';
+    return $self->{_padx}          if $option eq '-padx';
+    return $self->{_pady}          if $option eq '-pady';
+    return $self->{_troughcolor}   if $option eq '-troughcolor';
+    return $self->{_foreground}    if $option eq '-foreground' || $option eq '-fg';
     return $self->{_variable}->Ref if $option eq '-variable' && $self->{_variable};
     return Tk::Tk86::Widget::cget ( $self, $option );
 }

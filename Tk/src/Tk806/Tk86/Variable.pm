@@ -138,9 +138,22 @@ sub AddTrace ( $self, $operations, $callback ) {
     return $self;
 }
 
-sub RemoveTrace ( $self, $operations = 'rwu' ) {
+sub RemoveTrace ( $self, $operations = 'rwu', $callback = undef ) {
     for my $op ( split //, $operations ) {
-        delete $self->{_traces}{$op};
+        if ( defined($callback) ) {
+            my $traces = $self->{_traces}{$op} or next;
+            $self->{_traces}{$op} = [
+                grep {
+                    my $stored = ref($_) eq 'ARRAY' ? $_->[0] : $_;
+                    !(     ref($stored) eq 'CODE'
+                        && ref($callback) eq 'CODE'
+                        && refaddr ($stored) == refaddr ($callback) )
+                } @{$traces}
+            ];
+        }
+        else {
+            delete $self->{_traces}{$op};
+        }
     }
     return $self;
 }

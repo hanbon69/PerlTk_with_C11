@@ -42,6 +42,63 @@ my $bar2 = $mw->ProgressBar (
 $bar2->value (50);
 is ( $percent, 50, 'value writes the linked variable' );
 
+my $blocked_value = 0;
+my $blocks_bar    = $mw->ProgressBar (
+    -width    => 20,
+    -length   => 200,
+    -blocks   => 10,
+    -gap      => 2,
+    -from     => 0,
+    -to       => 100,
+    -variable => \$blocked_value,
+)->pack;
+$mw->update;
+$blocks_bar->value (23);
+my @items_23 = Tk::Tk86::splitList ( $blocks_bar->find ('all') );
+is ( scalar @items_23, 4, '23 percent fills three blocks plus the trough' );
+$blocked_value = 80;
+my @items_80 = Tk::Tk86::splitList ( $blocks_bar->find ('all') );
+is ( scalar @items_80,              9,  'variable trace redraws eight filled blocks' );
+is ( $blocks_bar->cget ('-blocks'), 10, 'blocks option' );
+is ( $blocks_bar->cget ('-gap'),    2,  'gap option' );
+
+my $reverse_value = 0;
+my $reverse_bar   = $mw->ProgressBar (
+    -width    => 20,
+    -length   => 200,
+    -anchor   => 'e',
+    -blocks   => 2,
+    -gap      => 0,
+    -from     => 0,
+    -to       => 100,
+    -variable => \$reverse_value,
+)->pack;
+$reverse_value = 50;
+$mw->update;
+my @reverse_items = Tk::Tk86::splitList ( $reverse_bar->find ('all') );
+my @reverse_box   = Tk::Tk86::splitList ( $reverse_bar->bbox ( $reverse_items[-1] ) );
+ok ( $reverse_box[2] > 150, 'east anchor fills from the right edge' );
+
+my $resolved_value = 0;
+my $resolved_bar   = $mw->ProgressBar (
+    -width      => 20,
+    -length     => 200,
+    -blocks     => 10,
+    -gap        => 1,
+    -resolution => 10,
+    -from       => 0,
+    -to         => 100,
+    -variable   => \$resolved_value,
+)->pack;
+$resolved_value = 23;
+$mw->update;
+my @resolved_items = Tk::Tk86::splitList ( $resolved_bar->find ('all') );
+is ( scalar @resolved_items,              3,  'resolution rounds the drawn value' );
+is ( $resolved_bar->cget ('-resolution'), 10, 'resolution option' );
+
+$blocks_bar->destroy;
+$reverse_bar->destroy;
+$resolved_bar->destroy;
 $bar->destroy;
 ok ( !defined( tied($value) ), 'destroy releases the variable' );
 $mw->destroy;

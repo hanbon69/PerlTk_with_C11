@@ -550,8 +550,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Image·Font backend generation과 외부 delete 감지·idempotent delete를 보강했다.
 - IconList 이미지 셀·다중 선택·마우스/키보드 탐색·prefix 검색·실제 See 스크롤을 보강했다.
 - BrowseEntry readonly·arrowimage·autolimit/autowidth·팝업 현재 값 선택·키/클릭 바인딩을 보강했다.
+- ProgressBar 블록/gap·variable write trace·resolution·east/south 방향 채움을 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·2002건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·2009건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 
