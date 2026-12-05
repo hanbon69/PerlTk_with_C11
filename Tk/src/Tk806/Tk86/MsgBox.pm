@@ -1,6 +1,7 @@
 package Tk::Tk86::MsgBox;
 use v5.44;
-use Carp ();
+use Carp         ();
+use Scalar::Util qw(blessed);
 use parent 'Tk::Tk86::Toplevel';
 use Tk::Tk86         ();
 use Tk::Tk86::Frame  ();
@@ -16,6 +17,28 @@ my %TYPES = (
     yesnocancel      => [ [ yes => 'Yes' ], [ no => 'No' ], [ cancel => 'Cancel' ] ],
 );
 
+sub _image_icon ($icon) {
+    return 1 if blessed ($icon) && $icon->isa ('Tk::Tk86::Image');
+    return 0 if ref($icon);
+    my @names = eval { Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'image', 'names' ) ) };
+    return scalar grep { $_ eq $icon } @names;
+}
+
+sub _check_icon ($icon) {
+    return if ( !ref($icon) && $icon =~ /\A(?:info|warning|error|question)\z/ );
+    return if _image_icon ($icon);
+    Carp::croak ("bad -icon value \"$icon\"");
+}
+
+sub _button_names ($type) {
+    return map { $_->[0] } @{ $TYPES{$type} };
+}
+
+sub _check_default ( $type, $default ) {
+    return 1 if grep { $_ eq $default } _button_names ($type);
+    Carp::croak ("bad -default value \"$default\"");
+}
+
 sub new ( $class, $parent, %args ) {
     my $icon    = delete $args{-icon}    // 'info';
     my $type    = delete $args{-type}    // 'ok';
@@ -23,7 +46,7 @@ sub new ( $class, $parent, %args ) {
     my $detail  = delete $args{-detail}  // '';
     my $title   = delete $args{-title}   // ' ';
     my $default = delete $args{-default};
-    Carp::croak ("bad -icon value \"$icon\"") unless $icon =~ /\A(?:info|warning|error|question)\z/;
+    _check_icon ($icon);
     Carp::croak ("bad -type value \"$type\"") unless exists $TYPES{$type};
     my $self = $class->SUPER::new ( $parent, -title => $title, %args );
     $self->{_icon}    = $icon;
@@ -32,6 +55,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_detail}  = $detail;
     $self->{_title}   = $title;
     $self->{_default} = $default // $TYPES{$type}[0][0];
+    _check_default ( $type, $self->{_default} ) if defined($default);
     $self->withdraw;
     return $self;
 }
@@ -43,8 +67,13 @@ sub _build ($self) {
     $top->pack ( -side => 'top', -expand => 1, -fill => 'both' );
     $bot->pack ( -side => 'bottom', -fill => 'x' );
 
-    my $icon = Tk::Tk86::Label->new ( $top, -text => $self->{_icon}, -width => 8 );
-    $icon->pack ( -side => 'left', -padx => 6, -pady => 6 );
+    my %icon_options =
+        _image_icon ( $self->{_icon} )
+        ? ( -image => $self->{_icon} )
+        : ( -bitmap => $self->{_icon} );
+    my $icon = Tk::Tk86::Label->new ( $top, %icon_options, -width => 8 );
+    $icon->pack      ( -side => 'left', -padx => 6, -pady => 6 );
+    $self->Advertise ( icon => $icon );
     my $message = Tk::Tk86::Label->new (
         $top,
         -text       => $self->{_message},
@@ -70,7 +99,11 @@ sub _build ($self) {
     $self->{_cancel} = $self->{_type} eq 'ok' ? 'ok' : 'cancel';
     for my $spec ( @{ $TYPES{ $self->{_type} } } ) {
         my ( $name, $label ) = @{$spec};
-        my $button = Tk::Tk86::Button->new ( $bot, -text => $label );
+        my $button = Tk::Tk86::Button->new (
+            $bot,
+            -text      => $label,
+            -underline => 0,
+        );
         $button->configure ( -command => sub { $self->{_selected} = $name } );
         $button->bind    ( '<Return>', sub { $self->{_selected} = $name } );
         $button->bind    ( '<Escape>', sub { $self->{_selected} = $self->{_cancel} } );
@@ -80,8 +113,6 @@ sub _build ($self) {
     $self->protocol ( 'WM_DELETE_WINDOW', sub { $self->{_selected} = $self->{_cancel} } );
     $self->bind     ( '<Escape>', sub { $self->{_selected} = $self->{_cancel} } );
     $self->bind     ( '<Return>', sub { $self->{_selected} = $self->{_default} } );
-    my $default = $self->Subwidget ( $self->{_default} );
-    $default->focus if $default;
     return;
 }
 
@@ -89,8 +120,12 @@ sub Show ($self) {
     $self->_build;
     $self->{_selected} = undef;
     $self->deiconify;
+    $self->update;
+    my $default = $self->Subwidget ( $self->{_default} );
+    $default->focus if $default;
     $self->safeGrab;
     $self->lift;
+
     while ( !defined( $self->{_selected} ) && $self->Exists ) {
         Tk::Tk86::doOneEvent (Tk::Tk86::ALL_EVENTS);
     }
@@ -106,9 +141,20 @@ sub configure ( $self, @args ) {
         $self->{_message} = $args{-message} if exists $args{-message};
         $self->{_detail}  = $args{-detail}  if exists $args{-detail};
         $self->{_title}   = $args{-title}   if $has_title;
-        $self->{_default} = $args{-default} if exists $args{-default};
-        $self->{_icon}    = $args{-icon}    if exists $args{-icon};
-        $self->{_type}    = $args{-type}    if exists $args{-type};
+        if ( exists $args{-icon} ) {
+            _check_icon ( $args{-icon} );
+            $self->{_icon} = $args{-icon};
+        }
+        if ( exists $args{-type} ) {
+            Carp::croak ("bad -type value \"$args{-type}\"") unless exists $TYPES{ $args{-type} };
+            $self->{_type}    = $args{-type};
+            $self->{_default} = $TYPES{ $self->{_type} }[0][0]
+                unless grep { $_ eq $self->{_default} } _button_names ( $self->{_type} );
+        }
+        if ( exists $args{-default} ) {
+            _check_default ( $self->{_type}, $args{-default} );
+            $self->{_default} = $args{-default};
+        }
         delete @args{qw(-message -detail -title -default -icon -type)};
         $self->SUPER::configure (%args)             if %args;
         $self->title            ( $self->{_title} ) if $has_title;
