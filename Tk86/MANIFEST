@@ -354,6 +354,7 @@ t/tiler.t
 t/tix-behavior.t
 t/tixgrid-external.t
 t/tixgrid.t
+t/tlist-clipboard.t
 t/tlist.t
 t/tree.t
 t/ttk-detail.t

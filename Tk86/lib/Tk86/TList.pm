@@ -81,6 +81,9 @@ sub new ( $class, $parent, %args ) {
     );
     $list->bind ( '<Double-Button-1>', sub { return $self->_invoke_selection } );
     $list->bind ( '<Return>',          sub { return $self->_invoke_selection } );
+    $list->bind ( '<<Cut>>',           sub { return $self->clipboardCut } );
+    $list->bind ( '<<Paste>>',         sub { return $self->clipboardPaste } );
+    $list->bind ( '<<Clear>>',         sub { return $self->deleteSelected } );
     return $self;
 }
 
@@ -269,6 +272,10 @@ sub delete ( $self, $operation, @args ) {
     }
     $self->_refresh;
     return;
+}
+
+sub get ( $self, $index ) {
+    return $self->entrycget ( $index, '-text' );
 }
 
 sub entrycget ( $self, $index, $option ) {
@@ -485,6 +492,50 @@ sub dropsiteClear ($self) {
     $self->_site_mark_clear ( $self->{_dropsite} ) if $self->{_dropsite};
     delete $self->{_dropsite};
     $self->_site_marks_apply;
+    return;
+}
+
+sub selectAll ($self) {
+    if ( $self->size ) {
+        $self->{_list}->selectionSet ( 0, 'end' );
+        $self->{_anchor} = 0;
+    }
+    return $self;
+}
+
+sub unselectAll ($self) {
+    $self->selection ('clear');
+    return $self;
+}
+
+sub getSelected ($self) {
+    my @items = map { $self->{_entries}[$_]{text} } $self->_selected_entries;
+    return wantarray ? @items : ( $items[0] // '' );
+}
+
+sub deleteSelected ($self) {
+    $self->delete ($_) for reverse $self->_selected_entries;
+    return $self;
+}
+
+sub clipboardCopy ($self) {
+    my @items = $self->getSelected;
+    return unless @items;
+    $self->clipboardSet ( '--', join( "\n", @items ) );
+    return;
+}
+
+sub clipboardCut ($self) {
+    $self->clipboardCopy;
+    $self->deleteSelected;
+    return;
+}
+
+sub clipboardPaste ($self) {
+    my $text = eval { $self->clipboardGet };
+    return unless defined($text) && length($text);
+    my $index = defined( $self->{_anchor} ) ? $self->{_anchor} : 'end';
+    $self->insert ( $index, split /\n/, $text );
     return;
 }
 

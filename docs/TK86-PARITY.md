@@ -44,7 +44,7 @@
 | Adjuster | 부분 구현 | separator·button, packAdjust·slave·side·vert 기본. 드래그 크기 조절은 미완 |
 | IconList | 부분 구현 | Canvas+스크롤바, Add/Get/Delete/DeleteAll/Size/Selection/Curselection/Index/See/Arrange |
 | ColorEditor | 부분 구현 | Toplevel+ColorSelect, menubar File/Colors/Help, attribute menu·status label·Set Palette·Apply/Close/Show |
-| TList | 부분 구현 | Listbox 기반 계층 entry·indent/+/− indicator·open/close/toggle·addchild·entry insert/delete/entrycget/selection/anchor/nearest/see·command/browsecmd·dragsite/dropsite·실제 drag/drop 콜백과 가상 이벤트 |
+| TList | 부분 구현 | Listbox 기반 계층 entry·indent/+/− indicator·open/close/toggle·addchild·entry insert/delete/entrycget/get/selection/anchor/nearest/see·command/browsecmd·selectAll/unselectAll/getSelected/deleteSelected/clipboardCopy/Cut/Paste·dragsite/dropsite·실제 drag/drop 콜백과 가상 이벤트 |
 | HList | 부분 구현 | Canvas 기반 add/info/entrycget/hide/show/selection/anchor, multi-column itemCreate/Configure/Cget/Delete, header 렌더링·dragsite/dropsite·실제 drag/drop 콜백과 가상 이벤트 |
 | FloatEntry | 부분 구현 | Entry 기반 value·invoke·post/unpost·FocusIn·configure value/command·array callback·Escape/Return |
 | TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size/selection/nearest·selection 그리기·Entry 셀 편집기·Tab/Shift-Tab 이동·editnotify/editstart/editdone·클릭 browse·dragsite/dropsite·dragsiteSet/Clear·dropsiteSet/Clear·-dragcmd/-dragcommand·-dropcmd/-dropcommand·가상 이벤트·이미지 셀 드래그·CopyCell/CutCell/PasteCell 클립보드 연동 |
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **79개 프로그램·2562건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **79개 프로그램·2562건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **80개 프로그램·2573건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **80개 프로그램·2573건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **79개 프로그램·2562건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **79개 프로그램·2562건 통과**
+- Tk86 ASan/UBSan: **80개 프로그램·2573건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **80개 프로그램·2573건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
