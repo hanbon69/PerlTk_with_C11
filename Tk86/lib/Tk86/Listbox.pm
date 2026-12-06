@@ -36,6 +36,40 @@ sub get ( $self, @indices ) {
     return Tk86::splitList ($value);
 }
 
+sub SetList ( $self, @items ) {
+    $self->delete ( 0, 'end' );
+    $self->insert ( 'end', @items );
+    return $self;
+}
+
+sub selectAll ($self) {
+    $self->selectionSet ( 0, 'end' );
+    return $self;
+}
+
+sub unselectAll ($self) {
+    $self->selectionClear ( 0, 'end' );
+    return $self;
+}
+
+sub getSelected ($self) {
+    my @items = map { $self->get ($_) } $self->curselection;
+    return wantarray ? @items : ( $items[0] // '' );
+}
+
+sub deleteSelected ($self) {
+    $self->delete ($_) for reverse $self->curselection;
+    return $self;
+}
+
+sub clipboardPaste ($self) {
+    my $index = $self->index ('active') || 0;
+    my $text  = eval { $self->clipboardGet };
+    return unless defined($text);
+    $self->insert ( $index++, $_ ) for split /\n/, $text;
+    return $self;
+}
+
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;

@@ -327,6 +327,7 @@ t/labentry.t
 t/labframe.t
 t/labradiobutton.t
 t/list-dragdrop.t
+t/listbox-api.t
 t/menu-clone.t
 t/menubutton.t
 t/msgbox.t
