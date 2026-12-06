@@ -557,7 +557,8 @@ sub _button_press ( $self, $x, $y ) {
     $self->{_drag_origin} = [ $cx, $cy ];
     $self->{_dragsite}    = [ $cx, $cy ];
     $self->{_dropsite}    = [ $cx, $cy ];
-    $self->_single_click ( $x, $y );
+    $self->SelectionOwnCell ( $cx, $cy );
+    $self->_single_click    ( $x, $y );
     $self->_draw_drag_feedback;
     return;
 }

@@ -32,6 +32,10 @@ my $sy     = 10 - $canvas->canvasy (0);
 my $tx     = 120 - $canvas->canvasx (0);
 my $ty     = 30 - $canvas->canvasy (0);
 $grid->_button_press ( $sx, $sy );
+is ( Tk86::invoke ( 'selection', 'own', '-selection', 'PRIMARY' ),
+    $grid->PathName, 'drag start owns the PRIMARY selection' );
+is ( $grid->SelectionGet ( '-selection', 'PRIMARY' ),
+    'source', 'drag start exports the source cell' );
 $grid->_drag_motion  ( $tx, $ty );
 $grid->_drag_release ( $tx, $ty );
 $mw->update;

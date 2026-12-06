@@ -47,7 +47,7 @@
 | TList | 부분 구현 | Listbox 기반 계층 entry·indent/+/− indicator·open/close/toggle·addchild·entry insert/delete/entrycget/get/selection/anchor/nearest/see·command/browsecmd·selectAll/unselectAll/getSelected/deleteSelected/clipboardCopy/Cut/Paste·dragsite/dropsite·실제 drag/drop 콜백과 가상 이벤트 |
 | HList | 부분 구현 | Canvas 기반 add/info/entrycget/get/hide/show/selection/anchor/selectAll/getSelected/deleteSelected, multi-column itemCreate/Configure/Cget/Delete, header 렌더링·dragsite/dropsite·clipboard Copy/Cut/Paste·실제 drag/drop 콜백과 가상 이벤트 |
 | FloatEntry | 부분 구현 | Entry 기반 value·invoke·post/unpost·FocusIn·configure value/command·array callback·Escape/Return |
-| TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size/selection/nearest·selection 그리기·Entry 셀 편집기·Tab/Shift-Tab 이동·editnotify/editstart/editdone·클릭 browse·dragsite/dropsite·dragsiteSet/Clear·dropsiteSet/Clear·-dragcmd/-dragcommand·-dropcmd/-dropcommand·가상 이벤트·이미지 셀 드래그·CopyCell/CutCell/PasteCell 클립보드·SelectionOwnCell PRIMARY 연동 |
+| TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size/selection/nearest·selection 그리기·Entry 셀 편집기·Tab/Shift-Tab 이동·editnotify/editstart/editdone·클릭 browse·dragsite/dropsite·dragsiteSet/Clear·dropsiteSet/Clear·-dragcmd/-dragcommand·-dropcmd/-dropcommand·가상 이벤트·이미지 셀 드래그·CopyCell/CutCell/PasteCell 클립보드·SelectionOwnCell/drag-start PRIMARY 연동 |
 | Pixmap·TixPixmap | 부분 구현 | XPM 파서와 Photo 기반 Pixmap 이미지 |
 | Tree·DirTree·Dirlist | 부분 구현 | HList 기반 계층 트리·이미지 indicator·경로 regex·디렉터리 탐색·Photo 아이콘·DirTreeDialog |
 | Balloon·NBFrame·Pane | 부분 구현 | 풍선 도움말·탭 프레임·스크롤 가능한 Pane |
@@ -98,7 +98,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `TList`는 Listbox 기반 계층 entry·indent/indicator·open/close/toggle·addchild·entry index와 표시 row 매핑·selection/anchor/nearest/see·command/browsecmd·font/height/width/select 색상 옵션을 제공한다. `dragsite`/`dropsite`의 set/clear·info, `-dragcommand`/`-dropcommand`, 실제 마우스 드래그·드롭과 `<<TListDrag>>`/`<<TListDrop>>` 가상 이벤트를 지원한다. image entry type은 추가 보완 대상이다.
 - `HList`는 Canvas 기반 행 목록, separator·indent·indicator·selection·browse/command·addchild·계층 삭제, 다중 column item API, header 렌더링·header divider drag column resize·dragsite/dropsite를 제공한다. 실제 마우스 드래그·드롭, `-dragcommand`/`-dropcommand`, `<<HListDrag>>`/`<<HListDrop>>` 가상 이벤트를 지원하며, entry style 세부는 추가 보완 대상이다.
 - `FloatEntry`는 Entry 기반 value·invoke·post/unpost·FocusIn 전체 선택·configure value/command·array callback·Escape unpost·Return invoke를 제공한다. grab은 매핑된 위젯에서만 시도하며, TixGrid 편집기 통합은 추가 보완 대상이다.
-- `TixGrid`는 2차원 셀·selection 시각화·nearest·format·이미지 셀·grid line·Entry 기반 셀 편집기·Tab/Shift-Tab 셀 이동·`editnotifycmd`/`editstartcmd`/`editdonecmd`·클릭 browse·드래그/드롭을 제공한다. `dragsite`/`dropsite`의 `get`·`set`·`clear`와 `dragsiteSet`/`Clear`·`dropsiteSet`/`Clear`, `-dragcmd`/`-dragcommand`·`-dropcmd`/`-dropcommand`, 점선 드래그 피드백, `<<TixGridDrag>>`·`<<TixGridDrop>>` 가상 이벤트와 이미지 셀 드래그를 지원한다. CopyCell/CutCell/PasteCell과 캔버스 `<<Copy>>`·`<<Cut>>`·`<<Paste>>` 바인딩으로 클립보드 연동을 제공하고, SelectionOwnCell로 PRIMARY selection을 export한다. 실제 Tcl/Tix X11 external drag/drop 프로토콜 전체는 추가 보완 대상이다.
+- `TixGrid`는 2차원 셀·selection 시각화·nearest·format·이미지 셀·grid line·Entry 기반 셀 편집기·Tab/Shift-Tab 셀 이동·`editnotifycmd`/`editstartcmd`/`editdonecmd`·클릭 browse·드래그/드롭을 제공한다. `dragsite`/`dropsite`의 `get`·`set`·`clear`와 `dragsiteSet`/`Clear`·`dropsiteSet`/`Clear`, `-dragcmd`/`-dragcommand`·`-dropcmd`/`-dropcommand`, 점선 드래그 피드백, `<<TixGridDrag>>`·`<<TixGridDrop>>` 가상 이벤트와 이미지 셀 드래그를 지원한다. CopyCell/CutCell/PasteCell과 캔버스 `<<Copy>>`·`<<Cut>>`·`<<Paste>>` 바인딩으로 클립보드 연동을 제공하고, SelectionOwnCell과 드래그 시작 시 PRIMARY selection을 export한다. 실제 Tcl/Tix X11 external drag/drop 프로토콜 전체는 추가 보완 대상이다.
 - `Tree`는 `OpenCmd`·`CloseCmd`·모드·`add_pathimage` regex 기반 image indicator·text fallback·HList 이미지 indicator 렌더링, Up/Down/Left/Right/Return 키 탐색, `-opencmd` 동적 자식 추가·`-closecmd`·`-ignoreinvoke`를 제공한다. 비동기 로딩과 대량 노드 최적화는 추가 보완 대상이다.
 - `DirTree`·`Dirlist`는 디렉터리 탐색 기본 경로를 제공한다. `Dirlist`는 folder/act_fold/srcfile/textfile/file Photo 아이콘과 HList image+text 렌더링을 사용한다. `DirTreeDialog`는 mustexist·Return/Escape·선택 갱신·안전한 grab을 제공한다. 대량 디렉터리 지연 로딩·심볼릭 링크·정렬 옵션은 단순화되어 있다.
 - `Balloon`은 attach/message/show/hide 기본형을 제공한다. 화면 경계·다중 모니터 위치 보정과 상태바 통합은 아직 아니다.
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **82개 프로그램·2605건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **82개 프로그램·2605건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **82개 프로그램·2607건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **82개 프로그램·2607건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **82개 프로그램·2605건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **82개 프로그램·2605건 통과**
+- Tk86 ASan/UBSan: **82개 프로그램·2607건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **82개 프로그램·2607건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
