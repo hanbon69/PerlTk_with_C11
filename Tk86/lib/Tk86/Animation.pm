@@ -25,6 +25,58 @@ sub add_frame ( $self, @frames ) {
     return scalar @{ $self->{_frames} };
 }
 
+sub clear_frames ($self) {
+    for my $frame ( @{ $self->{_frames} } ) {
+        next unless ref($frame) && $frame->can ('delete');
+        eval { $frame->delete };
+    }
+    $self->{_frames}      = [];
+    $self->{_frame_index} = 0;
+    return $self;
+}
+
+sub load_gif ( $self, $file ) {
+    return 0 unless defined($file) && length($file);
+    my @frames;
+    for my $index ( 0 .. 1000 ) {
+        my $frame = eval {
+            Tk86::Photo->new (
+                $self->MainWindow,
+                -file   => $file,
+                -format => "gif -index $index",
+            );
+        };
+        last unless $frame;
+        push @frames, $frame;
+    }
+    return 0 unless @frames;
+    $self->clear_frames;
+    $self->{_frames} = \@frames;
+    $self->set_image (0);
+    return scalar @frames;
+}
+
+sub add_gif ( $self, $file ) {
+    return 0 unless defined($file) && length($file);
+    my @frames;
+    for my $index ( 0 .. 1000 ) {
+        my $frame = eval {
+            Tk86::Photo->new (
+                $self->MainWindow,
+                -file   => $file,
+                -format => "gif -index $index",
+            );
+        };
+        last unless $frame;
+        push @frames, $frame;
+    }
+    return 0 unless @frames;
+    my $was_empty = !@{ $self->{_frames} };
+    $self->add_frame (@frames);
+    $self->set_image (0) if $was_empty;
+    return scalar @frames;
+}
+
 sub frame_count ($self) {
     return scalar @{ $self->{_frames} };
 }

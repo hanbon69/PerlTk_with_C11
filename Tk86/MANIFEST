@@ -286,6 +286,7 @@ lib/Tk86/Xrm.pm
 lib/Tk86/widgets.pm
 lib/TkBackendGuard.pm
 t/adjuster.t
+t/animation.t
 t/balloon-screen.t
 t/basic.t
 t/browseentry.t
@@ -299,6 +300,7 @@ t/colordialog.t
 t/coloreditor.t
 t/compat.t
 t/composite-detail.t
+t/data/anim3.gif
 t/derived-lifecycle.t
 t/derived.t
 t/dialog-file-detail.t
