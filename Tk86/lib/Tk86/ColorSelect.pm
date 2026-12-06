@@ -34,6 +34,21 @@ sub new ( $class, $parent, %args ) {
     $left->pack   ( -side => 'left',  -padx => '0.25c', -pady => '0.25c' );
     $self->{_names} = $names;
 
+    my $palette_bar = $left->Frame;
+    $palette_bar->pack ( -side => 'bottom', -fill => 'x' );
+    my $add_button = $palette_bar->Button (
+        -text    => 'Add',
+        -command => sub { return $self->add_color },
+    );
+    my $delete_button = $palette_bar->Button (
+        -text    => 'Delete',
+        -command => sub { return $self->_delete_selected_color },
+    );
+    $add_button->pack    ( -side => 'left',  -expand => 1, -fill => 'x' );
+    $delete_button->pack ( -side => 'right', -expand => 1, -fill => 'x' );
+    $self->{_palette_add}    = $add_button;
+    $self->{_palette_delete} = $delete_button;
+
     my $middle = $self->Frame;
     $middle->pack ( -side => 'left', -expand => 1, -fill => 'y' );
     my $spaces = $self->Optionmenu (
@@ -90,6 +105,8 @@ sub new ( $class, $parent, %args ) {
 
     $names->bind ( '<ButtonRelease-1>', sub { return $self->_palette_selected } );
     $names->bind ( '<<ListboxSelect>>', sub { return $self->_palette_selected } );
+    $names->bind ( '<Delete>',          sub { return $self->_delete_selected_color } );
+    $names->bind ( '<KP_Delete>',       sub { return $self->_delete_selected_color } );
     $self->color_space ($space);
     $self->_load_names;
     $self->color ( $self->{_color} );
@@ -212,6 +229,60 @@ sub palette ($self) {
     return wantarray ? @{ $self->{_palette} // [] } : [ @{ $self->{_palette} // [] } ];
 }
 
+sub _rebuild_palette_index ($self) {
+    my @palette = @{ $self->{_palette} // [] };
+    $self->{_palette_index} = {};
+    $self->{_palette_index}{ $palette[$_] } = $_ for 0 .. $#palette;
+    return;
+}
+
+sub set_palette ( $self, @names ) {
+    @names = @{ $names[0] } if @names == 1 && ref( $names[0] ) eq 'ARRAY';
+    my @palette;
+    my %seen;
+    for my $name (@names) {
+        next unless defined($name) && length($name);
+        next if $seen{$name}++;
+        next unless eval { $self->rgb ($name); 1 };
+        push @palette, $name;
+    }
+    $self->{_palette} = \@palette;
+    $self->_rebuild_palette_index;
+    $self->{_names}->delete ( 0, 'end' );
+    $self->{_names}->insert ( 'end', @palette ) if @palette;
+    return $self;
+}
+
+sub add_color ( $self, $name = undef ) {
+    $name //= $self->{_entry};
+    return unless defined($name) && length($name);
+    return if exists $self->{_palette_index}{$name};
+    return unless eval { $self->rgb ($name); 1 };
+    push @{ $self->{_palette} }, $name;
+    my $index = $#{ $self->{_palette} };
+    $self->{_palette_index}{$name} = $index;
+    $self->{_names}->insert ( 'end', $name );
+    $self->{_names}->see    ($index);
+    return $index;
+}
+
+sub delete_color ( $self, $name = undef ) {
+    return unless defined($name) && exists $self->{_palette_index}{$name};
+    my $index   = delete $self->{_palette_index}{$name};
+    my @palette = grep { $_ ne $name } @{ $self->{_palette} // [] };
+    $self->{_palette} = \@palette;
+    $self->_rebuild_palette_index;
+    $self->{_names}->delete ($index);
+    return 1;
+}
+
+sub _delete_selected_color ($self) {
+    my ($index) = $self->{_names}->curselection;
+    return unless defined($index);
+    my ($name) = $self->{_names}->get ($index);
+    return $self->delete_color ($name);
+}
+
 sub names ($self) {
     return $self->palette;
 }
@@ -312,8 +383,7 @@ sub cget ( $self, $option ) {
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -color -color_space -initialcolor -selectmode ) );
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -color -color_space -initialcolor -selectmode ) );
 
 # Tk86 option exposure wrapper
 {

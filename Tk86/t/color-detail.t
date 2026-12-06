@@ -33,9 +33,20 @@ like ( $select->color, qr/^#/, 'scale changes produce a hex color' );
 like ( $select->{_swatch}->itemCget ( $select->{_swatch_item}, '-fill' ),
     qr/^#/, 'scale changes update the swatch' );
 my $bad_color = eval { $select->color ('definitely-not-a-color'); 1 };
-ok   ( !$bad_color, 'invalid color is rejected' );
-like ( $@, qr/invalid Tk86 color/, 'invalid color reports an error' );
-is   ( $select->cget ('-color'), $select->color, 'cget color follows the selection' );
+ok     ( !$bad_color, 'invalid color is rejected' );
+like   ( $@, qr/invalid Tk86 color/, 'invalid color reports an error' );
+is     ( $select->cget ('-color'), $select->color, 'cget color follows the selection' );
+isa_ok ( $select->{_palette_add},    'Tk86::Button', 'palette Add button' );
+isa_ok ( $select->{_palette_delete}, 'Tk86::Button', 'palette Delete button' );
+my $added = $select->add_color ('#123456');
+ok ( defined($added), 'add_color appends a valid color' );
+is ( $select->{_palette_index}{'#123456'}, $added, 'added color is indexed' );
+ok ( !defined $select->add_color ('#123456'),      'duplicate color is rejected' );
+ok ( $select->delete_color ('#123456'),            'delete_color removes a color' );
+ok ( !exists $select->{_palette_index}{'#123456'}, 'deleted color is unindexed' );
+$select->set_palette ( 'red', 'green', 'blue' );
+is_deeply ( [ $select->palette ], [ 'red', 'green', 'blue' ], 'set_palette replaces the palette' );
+is        ( $select->{_names}->size, 3, 'set_palette rebuilds the listbox' );
 $select->destroy;
 
 my $dialog = $mw->ColorDialog ( -initialcolor => 'red', -color_space => 'rgb' );
@@ -58,10 +69,8 @@ $editor->Apply;
 is ( $target->cget ('-background'), 'blue', 'ColorEditor Apply updates target' );
 $editor->ApplyDefault;
 is ( $target->cget ('-background'), 'white', 'ColorEditor ApplyDefault restores target' );
-ok ( length( Tk86::invoke ( 'bind', $editor->PathName, '<Return>' ) ),
-    'ColorEditor binds Return' );
-ok ( length( Tk86::invoke ( 'bind', $editor->PathName, '<Escape>' ) ),
-    'ColorEditor binds Escape' );
+ok ( length( Tk86::invoke ( 'bind', $editor->PathName, '<Return>' ) ), 'ColorEditor binds Return' );
+ok ( length( Tk86::invoke ( 'bind', $editor->PathName, '<Escape>' ) ), 'ColorEditor binds Escape' );
 $editor->destroy;
 
 $dialog->destroy;
