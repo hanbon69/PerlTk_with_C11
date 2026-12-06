@@ -106,14 +106,23 @@ sub new ( $class, $parent, %args ) {
         $canvas->bind ( $sequence, sub { $self->_clipboard_action ($method) } );
     }
     for my $binding (
-        [ '<Left>',  -1,  0 ],
-        [ '<Right>',  1,  0 ],
-        [ '<Up>',     0, -1 ],
-        [ '<Down>',   0,  1 ],
+        [ '<Left>',        -1,  0 ],
+        [ '<Right>',        1,  0 ],
+        [ '<Up>',           0, -1 ],
+        [ '<Down>',         0,  1 ],
+        [ '<Shift-Left>',  -1,  0 ],
+        [ '<Shift-Right>',  1,  0 ],
+        [ '<Shift-Up>',     0, -1 ],
+        [ '<Shift-Down>',   0,  1 ],
         )
     {
         my ( $sequence, $dx, $dy ) = @{$binding};
-        $canvas->bind ( $sequence, sub { $self->_move_active ( $dx, $dy ) } );
+        if ( $sequence =~ /Shift/ ) {
+            $canvas->bind ( $sequence, sub { $self->_extend_active ( $dx, $dy ) } );
+        }
+        else {
+            $canvas->bind ( $sequence, sub { $self->_move_active ( $dx, $dy ) } );
+        }
     }
     $canvas->bind ( '<Control-Home>', sub { $self->_move_active_to ( 0,     0 ) } );
     $canvas->bind ( '<Control-End>',  sub { $self->_move_active_to ( 'end', 'end' ) } );
@@ -520,6 +529,7 @@ sub _single_click ( $self, $x, $y ) {
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     return unless defined($cx);
     $self->{_anchor}    = [ $cx, $cy ];
+    $self->{_cursor}    = [ $cx, $cy ];
     $self->{_selection} = {};
     $self->selection ( 'set', $cx, $cy );
     $self->_call     ( $self->{_options}{-browsecmd}, $cx, $cy );
@@ -529,6 +539,7 @@ sub _single_click ( $self, $x, $y ) {
 sub _control_click ( $self, $x, $y ) {
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     return unless defined($cx);
+    $self->{_cursor} = [ $cx, $cy ];
     my $key = $self->_unit_key ( $cx, $cy );
     if ( delete $self->{_selection}{$key} ) {
         $self->_draw;
@@ -549,6 +560,7 @@ sub _shift_click ( $self, $x, $y ) {
     unless ($anchor) {
         return $self->_single_click ( $x, $y );
     }
+    $self->{_cursor} = [ $cx, $cy ];
     my $mode = $self->{_options}{-selectmode} // 'single';
     if ( $mode ne 'multiple' && $mode ne 'extended' ) {
         return $self->_single_click ( $x, $y );
@@ -603,6 +615,7 @@ sub _generate_drag_event ( $self, $event ) {
 }
 
 sub _active_cell ($self) {
+    return @{ $self->{_cursor} } if $self->{_cursor};
     return @{ $self->{_anchor} } if $self->{_anchor};
     my $max_x = $self->size ('column') - 1;
     my $max_y = $self->size ('row') - 1;
@@ -622,9 +635,47 @@ sub _move_active_to ( $self, $x, $y ) {
     $x               = $max_x if $x > $max_x;
     $y               = $max_y if $y > $max_y;
     $self->{_anchor} = [ $x, $y ];
+    $self->{_cursor} = [ $x, $y ];
     $self->selection ( 'set', $x, $y );
     $self->see       ( $x, $y );
     $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );
+    return $self;
+}
+
+sub _extend_active ( $self, $dx, $dy ) {
+    return if $self->_disabled;
+    my $max_x = $self->size ('column') - 1;
+    my $max_y = $self->size ('row') - 1;
+    return if $max_x < 0 || $max_y < 0;
+    my ( $anchor_x, $anchor_y ) =
+        $self->{_anchor}
+        ? @{ $self->{_anchor} }
+        : $self->_active_cell;
+    return unless defined($anchor_x);
+    my ( $x, $y ) =
+        $self->{_cursor}
+        ? @{ $self->{_cursor} }
+        : ( $anchor_x, $anchor_y );
+    $x += $dx;
+    $y += $dy;
+    $x               = 0      if $x < 0;
+    $y               = 0      if $y < 0;
+    $x               = $max_x if $x > $max_x;
+    $y               = $max_y if $y > $max_y;
+    $self->{_cursor} = [ $x, $y ];
+    my $mode = $self->{_options}{-selectmode} // 'single';
+
+    if ( $mode eq 'multiple' || $mode eq 'extended' ) {
+        $self->{_selection} = {};
+        $self->selection ( 'set', $anchor_x, $anchor_y, $x, $y );
+    }
+    else {
+        $self->{_anchor}    = [ $x, $y ];
+        $self->{_selection} = {};
+        $self->selection ( 'set', $x, $y );
+    }
+    $self->see   ( $x, $y );
+    $self->_call ( $self->{_options}{-browsecmd}, $x, $y );
     return $self;
 }
 
@@ -636,6 +687,7 @@ sub _move_active ( $self, $dx, $dy ) {
 sub _keyboard_select ($self) {
     my ( $x, $y ) = $self->_active_cell or return;
     $self->{_anchor} = [ $x, $y ];
+    $self->{_cursor} = [ $x, $y ];
     $self->selection ( 'set', $x, $y );
     $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );
     return $self;
@@ -644,6 +696,7 @@ sub _keyboard_select ($self) {
 sub _keyboard_invoke ($self) {
     my ( $x, $y ) = $self->_active_cell or return;
     $self->{_anchor} = [ $x, $y ];
+    $self->{_cursor} = [ $x, $y ];
     $self->selection ( 'set', $x, $y );
     $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );
     $self->_call     ( $self->{_options}{-command},   $x, $y );

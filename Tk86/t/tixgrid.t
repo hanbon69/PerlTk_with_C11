@@ -143,6 +143,20 @@ is_deeply (
 $grid->_button_press ( $sel_x0, $sel_y1, 4 );
 ok ( !$grid->selection ( 'includes', 0, 1 ), 'Control-click toggles a cell out of the selection' );
 ok ( $grid->selection ( 'includes', 1, 1 ), 'Control-click keeps other selected cells' );
+$grid->selection       ('clear');
+$grid->_move_active_to ( 0, 0 );
+$canvas->eventGenerate ('<Shift-Right>');
+is_deeply (
+    [ $grid->selection ('get') ],
+    [ 0, 0, 1, 0 ],
+    'Shift-Right extends the cell range horizontally'
+);
+$canvas->eventGenerate ('<Shift-Down>');
+is_deeply (
+    [ $grid->selection ('get') ],
+    [ 0, 0, 0, 1, 1, 0, 1, 1 ],
+    'Shift-Down extends the cell range vertically'
+);
 $grid->configure ( -selectmode => 'single' );
 $grid->selection ('clear');
 
