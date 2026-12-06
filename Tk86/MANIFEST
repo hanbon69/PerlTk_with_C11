@@ -336,6 +336,7 @@ t/listbox-api.t
 t/menu-clone.t
 t/menubutton.t
 t/msgbox.t
+t/nbframe.t
 t/notebook.t
 t/optionmenu.t
 t/parity86.t

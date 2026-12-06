@@ -30,6 +30,7 @@ sub new ( $class, $parent, %args ) {
         -takefocus     => 0,
     };
     $self->{_options}{$_} = $args{$_} for keys %args;
+    $tabs->bind ( '<Configure>', sub { $self->_layout_tabs } );
     return $self;
 }
 
@@ -54,6 +55,7 @@ sub add ( $self, $name, %args ) {
         args  => {%args},
     };
     push @{ $self->{_order} }, $name;
+    $self->_layout_tabs;
     $self->activate ($name) unless defined $self->{_active};
     return $page;
 }
@@ -73,6 +75,7 @@ sub delete ( $self, $name, $destroy = 0 ) {
     $entry->{tab}->destroy;
     $entry->{page}->destroy if $destroy;
     @{ $self->{_order} } = grep { $_ ne $name } @{ $self->{_order} };
+    $self->_layout_tabs;
     if ( ( $self->{_active} // '' ) eq $name ) {
         $self->{_active} = undef;
         $self->activate ( $self->{_order}[0] ) if @{ $self->{_order} };
@@ -92,6 +95,7 @@ sub pageconfigure ( $self, $name, %args ) {
     if ( exists $args{-label} ) {
         $entry->{label} = $args{-label};
         $entry->{tab}->configure ( -text => $args{-label} );
+        $self->_layout_tabs;
     }
     if ( exists $args{-underline} ) {
         $entry->{tab}->configure ( -underline => $args{-underline} );
@@ -118,11 +122,69 @@ sub move ( $self, $name, $before = undef ) {
     }
     splice @order, $index, 0, $name;
     $self->{_order} = \@order;
-    for my $page (@order) {
-        $self->{_pages}{$page}{tab}->packForget;
-    }
-    $self->{_pages}{$_}{tab}->pack ( -side => 'left' ) for @order;
+    $self->_layout_tabs;
     return $self;
+}
+
+sub _forget_tabs ($self) {
+    for my $name ( @{ $self->{_order} } ) {
+        my $tab = $self->{_pages}{$name}{tab} or next;
+        eval { Tk86::invoke ( 'pack',  'forget', $tab->PathName ) };
+        eval { Tk86::invoke ( 'place', 'forget', $tab->PathName ) };
+    }
+    return;
+}
+
+sub _layout_tabs ($self) {
+    return if $self->{_laying_out};
+    my @names = @{ $self->{_order} };
+    return unless @names;
+    $self->{_laying_out} = 1;
+    my $gap = $self->{_options}{-gap} // 1;
+    $self->_forget_tabs;
+    if ( !$self->{_options}{-dynamiclayout} ) {
+        for my $name (@names) {
+            $self->{_pages}{$name}{tab}->pack ( -side => 'left', -padx => $gap );
+        }
+        delete $self->{_laying_out};
+        return;
+    }
+    my @natural = map { $self->{_pages}{$_}{tab}->ReqWidth } @names;
+    my @heights = map { $self->{_pages}{$_}{tab}->ReqHeight } @names;
+    my $height  = 1;
+    for my $tab_height (@heights) {
+        $height = $tab_height if $tab_height > $height;
+    }
+    my $spacing = 2 * $gap;
+    my $total   = $spacing * @names;
+    $total += $_ for @natural;
+    my $available = $self->{_tabs}->Width;
+    $available = $total if !$available || $available <= 1;
+    my @widths = @natural;
+    if ( $total > $available ) {
+        my $usable = $available - $spacing * @names;
+        $usable = 1 if $usable < 1;
+        my $sum = 0;
+        $sum += $_ for @natural;
+        $sum = 1 if $sum < 1;
+        my $scale = $usable / $sum;
+        @widths = map { my $width = int( $_ * $scale ); $width < 1 ? 1 : $width } @natural;
+    }
+    my $x = 0;
+    for my $index ( 0 .. $#names ) {
+        my $tab = $self->{_pages}{ $names[$index] }{tab};
+        $tab->place (
+            -x      => $x,
+            -y      => 0,
+            -width  => $widths[$index],
+            -height => $height,
+        );
+        $x += $widths[$index] + $spacing;
+    }
+    $self->{_tabs}->configure ( -height => $height )
+        if ( $self->{_tabs}->Height || 0 ) != $height;
+    delete $self->{_laying_out};
+    return;
 }
 
 sub info ( $self, @args ) {
@@ -135,7 +197,9 @@ sub info ( $self, @args ) {
     return $self->{_pages}{$name}{page};
 }
 
-sub geometryinfo ($self) { return $self->{_tabs}->ReqHeight }
+sub geometryinfo ($self) {
+    return $self->{_tabs}->Height || $self->{_tabs}->ReqHeight;
+}
 
 sub identify ( $self, $x, $y ) {
     return undef unless defined $x && defined $y && $y >= 0;
@@ -187,9 +251,9 @@ sub configure ( $self, @args ) {
         $tab->configure ( -font      => $custom{-font} ) if exists $custom{-font};
         $tab->configure ( -underline => $custom{-underline} )
             if exists $custom{-underline};
-        $tab->pack ( -side => 'left', -padx => $custom{-gap} )
-            if exists $custom{-gap};
     }
+    $self->_layout_tabs
+        if grep { exists $custom{$_} } qw(-font -gap -underline -dynamiclayout);
     Tk86::Widget::configure ( $self, %args ) if %args;
     return $self;
 }
