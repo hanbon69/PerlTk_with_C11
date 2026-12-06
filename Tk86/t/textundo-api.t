@@ -85,5 +85,22 @@ is_deeply (
 );
 is ( $undo->Index ('insert'), '1.3', 'selection marks restore the insert mark' );
 
+$undo->EmptyDocument;
+$undo->Insert ( '1.0', "a\nb\nc" );
+$undo->tagAdd ( 'sel', '1.0', '2.1' );
+$undo->MarkSelectionsSavePositions;
+is_deeply (
+    [ $undo->GetMarkedSelectedLineNumbers ],
+    [ 1, 2 ],
+    'marked selection reports line numbers'
+);
+$undo->RestoreSelectionsMarkedSaved;
+$undo->insertStringAtStartOfSelectedLines ('# ');
+is ( $undo->Get ( '1.0', 'end-1c' ),
+    "# a\n# b\nc", 'insertStringAtStartOfSelectedLines prefixes selected lines' );
+$undo->deleteStringAtStartOfSelectedLines ('# ');
+is ( $undo->Get ( '1.0', 'end-1c' ),
+    "a\nb\nc", 'deleteStringAtStartOfSelectedLines removes selected prefixes' );
+
 $mw->destroy;
 done_testing ();

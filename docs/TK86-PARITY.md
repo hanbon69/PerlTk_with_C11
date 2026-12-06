@@ -39,7 +39,7 @@
 | MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 type·message/detail/title·default 검증·modal Show·Subwidget 버튼·Return/Escape·underline |
 | Table | 부분 구현 | Canvas viewport+place 셀, put/get·totalRows/Columns·Posn·see·clear·x/y view·방향별 지연 스크롤바·고정 행/열 mask |
 | NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure/raise/delete, underline/state, createcmd 1회·raisecmd, Next/Prev·Control-Tab·FindMenu |
-| TextEdit | 부분 구현 | TextUndo 상속, EditMenuItems·FileMenuItems, Push/PopUndo·Redo·OperationMode·Load/Save/IncludeFile·ConfirmDiscard·MarkSelectionsSavePositions/Restore, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, KeyRelease/ButtonRelease 자동 강조, GUI callback queue |
+| TextEdit | 부분 구현 | TextUndo 상속, EditMenuItems·FileMenuItems, Push/PopUndo·Redo·OperationMode·Load/Save/IncludeFile·ConfirmDiscard·MarkSelectionsSavePositions/Restore·GetMarkedSelectedLineNumbers·insert/deleteStringAtStartOfSelectedLines, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, KeyRelease/ButtonRelease 자동 강조, GUI callback queue |
 | Tiler | 부분 구현 | Frame+grid 행/열 배치, Manage·Layout·scroll·moveto·yview 기본 |
 | Adjuster | 부분 구현 | separator·button, packAdjust·slave·side·vert 기본. 드래그 크기 조절은 미완 |
 | IconList | 부분 구현 | Canvas+스크롤바, Add/Get/Delete/DeleteAll/Size/Selection/Curselection/Index/See/Arrange |
@@ -84,7 +84,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. 외부 bind 교체 통지는 추가 검증 대상이다.
 - 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
-- `TextUndo`는 텍스트 스냅샷 기반 undo/redo와 함께 태그 범위·마크 위치를 보존·복원하고 Undo/Redo가 포함된 `EditMenuItems`를 제공한다. Push/PopUndo·Redo, ShiftRedo, OperationMode, AddOperation, FileName, PerlIO_layers, EmptyDocument, Load, Save, IncludeFile, FileMenuItems, ConfirmDiscard, ConfirmEmptyDocument, ConfirmExit, MarkSelectionsSavePositions, RestoreSelectionsMarkedSaved도 지원한다. 원본의 모든 편집 메서드는 추가 보완 대상이다.
+- `TextUndo`는 텍스트 스냅샷 기반 undo/redo와 함께 태그 범위·마크 위치를 보존·복원하고 Undo/Redo가 포함된 `EditMenuItems`를 제공한다. Push/PopUndo·Redo, ShiftRedo, OperationMode, AddOperation, FileName, PerlIO_layers, EmptyDocument, Load, Save, IncludeFile, FileMenuItems, ConfirmDiscard, ConfirmEmptyDocument, ConfirmExit, MarkSelectionsSavePositions, RestoreSelectionsMarkedSaved, GetMarkedSelectedLineNumbers, insertStringAtStartOfSelectedLines, deleteStringAtStartOfSelectedLines도 지원한다. 원본의 모든 편집 메서드는 추가 보완 대상이다.
 - `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state(readonly 포함)·arrowimage·autolimitheight·autolistwidth·팝업 현재 값 선택·Return/Escape/클릭 바인딩을 제공한다. 전역 grab과 레거시 style별 hover/relief 세부는 남아 있다.
 - `ProgressBar`는 값·variable write trace·길이/폭·색상 구간·블록/gap·resolution·e/s 방향 채움·음수 범위를 제공한다. 원본의 자동 크기·pixel 단위 옵션 세부는 추가 검증이 필요하다.
 - `MsgBox`는 builtin bitmap과 Image 아이콘·type·message/detail·default 검증·modal Show·버튼 Subwidget·Return/Escape·underline을 제공한다. 표시 후 기본 버튼 focus와 안전한 grab을 사용한다. 플랫폼별 버튼 순서 세부는 추가 검증 대상이다.
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **82개 프로그램·2595건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **82개 프로그램·2595건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **82개 프로그램·2598건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **82개 프로그램·2598건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **82개 프로그램·2595건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **82개 프로그램·2595건 통과**
+- Tk86 ASan/UBSan: **82개 프로그램·2598건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **82개 프로그램·2598건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

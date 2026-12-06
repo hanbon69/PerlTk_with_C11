@@ -269,6 +269,58 @@ sub RestoreSelectionsMarkedSaved ($self) {
     return;
 }
 
+sub GetMarkedSelectedLineNumbers ($self) {
+    my %marks = map { $_ => 1 } Tk86::splitList ( $self->markNames );
+    my @ranges;
+    my $index = 1;
+    while (1) {
+        my $start_mark = 'MarkSelectionsSavePositions_' . $index++;
+        last unless $marks{$start_mark};
+        my $end_mark = 'MarkSelectionsSavePositions_' . $index++;
+        last unless $marks{$end_mark};
+        push @ranges, $self->Index ($start_mark), $self->Index ($end_mark);
+    }
+    my @lines;
+    while (@ranges) {
+        my ($first) = split /\./, shift @ranges;
+        my ($last)  = split /\./, shift @ranges;
+        if ( defined( $lines[-1] ) && $first == $lines[-1] ) {
+            next if $first == $last;
+            $first++;
+        }
+        push @lines, $first .. $last;
+    }
+    return @lines;
+}
+
+sub insertStringAtStartOfSelectedLines ( $self, $string ) {
+    return $self->_record (
+        sub {
+            $self->MarkSelectionsSavePositions;
+            Tk86::invoke ( $self->{_path}, 'insert', $_ . '.0', $string )
+                for $self->GetMarkedSelectedLineNumbers;
+            $self->RestoreSelectionsMarkedSaved;
+        }
+    );
+}
+
+sub deleteStringAtStartOfSelectedLines ( $self, $string ) {
+    return $self->_record (
+        sub {
+            $self->MarkSelectionsSavePositions;
+            my $length = length($string);
+            for my $line ( $self->GetMarkedSelectedLineNumbers ) {
+                my $start = $line . '.0';
+                my $end   = $line . '.' . $length;
+                my $text  = $self->Get ( $start, $end );
+                next unless $text eq $string;
+                Tk86::invoke ( $self->{_path}, 'delete', $start, $end );
+            }
+            $self->RestoreSelectionsMarkedSaved;
+        }
+    );
+}
+
 sub FileName {
     my $self = shift;
     $self->{FILENAME} = shift if @_;
