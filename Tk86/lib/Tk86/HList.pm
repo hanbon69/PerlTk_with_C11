@@ -68,9 +68,13 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind (
         '<ButtonPress-1>',
         [
-            sub { my ( $widget, $x, $y ) = @_; return $self->_button1 ( $x, $y ) },
+            sub {
+                my ( $widget, $x, $y, $state ) = @_;
+                return $self->_button1 ( $x, $y, $state );
+            },
             Tk86::Ev->new ('x'),
-            Tk86::Ev->new ('y')
+            Tk86::Ev->new ('y'),
+            Tk86::Ev->new ('s')
         ]
     );
     $canvas->bind (
@@ -250,7 +254,7 @@ sub _invoke_active ($self) {
     return $self;
 }
 
-sub _button1 ( $self, $x, $y = undef ) {
+sub _button1 ( $self, $x, $y = undef, $state = 0 ) {
     if ( !defined($y) ) {
         $y = $x;
         $x = 0;
@@ -270,9 +274,56 @@ sub _button1 ( $self, $x, $y = undef ) {
     my $entry = $self->_row_at_y ($y) or return;
     $self->{_drag_entry}    = $entry;
     $self->{_drag_happened} = 0;
-    $self->_select_entry ($entry);
+    if ( $state & 4 ) {
+        $self->_control_click ($entry);
+    }
+    elsif ( $state & 1 ) {
+        $self->_shift_click ($entry);
+    }
+    else {
+        $self->_select_entry ($entry);
+    }
     $self->_draw;
     $self->_call_callback ( $self->_option ('-browsecmd'), $entry->{name} );
+    return;
+}
+
+sub _control_click ( $self, $entry ) {
+    my $mode = $self->_option ('-selectmode');
+    if ( $mode ne 'multiple' && $mode ne 'extended' ) {
+        return $self->_select_entry ($entry);
+    }
+    my @selected = grep { $_ != $entry } @{ $self->{_selection} };
+    push @selected, $entry unless grep { $_ == $entry } @{ $self->{_selection} };
+    $self->{_selection} = \@selected;
+    $self->{_anchor}    = $entry;
+    return;
+}
+
+sub _shift_click ( $self, $entry ) {
+    my $mode = $self->_option ('-selectmode');
+    if ( $mode ne 'multiple' && $mode ne 'extended' ) {
+        return $self->_select_entry ($entry);
+    }
+    my @visible     = $self->_visible_entries;
+    my $anchor      = $self->{_anchor};
+    my $first       = 0;
+    my $last        = $#visible;
+    my $have_anchor = 0;
+    my $have_entry  = 0;
+    for my $index ( 0 .. $#visible ) {
+        if ( $anchor && $visible[$index] == $anchor ) {
+            $first       = $index;
+            $have_anchor = 1;
+        }
+        if ( $visible[$index] == $entry ) {
+            $last       = $index;
+            $have_entry = 1;
+        }
+        last if $have_anchor && $have_entry;
+    }
+    ( $first, $last ) = ( $last, $first ) if $last < $first;
+    $self->{_selection} = [ @visible[ $first .. $last ] ];
     return;
 }
 

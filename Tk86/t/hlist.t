@@ -111,6 +111,28 @@ is ( $hlist_command, 1, 'Return invokes the HList command' );
 $key_canvas->eventGenerate ('<space>');
 ok ( $keyboard->selection ( 'includes', 'first' ), 'space selects the active HList entry' );
 
+$keyboard->configure ( -selectmode => 'extended' );
+$keyboard->_button1  ( 10, 10, 0 );
+is_deeply ( [ $keyboard->info ('selection') ], ['first'], 'plain HList click selects one entry' );
+$keyboard->_button1 ( 10, 30, 1 );
+is_deeply (
+    [ $keyboard->info ('selection') ],
+    [ 'first', 'second' ],
+    'Shift-click selects a range of HList entries'
+);
+$keyboard->_button1 ( 10, 50, 4 );
+is_deeply (
+    [ $keyboard->info ('selection') ],
+    [ 'first', 'second', 'third' ],
+    'Control-click adds an HList entry'
+);
+$keyboard->_button1 ( 10, 30, 4 );
+is_deeply (
+    [ $keyboard->info ('selection') ],
+    [ 'first', 'third' ],
+    'Control-click removes an HList entry'
+);
+
 my @before_offsets = @{ $multi->{_column_offsets} };
 $multi->_button1 ( $before_offsets[1], 5 );
 ok ( $multi->{_resize}, 'header divider starts a column resize' );
