@@ -304,6 +304,7 @@ t/dialog-file-detail.t
 t/dialog-safe-grab.t
 t/dirlist.t
 t/dirtree.t
+t/editmenu.t
 t/entry-api.t
 t/errordialog.t
 t/exclusive-event.t

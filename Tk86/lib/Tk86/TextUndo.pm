@@ -108,6 +108,15 @@ sub Replace ( $self, @args ) {
     );
 }
 
+sub EditMenuItems ($self) {
+    return [
+        [ 'command', 'Undo', -command => [ $self, 'undo' ] ],
+        [ 'command', 'Redo', -command => [ $self, 'redo' ] ],
+        '-',
+        @{ $self->SUPER::EditMenuItems },
+    ];
+}
+
 sub ResetUndo ($self) {
     $self->{UNDO} = [];
     $self->{REDO} = [];

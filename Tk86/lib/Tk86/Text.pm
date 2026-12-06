@@ -300,6 +300,18 @@ sub GotoLineNumber ( $self, $line_number ) {
     return;
 }
 
+sub EditMenuItems ($self) {
+    my @items;
+    for my $operation ( $self->clipEvents ) {
+        push @items, [ 'command', "~$operation", -command => [ $self, "clipboard$operation" ] ];
+    }
+    push @items,
+        '-',
+        [ 'command', 'Select All',   -command => [ $self, 'selectAll' ] ],
+        [ 'command', 'Unselect All', -command => [ $self, 'unselectAll' ] ];
+    return \@items;
+}
+
 Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );
 
 1;
