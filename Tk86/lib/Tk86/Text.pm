@@ -386,6 +386,63 @@ sub FindAndReplaceAll ( $self, $mode, $case, $find, $replace ) {
     return $count;
 }
 
+sub findandreplacepopup ( $self, $find_only = 0 ) {
+    if ( $self->{FIND_POPUP} && $self->{FIND_POPUP}->Exists ) {
+        $self->{FIND_POPUP}->destroy;
+    }
+    my $popup = $self->Toplevel ( -title => $find_only ? 'Find' : 'Find and Replace' );
+    $popup->wmTransient ( $self->toplevel );
+    $popup->wmResizable ( 'yes', 'no' );
+    my $frame = $popup->Frame;
+    $frame->pack ( -fill => 'both', -expand => 1, -padx => 4, -pady => 4 );
+    my $find_entry = $frame->Entry ( -width => 30 );
+    $find_entry->pack ( -fill => 'x' );
+    my $replace_entry;
+
+    if ( !$find_only ) {
+        $replace_entry = $frame->Entry ( -width => 30 );
+        $replace_entry->pack ( -fill => 'x' );
+    }
+    my $buttons = $popup->Frame;
+    $buttons->pack ( -fill => 'x' );
+    my $find = sub {
+        return $self->FindNext ( '-forward', '-exact', '-case', $find_entry->Get );
+    };
+    $frame->Button ( -text => 'Find', -command => $find )->pack ( -side => 'left' );
+    $frame->Button (
+        -text    => 'Find All',
+        -command => sub { $self->FindAll ( '-exact', '-case', $find_entry->Get ) },
+    )->pack ( -side => 'left' );
+    if ($replace_entry) {
+        $frame->Button (
+            -text    => 'Replace',
+            -command => sub { $self->ReplaceSelectionsWith ( $replace_entry->Get ) },
+        )->pack ( -side => 'left' );
+        $frame->Button (
+            -text    => 'Replace All',
+            -command => sub {
+                $self->FindAndReplaceAll ( '-exact', '-case',
+                    $find_entry->Get, $replace_entry->Get );
+            },
+        )->pack ( -side => 'left' );
+    }
+    my $cancel = sub { $popup->destroy };
+    $frame->Button    ( -text => 'Cancel', -command => $cancel )->pack ( -side => 'left' );
+    $find_entry->bind ( '<Return>', $find );
+    $find_entry->bind ( '<Escape>', $cancel );
+    $find_entry->focus;
+    $self->{FIND_POPUP} = $popup;
+    return $popup;
+}
+
+sub FindPopUp ($self) {
+    return $self->findandreplacepopup (1);
+}
+
+sub FindAndReplacePopUp ($self) {
+    return $self->findandreplacepopup (0);
+}
+
 sub EditMenuItems ($self) {
     my @items;
     for my $operation ( $self->clipEvents ) {

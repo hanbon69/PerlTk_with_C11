@@ -347,6 +347,7 @@ t/table.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t
+t/text-search-popup.t
 t/text-search.t
 t/textedit.t
 t/textundo-api.t
