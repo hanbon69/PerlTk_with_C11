@@ -346,6 +346,7 @@ t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t
 t/textedit.t
+t/textundo-api.t
 t/textundo-state.t
 t/tiler.t
 t/tix-behavior.t

@@ -1,6 +1,7 @@
 package Tk86::TextUndo;
 use v5.44;
 use utf8;
+use Carp ();
 use parent 'Tk86::Text';
 use Tk86 ();
 
@@ -115,6 +116,97 @@ sub EditMenuItems ($self) {
         '-',
         @{ $self->SUPER::EditMenuItems },
     ];
+}
+
+sub PushUndo ( $self, @operations ) {
+    push @{ $self->{UNDO} }, @operations;
+    return;
+}
+
+sub PushRedo ( $self, @operations ) {
+    push @{ $self->{REDO} }, @operations;
+    return;
+}
+
+sub PopUndo ($self) {
+    return pop @{ $self->{UNDO} };
+}
+
+sub PopRedo ($self) {
+    return pop @{ $self->{REDO} };
+}
+
+sub ShiftRedo ($self) {
+    return shift @{ $self->{REDO} };
+}
+
+sub OperationMode ( $self, $mode = undef ) {
+    $self->{OPERATION_MODE} = $mode if defined($mode);
+    $self->{OPERATION_MODE} //= 'normal';
+    return $self->{OPERATION_MODE};
+}
+
+sub AddOperation ( $self, @operation ) {
+    my $mode = $self->OperationMode;
+    if ( $mode eq 'normal' ) {
+        $self->PushUndo ( [@operation] );
+    }
+    elsif ( $mode eq 'undo' ) {
+        $self->PushRedo ( [@operation] );
+    }
+    elsif ( $mode eq 'redo' ) {
+        $self->PushUndo ( [@operation] );
+    }
+    else {
+        Carp::croak ("invalid Tk86 undo operation mode: $mode");
+    }
+    return;
+}
+
+sub FileName {
+    my $self = shift;
+    $self->{FILENAME} = shift if @_;
+    return $self->{FILENAME};
+}
+
+sub PerlIO_layers {
+    my $self = shift;
+    $self->{PERLIO_LAYERS} = shift if @_;
+    return $self->{PERLIO_LAYERS} // '';
+}
+
+sub EmptyDocument ($self) {
+    Tk86::invoke ( $self->{_path}, 'delete', '1.0', 'end' );
+    $self->ResetUndo;
+    $self->FileName (undef);
+    return $self;
+}
+
+sub Load ( $self, $filename = undef ) {
+    $filename //= $self->FileName;
+    return 0 unless defined($filename);
+    my $layers = $self->PerlIO_layers;
+    open( my $file, "<$layers", $filename ) or return 0;
+    local $/;
+    my $text = <$file>;
+    close($file);
+    $self->_set_text ( $text // '' );
+    $self->ResetUndo;
+    $self->FileName ($filename);
+    $self->markSet  ( 'insert', '1.0' );
+    return 1;
+}
+
+sub Save ( $self, $filename = undef ) {
+    $filename //= $self->FileName;
+    return 0 unless defined($filename);
+    my $layers = $self->PerlIO_layers;
+    open( my $file, ">$layers", $filename ) or return 0;
+    print {$file} $self->_text;
+    close($file) or return 0;
+    $self->ResetUndo;
+    $self->FileName ($filename);
+    return 1;
 }
 
 sub ResetUndo ($self) {

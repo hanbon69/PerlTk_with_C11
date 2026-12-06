@@ -398,7 +398,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Menubutton Motion/ButtonDown/ButtonUp posting-state 회귀를 추가했다.
 - TixGrid 외부 호출용 dragsiteSet/Clear·dropsiteSet/Clear와 -dragcommand/-dropcommand 별칭 회귀를 추가했다.
 - Text·TextUndo EditMenuItems와 Undo 메뉴 항목 실행 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **76개 프로그램·2495건 통과**.
+- TextUndo Push/PopUndo·Redo·OperationMode·FileName·Load/Save·EmptyDocument 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **77개 프로그램·2518건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -420,8 +421,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **76개 프로그램·2495건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **76개 프로그램·2495건 통과**
+- Tk86 ASan/UBSan: **77개 프로그램·2518건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **77개 프로그램·2518건 통과**
 
 ## 27. 남은 제한
 
