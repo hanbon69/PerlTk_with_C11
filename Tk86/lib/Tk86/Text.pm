@@ -300,6 +300,92 @@ sub GotoLineNumber ( $self, $line_number ) {
     return;
 }
 
+sub _search_next_index ( $self, $direction, $mode, $case, $pattern, $start ) {
+    my $count_name = '::tk86SearchCount';
+    Tk86::eval ("set $count_name 0");
+    my @args = grep { defined($_) && length($_) } ( $direction, $mode );
+    push @args, '-nocase' if defined($case) && $case eq '-nocase';
+    my $stop = defined($direction) && $direction =~ /\A-b/ ? '1.0' : 'end';
+    push @args, '-count', $count_name, '--', $pattern, $start, $stop;
+    my $index = $self->Search (@args);
+    my $count = Tk86::eval ("set $count_name");
+    return unless defined($index) && length($index);
+    return ( $index, 0 + $count );
+}
+
+sub FindNext ( $self, $direction, $mode, $case, $pattern ) {
+    my $forward = defined($direction) && $direction =~ /\A-f/;
+    eval { $self->markSet ( 'insert', $forward ? 'sel.last' : 'sel.first' ); };
+    my $start = $self->Index ('insert');
+    $self->unselectAll;
+    my ( $index, $count ) =
+        $self->_search_next_index ( $direction, $mode, $case, $pattern, $start );
+    return 0 unless defined($index);
+    my ( $line, $column ) = split /\./, $index;
+    my $end = $line . '.' . ( $column + $count );
+    $self->tagAdd  ( 'sel', $index, $end );
+    $self->See     ($index);
+    $self->markSet ( 'insert', $forward ? $end : $index );
+    return 1;
+}
+
+sub FindSelectionNext ($self) {
+    my $selected = eval { $self->SelectionGet ( -selection => 'PRIMARY' ) };
+    return unless defined($selected) && length($selected);
+    return $self->FindNext ( '-forward', '-exact', '-case', $selected );
+}
+
+sub FindSelectionPrevious ($self) {
+    my $selected = eval { $self->SelectionGet ( -selection => 'PRIMARY' ) };
+    return unless defined($selected) && length($selected);
+    return $self->FindNext ( '-backward', '-exact', '-case', $selected );
+}
+
+sub FindAll ( $self, $mode, $case, $pattern ) {
+    $self->unselectAll;
+    my $start = '1.0';
+    my $found = 0;
+    while (1) {
+        my ( $index, $count ) =
+            $self->_search_next_index ( '-forward', $mode, $case, $pattern, $start );
+        last unless defined($index);
+        my ( $line, $column ) = split /\./, $index;
+        my $end = $line . '.' . ( $column + $count );
+        $self->tagAdd ( 'sel', $index, $end );
+        $start = $end;
+        $found++;
+    }
+    return $found;
+}
+
+sub _replace_selections_with ( $self, $text ) {
+    my @ranges = Tk86::splitList ( $self->tagRanges ('sel') );
+    return unless @ranges;
+    for ( my $index = $#ranges ; $index >= 1 ; $index -= 2 ) {
+        my $first = $ranges[ $index - 1 ];
+        my $last  = $ranges[$index];
+        Tk86::invoke ( $self->{_path}, 'delete', $first, $last );
+        Tk86::invoke ( $self->{_path}, 'insert', $first, $text );
+    }
+    return;
+}
+
+sub ReplaceSelectionsWith ( $self, $text ) {
+    $self->_replace_selections_with ($text);
+    return;
+}
+
+sub FindAndReplaceAll ( $self, $mode, $case, $find, $replace ) {
+    $self->markSet ( 'insert', '1.0' );
+    $self->unselectAll;
+    my $count = 0;
+    while ( $self->FindNext ( '-forward', $mode, $case, $find ) ) {
+        $self->_replace_selections_with ($replace);
+        $count++;
+    }
+    return $count;
+}
+
 sub EditMenuItems ($self) {
     my @items;
     for my $operation ( $self->clipEvents ) {

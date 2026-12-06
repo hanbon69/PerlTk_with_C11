@@ -176,6 +176,14 @@ sub FileMenuItems ($self) {
     ];
 }
 
+sub ReplaceSelectionsWith ( $self, $text ) {
+    return $self->_record ( sub { $self->_replace_selections_with ($text) } );
+}
+
+sub FindAndReplaceAll ( $self, @args ) {
+    return $self->_record ( sub { $self->SUPER::FindAndReplaceAll (@args) } );
+}
+
 sub EditMenuItems ($self) {
     return [
         [ 'command', 'Undo', -command => [ $self, 'undo' ] ],
