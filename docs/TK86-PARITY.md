@@ -60,7 +60,7 @@
 | ttk | 부분 구현 | 18개 위젯 기본 생성·일부 동작. 전체 옵션·수명 의미는 미검증 |
 | Photo·Bitmap | 부분 구현 | 공통 Image 기반, PNG/GIF/PPM, libjpeg JPEG 읽기·쓰기, XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower, `group`/`grid` 호환 계층 |
-| Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo 기본 undo/redo |
+| Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo undo/redo. Text selectAll/selectLine/selectWord/Backspace/InsertKeypress/GotoLineNumber/태그 텍스트 조회·삭제, Entry word/backspace/transpose/paste API 지원. 표준 Cut/Copy/Paste 가상 이벤트 검증 |
 | 이벤트·타이머 | 부분 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트. Canvas·Text tagBind와 배열 bind, 외부 callback rename/delete·after 취소 정리 완료 |
 | 변수 | 부분 구현 | 스칼라·배열·해시, 중첩 리스트·딕셔너리, `REF` 스칼라. 배열·해시 연산 실패 롤백과 Tcl trace 오류 시 refcount 안전성 완료. 중첩 직접 수정 정책은 미완 |
 | IO | 부분 구현 | Tcl 채널 기반 자식 출력, 줄 버퍼, 종료 상태, 반복 wait, Event::IO PerlIO read/readline/getc 혼합 보존 |
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **72개 프로그램·2451건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **72개 프로그램·2451건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **74개 프로그램·2468건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **74개 프로그램·2468건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **72개 프로그램·2451건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **72개 프로그램·2451건 통과**
+- Tk86 ASan/UBSan: **74개 프로그램·2468건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **74개 프로그램·2468건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

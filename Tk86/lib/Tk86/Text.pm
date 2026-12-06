@@ -182,6 +182,124 @@ sub _dispatch ( $self, $method, @args ) {
     return $self->SUPER::_dispatch ( $method, @args );
 }
 
+sub Insert ( $self, @args ) {
+    if ( @args == 1 ) {
+        my $string = $args[0];
+        return unless defined($string) && length($string);
+        $self->insert ( 'insert', $string );
+        $self->see    ('insert');
+        return;
+    }
+    return $self->insert (@args);
+}
+
+sub selectAll ($self) {
+    $self->tagAdd ( 'sel', '1.0', 'end' );
+    return $self;
+}
+
+sub unselectAll ($self) {
+    $self->tagRemove ( 'sel', '1.0', 'end' );
+    return $self;
+}
+
+sub selectLine ($self) {
+    $self->tagRemove ( 'sel', '1.0', 'end' );
+    $self->tagAdd    ( 'sel', 'insert linestart', 'insert lineend' );
+    return $self;
+}
+
+sub selectWord ($self) {
+    $self->tagRemove ( 'sel', '1.0', 'end' );
+    $self->tagAdd    ( 'sel', 'insert wordstart', 'insert wordend' );
+    return $self;
+}
+
+sub GetTextTaggedWith ( $self, $tag ) {
+    my @ranges = Tk86::splitList ( $self->tagRanges ($tag) );
+    my @text;
+    while (@ranges) {
+        my $first = shift @ranges;
+        my $last  = shift @ranges;
+        push @text, $self->Get ( $first, $last );
+    }
+    return join( "\n", @text );
+}
+
+sub DeleteTextTaggedWith ( $self, $tag ) {
+    my @ranges = Tk86::splitList ( $self->tagRanges ($tag) );
+    for ( my $index = $#ranges - 1 ; $index >= 0 ; $index -= 2 ) {
+        $self->Delete ( $ranges[$index], $ranges[ $index + 1 ] );
+    }
+    return $self;
+}
+
+sub getSelected ($self) {
+    return $self->GetTextTaggedWith ('sel');
+}
+
+sub deleteSelected ($self) {
+    $self->DeleteTextTaggedWith ('sel');
+    return;
+}
+
+sub InsertSelection ($self) {
+    my $text = eval { $self->SelectionGet };
+    $self->Insert ($text) if defined($text) && length($text);
+    return;
+}
+
+sub deleteBefore ($self) {
+    if ( $self->compare ( 'insert', '!=', '1.0' ) ) {
+        $self->Delete ('insert-1c');
+        $self->See    ('insert');
+    }
+    return;
+}
+
+sub Backspace ($self) {
+    if ( @{ [ Tk86::splitList ( $self->tagRanges ('sel') ) ] } ) {
+        $self->deleteSelected;
+    }
+    else {
+        $self->deleteBefore;
+    }
+    return;
+}
+
+sub OverstrikeMode ( $self, $mode = undef ) {
+    $self->{OVERSTRIKE_MODE} = 0 unless exists $self->{OVERSTRIKE_MODE};
+    $self->{OVERSTRIKE_MODE} = $mode if defined($mode);
+    return $self->{OVERSTRIKE_MODE};
+}
+
+sub ToggleInsertMode ($self) {
+    $self->OverstrikeMode ( !$self->OverstrikeMode );
+    return $self->OverstrikeMode;
+}
+
+sub InsertKeypress ( $self, $char ) {
+    return unless defined($char) && length($char);
+    if ( $self->OverstrikeMode ) {
+        my $current = $self->Get ('insert');
+        $self->Delete ('insert') unless $current eq "\n";
+    }
+    $self->Insert ($char);
+    return;
+}
+
+sub GotoLineNumber ( $self, $line_number ) {
+    return unless defined($line_number);
+    $line_number =~ s/\A\s+|\s+\z//g;
+    return if $line_number =~ /\D/;
+    my ($last_line) = split /\./, $self->Index ('end');
+    $line_number = $last_line if $line_number > $last_line;
+    $self->{LAST_GOTO_LINE} = $line_number;
+    $self->markSet ( 'insert', $line_number . '.0' );
+    $self->See     ('insert');
+    return;
+}
+
 Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );
 
 1;

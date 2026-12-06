@@ -292,6 +292,7 @@ t/callback-external.t
 t/callback-lifecycle.t
 t/canvas-group-grid.t
 t/canvas-text-highlevel.t
+t/clipboard-bindings.t
 t/color-detail.t
 t/colordialog.t
 t/coloreditor.t
@@ -342,6 +343,7 @@ t/support.t
 t/table.t
 t/tagbind-lifecycle.t
 t/tcl86.t
+t/text-api.t
 t/textedit.t
 t/textundo-state.t
 t/tiler.t
