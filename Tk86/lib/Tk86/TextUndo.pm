@@ -109,6 +109,55 @@ sub Replace ( $self, @args ) {
     );
 }
 
+sub CreateFileSelect ( $self, $method, %args ) {
+    return $self->MainWindow->$method (%args);
+}
+
+sub FileLoadPopup ($self) {
+    my $filename = $self->CreateFileSelect ( 'getOpenFile', -title => 'File Load' );
+    return $self->Load ($filename) if defined($filename) && length($filename);
+    return 0;
+}
+
+sub FileSaveAsPopup ($self) {
+    my $filename = $self->CreateFileSelect ( 'getSaveFile', -title => 'File Save As' );
+    return $self->Save ($filename) if defined($filename) && length($filename);
+    return 0;
+}
+
+sub ConfirmDiscard ($self) {
+    if ( $self->numberChanges ) {
+        my $answer = $self->MainWindow->messageBox (
+            -icon    => 'warning',
+            -type    => 'YesNoCancel',
+            -default => 'Yes',
+            -message => "The text has been modified without being saved. Save edits?",
+        );
+        return 0 if $answer eq 'Cancel';
+        return 0 if $answer eq 'Yes' && !$self->Save;
+    }
+    return 1;
+}
+
+sub ConfirmEmptyDocument ($self) {
+    $self->EmptyDocument if $self->ConfirmDiscard;
+    return;
+}
+
+sub ConfirmExit ($self) {
+    $self->toplevel->destroy if $self->ConfirmDiscard;
+    return;
+}
+
+sub FileMenuItems ($self) {
+    return [
+        [ 'command', '~Open',    -command => [ $self, 'FileLoadPopup' ] ],
+        [ 'command', '~Save',    -command => [ $self, 'Save' ] ],
+        [ 'command', 'Save ~As', -command => [ $self, 'FileSaveAsPopup' ] ],
+        [ 'command', '~Clear',   -command => [ $self, 'ConfirmEmptyDocument' ] ],
+    ];
+}
+
 sub EditMenuItems ($self) {
     return [
         [ 'command', 'Undo', -command => [ $self, 'undo' ] ],
