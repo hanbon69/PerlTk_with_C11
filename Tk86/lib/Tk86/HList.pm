@@ -91,6 +91,18 @@ sub new ( $class, $parent, %args ) {
     );
     $canvas->bind ( '<Double-Button-1>',
         [ sub { return $self->_double1 ( $_[0] ) }, Tk86::Ev->new ('y') ] );
+
+    for my $binding (
+        [ '<<Copy>>',      'clipboardCopy' ],
+        [ '<<Cut>>',       'clipboardCut' ],
+        [ '<<Paste>>',     'clipboardPaste' ],
+        [ '<<SelectAll>>', 'selectAll' ],
+        [ '<<Clear>>',     'deleteSelected' ],
+        )
+    {
+        my ( $sequence, $method ) = @{$binding};
+        $canvas->bind ( $sequence, sub { $self->$method } );
+    }
     return $self;
 }
 
@@ -365,6 +377,60 @@ sub _validate_style ( $self, $style ) {
     Carp::croak (qq{Display style "$style" not found});
 }
 
+sub selectAll ($self) {
+    $self->{_selection} = [ $self->_visible_entries ];
+    $self->{_anchor}    = $self->{_selection}[0] if @{ $self->{_selection} };
+    $self->_draw;
+    return $self;
+}
+
+sub unselectAll ($self) {
+    return $self->selection ('clear');
+}
+
+sub get ( $self, $name ) {
+    return $self->entrycget ( $name, '-text' );
+}
+
+sub getSelected ($self) {
+    my @items = map { $self->entrycget ( $_->{name}, '-text' ) } @{ $self->{_selection} };
+    return wantarray ? @items : ( $items[0] // '' );
+}
+
+sub deleteSelected ($self) {
+    my @names = map { $_->{name} } @{ $self->{_selection} };
+    $self->delete ( 'entry', $_ ) for reverse @names;
+    return $self;
+}
+
+sub clipboardCopy ($self) {
+    my @items = $self->getSelected;
+    return unless @items;
+    $self->clipboardSet ( '--', join( "\n", @items ) );
+    return;
+}
+
+sub clipboardCut ($self) {
+    $self->clipboardCopy;
+    $self->deleteSelected;
+    return;
+}
+
+sub clipboardPaste ($self) {
+    my $text = eval { $self->clipboardGet };
+    return unless defined($text) && length($text);
+    for my $line ( split /\n/, $text ) {
+        my $base = $line;
+        $base =~ s/\s+/_/g;
+        $base = 'item' unless length($base);
+        my $name   = $base;
+        my $suffix = 1;
+        $name = $base . '_' . $suffix++ while $self->_entry ($name);
+        $self->add ( $name, -text => $line );
+    }
+    return $self;
+}
+
 sub headerCreate ( $self, $index, %args ) {
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
     $self->{_headers}{$index} = {%args};
@@ -563,10 +629,13 @@ sub selection ( $self, $operation, @args ) {
         $self->{_selection} = [];
     }
     elsif ( $operation eq 'set' ) {
+        $self->{_selection} = [];
         for my $name (@args) {
             my $entry = $self->_entry ($name) or next;
-            $self->_select_entry ($entry);
+            push @{ $self->{_selection} }, $entry
+                unless grep { $_ == $entry } @{ $self->{_selection} };
         }
+        $self->{_anchor} = $self->{_selection}[0] if @{ $self->{_selection} };
     }
     elsif ( $operation eq 'deselect' ) {
         my %remove = map { $_ => 1 } @args;

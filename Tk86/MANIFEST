@@ -316,6 +316,7 @@ t/fileselect.t
 t/floatentry.t
 t/guard.t
 t/highlevel86.t
+t/hlist-clipboard.t
 t/hlist.t
 t/iconlist.t
 t/image-font-lifetime.t
