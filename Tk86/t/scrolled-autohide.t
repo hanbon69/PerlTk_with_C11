@@ -10,6 +10,23 @@ my $scrolled = $mw->Scrolled ( 'Text', -scrollbars => 'osoe' );
 my $xsb      = $scrolled->Subwidget ('xscrollbar');
 my $ysb      = $scrolled->Subwidget ('yscrollbar');
 
+my $colored = $mw->Scrolled (
+    'Text',
+    -scrollbars => 'se',
+    -background => '#abcdef',
+);
+my $ccorner = $colored->Subwidget ('corner');
+is ( $ccorner->cget ('-background'), '#abcdef', 'corner inherits the scrolled widget background' );
+is ( $ccorner->cget ('-relief'),     'raised',  'corner has a raised relief' );
+$colored->configure ( -background => '#112233' );
+is ( $ccorner->cget ('-background'), '#112233',
+    'Scrolled configure updates the corner background' );
+$colored->Subwidget ('scrolled')->configure ( -background => '#445566' );
+$colored->sync_corner_color;
+is ( $ccorner->cget ('-background'),
+    '#445566', 'sync_corner_color follows direct widget configuration' );
+$colored->destroy;
+
 $scrolled->_scrollbar_set ( 'x', 0, 1 );
 is ( $xsb->manager, '', 'optional horizontal scrollbar hides when not needed' );
 $scrolled->_scrollbar_set ( 'x', 0, 0.5 );

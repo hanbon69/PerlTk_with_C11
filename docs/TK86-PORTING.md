@@ -529,7 +529,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk86::Tk`, `tk`·`wm`·`event`·
 `option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **86개 프로그램·2782건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **86개 프로그램·2786건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -562,7 +562,8 @@ TextUndo Column_Copy_or_Cut 직접 호출 undo, GlobCount/addGlobStart/addGlobEn
 TextEdit searchForBaseCharacterInPair, Adjuster 드래그 크기 조절·-delay 가이드,
 NoteBook 탭 폭 자동 축소·drag 재배치, Table viewport 밖 셀 unmapped·visibleCells,
 Table rows/columns 축소·Create·scrollbars/fixedrows/fixedcolumns, Animation GIF 다중 프레임 분해,
-Font Pattern·X11 field·Clone, LabFrame acrosstop place 레이아웃·option 매핑도 검증했다. 배포판에는
+Font Pattern·X11 field·Clone, LabFrame acrosstop place 레이아웃·option 매핑,
+Scrolled corner 배경 상속도 검증했다. 배포판에는
 `Tk86`·`Tk86::TixGrid` POD, `demos/` 예제 2개, `images/` 자원 6개와
 `Tk86::Resources` 경로 조회를 포함했고, `make install`이 데모·이미지와
 man page를 함께 설치한다.

@@ -21,14 +21,22 @@ sub new ( $class, $parent, $type, %args ) {
         $scrollbarClass->new ( $self, -orient => 'horizontal', -command => [ 'xview', $widget ] );
     my $yscrollbar =
         $scrollbarClass->new ( $self, -orient => 'vertical', -command => [ 'yview', $widget ] );
-    my $corner = Tk86::Frame->new ( $self, -bd => 0, -highlightthickness => 0 );
-    $self->{_corner}     = $corner;
-    $self->{_scrolled}   = $widget;
-    $self->{_xscrollbar} = $xscrollbar;
-    $self->{_yscrollbar} = $yscrollbar;
-    $self->{_scrollbars} = $scrollbars;
-    $self->{_needed}     = { x => 1, y => 1 };
-    $self->{_in_layout}  = 0;
+    my $corner = Tk86::Frame->new (
+        $self,
+        -bd                 => 0,
+        -highlightthickness => 0,
+        -relief             => 'raised',
+    );
+    my $corner_color = eval { $widget->cget ('-background') };
+    $corner->configure ( -background => $corner_color ) if defined($corner_color);
+    $self->{_corner}       = $corner;
+    $self->{_corner_color} = $corner_color;
+    $self->{_scrolled}     = $widget;
+    $self->{_xscrollbar}   = $xscrollbar;
+    $self->{_yscrollbar}   = $yscrollbar;
+    $self->{_scrollbars}   = $scrollbars;
+    $self->{_needed}       = { x => 1, y => 1 };
+    $self->{_in_layout}    = 0;
     $self->Advertise ( 'scrolled'   => $widget );
     $self->Advertise ( 'xscrollbar' => $xscrollbar );
     $self->Advertise ( 'yscrollbar' => $yscrollbar );
@@ -200,11 +208,28 @@ sub scrollbars ( $self, $option = undef ) {
     return $self->{_scrollbars};
 }
 
+sub cornerBackground ( $self, $color = undef ) {
+    if ( defined($color) ) {
+        $self->{_corner_color} = $color;
+        $self->{_corner}->configure ( -background => $color );
+    }
+    return $self->{_corner_color};
+}
+
+sub sync_corner_color ($self) {
+    my $color = eval { $self->{_scrolled}->cget ('-background') };
+    $color //= eval { $self->cget ('-background') };
+    $self->cornerBackground ($color) if defined($color);
+    return $self->{_corner_color};
+}
+
 sub configure ( $self, %args ) {
     $self->_require_alive;
     my $scrollbars = delete $args{-scrollbars};
+    my $background = exists $args{-background} ? $args{-background} : undef;
     $self->{_scrolled}->configure (%args) if %args;
-    $self->scrollbars ($scrollbars) if defined($scrollbars);
+    $self->cornerBackground ($background) if exists $args{-background};
+    $self->scrollbars       ($scrollbars) if defined($scrollbars);
     return $self;
 }
 
