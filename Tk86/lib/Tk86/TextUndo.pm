@@ -167,8 +167,12 @@ sub clipboardPaste ($self) {
     return;
 }
 
+sub Column_Copy_or_Cut ( $self, $cut = 0 ) {
+    return $self->_record ( sub { $self->_column_copy_or_cut ($cut) } );
+}
+
 sub clipboardColumnCut ($self) {
-    return $self->_record ( sub { $self->_column_copy_or_cut (1) } );
+    return $self->Column_Copy_or_Cut (1);
 }
 
 sub clipboardColumnPaste ($self) {

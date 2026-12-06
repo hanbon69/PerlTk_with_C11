@@ -130,6 +130,16 @@ $undo->clipboardColumnPaste;
 is ( $undo->Get ( '1.0', 'end-1c' ), "ab\ncd", 'clipboardColumnPaste restores the column' );
 
 $undo->EmptyDocument;
+$undo->Insert ( '1.0', "ab\ncd" );
+$undo->tagAdd ( 'sel', '1.0', '2.2' );
+my $changes_before_column = $undo->numberChanges;
+$undo->Column_Copy_or_Cut (1);
+is ( $undo->Get ( '1.0', 'end-1c' ), "\n", 'Column_Copy_or_Cut removes the selected column' );
+is ( $undo->numberChanges, $changes_before_column + 1, 'Column_Copy_or_Cut records one undo step' );
+$undo->undo;
+is ( $undo->Get ( '1.0', 'end-1c' ), "ab\ncd", 'Column_Copy_or_Cut undo restores the column' );
+
+$undo->EmptyDocument;
 $undo->Insert  ( '1.0', 'abc' );
 $undo->markSet ( 'insert', '1.3' );
 $undo->Delete  ( '1.2', '1.3' );
