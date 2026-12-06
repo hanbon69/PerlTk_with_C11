@@ -238,6 +238,37 @@ sub AddOperation ( $self, @operation ) {
     return;
 }
 
+sub MarkSelectionsSavePositions ($self) {
+    $self->markSet ( 'MarkInsertSavePosition', 'insert' );
+    my @ranges = Tk86::splitList ( $self->tagRanges ('sel') );
+    my $index  = 0;
+    while (@ranges) {
+        my $start = shift @ranges;
+        my $end   = shift @ranges;
+        $self->markSet   ( 'MarkSelectionsSavePositions_' . ++$index, $start );
+        $self->markSet   ( 'MarkSelectionsSavePositions_' . ++$index, $end );
+        $self->tagRemove ( 'sel', $start, $end );
+    }
+    return;
+}
+
+sub RestoreSelectionsMarkedSaved ($self) {
+    my %marks = map { $_ => 1 } Tk86::splitList ( $self->markNames );
+    my $index = 1;
+    while (1) {
+        my $start_mark = 'MarkSelectionsSavePositions_' . $index++;
+        last unless $marks{$start_mark};
+        my $end_mark = 'MarkSelectionsSavePositions_' . $index++;
+        last unless $marks{$end_mark};
+        my $start = $self->Index ($start_mark);
+        my $end   = $self->Index ($end_mark);
+        $self->tagAdd    ( 'sel', $start, $end );
+        $self->markUnset ( $start_mark, $end_mark );
+    }
+    $self->markSet ( 'insert', 'MarkInsertSavePosition' );
+    return;
+}
+
 sub FileName {
     my $self = shift;
     $self->{FILENAME} = shift if @_;

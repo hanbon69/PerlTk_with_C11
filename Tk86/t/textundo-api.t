@@ -69,5 +69,21 @@ ok   ( $undo->IncludeFile ($include_name), 'IncludeFile appends a file' );
 like ( $undo->Get ( '1.0', 'end' ), qr/base\s*included/, 'IncludeFile appends file contents' );
 ok   ( !$undo->IncludeFile ('/no/such/tk86/file'), 'IncludeFile rejects a missing file' );
 
+$undo->EmptyDocument;
+$undo->Insert  ( '1.0', 'abcdef' );
+$undo->tagAdd  ( 'sel', '1.0', '1.2' );
+$undo->tagAdd  ( 'sel', '1.4', '1.6' );
+$undo->markSet ( 'insert', '1.3' );
+$undo->MarkSelectionsSavePositions;
+is_deeply ( [ Tk86::splitList ( $undo->tagRanges ('sel') ) ],
+    [], 'selection marks clear sel ranges' );
+$undo->RestoreSelectionsMarkedSaved;
+is_deeply (
+    [ Tk86::splitList ( $undo->tagRanges ('sel') ) ],
+    [ '1.0', '1.2', '1.4', '1.6' ],
+    'selection marks restore sel ranges'
+);
+is ( $undo->Index ('insert'), '1.3', 'selection marks restore the insert mark' );
+
 $mw->destroy;
 done_testing ();
