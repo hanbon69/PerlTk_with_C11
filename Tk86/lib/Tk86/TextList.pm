@@ -8,7 +8,25 @@ sub new ( $class, $parent, %args ) {
     $args{-state} //= 'normal';
     my $self = $class->SUPER::new ( $parent, %args );
     $self->{_selection} = {};
-    $self->bind ( '<ButtonPress-1>', sub { return $self->_button1 } );
+    $self->bindtags (
+        [
+            ref($self), 'Tk86TextList', $self->{_path},
+            Tk86::invoke ( 'winfo', 'toplevel', $self->{_path} ), 'all'
+        ]
+    );
+    $self->bind ( '<ButtonPress-1>',     sub { return $self->_button1 } );
+    $self->bind ( '<Up>',                sub { return $self->_move_active (-1) } );
+    $self->bind ( '<Down>',              sub { return $self->_move_active (1) } );
+    $self->bind ( '<Control-Home>',      sub { return $self->_move_active_to (0) } );
+    $self->bind ( '<Control-End>',       sub { return $self->_move_active_to ('end') } );
+    $self->bind ( '<space>',             sub { return $self->_select_active } );
+    $self->bind ( '<Control-slash>',     sub { return $self->selectAll } );
+    $self->bind ( '<Control-backslash>', sub { return $self->unselectAll } );
+    $self->bind ( '<<Copy>>',            sub { return $self->clipboardCopy } );
+    $self->bind ( '<<Cut>>',             sub { return $self->clipboardCut } );
+    $self->bind ( '<<Paste>>',           sub { return $self->clipboardPaste } );
+    $self->bind ( '<<SelectAll>>',       sub { return $self->selectAll } );
+    $self->bind ( '<<Clear>>',           sub { return $self->deleteSelected } );
     return $self;
 }
 
@@ -155,6 +173,30 @@ sub clipboardPaste ($self) {
     return unless defined($text) && length($text);
     $self->insert ( 'end', split /\n/, $text );
     return;
+}
+
+sub _move_active_to ( $self, $index ) {
+    my $last = $self->size - 1;
+    return if $last < 0;
+    $index = $last if $index eq 'end';
+    $index = $last if $index > $last;
+    $index = 0     if $index < 0;
+    $self->selection ( 'set', $index );
+    $self->activate  ($index);
+    $self->see       ($index);
+    return $self;
+}
+
+sub _move_active ( $self, $delta ) {
+    my $index = $self->{_active} // $self->index ('insert');
+    return $self->_move_active_to ( $index + $delta );
+}
+
+sub _select_active ($self) {
+    my $index = $self->{_active} // $self->index ('insert');
+    $self->selection ( 'set', $index );
+    $self->activate  ($index);
+    return $self;
 }
 
 sub _button1 ($self) {
