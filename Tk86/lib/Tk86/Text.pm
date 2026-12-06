@@ -2,7 +2,8 @@ package Tk86::Text;
 use v5.44;
 use Carp ();
 use parent 'Tk86::Widget';
-use Tk86 ();
+use Text::Tabs ();
+use Tk86       ();
 
 my %ALIASES = (
     Compare      => ['compare'],
@@ -180,6 +181,106 @@ sub _dispatch ( $self, $method, @args ) {
             map { Tk86::Widget::_tcl_value ($_) } @args );
     }
     return $self->SUPER::_dispatch ( $method, @args );
+}
+
+sub _text_raw_insert ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( $self->{_path}, 'insert', map { Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub _text_raw_delete ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( $self->{_path}, 'delete', map { Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub _raw_delete_tag ( $self, $tag ) {
+    my @ranges = Tk86::splitList ( $self->tagRanges ($tag) );
+    for ( my $index = $#ranges - 1 ; $index >= 0 ; $index -= 2 ) {
+        $self->_text_raw_delete ( $ranges[$index], $ranges[ $index + 1 ] );
+    }
+    return;
+}
+
+sub SeeInsert ($self) {
+    $self->See ('insert');
+    return $self;
+}
+
+sub clipboardColumnCut ($self) {
+    $self->_column_copy_or_cut (1);
+    return;
+}
+
+sub _column_copy_or_cut ( $self, $cut ) {
+    my @ranges = Tk86::splitList ( $self->tagRanges ('sel') );
+    unless ( @ranges == 2 ) {
+        $self->bell;
+        return;
+    }
+    my ( $start_line, $start_column ) = split /\./, $ranges[0];
+    my ( $end_line,   $end_column )   = split /\./, $ranges[1];
+
+    my $start_text = $self->Get ( $start_line . '.0', $start_line . '.0 lineend' );
+    $start_text = substr( $start_text, 0, $start_column );
+    my $tab_start_column = length( Text::Tabs::expand ($start_text) );
+
+    my $end_text = $self->Get ( $end_line . '.0', $end_line . '.0 lineend' );
+    $end_text = substr( $end_text, 0, $end_column );
+    my $tab_end_column = length( Text::Tabs::expand ($end_text) );
+
+    my $length  = $tab_end_column - $tab_start_column;
+    my $padding = ' ' x ( $tab_end_column + $length + 1 );
+
+    $self->clipboardClear;
+    for my $line ( $start_line .. $end_line ) {
+        my $line_text = $self->Get ( $line . '.0', $line . '.0 lineend' );
+        my $expanded  = Text::Tabs::expand ($line_text) . $padding;
+        my $clip      = substr( $expanded, $tab_start_column, $length );
+        $clip = '' unless defined($clip);
+        $self->clipboardAppend ( $clip . "\n" );
+        next unless $cut;
+        my $start_string = Text::Tabs::unexpand ( substr( $expanded, 0, $tab_start_column ) );
+        my $end_string   = Text::Tabs::unexpand ( substr( $expanded, 0, $tab_end_column ) );
+        $self->_text_raw_delete ( $line . '.' . length($start_string),
+            $line . '.' . length($end_string) );
+    }
+    return;
+}
+
+sub clipboardColumnPaste ($self) {
+    my @ranges = Tk86::splitList ( $self->tagRanges ('sel') );
+    if (@ranges) {
+        $self->bell;
+        return;
+    }
+    my $clipboard_text = eval { $self->SelectionGet ( '-selection', 'CLIPBOARD' ) };
+    return unless defined($clipboard_text) && length($clipboard_text);
+
+    my ( $current_line, $current_column ) = split /\./, $self->Index ('insert');
+    my $prefix = $self->Get ( $current_line . '.0', $current_line . '.' . $current_column );
+    $current_column = length( Text::Tabs::expand ($prefix) );
+
+    for my $clipboard_line ( split /\n/, $clipboard_text ) {
+        if ( $self->OverstrikeMode ) {
+            my $line_text = $self->Get ( $current_line . '.0', $current_line . '.0 lineend' );
+            $line_text = Text::Tabs::expand ($line_text);
+            my $start_string = Text::Tabs::unexpand ( substr( $line_text, 0, $current_column ) );
+            my $end_string   = Text::Tabs::unexpand (
+                substr( $line_text, 0, $current_column + length($clipboard_line) ) );
+            $self->_text_raw_delete (
+                $current_line . '.' . length($start_string),
+                $current_line . '.' . length($end_string)
+            );
+        }
+        my $line_text = $self->Get ( $current_line . '.0', $current_line . '.0 lineend' );
+        $line_text = Text::Tabs::expand ($line_text);
+        my $insert_column =
+            length( Text::Tabs::unexpand ( substr( $line_text, 0, $current_column ) ) );
+        $self->_text_raw_insert ( $current_line . '.' . $insert_column,
+            Text::Tabs::unexpand ($clipboard_line) );
+        $current_line++;
+    }
+    return;
 }
 
 sub Insert ( $self, @args ) {

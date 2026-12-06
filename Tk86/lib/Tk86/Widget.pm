@@ -853,6 +853,12 @@ sub SelectionClear ( $self, $selection = 'PRIMARY' ) {
     return $self;
 }
 
+sub bell ($self) {
+    $self->_require_alive;
+    Tk86::invoke ('bell');
+    return $self;
+}
+
 sub clipboardGet ( $self, @args ) {
     return $self->SelectionGet ( '-selection', 'CLIPBOARD', @args );
 }

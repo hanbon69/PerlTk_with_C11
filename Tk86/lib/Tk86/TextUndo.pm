@@ -109,6 +109,72 @@ sub Replace ( $self, @args ) {
     );
 }
 
+sub insert ( $self, @args ) {
+    return $self->Insert (@args);
+}
+
+sub delete ( $self, @args ) {
+    return $self->Delete (@args);
+}
+
+sub InsertKeypress ( $self, $char ) {
+    return unless defined($char) && length($char);
+    $self->_require_alive;
+
+    if ( $self->OverstrikeMode ) {
+        return $self->_record (
+            sub {
+                my $current = $self->Get ('insert');
+                $self->_text_raw_delete ('insert') unless $current eq "\n";
+                $self->_text_raw_insert ( 'insert', $char );
+            }
+        );
+    }
+
+    my $index         = $self->Index ('insert');
+    my $top           = $self->{UNDO}[-1];
+    my $has_selection = @{ [ Tk86::splitList ( $self->tagRanges ('sel') ) ] } ? 1 : 0;
+    if (   $char =~ /^\S$/
+        && !$has_selection
+        && $top
+        && length( $top->[1] ) < length( $top->[0] )
+        && defined( $top->[3]{marks}{insert} )
+        && $top->[3]{marks}{insert} eq $index )
+    {
+        $self->_text_raw_insert ( $index, $char );
+        $top->[1] = $self->_text;
+        $top->[3] = $self->_capture_state ( $top->[1] );
+        $self->See ('insert');
+        return;
+    }
+
+    return $self->Insert ($char);
+}
+
+sub clipboardCut ($self) {
+    my $value = $self->getSelected;
+    return unless defined($value) && length($value);
+    $self->clipboardSet ( '--', $value );
+    $self->_record      ( sub { $self->_raw_delete_tag ('sel') } );
+    return $value;
+}
+
+sub clipboardPaste ($self) {
+    my $value = eval { $self->clipboardGet };
+    return unless defined($value) && length($value);
+    $self->_record ( sub { $self->_text_raw_insert ( 'insert', $value ) } );
+    $self->SeeInsert;
+    return;
+}
+
+sub clipboardColumnCut ($self) {
+    return $self->_record ( sub { $self->_column_copy_or_cut (1) } );
+}
+
+sub clipboardColumnPaste ($self) {
+    return $self->_record ( sub { $self->SUPER::clipboardColumnPaste () } );
+}
+
 sub CreateFileSelect ( $self, $method, %args ) {
     return $self->MainWindow->$method (%args);
 }

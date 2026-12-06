@@ -102,5 +102,60 @@ $undo->deleteStringAtStartOfSelectedLines ('# ');
 is ( $undo->Get ( '1.0', 'end-1c' ),
     "a\nb\nc", 'deleteStringAtStartOfSelectedLines removes selected prefixes' );
 
+$undo->EmptyDocument;
+$undo->insert ( '1.0', 'x' );
+is ( $undo->numberChanges, 1, 'lowercase insert records undo' );
+$undo->delete ('1.0');
+is ( $undo->numberChanges, 2, 'lowercase delete records undo' );
+$undo->undo;
+is ( $undo->Get ( '1.0', 'end-1c' ), 'x', 'undo restores lowercase delete' );
+
+$undo->EmptyDocument;
+$undo->Insert ( '1.0', 'alpha beta' );
+$undo->tagAdd ( 'sel', '1.0', '1.5' );
+is ( $undo->clipboardCut,            'alpha', 'clipboardCut returns the selection' );
+is ( $undo->Get ( '1.0', 'end-1c' ), ' beta', 'clipboardCut removes the selection' );
+$undo->markSet ( 'insert', '1.0' );
+$undo->clipboardPaste;
+is ( $undo->Get ( '1.0', 'end-1c' ), 'alpha beta', 'clipboardPaste restores the selection text' );
+
+$undo->EmptyDocument;
+$undo->Insert ( '1.0', "ab\ncd" );
+$undo->tagAdd ( 'sel', '1.0', '2.2' );
+$undo->clipboardColumnCut;
+is ( $undo->Get ( '1.0', 'end-1c' ), "\n", 'clipboardColumnCut removes the column' );
+$undo->unselectAll;
+$undo->markSet ( 'insert', '1.0' );
+$undo->clipboardColumnPaste;
+is ( $undo->Get ( '1.0', 'end-1c' ), "ab\ncd", 'clipboardColumnPaste restores the column' );
+
+$undo->EmptyDocument;
+$undo->Insert  ( '1.0', 'abc' );
+$undo->markSet ( 'insert', '1.3' );
+$undo->Delete  ( '1.2', '1.3' );
+my $changes_before_merge = $undo->numberChanges;
+$undo->InsertKeypress ('d');
+is ( $undo->Get ( '1.0', 'end-1c' ), 'abd', 'InsertKeypress inserts text' );
+is ( $undo->numberChanges, $changes_before_merge,
+    'InsertKeypress merges type-ahead into the previous delete' );
+$undo->undo;
+is ( $undo->Get ( '1.0', 'end-1c' ), 'abc', 'merged type-ahead undoes together with the delete' );
+
+$undo->EmptyDocument;
+$undo->Insert         ( '1.0', 'abc' );
+$undo->markSet        ( 'insert', '1.1' );
+$undo->OverstrikeMode (1);
+my $changes_before_overstrike = $undo->numberChanges;
+$undo->InsertKeypress ('X');
+is ( $undo->Get ( '1.0', 'end-1c' ), 'aXc', 'overstrike replaces one character' );
+is (
+    $undo->numberChanges,
+    $changes_before_overstrike + 1,
+    'overstrike replacement is a single undo step'
+);
+$undo->undo;
+is ( $undo->Get ( '1.0', 'end-1c' ), 'abc', 'overstrike undo restores text' );
+$undo->OverstrikeMode (0);
+
 $mw->destroy;
 done_testing ();
