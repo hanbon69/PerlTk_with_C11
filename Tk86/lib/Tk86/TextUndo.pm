@@ -7,8 +7,11 @@ use Tk86 ();
 
 sub new ( $class, $parent, %args ) {
     my $self = $class->_create ( $parent, 'text', 'textundo', %args );
-    $self->{UNDO} = [];
-    $self->{REDO} = [];
+    $self->{UNDO}         = [];
+    $self->{REDO}         = [];
+    $self->{GLOB_COUNT}   = 0;
+    $self->{_glob_before} = undef;
+    $self->{_glob_state}  = undef;
     if (   Tk86::eval ('catch {event info <<Tk86TextUndo>>}') == 0
         && Tk86::eval ('event info <<Tk86TextUndo>>') eq '' )
     {
@@ -69,6 +72,9 @@ sub _restore_state ( $self, $state ) {
 }
 
 sub _record ( $self, $operation ) {
+    if ( ( $self->{GLOB_COUNT} // 0 ) > 0 ) {
+        return $operation-> ();
+    }
     my $before_text  = $self->_text;
     my $before_state = $self->_capture_state ($before_text);
     my $result       = $operation-> ();
@@ -289,6 +295,49 @@ sub OperationMode ( $self, $mode = undef ) {
     $self->{OPERATION_MODE} = $mode if defined($mode);
     $self->{OPERATION_MODE} //= 'normal';
     return $self->{OPERATION_MODE};
+}
+
+sub GlobCount ( $self, $count = undef ) {
+    $self->{GLOB_COUNT} //= 0;
+    $self->{GLOB_COUNT} = $count if defined($count);
+    return $self->{GLOB_COUNT};
+}
+
+sub addGlobStart ( $self, $who = undef ) {
+    if ( $self->GlobCount == 0 ) {
+        my $text = $self->_text;
+        $self->{_glob_before} = $text;
+        $self->{_glob_state}  = $self->_capture_state ($text);
+    }
+    $self->GlobCount ( $self->GlobCount + 1 );
+    return $self;
+}
+
+sub addGlobEnd ( $self, $who = undef ) {
+    my $count = $self->GlobCount;
+    return $self unless $count;
+    $count--;
+    $self->GlobCount ($count);
+    return $self if $count > 0;
+    my $before_text  = delete $self->{_glob_before};
+    my $before_state = delete $self->{_glob_state};
+    return $self unless defined($before_text);
+    my $after_text  = $self->_text;
+    my $after_state = $self->_capture_state ($after_text);
+
+    if ( $before_text ne $after_text ) {
+        push @{ $self->{UNDO} }, [ $before_text, $after_text, $before_state, $after_state ];
+        @{ $self->{REDO} } = ();
+    }
+    return $self;
+}
+
+sub CheckForRedoShuffle ($self) {
+    return $self;
+}
+
+sub dump_array ( $self, $why = undef ) {
+    return;
 }
 
 sub AddOperation ( $self, @operation ) {

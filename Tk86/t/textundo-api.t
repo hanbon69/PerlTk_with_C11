@@ -103,6 +103,21 @@ is ( $undo->Get ( '1.0', 'end-1c' ),
     "a\nb\nc", 'deleteStringAtStartOfSelectedLines removes selected prefixes' );
 
 $undo->EmptyDocument;
+$undo->ResetUndo;
+$undo->addGlobStart;
+is ( $undo->GlobCount, 1, 'addGlobStart increments the glob count' );
+$undo->Insert ( '1.0', 'a' );
+$undo->Insert ( 'end', 'b' );
+$undo->addGlobEnd;
+is ( $undo->GlobCount,               0,    'addGlobEnd clears the glob count' );
+is ( $undo->numberChanges,           1,    'glob operations record one undo step' );
+is ( $undo->Get ( '1.0', 'end-1c' ), 'ab', 'glob operations keep the text' );
+$undo->undo;
+is ( $undo->Get ( '1.0', 'end-1c' ), '', 'glob undo removes all grouped edits' );
+$undo->redo;
+is ( $undo->Get ( '1.0', 'end-1c' ), 'ab', 'glob redo restores all grouped edits' );
+
+$undo->EmptyDocument;
 $undo->insert ( '1.0', 'x' );
 is ( $undo->numberChanges, 1, 'lowercase insert records undo' );
 $undo->delete ('1.0');
