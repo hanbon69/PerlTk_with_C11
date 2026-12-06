@@ -1,5 +1,6 @@
 package Tk86::LabFrame;
 use v5.44;
+use Carp ();
 use parent 'Tk86::Frame';
 use Tk86        ();
 use Tk86::Frame ();
@@ -13,62 +14,160 @@ sub new ( $class, $parent, %args ) {
     my $labelSide     = delete $args{-labelside};
     my $self          = $class->_create ( $parent, 'frame', 'labFrame' );
     my $border        = Tk86::Frame->new ( $self, -relief => 'groove', -bd => 2 );
+    my $pad           = Tk86::Frame->new ($border);
+    my $frame         = Tk86::Frame->new ($border);
     my $labelWidget;
+
     if ( defined($label) || defined($labelVariable) ) {
         my %labelArgs = ( -text => defined($label) ? $label : '' );
         $labelArgs{-textvariable} = $labelVariable if defined($labelVariable);
         $labelWidget = Tk86::Label->new ( $self, %labelArgs );
     }
-    my $frame = Tk86::Frame->new ($border);
     $self->{_border}    = $border;
+    $self->{_pad}       = $pad;
     $self->{_frame}     = $frame;
     $self->{_label}     = $labelWidget;
     $self->{_labelside} = defined($labelSide) ? $labelSide : 'acrosstop';
-    $self->Advertise ( border => $border );
-    $self->Advertise ( frame  => $frame );
-    $self->Advertise ( pad    => $frame );
-    $self->Advertise ( label  => $labelWidget ) if $labelWidget;
-    $self->_layout_label;
-    $border->pack     ( -expand => 1, -fill => 'both' );
-    $frame->pack      ( -expand => 1, -fill => 'both' );
-    $frame->configure (%args) if %args;
+    $self->{_geom}      = '';
+    $self->Advertise      ( border => $border );
+    $self->Advertise      ( frame  => $frame );
+    $self->Advertise      ( pad    => $pad );
+    $self->Advertise      ( label  => $labelWidget ) if $labelWidget;
+    $self->_apply_options (%args) if %args;
+    $self->_apply_layout;
     return $self;
 }
 
-sub _layout_label ($self) {
-    my $label = $self->{_label};
-    return unless $label;
-    my $side = $self->{_labelside};
-    $label->packForget if ( $label->manager // '' ) eq 'pack';
-    $label->pack (
-        -side => (
+sub _ensure_label ($self) {
+    return $self->{_label} if $self->{_label};
+    my $label = Tk86::Label->new ( $self, -text => '' );
+    $self->{_label} = $label;
+    $self->Advertise ( label => $label );
+    return $label;
+}
+
+sub _forget_layout ($self) {
+    for my $widget ( $self->{_border}, $self->{_pad}, $self->{_frame}, $self->{_label} ) {
+        next unless $widget;
+        eval { Tk86::invoke ( 'place', 'forget', $widget->PathName ) };
+        eval { Tk86::invoke ( 'pack',  'forget', $widget->PathName ) };
+    }
+    return;
+}
+
+sub _apply_layout ($self) {
+    my $border = $self->{_border} or return;
+    my $pad    = $self->{_pad};
+    my $frame  = $self->{_frame};
+    my $label  = $self->{_label};
+    my $side   = $self->{_labelside} // 'acrosstop';
+    $self->_forget_layout;
+    if ( $side eq 'acrosstop' && $label ) {
+        my $label_height = $label->ReqHeight;
+        my $label_width  = $label->ReqWidth;
+        my $y            = int( $label_height / 2 );
+        my $ph           = $y - $border->cget ('-bd');
+        $ph = 0 if $ph < 0;
+        $label->place (
+            -x      => 4,
+            -y      => 0,
+            -width  => $label_width + 12,
+            -height => $label_height + 4,
+        );
+        $border->place (
+            -x         => 0,
+            -y         => $y,
+            -relwidth  =>  1,
+            -relheight =>  1,
+            -width     => -4,
+            -height    => -( $y + 2 ),
+        );
+        $pad->place (
+            -x        => 0,
+            -y        => 0,
+            -relwidth => 1,
+            -height   => $ph,
+        );
+        $frame->place (
+            -x         => 0,
+            -y         => $ph,
+            -relwidth  => 1,
+            -relheight => 1,
+            -height    => -$ph,
+        );
+        Tk86::invoke ( 'raise', $label->PathName );
+        $self->{_geom} = 'place';
+    }
+    else {
+        my $pack_side =
               $side eq 'bottom' ? 'bottom'
             : $side eq 'left'   ? 'left'
             : $side eq 'right'  ? 'right'
-            :                     'top'
-        )
-    );
-    return;
+            :                     'top';
+        $label->pack  ( -side   => $pack_side ) if $label;
+        $border->pack ( -side   => $pack_side, -expand => 1, -fill => 'both' );
+        $frame->pack  ( -expand => 1, -fill => 'both' );
+        $self->{_geom} = 'pack';
+    }
+    return $self;
+}
+
+sub _apply_options ( $self, %args ) {
+    my %label_args;
+    my %border_args;
+    my %frame_args;
+    my $need_layout = 0;
+    for my $option ( keys %args ) {
+        my $value = $args{$option};
+        if ( $option eq '-label' ) {
+            $self->_ensure_label->configure ( -text => $value );
+            $need_layout = 1;
+        }
+        elsif ( $option eq '-labelVariable' || $option eq '-labelvariable' ) {
+            $self->_ensure_label->configure ( -textvariable => $value );
+            $need_layout = 1;
+        }
+        elsif ( $option eq '-labelside' ) {
+            $self->{_labelside} = $value;
+            $need_layout = 1;
+        }
+        elsif ( $option eq '-font' || $option eq '-foreground' ) {
+            $self->_ensure_label->configure ( $option => $value );
+            $need_layout = 1;
+        }
+        elsif ( $option eq '-borderwidth' || $option eq '-relief' ) {
+            $border_args{$option} = $value;
+        }
+        elsif ( $option eq '-background' ) {
+            $self->SUPER::configure ( -background => $value );
+            $self->{_border}->configure ( -background => $value );
+            $self->{_pad}->configure    ( -background => $value );
+            $self->{_frame}->configure  ( -background => $value );
+            $self->{_label}->configure  ( -background => $value )
+                if $self->{_label};
+        }
+        else {
+            $frame_args{$option} = $value;
+        }
+    }
+    $self->{_border}->configure (%border_args) if %border_args;
+    $self->{_frame}->configure  (%frame_args)  if %frame_args;
+    $self->_apply_layout if $need_layout;
+    return $self;
 }
 
 sub labelside ( $self, $side = undef ) {
     if ( defined($side) ) {
         $self->{_labelside} = $side;
-        $self->_layout_label;
+        $self->_apply_layout;
     }
     return $self->{_labelside};
 }
 
 sub label ( $self, $value = undef ) {
     if ( defined($value) ) {
-        if ( $self->{_label} ) {
-            $self->{_label}->configure ( -text => $value );
-        }
-        else {
-            $self->{_label} = Tk86::Label->new ( $self, -text => $value );
-            $self->Advertise ( label => $self->{_label} );
-            $self->_layout_label;
-        }
+        $self->_ensure_label->configure ( -text => $value );
+        $self->_apply_layout;
     }
     return $self->{_label} ? $self->{_label}->cget ('-text') : undef;
 }
@@ -80,27 +179,59 @@ sub configure ( $self, @args ) {
     if ( @args == 1 ) {
         my $option = $args[0];
         return $self->labelside if $option eq '-labelside';
-        return $self->{_label}->configure ($option) if $option eq '-label';
+        return $self->{_label}->configure ($option)
+            if ( $option eq '-label'
+            || $option eq '-labelVariable'
+            || $option eq '-labelvariable'
+            || $option eq '-font'
+            || $option eq '-foreground' )
+            && $self->{_label};
+        return $self->{_border}->configure ($option)
+            if $option eq '-borderwidth' || $option eq '-relief';
         return $self->{_frame}->configure ($option);
     }
-    my %args          = @args;
-    my $labelValue    = delete $args{-label};
-    my $labelVariable = delete $args{-labelVariable};
-    my $labelSide     = delete $args{-labelside};
-    $self->label ($labelValue) if defined($labelValue);
-    $self->{_label}->configure ( -textvariable => $labelVariable )
-        if defined($labelVariable) && $self->{_label};
-    $self->labelside ($labelSide) if defined($labelSide);
-    $self->{_frame}->configure (%args) if %args;
-    return $self;
+    croak ('odd number of arguments to configure') if @args % 2;
+    return $self->_apply_options (@args);
 }
 
 sub cget ( $self, $option ) {
     return $self->labelside if $option eq '-labelside';
-    return $self->{_label} ? $self->{_label}->cget ('-text') : undef if $option eq '-label';
-    return $self->{_label} ? $self->{_label}->cget ('-textvariable') : undef
-        if $option eq '-labelVariable';
+    if ( $option eq '-label' ) {
+        return $self->{_label} ? $self->{_label}->cget ('-text') : undef;
+    }
+    if ( $option eq '-labelVariable' || $option eq '-labelvariable' ) {
+        return $self->{_label} ? $self->{_label}->cget ('-textvariable') : undef;
+    }
+    if ( $option eq '-font' || $option eq '-foreground' ) {
+        return $self->{_label} ? $self->{_label}->cget ($option) : undef;
+    }
+    if ( $option eq '-borderwidth' || $option eq '-relief' ) {
+        return $self->{_border}->cget ($option);
+    }
     return $self->{_frame}->cget ($option);
+}
+
+sub pack ( $self, @args ) {
+    if ( @args && $args[0] =~ /\A(?:propagate|slaves)\z/ ) {
+        return $self->{_frame}->pack (@args);
+    }
+    return $self->SUPER::pack (@args);
+}
+
+sub grid ( $self, @args ) {
+    if (   @args
+        && $args[0] =~ /\A(?:bbox|columnconfigure|location|propagate|rowconfigure|size|slaves)\z/ )
+    {
+        return $self->{_frame}->grid (@args);
+    }
+    return $self->SUPER::grid (@args);
+}
+
+sub place ( $self, @args ) {
+    if ( @args && $args[0] eq 'slaves' ) {
+        return $self->{_frame}->place (@args);
+    }
+    return $self->SUPER::place (@args);
 }
 
 sub AUTOLOAD ( $self, @args ) {
@@ -112,7 +243,8 @@ sub AUTOLOAD ( $self, @args ) {
 sub DESTROY ($self) { return }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -label -labelVariable -labelside ) );
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -label -labelVariable -labelside -font -foreground ) );
 
 # Tk86 option exposure wrapper
 {

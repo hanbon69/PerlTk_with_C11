@@ -20,6 +20,34 @@ is ( $lab->labelside,       'top',     'configure updates label side' );
 $lab->label ('Again');
 is ( $lab->label, 'Again', 'label method updates the label' );
 
+isa_ok ( $lab->Subwidget ('pad'), 'Tk86::Frame', 'pad widget' );
+$lab->labelside ('acrosstop');
+is ( $lab->Subwidget ('label')->manager,  'place', 'acrosstop places the label' );
+is ( $lab->Subwidget ('border')->manager, 'place', 'acrosstop places the border' );
+is ( $lab->Subwidget ('pad')->manager,    'place', 'acrosstop places the pad' );
+is ( $lab->Subwidget ('frame')->manager,  'place', 'acrosstop places the content frame' );
+
+$lab->configure ( -font => '-family Courier' );
+is (
+    $lab->cget ('-font'),
+    $lab->Subwidget ('label')->cget ('-font'),
+    'font option reaches the label'
+);
+$lab->configure ( -foreground => 'red' );
+is ( $lab->cget ('-foreground'), 'red', 'foreground option reaches the label' );
+$lab->configure ( -borderwidth => 4, -relief => 'flat' );
+is ( $lab->Subwidget ('border')->cget ('-bd'),     4,      'borderwidth reaches the border' );
+is ( $lab->Subwidget ('border')->cget ('-relief'), 'flat', 'relief reaches the border' );
+$lab->configure ( -background => '#123456' );
+is ( $lab->Subwidget ('label')->cget ('-background'), '#123456', 'background reaches the label' );
+
+$lab->labelside ('left');
+is ( $lab->Subwidget ('label')->manager,  'pack', 'left side packs the label' );
+is ( $lab->Subwidget ('border')->manager, 'pack', 'left side packs the border' );
+is ( $lab->Subwidget ('frame')->manager,  'pack', 'left side packs the frame' );
+$lab->labelside ('acrosstop');
+is ( $lab->Subwidget ('label')->manager, 'place', 'acrosstop restores place layout' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();
