@@ -105,7 +105,17 @@ sub show ($self) {
     my $callback = $self->GetOption ( '-postcommand', $client );
     $callback-> ( $self, $client ) if ref($callback) eq 'CODE';
     $self->Subwidget ('message')->configure ( -text => $msg );
-    my ( $x, $y ) = ( $client->rootx, $client->rooty + $client->ReqHeight );
+    $self->updateIdletasks;
+    my $width         = $self->ReqWidth;
+    my $height        = $self->ReqHeight;
+    my $screen_width  = $self->screenwidth;
+    my $screen_height = $self->screenheight;
+    my $x             = $client->rootx;
+    my $y             = $client->rooty + $client->ReqHeight;
+    $x = $screen_width - $width   if $x + $width > $screen_width;
+    $y = $client->rooty - $height if $y + $height > $screen_height;
+    $x = 0                        if $x < 0;
+    $y = 0                        if $y < 0;
     $self->geometry ( '+' . $x . '+' . $y );
     $self->deiconify;
     $self->lift;

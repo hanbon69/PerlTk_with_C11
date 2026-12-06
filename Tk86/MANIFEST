@@ -286,6 +286,7 @@ lib/Tk86/Xrm.pm
 lib/Tk86/widgets.pm
 lib/TkBackendGuard.pm
 t/adjuster.t
+t/balloon-screen.t
 t/basic.t
 t/browseentry.t
 t/callback-external.t
