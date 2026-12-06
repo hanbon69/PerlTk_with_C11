@@ -60,5 +60,14 @@ ok ( $undo->Load ($filename), 'Load reads a document' );
 is ( $undo->Get ( '1.0', 'end-1c' ), 'saved text', 'Load restores the file text' );
 is ( $undo->FileName,                $filename,    'Load records the file name' );
 
+my ( $include_file, $include_name ) = tempfile ( SUFFIX => '.txt', UNLINK => 1 );
+print {$include_file} 'included';
+close($include_file);
+$undo->EmptyDocument;
+$undo->Insert ( '1.0', 'base' );
+ok   ( $undo->IncludeFile ($include_name), 'IncludeFile appends a file' );
+like ( $undo->Get ( '1.0', 'end' ), qr/base\s*included/, 'IncludeFile appends file contents' );
+ok   ( !$undo->IncludeFile ('/no/such/tk86/file'), 'IncludeFile rejects a missing file' );
+
 $mw->destroy;
 done_testing ();

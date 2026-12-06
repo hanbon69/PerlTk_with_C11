@@ -125,6 +125,23 @@ sub FileSaveAsPopup ($self) {
     return 0;
 }
 
+sub IncludeFile ( $self, $filename = undef ) {
+    return 0 unless defined($filename);
+    my $layers = $self->PerlIO_layers;
+    open( my $file, "<$layers", $filename ) or return 0;
+    local $/;
+    my $text = <$file>;
+    close($file);
+    $self->Insert ( 'end', $text // '' );
+    return 1;
+}
+
+sub IncludeFilePopup ($self) {
+    my $filename = $self->CreateFileSelect ( 'getOpenFile', -title => 'File Include' );
+    return $self->IncludeFile ($filename) if defined($filename) && length($filename);
+    return 0;
+}
+
 sub ConfirmDiscard ($self) {
     if ( $self->numberChanges ) {
         my $answer = $self->MainWindow->messageBox (
@@ -154,6 +171,7 @@ sub FileMenuItems ($self) {
         [ 'command', '~Open',    -command => [ $self, 'FileLoadPopup' ] ],
         [ 'command', '~Save',    -command => [ $self, 'Save' ] ],
         [ 'command', 'Save ~As', -command => [ $self, 'FileSaveAsPopup' ] ],
+        [ 'command', '~Include', -command => [ $self, 'IncludeFilePopup' ] ],
         [ 'command', '~Clear',   -command => [ $self, 'ConfirmEmptyDocument' ] ],
     ];
 }

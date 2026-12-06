@@ -23,7 +23,7 @@ is ( $undo_items->[1][1], 'Redo', 'TextUndo menu contains Redo' );
 
 my $file_items  = $undo->FileMenuItems;
 my %file_labels = map { ref($_) eq 'ARRAY' ? ( $_->[1] => 1 ) : () } @{$file_items};
-for my $label ( '~Open', '~Save', 'Save ~As', '~Clear' ) {
+for my $label ( '~Open', '~Save', 'Save ~As', '~Include', '~Clear' ) {
     ok ( $file_labels{$label}, "File menu contains $label" );
 }
 ok ( $undo->ConfirmDiscard, 'ConfirmDiscard accepts an unchanged document' );
