@@ -34,6 +34,17 @@ $button->Unpost;
 $mw->update;
 ok ( !$button->menu->IsMapped, 'Unpost hides the associated menu' );
 
+$button->ButtonDown;
+$mw->update;
+ok ( $button->menu->IsMapped, 'ButtonDown posts the menu' );
+$button->ButtonUp;
+$mw->update;
+ok ( !$button->menu->IsMapped, 'ButtonUp unposts the menu' );
+
+$button->Motion ( 'up', $button->rootx + 2, $button->rooty + 2 );
+is ( $button->cget ('-state'), 'active', 'Motion enters the containing menubutton' );
+$button->Leave;
+
 $button->PostFirst;
 $mw->update;
 is ( $button->menu->index ('active'), 0, 'PostFirst activates the first entry' );

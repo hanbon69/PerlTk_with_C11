@@ -4,6 +4,8 @@ use utf8;
 use parent 'Tk86::Widget';
 use Tk86 ();
 
+our $IN_MENUBUTTON;
+
 sub new ( $class, $parent, %args ) {
     my $items   = delete $args{-menuitems};
     my $tearoff = delete $args{-tearoff};
@@ -90,6 +92,34 @@ sub Leave ($self) {
     $self->_require_alive;
     $self->configure ( -state => 'normal' )
         if ( $self->cget ('-state') // 'normal' ) eq 'active';
+    return $self;
+}
+
+sub ButtonDown ( $self, @args ) {
+    $self->Post (@args);
+    return $self;
+}
+
+sub ButtonUp ($self) {
+    $self->Unpost;
+    return $self;
+}
+
+sub Motion ( $self, $updown = 'up', $x = undef, $y = undef ) {
+    return $self unless defined($x) && defined($y);
+    my $path = eval { Tk86::invoke ( 'winfo', 'containing', $x, $y ) };
+    return $self unless defined($path) && length($path);
+    my $new = $self->MainWindow->_find_widget ($path);
+    return $self unless $new && $new->isa ('Tk86::Menubutton');
+    $IN_MENUBUTTON->Leave
+        if $IN_MENUBUTTON && $IN_MENUBUTTON != $new;
+    $IN_MENUBUTTON = $new;
+    if ( ( $updown // 'up' ) eq 'down' ) {
+        $new->Post ( $x, $y ) unless $new->cget ('-indicatoron');
+    }
+    else {
+        $new->Enter;
+    }
     return $self;
 }
 
