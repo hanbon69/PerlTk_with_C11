@@ -37,5 +37,15 @@ like ( $list->clipboardGet, qr/alpha/, 'clipboardCopy captures selected items' )
 $list->clipboardCut;
 is ( $list->size, 1, 'clipboardCut removes selected items' );
 
+$list->SetList       ( 'x', 'y' );
+$list->selectionSet  (0);
+$list->eventGenerate ('<<Cut>>');
+is ( $list->get (0), 'y', '<<Cut>> removes the selected listbox item' );
+$list->eventGenerate ('<<Paste>>');
+ok ( $list->size >= 2, '<<Paste>> inserts clipboard items' );
+$list->selectionSet  ( 0, 'end' );
+$list->eventGenerate ('<<Clear>>');
+is ( $list->size, 0, '<<Clear>> removes selected listbox items' );
+
 $mw->destroy;
 done_testing ();

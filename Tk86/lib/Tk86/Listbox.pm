@@ -26,6 +26,14 @@ my %ALIASES = (
     YView             => ['yview'],
 );
 
+sub new ( $class, $parent, %args ) {
+    my $self = $class->SUPER::new ( $parent, %args );
+    $self->bind ( '<<Cut>>',   sub { $self->clipboardCut } );
+    $self->bind ( '<<Paste>>', sub { $self->clipboardPaste } );
+    $self->bind ( '<<Clear>>', sub { $self->deleteSelected } );
+    return $self;
+}
+
 sub curselection ($self) {
     return Tk86::splitList ( $self->_invoke_parts ('curselection') );
 }
