@@ -1,0 +1,43 @@
+use v5.44;
+use Test::More;
+use Tk86::MainWindow;
+
+plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
+
+my $mw     = Tk86::MainWindow->new;
+my $button = $mw->Menubutton (
+    -text      => 'Menu',
+    -underline => 0,
+    -menuitems => [ [ 'Command', 'First', -command => sub { } ], ],
+);
+$button->pack;
+$mw->update;
+
+$button->Enter;
+is ( $button->cget ('-state'), 'active', 'Enter activates the menubutton' );
+$button->Leave;
+is ( $button->cget ('-state'), 'normal', 'Leave restores the menubutton state' );
+
+is ( $button->FindMenu ('m'), $button, 'FindMenu matches the underline character' );
+ok ( !defined $button->FindMenu ('x'), 'FindMenu rejects other characters' );
+
+$button->command ( -label => 'Second', -command => sub { } );
+my $last = $button->menu->index ('last');
+is ( $button->entrycget ( $last, '-label' ), 'Second', 'command appends a menu item' );
+$button->entryconfigure ( $last, -state => 'disabled' );
+is ( $button->entrycget ( $last, '-state' ), 'disabled', 'entryconfigure delegates to the menu' );
+
+$button->Post;
+$mw->update;
+ok ( $button->menu->IsMapped, 'Post maps the associated menu' );
+$button->Unpost;
+$mw->update;
+ok ( !$button->menu->IsMapped, 'Unpost hides the associated menu' );
+
+$button->PostFirst;
+$mw->update;
+is ( $button->menu->index ('active'), 0, 'PostFirst activates the first entry' );
+$button->Unpost;
+
+$mw->destroy;
+done_testing ();
