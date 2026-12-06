@@ -350,6 +350,7 @@ t/text-api.t
 t/text-search-popup.t
 t/text-search.t
 t/textedit.t
+t/textlist-api.t
 t/textundo-api.t
 t/textundo-state.t
 t/tiler.t

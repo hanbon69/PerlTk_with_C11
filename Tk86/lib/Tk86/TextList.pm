@@ -116,6 +116,47 @@ sub selectionSet      ( $self, @args ) { return $self->selection ( 'set', @args 
 sub selectionClear    ($self)          { return $self->selection ('clear') }
 sub selectionIncludes ( $self, @args ) { return $self->selection ( 'includes', @args ) }
 
+sub selectAll ($self) {
+    my $size = $self->size;
+    $self->selection ( 'set', 0, $size - 1 ) if $size;
+    return $self;
+}
+
+sub unselectAll ($self) {
+    $self->selection ('clear');
+    return $self;
+}
+
+sub getSelected ($self) {
+    my @items = map { $self->get ($_) } $self->selection ('get');
+    return wantarray ? @items : ( $items[0] // '' );
+}
+
+sub deleteSelected ($self) {
+    $self->delete ($_) for reverse $self->selection ('get');
+    return $self;
+}
+
+sub clipboardCopy ($self) {
+    my @items = $self->getSelected;
+    return unless @items;
+    $self->clipboardSet ( '--', join( "\n", @items ) );
+    return;
+}
+
+sub clipboardCut ($self) {
+    $self->clipboardCopy;
+    $self->deleteSelected;
+    return;
+}
+
+sub clipboardPaste ($self) {
+    my $text = eval { $self->clipboardGet };
+    return unless defined($text) && length($text);
+    $self->insert ( 'end', split /\n/, $text );
+    return;
+}
+
 sub _button1 ($self) {
     my $index = $self->index ('insert');
     $self->selection ( 'set', $index );
