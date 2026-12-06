@@ -206,6 +206,14 @@ sub SeeInsert ($self) {
     return $self;
 }
 
+sub SetCursor ( $self, $pos = 'insert' ) {
+    $pos = 'end-1c' if $self->compare ( $pos, '==', 'end' );
+    $self->markSet ( 'insert', $pos );
+    $self->unselectAll;
+    $self->See ('insert');
+    return $self;
+}
+
 sub clipboardColumnCut ($self) {
     $self->_column_copy_or_cut (1);
     return;

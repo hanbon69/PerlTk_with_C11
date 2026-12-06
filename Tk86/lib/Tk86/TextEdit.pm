@@ -5,10 +5,12 @@ use Tk86 ();
 
 sub new ( $class, $parent, %args ) {
     my $self = $class->SUPER::new ( $parent, %args );
-    $self->{INDENT_STRING}            = "\t";
-    $self->{LINE_COMMENT_STRING}      = '#';
-    $self->{GUI_CALLBACK_ARRAY_REF}   = [];
-    $self->{GUI_CALLBACK_ARRAY_INDEX} = 0;
+    $self->{INDENT_STRING}               = "\t";
+    $self->{LINE_COMMENT_STRING}         = '#';
+    $self->{GUI_CALLBACK_ARRAY_REF}      = [];
+    $self->{GUI_CALLBACK_ARRAY_INDEX}    = 0;
+    $self->{UPDATE_WIDGET_PERIOD}        = 300;
+    $self->{WINDOW_PLUS_AND_MINUS_VALUE} = 80;
     $self->bind ( '<F5>',              sub { $self->IndentSelectedLines } );
     $self->bind ( '<F6>',              sub { $self->UnindentSelectedLines } );
     $self->bind ( '<F7>',              sub { $self->CommentSelectedLines } );
@@ -134,13 +136,47 @@ sub NoMoreGUICallbacksToCall ($self) {
     return $self->{GUI_CALLBACK_ARRAY_INDEX} >= @{$callbacks};
 }
 
+sub IncrementGUICallbackIndex ($self) {
+    return ++$self->{GUI_CALLBACK_ARRAY_INDEX};
+}
+
 sub CallNextGUICallback ($self) {
     return if $self->NoMoreGUICallbacksToCall;
     my $index    = $self->{GUI_CALLBACK_ARRAY_INDEX};
     my $callback = $self->{GUI_CALLBACK_ARRAY_REF}[$index];
     $callback-> () if ref($callback) eq 'CODE';
-    $self->{GUI_CALLBACK_ARRAY_INDEX}++;
+    $self->IncrementGUICallbackIndex;
     return;
+}
+
+sub schedule_next_callback ($self) {
+    return if $self->NoMoreGUICallbacksToCall;
+    return if $self->{UPDATE_WIDGET_AFTER_REFERENCE};
+    $self->{UPDATE_WIDGET_AFTER_REFERENCE} = $self->after (
+        $self->{UPDATE_WIDGET_PERIOD},
+        sub {
+            delete $self->{UPDATE_WIDGET_AFTER_REFERENCE};
+            $self->CallNextGUICallback;
+            $self->schedule_next_callback;
+            return;
+        }
+    );
+    return;
+}
+
+sub cancel_current_gui_callback_and_restart_from_beginning ($self) {
+    if ( my $id = delete $self->{UPDATE_WIDGET_AFTER_REFERENCE} ) {
+        $self->afterCancel ($id);
+    }
+    $self->SetGUICallbackIndex (0);
+    $self->schedule_next_callback;
+    return;
+}
+
+sub SetCursor ( $self, @args ) {
+    my $result = $self->SUPER::SetCursor (@args);
+    $self->cancel_current_gui_callback_and_restart_from_beginning;
+    return $result;
 }
 
 sub _pair_search ( $self, $char, $from, $stop, $direction ) {

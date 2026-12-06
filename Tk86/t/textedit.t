@@ -32,6 +32,23 @@ $edit->SetGUICallbacks ( [ sub { $called++ } ] );
 $edit->CallNextGUICallback;
 is ( $called, 1, 'GUI callback queue runs' );
 
+$edit->SetGUICallbacks     ( [ sub { $called++ }, sub { $called += 10 } ] );
+$edit->SetGUICallbackIndex (0);
+is ( $edit->IncrementGUICallbackIndex, 1, 'IncrementGUICallbackIndex advances the index' );
+is ( $edit->GetGUICallbackIndex,       1, 'GetGUICallbackIndex reports the index' );
+$edit->cancel_current_gui_callback_and_restart_from_beginning;
+is ( $edit->GetGUICallbackIndex, 0, 'cancel restarts the callback queue' );
+ok ( defined $edit->{UPDATE_WIDGET_AFTER_REFERENCE}, 'cancel schedules the queue again' );
+if ( my $id = delete $edit->{UPDATE_WIDGET_AFTER_REFERENCE} ) {
+    $edit->afterCancel ($id);
+}
+
+$edit->tagAdd    ( 'sel', '1.0', '1.2' );
+$edit->SetCursor ('2.1');
+is ( $edit->Index ('insert'), '2.1', 'SetCursor moves the insert mark' );
+is_deeply ( [ Tk86::splitList ( $edit->tagRanges ('sel') ) ], [],
+    'SetCursor clears the selection' );
+
 $edit->Delete  ( '1.0', 'end' );
 $edit->Insert  ( '1.0', "foo (bar) baz\n{x} [y]\n\"hi\" 'yo'" );
 $edit->markSet ( 'insert', '1.6' );
