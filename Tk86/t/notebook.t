@@ -69,10 +69,50 @@ is ( $nb->FindPage ('i'), 'page3', 'FindPage matches the underlined character' )
 is ( $nb->FindMenu ('i'), $nb,     'FindMenu raises the matching page' );
 is ( $nb->{_active},      'page3', 'FindMenu changes the active page' );
 
-ok ( length( Tk86::invoke ( 'bind', $nb->PathName, '<Control-Tab>' ) ),
-    'Control-Tab is bound' );
+ok ( length( Tk86::invoke ( 'bind', $nb->PathName, '<Control-Tab>' ) ), 'Control-Tab is bound' );
 $nb->delete ('page3');
 is ( $nb->{_active}, 'page1', 'deleting the active page selects the next page' );
+
+$nb->move_page ( 'page1', 1 );
+is_deeply ( [ $nb->pages ], [ 'page4', 'page1' ], 'move_page reorders the tab list' );
+$nb->Next;
+is ( $nb->{_active}, 'page4', 'Next follows the reordered tab list' );
+$nb->move_page ( 'page1', 0 );
+is_deeply ( [ $nb->pages ], [ 'page1', 'page4' ], 'move_page restores the tab order' );
+
+my $tl = $mw->Toplevel;
+$tl->geometry ('220x160');
+my $nb2 = $tl->NoteBook;
+$nb2->pack ( -fill => 'both', -expand => 1 );
+for my $index ( 1 .. 4 ) {
+    my $page = $nb2->add ( "p$index", -label => "Very long page label $index" );
+    $page->Label ( -text => 'body' )->pack;
+}
+$tl->update;
+my $tab_bar = $nb2->{_tabs};
+my $tab_sum = 0;
+$tab_sum += $nb2->{_meta}{$_}{tab}->Width for $nb2->pages;
+my $tab_gap = 2 + 2 * ( $nb2->cget ('-ipadx') // 1 );
+cmp_ok (
+    $tab_sum + $tab_gap * 4,
+    '<=',
+    $tab_bar->Width + 1,
+    'tabs shrink to fit the available tab bar width'
+);
+ok ( $nb2->{_meta}{p1}{tab}->ReqWidth > $nb2->{_meta}{p1}{tab}->Width,
+    'tab width is smaller than its natural width' );
+
+my $drag_tab = $nb2->{_meta}{p1}{tab};
+my $drop_tab = $nb2->{_meta}{p4}{tab};
+$nb2->_tab_drag_start  ( 'p1', $drag_tab->rootx + 1, $drag_tab->rooty + 1 );
+$nb2->_tab_drag_motion ( $drop_tab->rootx + $drop_tab->Width - 1, $drop_tab->rooty + 1 );
+$nb2->_tab_drag_end    ( $drop_tab->rootx + $drop_tab->Width - 1, $drop_tab->rooty + 1 );
+$tl->update;
+is_deeply (
+    [ $nb2->pages ],
+    [ 'p2', 'p3', 'p4', 'p1' ],
+    'dragging a tab moves it after the target tab'
+);
 
 $mw->update;
 $mw->destroy;

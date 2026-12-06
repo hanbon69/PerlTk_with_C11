@@ -4,6 +4,7 @@ use Carp ();
 use parent 'Tk86::Frame';
 use Tk86         ();
 use Tk86::Button ();
+use Tk86::Ev     ();
 use Tk86::Frame  ();
 
 sub new ( $class, $parent, %args ) {
@@ -12,12 +13,20 @@ sub new ( $class, $parent, %args ) {
     my $body = Tk86::Frame->new ($self);
     $tabs->pack ( -side => 'top', -fill => 'x' );
     $body->pack ( -side => 'top', -expand => 1, -fill => 'both' );
-    $self->{_tabs}   = $tabs;
-    $self->{_body}   = $body;
-    $self->{_pages}  = {};
-    $self->{_order}  = [];
-    $self->{_active} = undef;
-    $self->{_meta}   = {};
+    $self->{_tabs}            = $tabs;
+    $self->{_body}            = $body;
+    $self->{_pages}           = {};
+    $self->{_order}           = [];
+    $self->{_active}          = undef;
+    $self->{_meta}            = {};
+    $self->{_tab_names}       = {};
+    $self->{_exposed_options} = {
+        -ipadx           => 1,
+        -ipady           => 1,
+        -takefocus       => 1,
+        -dynamicgeometry => 0,
+    };
+    $tabs->bind ( '<Configure>', sub { $self->_layout_tabs } );
     return $self;
 }
 
@@ -32,13 +41,14 @@ sub add ( $self, $name, %args ) {
     my $tab       = Tk86::Button->new (
         $self->{_tabs},
         -text    => $label,
-        -command => sub { $self->raise ($name) },
+        -command => sub {
+            return if $self->{_tab_press};
+            $self->raise ($name);
+        },
+        -cursor => 'hand2',
         ( defined($underline) ? ( -underline => $underline ) : () ),
         -state => $state eq 'disabled' ? 'disabled' : 'normal',
     );
-    my $ipadx = $self->cget ('-ipadx') // 1;
-    my $ipady = $self->cget ('-ipady') // 1;
-    $tab->pack ( -side => 'left', -padx => 1 + $ipadx, -pady => 1 + $ipady );
     $self->{_pages}{$name} = $page;
     $self->{_meta}{$name}  = {
         label     => $label,
@@ -49,8 +59,12 @@ sub add ( $self, $name, %args ) {
         raisecmd  => $raisecmd,
     };
     push @{ $self->{_order} }, $name;
-    $self->raise ($name) if !defined $self->{_active};
+    $self->{_tab_names}{ $tab->PathName } = $name;
+    $self->_bind_tab_keys ($tab);
+    $self->_bind_tab_drag ( $tab, $name );
     $self->_bind_keys unless $self->{_keys_bound};
+    $self->_layout_tabs;
+    $self->raise ($name) if !defined $self->{_active};
     return $page;
 }
 
@@ -71,17 +85,166 @@ sub _callback ( $self, $callback, $page ) {
 
 sub _bind_keys ($self) {
     $self->{_keys_bound} = 1;
-    my @widgets = ( $self, $self->{_tabs}, map { $_->{tab} } values %{ $self->{_meta} } );
-    for my $widget (@widgets) {
-        $widget->bind ( '<Control-Tab>',          sub { $self->Next } );
-        $widget->bind ( '<Control-ISO_Left_Tab>', sub { $self->Prev } );
-        $widget->bind ( '<Control-Next>',         sub { $self->Next } );
-        $widget->bind ( '<Control-Prior>',        sub { $self->Prev } );
-        $widget->bind ( '<Left>',                 sub { $self->Prev } );
-        $widget->bind ( '<Right>',                sub { $self->Next } );
-        $widget->bind ( '<Return>',               sub { $self->raise ( $self->{_active} // '' ) } );
-        $widget->bind ( '<space>',                sub { $self->raise ( $self->{_active} // '' ) } );
+    $self->_bind_tab_keys ($_) for $self, $self->{_tabs};
+    $self->_bind_tab_keys ( $_->{tab} ) for values %{ $self->{_meta} };
+    return;
+}
+
+sub _bind_tab_keys ( $self, $widget ) {
+    $widget->bind ( '<Control-Tab>',          sub { $self->Next } );
+    $widget->bind ( '<Control-ISO_Left_Tab>', sub { $self->Prev } );
+    $widget->bind ( '<Control-Next>',         sub { $self->Next } );
+    $widget->bind ( '<Control-Prior>',        sub { $self->Prev } );
+    $widget->bind ( '<Left>',                 sub { $self->Prev } );
+    $widget->bind ( '<Right>',                sub { $self->Next } );
+    $widget->bind ( '<Return>',               sub { $self->raise ( $self->{_active} // '' ) } );
+    $widget->bind ( '<space>',                sub { $self->raise ( $self->{_active} // '' ) } );
+    return;
+}
+
+sub _bind_tab_drag ( $self, $tab, $name ) {
+    my @where = ( Tk86::Ev->new ('X'), Tk86::Ev->new ('Y') );
+    $tab->bind (
+        '<ButtonPress-1>',
+        [
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                $self->_tab_drag_start ( $name, $x, $y );
+            },
+            @where
+        ]
+    );
+    $tab->bind (
+        '<B1-Motion>',
+        [
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                $self->_tab_drag_motion ( $x, $y );
+            },
+            @where
+        ]
+    );
+    $tab->bind (
+        '<ButtonRelease-1>',
+        [
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                $self->_tab_drag_end ( $x, $y );
+            },
+            @where
+        ]
+    );
+    return;
+}
+
+sub _tab_at_root ( $self, $root_x, $root_y ) {
+    for my $name ( @{ $self->{_order} } ) {
+        my $tab = $self->{_meta}{$name}{tab} or next;
+        next unless $tab->IsMapped;
+        my $x = $tab->rootx;
+        my $y = $tab->rooty;
+        return $name
+            if $root_x >= $x
+            && $root_x < $x + $tab->Width
+            && $root_y >= $y
+            && $root_y < $y + $tab->Height;
     }
+    return;
+}
+
+sub _tab_drag_start ( $self, $name, $root_x, $root_y ) {
+    return unless exists $self->{_meta}{$name};
+    $self->{_tab_press}     = 1;
+    $self->{_tab_drag}      = $name;
+    $self->{_tab_drag_used} = 0;
+    return;
+}
+
+sub _tab_drag_motion ( $self, $root_x, $root_y ) {
+    my $name   = $self->{_tab_drag}                       or return;
+    my $target = $self->_tab_at_root ( $root_x, $root_y ) or return;
+    return if $target eq $name;
+    my $target_tab     = $self->{_meta}{$target}{tab} or return;
+    my @others         = grep { $_ ne $name } @{ $self->{_order} };
+    my ($target_index) = grep { $others[$_] eq $target } 0 .. $#others;
+    return unless defined($target_index);
+    my $insert = $target_index;
+    $insert++ if $root_x > $target_tab->rootx + $target_tab->Width / 2;
+    $self->_reorder_tab ( $name, $insert );
+    $self->{_tab_drag_used} = 1;
+    return;
+}
+
+sub _tab_drag_end ( $self, $root_x, $root_y ) {
+    my $name = delete $self->{_tab_drag};
+    my $used = delete $self->{_tab_drag_used};
+    delete $self->{_tab_press};
+    if ( defined($name) && !$used ) {
+        $self->raise ($name);
+    }
+    return;
+}
+
+sub _reorder_tab ( $self, $name, $insert ) {
+    my @order = @{ $self->{_order} };
+    my ($old) = grep { $order[$_] eq $name } 0 .. $#order;
+    return unless defined($old);
+    splice @order, $old, 1;
+    $insert = 0      if $insert < 0;
+    $insert = @order if $insert > @order;
+    splice @order, $insert, 0, $name;
+    $self->{_order} = \@order;
+    $self->_layout_tabs;
+    return $self;
+}
+
+sub move_page ( $self, $name, $index ) {
+    return $self->_reorder_tab ( $name, $index );
+}
+
+sub _layout_tabs ($self) {
+    return if $self->{_laying_out};
+    my @names = @{ $self->{_order} };
+    return unless @names;
+    $self->{_laying_out} = 1;
+    my $ipadx   = $self->cget ('-ipadx') // 1;
+    my $gap     = 2 + 2 * $ipadx;
+    my @natural = map { $self->{_meta}{$_}{tab}->ReqWidth } @names;
+    my @heights = map { $self->{_meta}{$_}{tab}->ReqHeight } @names;
+    my $height  = 1;
+
+    for my $tab_height (@heights) {
+        $height = $tab_height if $tab_height > $height;
+    }
+    my $total = $gap * @names;
+    $total += $_ for @natural;
+    my $available = $self->{_tabs}->Width;
+    $available = $total if !$available || $available <= 1;
+    my @widths = @natural;
+
+    if ( $total > $available ) {
+        my $usable = $available - $gap * @names;
+        $usable = 1 if $usable < 1;
+        my $sum = 0;
+        $sum += $_ for @natural;
+        $sum = 1 if $sum < 1;
+        my $scale = $usable / $sum;
+        @widths = map { my $w = int( $_ * $scale ); $w < 1 ? 1 : $w } @natural;
+    }
+    my $x = 0;
+    for my $index ( 0 .. $#names ) {
+        my $tab = $self->{_meta}{ $names[$index] }{tab};
+        $tab->place (
+            -x      => $x,
+            -y      => 0,
+            -width  => $widths[$index],
+            -height => $height,
+        );
+        $x += $widths[$index] + $gap;
+    }
+    $self->{_tabs}->configure ( -height => $height )
+        if ( $self->{_tabs}->Height || 0 ) != $height;
+    delete $self->{_laying_out};
     return;
 }
 
@@ -145,6 +308,7 @@ sub pageconfigure ( $self, $name, %args ) {
     if ( exists $args{-label} ) {
         $meta->{label} = $args{-label};
         $meta->{tab}->configure ( -text => $args{-label} );
+        $self->_layout_tabs;
     }
     if ( exists $args{-underline} ) {
         $meta->{underline} = $args{-underline};
@@ -165,6 +329,8 @@ sub delete ( $self, $name, $destroy = 0 ) {
     $meta->{tab}->destroy if $meta->{tab};
     $page->destroy        if $destroy || $page->Exists;
     @{ $self->{_order} } = grep { $_ ne $name } @{ $self->{_order} };
+    delete $self->{_tab_names}{ $meta->{tab}->PathName } if $meta->{tab};
+    $self->_layout_tabs;
     if ( defined( $self->{_active} ) && $self->{_active} eq $name ) {
         $self->{_active} = undef;
         for my $candidate ( @{ $self->{_order} } ) {
