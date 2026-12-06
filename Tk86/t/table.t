@@ -59,8 +59,9 @@ for my $row ( 0 .. 19 ) {
 $mw->update;
 my $canvas = $scroll->Subwidget ('canvas');
 my @region = Tk86::splitList ( $canvas->cget ('-scrollregion') );
-cmp_ok ( $region[2], '>', $canvas->Width,  'scrollregion is wider than the viewport' );
-cmp_ok ( $region[3], '>', $canvas->Height, 'scrollregion is taller than the viewport' );
+cmp_ok ( $region[2], '>', $canvas->Width,           'scrollregion is wider than the viewport' );
+cmp_ok ( $region[3], '>', $canvas->Height,          'scrollregion is taller than the viewport' );
+cmp_ok ( scalar( $scroll->visibleCells ), '<', 200, 'off-viewport table cells are not placed' );
 
 my ( $x0, $x0end ) = $scroll->xview;
 my ( $y0, $y0end ) = $scroll->yview;
@@ -104,6 +105,7 @@ my $fixed = $mw->Table (
     -fixedcolumns => 1,
 );
 $fixed->Subwidget ('canvas')->configure ( -width => 300, -height => 150 );
+$fixed->pack ( -fill => 'both', -expand => 1 );
 
 for my $row ( 0 .. 19 ) {
     for my $column ( 0 .. 9 ) {
@@ -125,12 +127,16 @@ cmp_ok ( $fixed->{_scroll_x}, '>',  0, 'fixed table scrolls horizontally' );
 cmp_ok ( $fixed->{_scroll_y}, '>',  0, 'fixed table scrolls vertically' );
 cmp_ok ( $corner->x,          '==', 0, 'corner cell stays at the left edge' );
 cmp_ok ( $corner->y,          '==', 0, 'corner cell stays at the top edge' );
-cmp_ok ( $top->y,             '==', 0, 'fixed row stays at the top edge' );
-cmp_ok ( $left->x,            '==', 0, 'fixed column stays at the left edge' );
-cmp_ok ( $top->x,             '<',  0, 'fixed row scrolls horizontally' );
-cmp_ok ( $left->y,            '<',  0, 'fixed column scrolls vertically' );
-is     ( $fixed->{_top_mask}->manager,  'place', 'fixed row mask is placed' );
-is     ( $fixed->{_left_mask}->manager, 'place', 'fixed column mask is placed' );
+ok     ( $top->manager ne 'place',  'off-viewport fixed-row cell is unmapped' );
+ok     ( $left->manager ne 'place', 'off-viewport fixed-column cell is unmapped' );
+my $top_visible  = $fixed->get ( 0,  9 );
+my $left_visible = $fixed->get ( 19, 0 );
+cmp_ok ( $top_visible->y,  '==', 0, 'visible fixed row stays at the top edge' );
+cmp_ok ( $left_visible->x, '==', 0, 'visible fixed column stays at the left edge' );
+cmp_ok ( scalar( $fixed->visibleCells ),
+    '<', 200, 'only viewport cells are placed in the fixed table' );
+is ( $fixed->{_top_mask}->manager,  'place', 'fixed row mask is placed' );
+is ( $fixed->{_left_mask}->manager, 'place', 'fixed column mask is placed' );
 
 $fixed->xview ( 'moveto', 0 );
 $fixed->yview ( 'moveto', 0 );

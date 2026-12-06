@@ -52,6 +52,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_inner}    = $inner;
     $self->{_window}   = $window;
     $self->{_cells}    = {};
+    $self->{_placed}   = {};
     $self->{_scroll_x} = 0;
     $self->{_scroll_y} = 0;
 
@@ -170,23 +171,37 @@ sub _layout_cells ($self) {
         Tk86::invoke ( 'place', 'forget', $left_mask->PathName );
     }
 
+    my $content_left   = $self->{_scroll_x} + $fixed_cols_width;
+    my $content_right  = $self->{_scroll_x} + $view_width;
+    my $content_top    = $self->{_scroll_y} + $fixed_rows_height;
+    my $content_bottom = $self->{_scroll_y} + $view_height;
     for my $key ( sort keys %{ $self->{_cells} } ) {
         my ( $row, $col ) = split /,/, $key;
         my $widget = $self->{_cells}{$key};
         next unless $widget->Exists;
-        my $x = $x_prefix->[$col];
-        my $y = $y_prefix->[$row];
-        $x -= $self->{_scroll_x} if $col >= $fixed_cols;
-        $y -= $self->{_scroll_y} if $row >= $fixed_rows;
-        $widget->place (
-            -in     => $inner,
-            -x      => $x,
-            -y      => $y,
-            -width  => $col_width->[$col],
-            -height => $row_height->[$row],
-        );
+        my $x                    = $x_prefix->[$col];
+        my $y                    = $y_prefix->[$row];
+        my $horizontally_visible = $col < $fixed_cols
+            || ( $x + $col_width->[$col] > $content_left && $x < $content_right );
+        my $vertically_visible = $row < $fixed_rows
+            || ( $y + $row_height->[$row] > $content_top && $y < $content_bottom );
+        if ( $horizontally_visible && $vertically_visible ) {
+            my $draw_x = $x - ( $col >= $fixed_cols ? $self->{_scroll_x} : 0 );
+            my $draw_y = $y - ( $row >= $fixed_rows ? $self->{_scroll_y} : 0 );
+            $widget->place (
+                -in     => $inner,
+                -x      => $draw_x,
+                -y      => $draw_y,
+                -width  => $col_width->[$col],
+                -height => $row_height->[$row],
+            );
+            $self->{_placed}{$key} = 1;
+        }
+        elsif ( delete $self->{_placed}{$key} ) {
+            eval { Tk86::invoke ( 'place', 'forget', $widget->PathName ) };
+        }
     }
-    for my $key ( sort keys %{ $self->{_cells} } ) {
+    for my $key ( sort keys %{ $self->{_placed} } ) {
         my ( $row, $col ) = split /,/, $key;
         next unless $row < $fixed_rows || $col < $fixed_cols;
         $self->{_cells}{$key}->lift;
@@ -362,6 +377,11 @@ sub get ( $self, $row, $column ) {
     return $self->{_cells}{ _key ( $row, $column ) };
 }
 
+sub visibleCells ($self) {
+    my @keys = sort keys %{ $self->{_placed} // {} };
+    return wantarray ? @keys : scalar @keys;
+}
+
 sub totalRows ($self) {
     my $max = -1;
     for my $key ( keys %{ $self->{_cells} } ) {
@@ -434,6 +454,7 @@ sub clear ($self) {
         $widget->destroy if $widget->Exists;
     }
     $self->{_cells}    = {};
+    $self->{_placed}   = {};
     $self->{_scroll_x} = 0;
     $self->{_scroll_y} = 0;
     Tk86::invoke ( 'place', 'forget', $self->{_top_mask}->PathName );
