@@ -21,5 +21,50 @@ is ( $top->manager,         'pack', 'packAdjust packs the target widget' );
 is ( $top->adjuster->slave, $top,   'packAdjust creates an adjuster for the target' );
 
 $mw->update;
+
+my $tl = $mw->Toplevel;
+$tl->geometry ('300x200');
+my $slave = $tl->Frame;
+my $adj   = $slave->packAdjust ( -delay => 0 )->adjuster;
+$tl->update;
+is ( $adj->cget ('-delay'), 0, 'delay option is exposed' );
+my $start_height = $slave->Height;
+
+my $drag_x = $adj->rootx + 5;
+my $drag_y = $adj->rooty + 5;
+$adj->_drag_start  ( $drag_x, $drag_y );
+$adj->_drag_motion ( $drag_x, $drag_y - 40 );
+$adj->_drag_end    ( $drag_x, $drag_y - 40 );
+$tl->update;
+cmp_ok ( $slave->Height, '<', $start_height, 'drag shrinks the slave height' );
+my $shrunk_height = $slave->Height;
+
+my $grow_y = $adj->rooty + 5;
+$adj->_drag_start  ( $drag_x, $grow_y );
+$adj->_drag_motion ( $drag_x, $grow_y + 20 );
+$adj->_drag_end    ( $drag_x, $grow_y + 20 );
+$tl->update;
+cmp_ok ( $slave->Height, '>', $shrunk_height, 'drag grows the slave height' );
+
+$adj->configure ( -delay => 1 );
+my $delay_height = $slave->Height;
+my $delay_y      = $adj->rooty + 5;
+$adj->_drag_start  ( $drag_x, $delay_y );
+$adj->_drag_motion ( $drag_x, $delay_y + 20 );
+$tl->update;
+is ( $slave->Height, $delay_height, 'delayed drag keeps the slave size during motion' );
+ok ( $adj->{_drag_line}, 'delayed drag creates a guide line' );
+$adj->_drag_end ( $drag_x, $delay_y + 20 );
+$tl->update;
+cmp_ok ( $slave->Height, '>', $delay_height, 'delayed drag resizes on release' );
+my @line_place = $adj->{_drag_line}->placeInfo;
+is ( scalar @line_place, 0, 'guide line is hidden after release' );
+
+$adj->side ('left');
+is ( $adj->side, 'left', 'side setter stores the side' );
+is ( $adj->vert, 1,      'left side is vertical' );
+is ( $adj->{_sep}->cget ('-cursor'),
+    'sb_h_double_arrow', 'vertical adjuster uses a horizontal resize cursor' );
+
 $mw->destroy;
 done_testing ();
