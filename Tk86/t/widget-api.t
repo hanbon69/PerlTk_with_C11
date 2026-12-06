@@ -31,5 +31,35 @@ is ( $radio_value, 'b', 'Radiobutton Invoke selects its value' );
 $radio_a->Invoke;
 is ( $radio_value, 'a', 'Radiobutton Invoke can select another value' );
 
+my $entry = $mw->Entry;
+ok ( $entry->can ('Insert'), 'Entry exposes its Insert method' );
+$entry->Insert ( 0, 'entry text' );
+is ( $entry->Get, 'entry text', 'Entry camel-case aliases dispatch' );
+
+my $text = $mw->Text;
+ok ( $text->can ('tagAdd'), 'Text exposes tagAdd' );
+$text->Insert ( '1.0', 'text body' );
+is ( $text->Get ( '1.0', 'end-1c' ), 'text body', 'Text camel-case aliases dispatch' );
+$text->tagAdd ( 'body', '1.0', '1.4' );
+is_deeply (
+    [ Tk86::splitList ( $text->tagRanges ('body') ) ],
+    [ '1.0', '1.4' ],
+    'Text tag aliases dispatch'
+);
+
+my $listbox = $mw->Listbox;
+ok ( $listbox->can ('Insert'), 'Listbox exposes Insert' );
+$listbox->Insert ( 'end', 'one', 'two' );
+is_deeply (
+    [ $listbox->Get ( 0, 'end' ) ],
+    [ 'one', 'two' ],
+    'Listbox camel-case aliases dispatch'
+);
+
+my $canvas = $mw->Canvas;
+ok ( $canvas->can ('createLine'), 'Canvas exposes createLine' );
+my $line = $canvas->createLine ( 0, 0, 10, 10 );
+is ( $canvas->type ($line), 'line', 'Canvas alias creates a line item' );
+
 $mw->destroy;
 done_testing ();

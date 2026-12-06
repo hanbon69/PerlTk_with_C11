@@ -182,4 +182,6 @@ sub _dispatch ( $self, $method, @args ) {
     return $self->SUPER::_dispatch ( $method, @args );
 }
 
+Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );
+
 1;

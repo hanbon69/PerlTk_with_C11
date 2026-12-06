@@ -447,6 +447,26 @@ sub _dispatch ( $self, $method, @args ) {
     return $self->_invoke_parts ( $method, @args );
 }
 
+sub _install_aliases ( $class, $aliases ) {
+    no strict 'refs';
+    for my $method ( sort keys %{$aliases} ) {
+        next if defined &{"${class}::${method}"};
+        my $target = lcfirst($method);
+        if ( $target ne $method && $class->can ($target) ) {
+            *{"${class}::${method}"} = sub {
+                my $self = shift;
+                return $self->$target (@_);
+            };
+            next;
+        }
+        *{"${class}::${method}"} = sub {
+            my $self = shift;
+            return $self->_dispatch ( $method, @_ );
+        };
+    }
+    return;
+}
+
 sub _custom_option_names ($self) {
     require Tk86::WidgetOptions;
     return Tk86::WidgetOptions::names ( ref($self) );

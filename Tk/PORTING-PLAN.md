@@ -580,8 +580,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Button·Checkbutton·Radiobutton `Invoke` 호환 메서드와 Optionmenu configure 조회·native 옵션 위임을 보강했다.
 - Menubutton Post/Unpost/PostFirst/Enter/Leave/FindMenu와 menu·entry 편의 API를 보강했다.
 - Entry wordstart/wordend/deltainsert/Backspace/Transpose/Paste/getSelected/SeeInsert를 보강했다.
+- Text·Entry·Listbox·Canvas의 CamelCase 별칭을 실제 메서드로 설치했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **72개 프로그램·2442건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **72개 프로그램·2451건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

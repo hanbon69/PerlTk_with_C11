@@ -643,8 +643,7 @@ sub _compat_grid_redraw ( $self, $entry ) {
             )
         {
             my $id = eval {
-                Tk86::invoke ( $self->{_path}, 'create', 'line', $x, $top, $x, $bottom,
-                    @style );
+                Tk86::invoke ( $self->{_path}, 'create', 'line', $x, $top, $x, $bottom, @style );
             };
             push @parts, $id if defined($id) && length($id);
         }
@@ -655,8 +654,7 @@ sub _compat_grid_redraw ( $self, $entry ) {
             )
         {
             my $id = eval {
-                Tk86::invoke ( $self->{_path}, 'create', 'line',
-                    $left, $y, $right, $y, @style );
+                Tk86::invoke ( $self->{_path}, 'create', 'line', $left, $y, $right, $y, @style );
             };
             push @parts, $id if defined($id) && length($id);
         }
@@ -718,5 +716,7 @@ sub _dispatch ( $self, $method, @args ) {
     }
     return $self->SUPER::_dispatch ( $method, @args );
 }
+
+Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );
 
 1;
