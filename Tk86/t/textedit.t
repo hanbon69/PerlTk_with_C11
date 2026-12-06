@@ -109,6 +109,13 @@ is_deeply (
 ok ( defined( $edit->tagCget ( 'CURSOR_HIGHLIGHT_PARENS', '-background' ) ),
     'highlight tag has a default background' );
 
+$edit->Delete ( '1.0', 'end' );
+$edit->Insert ( '1.0', '(a(b)c)' );
+is ( $edit->searchForBaseCharacterInPair ( '1.0', '1.1', 'end', '-forward', '(', ')', '[()]' ),
+    '1.6', 'searchForBaseCharacterInPair finds the enclosing close' );
+is ( $edit->searchForBaseCharacterInPair ( '1.0', '1.5', 'end', '-backward', '(', ')', '[()]' ),
+    '1.0', 'searchForBaseCharacterInPair finds the enclosing open' );
+
 ok ( $edit->IndicesLookGood ( '1.4',  '1.8' ), 'ordered indices look good' );
 ok ( !$edit->IndicesLookGood ( '1.8', '1.4' ), 'reversed indices are rejected' );
 ok ( !$edit->IndicesLookGood ( '1.4', '2.0', 1 ), 'single-line pair across lines is rejected' );

@@ -179,6 +179,34 @@ sub SetCursor ( $self, @args ) {
     return $result;
 }
 
+sub searchForBaseCharacterInPair ( $self, $top_index, $searchfromindex, $bot_index,
+    $direction, $startchar, $endchar, $charpair )
+{
+    my $forward          = $direction eq '-forward';
+    my $plus_one_char    = $forward ? $endchar             : $startchar;
+    my $search_end_index = $forward ? $bot_index           : $top_index;
+    my $index_offset     = $forward ? ' +1c'               : '';
+    my $done_index       = $forward ? $self->Index ('end') : '1.0';
+    my $at_done_index    = 0;
+    my $count            = 0;
+    while (1) {
+        $searchfromindex =
+            $self->Search ( $direction, '-regexp', $charpair, $searchfromindex, $search_end_index );
+        last unless defined($searchfromindex);
+        my $char = $self->Get ( $searchfromindex, $self->Index ( $searchfromindex . ' +1c' ) );
+        if   ( $char eq $plus_one_char ) { $count++ }
+        else                             { $count-- }
+        last if $count == 1;
+        if ($at_done_index) {
+            $searchfromindex = undef;
+            last;
+        }
+        $at_done_index   = 1 if $searchfromindex eq $done_index;
+        $searchfromindex = $self->Index ( $searchfromindex . $index_offset );
+    }
+    return $searchfromindex;
+}
+
 sub _pair_search ( $self, $char, $from, $stop, $direction ) {
     my $result = eval {
         $self->search ( $direction eq 'backward' ? '-backwards' : '-forwards',
