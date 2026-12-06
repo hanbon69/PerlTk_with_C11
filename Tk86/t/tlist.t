@@ -56,6 +56,23 @@ is ( $browse_index, 1, 'browsecmd receives the entry index' );
 $list->_invoke_selection;
 is ( $command_index, 1, 'command receives the selected entry index' );
 
+$list->selection ( 'set', 1 );
+$listbox->focus;
+$mw->update;
+$listbox->eventGenerate ('<Down>');
+is ( $list->info ('anchor'), 2, 'Down updates the TList anchor' );
+is ( $browse_index,          2, 'Down invokes browsecmd' );
+$listbox->eventGenerate ('<Control-Home>');
+is ( $list->info ('anchor'), 0, 'Control-Home moves to the first visible row' );
+$listbox->eventGenerate ('<Control-End>');
+is (
+    $list->info ('anchor'),
+    $list->nearest ( ( $listbox->Size - 1 ) * 20 ),
+    'Control-End moves to the last visible row'
+);
+$listbox->eventGenerate ('<Return>');
+is ( $command_index, $list->info ('anchor'), 'Return invokes the active TList entry' );
+
 $list->addchild ( 'root', 'c' );
 is ( $list->size,                     5,   'addchild appends a child entry' );
 is ( $list->entrycget ( 4, '-text' ), 'c', 'addchild text' );

@@ -103,6 +103,12 @@ sub new ( $class, $parent, %args ) {
         my ( $sequence, $method ) = @{$binding};
         $canvas->bind ( $sequence, sub { $self->$method } );
     }
+    $canvas->bind ( '<Up>',           sub { $self->_move_active (-1) } );
+    $canvas->bind ( '<Down>',         sub { $self->_move_active (1) } );
+    $canvas->bind ( '<Control-Home>', sub { $self->_move_active_to (0) } );
+    $canvas->bind ( '<Control-End>',  sub { $self->_move_active_to ('end') } );
+    $canvas->bind ( '<space>',        sub { $self->_toggle_active } );
+    $canvas->bind ( '<Return>',       sub { $self->_invoke_active } );
     return $self;
 }
 
@@ -165,6 +171,83 @@ sub _select_entry ( $self, $entry ) {
         unless grep { $_ == $entry } @{ $self->{_selection} };
     $self->{_anchor} = $entry;
     return;
+}
+
+sub _active_visible_index ($self) {
+    my @visible = $self->_visible_entries;
+    return unless @visible;
+    my $active = $self->{_anchor} // $self->{_selection}[0];
+    if ($active) {
+        for my $index ( 0 .. $#visible ) {
+            return $index if $visible[$index] == $active;
+        }
+    }
+    return 0;
+}
+
+sub _move_active_to ( $self, $index ) {
+    my @visible = $self->_visible_entries;
+    return unless @visible;
+    $index = $#visible if $index eq 'end';
+    $index = 0         if $index < 0;
+    $index = $#visible if $index > $#visible;
+    my $entry = $visible[$index];
+    $self->{_selection} = [$entry];
+    $self->{_anchor}    = $entry;
+    $self->_draw;
+    $self->_call_callback ( $self->_option ('-browsecmd'), $entry->{name} );
+    my $canvas = $self->Subwidget ('canvas');
+
+    if ($canvas) {
+        my $height = $canvas->Height || 1;
+        my $top    = int( $canvas->canvasy (0) / 20 );
+        my $bottom = $top + int( $height / 20 );
+        if ( $index < $top || $index >= $bottom ) {
+            my $total = @visible * 20;
+            $canvas->yview ( 'moveto', ( $index * 20 ) / $total );
+        }
+    }
+    return $self;
+}
+
+sub _move_active ( $self, $delta ) {
+    my $index = $self->_active_visible_index;
+    return unless defined($index);
+    return $self->_move_active_to ( $index + $delta );
+}
+
+sub _toggle_active ($self) {
+    my @visible = $self->_visible_entries;
+    return unless @visible;
+    my $index = $self->_active_visible_index // 0;
+    my $entry = $visible[$index];
+    my $mode  = $self->_option ('-selectmode');
+    if ( $mode eq 'multiple' || $mode eq 'extended' ) {
+        my @selected = grep { $_ != $entry } @{ $self->{_selection} };
+        push @selected, $entry
+            unless grep { $_ == $entry } @{ $self->{_selection} };
+        $self->{_selection} = \@selected;
+    }
+    else {
+        $self->{_selection} = [$entry];
+    }
+    $self->{_anchor} = $entry;
+    $self->_draw;
+    $self->_call_callback ( $self->_option ('-browsecmd'), $entry->{name} );
+    return $self;
+}
+
+sub _invoke_active ($self) {
+    my $index = $self->_active_visible_index;
+    return unless defined($index);
+    my @visible = $self->_visible_entries;
+    my $entry   = $visible[$index];
+    $self->{_selection} = [$entry];
+    $self->{_anchor}    = $entry;
+    $self->_draw;
+    $self->_call_callback ( $self->_option ('-browsecmd'), $entry->{name} );
+    $self->_call_callback ( $self->_option ('-command'),   $entry->{name} );
+    return $self;
 }
 
 sub _button1 ( $self, $x, $y = undef ) {
