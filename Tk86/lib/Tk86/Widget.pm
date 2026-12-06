@@ -243,6 +243,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk86::Bitmap;
         return Tk86::Bitmap->new ( $self, @args );
     }
+    if ( $method =~ /\AScrl(\w+)\z/ ) {
+        my $type = $1;
+        return $self->Scrolled ( $type, @args );
+    }
     if ( $method eq 'Toplevel' ) {
         require Tk86::Toplevel;
         return Tk86::Toplevel->new ( $self, @args );

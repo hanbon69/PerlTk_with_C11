@@ -91,7 +91,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Table`은 Canvas viewport+inner Frame에 셀을 `place`로 배치하고 `xview`/`yview`·`see`·방향별 scrollbar·`-fixedrows`/`-fixedcolumns` 실제 freeze mask를 제공한다. 셀 크기는 현재 ReqWidth/ReqHeight에서 매 레이아웃마다 재계산하고, viewport 밖 셀은 `place`에서 제외해 mapped window 수를 제한하며 `visibleCells`로 현재 배치된 셀을 조회한다. `rows`/`columns`를 줄이면 범위 밖 셀을 파괴하고, `Create`·`scrollbars`·`fixedrows`·`fixedcolumns` 편의 메서드를 제공한다. 셀 위젯 자체의 lazy 생성은 아직 eager 방식이다.
 - `NoteBook`은 탭 버튼·페이지 전환·underline/state·createcmd 1회 실행·raisecmd·Next/Prev·Control-Tab·FindPage/FindMenu·활성 페이지 삭제 후 자동 선택을 제공한다. 탭 폭은 탭 바 폭에 맞춰 자동 축소되고, 탭 버튼 drag로 순서를 재배치하거나 `move_page`로 이동할 수 있다. `-dynamicgeometry`의 본문 크기 정책은 아직 단순화되어 있다.
 - `TextEdit`은 들여쓰기·주석·GUI callback queue, `EditMenuItems`, 커서 주변 `()`·`{}`·`[]`·`""`·`''` 쌍 highlight tag를 제공한다. `KeyRelease`·`ButtonRelease-1`에서 자동으로 쌍을 강조한다.
-- `Tiler`는 Frame+grid 기반 행/열 배치와 기본 스크롤 이동을 제공한다. 원본의 geometry manager 요청·동적 셀 크기·`ScrlTiler` 통합은 아직 아니다.
+- `Tiler`는 Frame+grid 기반 행/열 배치, 가상 행 슬라이스, 스크롤 이동과 grid row/column weight를 통한 동적 셀 확장을 제공한다. `ScrlTiler`는 `Scrolled(Tiler)`로 동작한다. 세밀한 geometry manager 요청 전달은 아직 단순화되어 있다.
 - `Adjuster`는 separator·button, `packAdjust`, side별 resize cursor, 포인터 드래그에 따른 slave 크기 조절을 제공한다. `-delay`가 켜져 있으면 드래그 중 가이드 선을 표시하고 release 시 크기를 적용한다. `-restore`의 자동 복원은 아직 단순화되어 있다.
 - `IconList`는 이미지·텍스트 셀 레이아웃, 다중 선택, anchor·range clear, 마우스·Shift/Ctrl 클릭, 방향키·Home/End·Return, prefix 검색(`Goto`), 실제 `See` 스크롤, command/browsecmd callback을 제공한다. 자동 스캔과 drag 선택 세부는 아직 단순화되어 있다.
 - `ColorEditor`는 ColorSelect 내장·File/Colors/Help 메뉴·색상 attribute 메뉴·상태 label·Apply Default/Set Palette·`add_menu_item`/`delete_menu_item`·`-display_status`를 제공한다. 원본의 별도 상태 Toplevel과 전체 Tk palette 엔진은 추가 보완 대상이다.
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **86개 프로그램·2786건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **86개 프로그램·2786건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **86개 프로그램·2793건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **86개 프로그램·2793건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **86개 프로그램·2786건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **86개 프로그램·2786건 통과**
+- Tk86 ASan/UBSan: **86개 프로그램·2793건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **86개 프로그램·2793건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

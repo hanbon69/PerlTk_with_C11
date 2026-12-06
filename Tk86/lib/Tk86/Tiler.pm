@@ -7,22 +7,54 @@ sub new ( $class, $parent, %args ) {
     my $rows = delete $args{-rows}    // 10;
     my $cols = delete $args{-columns} // 5;
     my $self = $class->_create ( $parent, 'frame', 'tiler', %args );
-    $self->{_slaves}  = [];
-    $self->{_rows}    = $rows;
-    $self->{_columns} = $cols;
-    $self->{_start}   = 0;
-    $self->{_need}    = 1;
+    $self->{_slaves}      = [];
+    $self->{_rows}        = $rows;
+    $self->{_columns}     = $cols;
+    $self->{_start}       = 0;
+    $self->{_need}        = 1;
+    $self->{_weight_rows} = 0;
+    $self->{_weight_cols} = 0;
     return $self;
 }
 
 sub rows ( $self, $value = undef ) {
-    $self->{_rows} = $value if defined($value);
+    if ( defined($value) ) {
+        $self->{_rows} = $value;
+        $self->_update_weights;
+        $self->Layout;
+    }
     return $self->{_rows};
 }
 
 sub columns ( $self, $value = undef ) {
-    $self->{_columns} = $value if defined($value);
+    if ( defined($value) ) {
+        $self->{_columns} = $value;
+        $self->_update_weights;
+        $self->Layout;
+    }
     return $self->{_columns};
+}
+
+sub _update_weights ($self) {
+    my $rows = $self->{_rows}    || 1;
+    my $cols = $self->{_columns} || 1;
+    for my $row ( 0 .. $self->{_weight_rows} - 1 ) {
+        next if $row < $rows;
+        Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, $row, '-weight', 0 );
+    }
+    for my $column ( 0 .. $self->{_weight_cols} - 1 ) {
+        next if $column < $cols;
+        Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path}, $column, '-weight', 0 );
+    }
+    for my $row ( 0 .. $rows - 1 ) {
+        Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, $row, '-weight', 1 );
+    }
+    for my $column ( 0 .. $cols - 1 ) {
+        Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path}, $column, '-weight', 1 );
+    }
+    $self->{_weight_rows} = $rows;
+    $self->{_weight_cols} = $cols;
+    return $self;
 }
 
 sub Manage ( $self, @widgets ) {
@@ -64,6 +96,7 @@ sub _visible_slice ($self) {
 }
 
 sub Layout ($self) {
+    $self->_update_weights;
     my $cols = $self->{_columns} || 1;
     my ( $first, $limit ) = $self->_visible_slice;
     for my $index ( 0 .. $#{ $self->{_slaves} } ) {
