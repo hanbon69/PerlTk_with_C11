@@ -21,6 +21,76 @@ my %ALIASES = (
     XView            => ['xview'],
 );
 
+sub wordstart ( $self, $position = undef ) {
+    $self->_require_alive;
+    my $text = $self->get;
+    $position = $self->index ('insert') - 1 unless defined($position);
+    return 0 if !defined($position) || $position <= 0;
+    $text = substr( $text, 0, $position );
+    $text =~ s/\S*$//;
+    return length($text);
+}
+
+sub wordend ( $self, $position = undef ) {
+    $self->_require_alive;
+    my $text = $self->get;
+    my $end  = length($text);
+    $position = $self->index ('insert') unless defined($position);
+    return $end if !defined($position) || $position >= $end;
+    my $tail = substr( $text, $position );
+    $tail =~ s/^(?:(?=\s)\s*|(?=\S)\S*)//x;
+    return $end - length($tail);
+}
+
+sub deltainsert ( $self, $delta ) {
+    return $self->index ('insert') + $delta;
+}
+
+sub SeeInsert ($self) {
+    $self->_require_alive;
+    $self->xview ('insert');
+    return;
+}
+
+sub Backspace ($self) {
+    $self->_require_alive;
+    if ( $self->selectionPresent ) {
+        $self->deleteSelected;
+        return;
+    }
+    my $index = $self->index ('insert') - 1;
+    $self->delete ($index) if $index >= 0;
+    return;
+}
+
+sub Transpose ($self) {
+    $self->_require_alive;
+    my $insert = $self->index ('insert');
+    $insert++ if $insert < $self->index ('end');
+    my $first = $insert - 2;
+    return if $first < 0;
+    my $text = $self->get;
+    my $new  = substr( $text, $insert - 1, 1 ) . substr( $text, $first, 1 );
+    $self->delete ( $first, $insert );
+    $self->insert ( 'insert', $new );
+    $self->SeeInsert;
+    return;
+}
+
+sub Paste ($self) {
+    $self->_require_alive;
+    return $self->clipboardPaste;
+}
+
+sub getSelected ($self) {
+    $self->_require_alive;
+    return unless $self->selectionPresent;
+    my $text  = $self->get;
+    my $start = $self->index ('sel.first');
+    my $end   = $self->index ('sel.last');
+    return substr( $text, $start, $end - $start );
+}
+
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;
