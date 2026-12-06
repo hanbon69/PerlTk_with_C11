@@ -79,15 +79,17 @@ sub new ( $class, $parent, %args ) {
             Tk86::Ev->new ('y')
         ]
     );
-    $list->bind ( '<Double-Button-1>', sub { return $self->_invoke_selection } );
-    $list->bind ( '<Return>',          sub { return $self->_invoke_selection } );
-    $list->bind ( '<Up>',              sub { return $self->_sync_keyboard_selection } );
-    $list->bind ( '<Down>',            sub { return $self->_sync_keyboard_selection } );
-    $list->bind ( '<Control-Home>',    sub { return $self->_move_to_visible_row (0) } );
-    $list->bind ( '<Control-End>',     sub { return $self->_move_to_visible_row ('end') } );
-    $list->bind ( '<<Cut>>',           sub { return $self->clipboardCut } );
-    $list->bind ( '<<Paste>>',         sub { return $self->clipboardPaste } );
-    $list->bind ( '<<Clear>>',         sub { return $self->deleteSelected } );
+    $list->bind ( '<Double-Button-1>',  sub { return $self->_invoke_selection } );
+    $list->bind ( '<Return>',           sub { return $self->_invoke_selection } );
+    $list->bind ( '<Up>',               sub { return $self->_sync_keyboard_selection } );
+    $list->bind ( '<Down>',             sub { return $self->_sync_keyboard_selection } );
+    $list->bind ( '<Shift-Button-1>',   sub { return $self->_sync_keyboard_selection } );
+    $list->bind ( '<Control-Button-1>', sub { return $self->_sync_keyboard_selection } );
+    $list->bind ( '<Control-Home>',     sub { return $self->_move_to_visible_row (0) } );
+    $list->bind ( '<Control-End>',      sub { return $self->_move_to_visible_row ('end') } );
+    $list->bind ( '<<Cut>>',            sub { return $self->clipboardCut } );
+    $list->bind ( '<<Paste>>',          sub { return $self->clipboardPaste } );
+    $list->bind ( '<<Clear>>',          sub { return $self->deleteSelected } );
     return $self;
 }
 
@@ -335,8 +337,9 @@ sub anchor ( $self, $operation, @args ) {
         $self->{_anchor} = $index;
         my $entry = $self->{_entries}[$index];
         if ( $entry && defined( $entry->{visible_index} ) ) {
-            $self->{_list}->selectionSet ( $entry->{visible_index} );
-            $self->{_list}->activate     ( $entry->{visible_index} );
+            $self->{_list}->selectionSet    ( $entry->{visible_index} );
+            $self->{_list}->selectionAnchor ( $entry->{visible_index} );
+            $self->{_list}->activate        ( $entry->{visible_index} );
         }
     }
     return $self->{_anchor};
@@ -364,7 +367,8 @@ sub selection ( $self, $operation, @args ) {
             push @rows, $entry->{visible_index} if defined( $entry->{visible_index} );
         }
         $self->{_anchor} = $self->_entry_index ( $args[0] ) if @args;
-        $self->{_list}->selectionSet (@rows);
+        $self->{_list}->selectionSet    (@rows);
+        $self->{_list}->selectionAnchor ( $rows[0] ) if @rows;
     }
     elsif ( $operation eq 'get' ) {
         return $self->_selected_entries;
@@ -546,7 +550,8 @@ sub clipboardPaste ($self) {
 sub _sync_keyboard_selection ($self) {
     my @rows = $self->{_list}->curselection;
     return unless @rows;
-    my $row   = $rows[0];
+    my $row = $self->{_list}->index ('active');
+    $row = $rows[0] if !defined($row) || $row < 0;
     my $entry = $self->{_visible}[$row] or return;
     $self->{_anchor} = $entry->{entry_index};
     $self->{_list}->activate ($row);
@@ -560,10 +565,11 @@ sub _move_to_visible_row ( $self, $row ) {
     $row = $count - 1 if $row eq 'end';
     $row = 0          if $row < 0;
     $row = $count - 1 if $row >= $count;
-    $self->{_list}->selectionClear ( 0, 'end' );
-    $self->{_list}->selectionSet   ($row);
-    $self->{_list}->activate       ($row);
-    $self->{_list}->see            ($row);
+    $self->{_list}->selectionClear  ( 0, 'end' );
+    $self->{_list}->selectionSet    ($row);
+    $self->{_list}->selectionAnchor ($row);
+    $self->{_list}->activate        ($row);
+    $self->{_list}->see             ($row);
     return $self->_sync_keyboard_selection;
 }
 

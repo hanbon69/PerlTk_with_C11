@@ -72,6 +72,14 @@ is (
 );
 $listbox->eventGenerate ('<Return>');
 is ( $command_index, $list->info ('anchor'), 'Return invokes the active TList entry' );
+$list->anchor ( 'set', 2 );
+is ( $listbox->index ('anchor'), 2, 'TList anchor updates the native selection anchor' );
+$listbox->eventGenerate ('<Control-End>');
+is (
+    $listbox->index ('anchor'),
+    $listbox->Size - 1,
+    'Control-End updates the native selection anchor'
+);
 
 $list->addchild ( 'root', 'c' );
 is ( $list->size,                     5,   'addchild appends a child entry' );
