@@ -40,10 +40,39 @@ $table->clear;
 ok ( !$second->Exists, 'clear destroys cell widgets' );
 is ( $table->totalRows, 0, 'clear resets rows' );
 
-is     ( $table->cget ('-rows'),         10, 'rows option' );
-is     ( $table->cget ('-columns'),      10, 'columns option' );
-is     ( $table->cget ('-fixedrows'),    1,  'fixedrows option' );
-is     ( $table->cget ('-fixedcolumns'), 1,  'fixedcolumns option' );
+is ( $table->cget ('-rows'),         10, 'rows option' );
+is ( $table->cget ('-columns'),      10, 'columns option' );
+is ( $table->cget ('-fixedrows'),    1,  'fixedrows option' );
+is ( $table->cget ('-fixedcolumns'), 1,  'fixedcolumns option' );
+is ( $table->rows,                   10, 'rows getter' );
+is ( $table->columns,                10, 'columns getter' );
+is ( $table->fixedrows,              1,  'fixedrows getter' );
+is ( $table->fixedcolumns,           1,  'fixedcolumns getter' );
+
+my $created = $table->Create ( 2, 2, 'Label', -text => 'created' );
+isa_ok ( $created, 'Tk86::Label', 'Create builds a widget cell' );
+is     ( $table->get ( 2, 2 ), $created, 'Create stores the widget cell' );
+
+$table->put  ( 5, 0, 'drop-row' );
+$table->put  ( 0, 5, 'drop-column' );
+$table->rows (5);
+is ( $table->totalRows,    3,     'rows shrinks the occupied row range' );
+is ( $table->get ( 5, 0 ), undef, 'rows destroys cells outside the range' );
+$table->columns (5);
+is ( $table->totalColumns, 3,     'columns shrinks the occupied column range' );
+is ( $table->get ( 0, 5 ), undef, 'columns destroys cells outside the range' );
+$table->fixedrows (2);
+is ( $table->fixedrows, 2, 'fixedrows setter stores the value' );
+$table->fixedcolumns (2);
+is ( $table->fixedcolumns, 2, 'fixedcolumns setter stores the value' );
+
+$table->scrollbars ('s');
+$table->update;
+isa_ok ( $table->Subwidget ('xscrollbar'),
+    'Tk86::Scrollbar', 'scrollbars setter creates the x bar' );
+ok ( !defined( $table->Subwidget ('yscrollbar') ), 'scrollbars setter omits the y bar' );
+$table->scrollbars ('se');
+$table->update;
 isa_ok ( $table->Subwidget ('canvas'), 'Tk86::Canvas', 'canvas viewport' );
 
 my $scroll = $mw->Table (

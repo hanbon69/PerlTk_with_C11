@@ -382,6 +382,57 @@ sub visibleCells ($self) {
     return wantarray ? @keys : scalar @keys;
 }
 
+sub _drop_cells ( $self, $predicate ) {
+    for my $key ( keys %{ $self->{_cells} } ) {
+        my ( $row, $column ) = split /,/, $key;
+        next unless $predicate-> ( $row, $column );
+        my $widget = delete $self->{_cells}{$key};
+        delete $self->{_placed}{$key};
+        $widget->destroy if $widget && $widget->Exists;
+    }
+    $self->_layout_cells;
+    return $self;
+}
+
+sub scrollbars ( $self, $value = undef ) {
+    if ( defined($value) ) {
+        $self->configure ( -scrollbars => $value );
+    }
+    return $self->{_options}{-scrollbars};
+}
+
+sub rows ( $self, $value = undef ) {
+    if ( defined($value) ) {
+        $self->configure   ( -rows => $value );
+        $self->_drop_cells ( sub { $_[0] >= $value } );
+    }
+    return $self->{_options}{-rows};
+}
+
+sub columns ( $self, $value = undef ) {
+    if ( defined($value) ) {
+        $self->configure   ( -columns => $value );
+        $self->_drop_cells ( sub { $_[1] >= $value } );
+    }
+    return $self->{_options}{-columns};
+}
+
+sub fixedrows ( $self, $value = undef ) {
+    $self->configure ( -fixedrows => $value ) if defined($value);
+    return $self->{_options}{-fixedrows};
+}
+
+sub fixedcolumns ( $self, $value = undef ) {
+    $self->configure ( -fixedcolumns => $value ) if defined($value);
+    return $self->{_options}{-fixedcolumns};
+}
+
+sub Create ( $self, $row, $column, $kind, @args ) {
+    my $widget = $self->$kind (@args);
+    $self->put ( $row, $column, $widget );
+    return $widget;
+}
+
 sub totalRows ($self) {
     my $max = -1;
     for my $key ( keys %{ $self->{_cells} } ) {
