@@ -70,9 +70,13 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind (
         '<Button-1>',
         [
-            sub { my ( $widget, $x, $y ) = @_; $self->_button_press ( $x, $y ) },
+            sub {
+                my ( $widget, $x, $y, $state ) = @_;
+                $self->_button_press ( $x, $y, $state );
+            },
             Tk86::Ev->new ('x'),
-            Tk86::Ev->new ('y')
+            Tk86::Ev->new ('y'),
+            Tk86::Ev->new ('s')
         ]
     );
     $canvas->bind (
@@ -515,8 +519,42 @@ sub _cell_coordinates ( $self, $x, $y ) {
 sub _single_click ( $self, $x, $y ) {
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     return unless defined($cx);
-    $self->{_anchor} = [ $cx, $cy ];
+    $self->{_anchor}    = [ $cx, $cy ];
+    $self->{_selection} = {};
     $self->selection ( 'set', $cx, $cy );
+    $self->_call     ( $self->{_options}{-browsecmd}, $cx, $cy );
+    return;
+}
+
+sub _control_click ( $self, $x, $y ) {
+    my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
+    return unless defined($cx);
+    my $key = $self->_unit_key ( $cx, $cy );
+    if ( delete $self->{_selection}{$key} ) {
+        $self->_draw;
+    }
+    else {
+        $self->{_selection}{$key} = 1;
+        $self->{_anchor} = [ $cx, $cy ];
+        $self->_draw;
+    }
+    $self->_call ( $self->{_options}{-browsecmd}, $cx, $cy );
+    return;
+}
+
+sub _shift_click ( $self, $x, $y ) {
+    my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
+    return unless defined($cx);
+    my $anchor = $self->{_anchor};
+    unless ($anchor) {
+        return $self->_single_click ( $x, $y );
+    }
+    my $mode = $self->{_options}{-selectmode} // 'single';
+    if ( $mode ne 'multiple' && $mode ne 'extended' ) {
+        return $self->_single_click ( $x, $y );
+    }
+    $self->{_selection} = {};
+    $self->selection ( 'set', $anchor->[0], $anchor->[1], $cx, $cy );
     $self->_call     ( $self->{_options}{-browsecmd}, $cx, $cy );
     return;
 }
@@ -612,7 +650,7 @@ sub _keyboard_invoke ($self) {
     return $self;
 }
 
-sub _button_press ( $self, $x, $y ) {
+sub _button_press ( $self, $x, $y, $state = 0 ) {
     return if $self->_disabled;
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     return unless defined($cx);
@@ -620,7 +658,9 @@ sub _button_press ( $self, $x, $y ) {
     $self->{_dragsite}    = [ $cx, $cy ];
     $self->{_dropsite}    = [ $cx, $cy ];
     $self->SelectionOwnCell ( $cx, $cy );
-    $self->_single_click    ( $x, $y );
+    if    ( $state & 4 ) { $self->_control_click ( $x, $y ) }
+    elsif ( $state & 1 ) { $self->_shift_click ( $x, $y ) }
+    else                 { $self->_single_click ( $x, $y ) }
     $self->_draw_drag_feedback;
     return;
 }

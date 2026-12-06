@@ -127,6 +127,25 @@ is ( $keyboard_command, 1, 'Return invokes the grid command' );
 $canvas->eventGenerate ('<space>');
 ok ( $grid->selection ( 'includes', 0, 0 ), 'space selects the active cell' );
 
+$grid->configure ( -selectmode => 'extended' );
+my $sel_x0 = 40 - $canvas->canvasx (0);
+my $sel_y0 = 10 - $canvas->canvasy (0);
+my $sel_x1 = 120 - $canvas->canvasx (0);
+my $sel_y1 = 30 - $canvas->canvasy (0);
+$grid->_button_press ( $sel_x0, $sel_y0, 0 );
+is_deeply ( [ $grid->selection ('get') ], [ 0, 0 ], 'plain click selects a single cell' );
+$grid->_button_press ( $sel_x1, $sel_y1, 1 );
+is_deeply (
+    [ $grid->selection ('get') ],
+    [ 0, 0, 0, 1, 1, 0, 1, 1 ],
+    'Shift-click extends the cell range'
+);
+$grid->_button_press ( $sel_x0, $sel_y1, 4 );
+ok ( !$grid->selection ( 'includes', 0, 1 ), 'Control-click toggles a cell out of the selection' );
+ok ( $grid->selection ( 'includes', 1, 1 ), 'Control-click keeps other selected cells' );
+$grid->configure ( -selectmode => 'single' );
+$grid->selection ('clear');
+
 $grid->delete  ('all');
 $grid->set     ( 0, 0, -text => 'a' );
 $grid->set     ( 1, 0, -text => 'b' );
