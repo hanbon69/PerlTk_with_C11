@@ -46,6 +46,22 @@ is ( $select->Show, undef, 'FileSelect Cancel returns undef' );
 $mw->afterCancel ($cancelWatchdog);
 $select->destroy;
 
+my $type_value = '';
+my $typed      = $mw->FileSelect (
+    -directory    => $dir,
+    -filetypes    => [ [ 'Text files' => '*.txt' ], [ 'Log files' => '*.log' ], ],
+    -typevariable => \$type_value,
+);
+my $type_menu = $typed->Subwidget ('filetype_menu');
+isa_ok ( $type_menu, 'Tk86::Optionmenu', 'FileSelect advertises a filetype menu' );
+is     ( scalar @{ $type_menu->cget ('-options') }, 2, 'filetype menu lists the types' );
+is     ( $type_value,                    'Text files', 'typevariable starts with the first type' );
+is     ( $typed->filetype ('Log files'), 'Log files',  'filetype selects a type' );
+is     ( $type_value,                    'Log files',  'filetype updates the typevariable' );
+is     ( $typed->Subwidget ('file_list')->Subwidget ('scrolled')->size,
+    1, 'filetype selection re-filters the file list' );
+$typed->destroy;
+
 my $commandPath;
 my $create = $mw->FileSelect (
     -directory   => $dir,

@@ -118,14 +118,27 @@ sub new ( $class, $parent, %args ) {
     $fileEntry->pack ( -in => $fileRow, -side => 'right', -expand => 1, -fill => 'x' );
     $fileEntry->bind ( '<Return>', sub { return $self->validateFile ( $self->{_initialfile} ) } );
 
+    my $typeRow = $self->Frame;
+    $typeRow->pack ( -side => 'bottom', -fill => 'x' );
+    $self->Label ( -text => 'File type:' )->pack ( -in => $typeRow, -side => 'left' );
+    my $filetypeMenu = $self->Optionmenu (
+        -command => sub {
+            return if $self->{_updating_filetype};
+            return $self->filetype ( $_[0] );
+        }
+    );
+    $filetypeMenu->pack ( -in => $typeRow, -side => 'right', -expand => 1, -fill => 'x' );
+    $self->{_filetype_menu} = $filetypeMenu;
+
     $self->{_dir_list}   = $dirList;
     $self->{_file_list}  = $fileList;
     $self->{_dir_entry}  = $dirEntry;
     $self->{_file_entry} = $fileEntry;
-    $self->Advertise ( 'dir_list'   => $dirList );
-    $self->Advertise ( 'file_list'  => $fileList );
-    $self->Advertise ( 'dir_entry'  => $dirEntry );
-    $self->Advertise ( 'file_entry' => $fileEntry );
+    $self->Advertise ( 'dir_list'      => $dirList );
+    $self->Advertise ( 'file_list'     => $fileList );
+    $self->Advertise ( 'dir_entry'     => $dirEntry );
+    $self->Advertise ( 'file_entry'    => $fileEntry );
+    $self->Advertise ( 'filetype_menu' => $filetypeMenu );
     my $errorDialog = $self->Dialog (
         -title   => 'File Select Error',
         -bitmap  => 'error',
@@ -161,9 +174,25 @@ sub filetypes ( $self, $types = undef ) {
             $self->filter ($first) if defined($first) && !defined( $self->{_filter_set} );
         }
         $self->_update_typevariable;
+        $self->_update_filetype_menu;
         $self->reread;
     }
     return $self->{_filetypes} // [];
+}
+
+sub _update_filetype_menu ($self) {
+    my $menu    = $self->{_filetype_menu} or return;
+    my @types   = grep { ref($_) eq 'ARRAY' && @{$_} } @{ $self->{_filetypes} // [] };
+    my @options = map  { [ $_->[0], $_->[0] ] } @types;
+    $menu->options ( \@options );
+    return unless @types;
+    my $target = $self->{_typevariable};
+    my $label  = defined($target) && ref($target) eq 'SCALAR' ? $$target : $types[0][0];
+    $label = $types[0][0] unless grep { $_->[0] eq $label } @types;
+    $self->{_updating_filetype} = 1;
+    $menu->setOption ( $label, $label );
+    delete $self->{_updating_filetype};
+    return;
 }
 
 sub _update_typevariable ($self) {
@@ -197,6 +226,11 @@ sub filetype ( $self, $which = undef ) {
     }
     my $target = $self->{_typevariable};
     $$target = $entry->[0] if defined($target) && ref($target) eq 'SCALAR';
+    if ( my $menu = $self->{_filetype_menu} ) {
+        $self->{_updating_filetype} = 1;
+        $menu->setOption ( $entry->[0], $entry->[0] );
+        delete $self->{_updating_filetype};
+    }
     return $entry->[0];
 }
 
@@ -468,8 +502,7 @@ sub Show ( $self, @args ) {
     $self->{_selected} = undef;
     $self->{_done}     = 0;
     $self->safeGrab;
-    my $flags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS |
-        Tk86::DONT_WAIT;
+    my $flags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS | Tk86::DONT_WAIT;
 
     while ( !$self->{_done} ) {
         my $events = Tk86::doOneEvent ($flags);

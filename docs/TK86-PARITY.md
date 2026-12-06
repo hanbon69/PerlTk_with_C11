@@ -33,7 +33,7 @@
 | DialogBox·Dialog | 부분 구현 | 버튼·메시지·grab·선택 대기·명령 콜백 |
 | ErrorDialog | 부분 구현 | 오류 대화상자·스택 추적·싱글톤·정리 콜백 |
 | ColorSelect·ColorDialog | 부분 구현 | named color, RGB/HSB/CMY 스케일, 미리보기, Accept/Cancel |
-| FileSelect | 부분 구현 | 디렉터리·파일 목록, 다중 선택, filetypes·typevariable, 기본 확장자, overwrite 확인, 글로브/정규식 필터, 생성·검증·모달 선택 |
+| FileSelect | 부분 구현 | 디렉터리·파일 목록, 다중 선택, filetypes·typevariable·filetype Optionmenu UI, 기본 확장자, overwrite 확인, 글로브/정규식 필터, 생성·검증·모달 선택 |
 | BrowseEntry | 부분 구현 | LabEntry·Button·popup Listbox, choices·insert/get·listcmd·browsecmd·variable·state·readonly·arrowimage·autolimit/autowidth·목록 키/클릭 바인딩 |
 | ProgressBar | 부분 구현 | Canvas 기반 값·variable trace·from/to·길이/폭·색상 구간·블록/gap·resolution·방향 anchor |
 | MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 type·message/detail/title·default 검증·modal Show·Subwidget 버튼·Return/Escape·underline |
@@ -80,7 +80,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Menu::clone`은 label·accelerator·state·image·compound·variable·value/onvalue/offvalue·menu·색상/폰트와 command callback을 복사한다. clone과 원본은 같은 Perl variable·callback을 공유하며, `Menu::Item` wrapper는 invoke/configure/cget/delete/type을 제공한다.
 - `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
 - `ColorSelect`는 named color 팔레트·palette 선택 동기화·RGB/HSB/CMY·미리보기·hex 변환·scale 변경 반영을 제공한다. `ColorDialog`는 color space를 전달하고 `ColorEditor`는 ApplyDefault·키 바인딩을 제공한다. 원본의 모든 팔레트 편집 UI는 추가 보완 대상이다.
-- `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인을 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes` 등 옵션을 전달한다. 완전한 filetype 메뉴 UI는 추가 보완 대상이다.
+- `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인을 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes` 등 옵션을 전달한다. filetype 선택 Optionmenu와 typevariable 동기화를 제공한다.
 - `Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. 외부 bind 교체 통지는 추가 검증 대상이다.
 - 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **88개 프로그램·2830건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **88개 프로그램·2830건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **88개 프로그램·2836건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **88개 프로그램·2836건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **88개 프로그램·2830건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **88개 프로그램·2830건 통과**
+- Tk86 ASan/UBSan: **88개 프로그램·2836건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **88개 프로그램·2836건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
