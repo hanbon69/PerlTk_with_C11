@@ -91,6 +91,16 @@ sub new ( $class, $parent, %args ) {
             Tk86::Ev->new ('y')
         ]
     );
+
+    for my $binding (
+        [ '<<Copy>>',  'CopyCell' ],
+        [ '<<Cut>>',   'CutCell' ],
+        [ '<<Paste>>', 'PasteCell' ],
+        )
+    {
+        my ( $sequence, $method ) = @{$binding};
+        $canvas->bind ( $sequence, sub { $self->_clipboard_action ($method) } );
+    }
     $self->_draw;
     return $self;
 }
@@ -407,6 +417,53 @@ sub dropsiteSet ( $self, $x, $y ) {
 
 sub dropsiteClear ($self) {
     return $self->dropsite ('clear');
+}
+
+sub _cell_text ( $self, $x, $y ) {
+    my $cell = $self->_cell ( $x, $y ) or return '';
+    return defined( $cell->{-text} ) ? $cell->{-text} : '';
+}
+
+sub _current_cell ($self) {
+    my $site = $self->{_dropsite} // $self->{_anchor};
+    if ( !$site ) {
+        my @selection = $self->selection ('get');
+        $site = [ @selection[ 0, 1 ] ] if @selection >= 2;
+    }
+    return unless $site;
+    return @{$site};
+}
+
+sub _clipboard_action ( $self, $method ) {
+    my ( $x, $y ) = $self->_current_cell;
+    return unless defined($x);
+    return $self->$method ( $x, $y );
+}
+
+sub CopyCell ( $self, $x, $y ) {
+    my $text = $self->_cell_text ( $x, $y );
+    $self->clipboardSet ( '--', $text );
+    return $text;
+}
+
+sub CutCell ( $self, $x, $y ) {
+    my $text = $self->CopyCell ( $x, $y );
+    $self->unset ( $x, $y );
+    return $text;
+}
+
+sub PasteCell ( $self, $x, $y ) {
+    my $text = $self->clipboardGet;
+    return unless defined($text);
+    my $cell = $self->_cell ( $x, $y );
+    if ($cell) {
+        $cell->{-text} = $text;
+    }
+    else {
+        $self->{_cells}{ _key ( $x, $y ) } = { x => $x, y => $y, -text => $text };
+    }
+    $self->_draw;
+    return $text;
 }
 
 sub bdtype ( $self, @args ) { $self->{_bdtype} = [@args]; return }

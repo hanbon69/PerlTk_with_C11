@@ -40,5 +40,21 @@ is_deeply ( \@drag, [ $grid, 0, 0, 1, 1 ], '-dragcommand alias drives drag callb
 is_deeply ( \@drop, [ $grid, 0, 0, 1, 1 ], '-dropcommand alias drives drop callbacks' );
 is        ( $grid->get ( 1, 1, '-text' ), 'target', 'external drag does not alter target cell' );
 
+$grid->clipboardSet ( '--', 'pasted' );
+is ( $grid->PasteCell ( 2, 2 ),    'pasted', 'PasteCell writes clipboard text' );
+is ( $grid->get ( 2, 2, '-text' ), 'pasted', 'PasteCell creates the target cell' );
+is ( $grid->CopyCell ( 2, 2 ),     'pasted', 'CopyCell returns the cell text' );
+is ( $grid->clipboardGet,          'pasted', 'CopyCell updates the clipboard' );
+is ( $grid->CutCell ( 2, 2 ),      'pasted', 'CutCell returns the cut text' );
+ok ( !defined $grid->get ( 2, 2, '-text' ), 'CutCell removes the cell' );
+
+$grid->clipboardSet ( '--', 'virtual' );
+$grid->set          ( 3, 3, -text => 'old' );
+$grid->{_dropsite} = [ 3, 3 ];
+$canvas->eventGenerate ('<<Paste>>');
+is ( $grid->get ( 3, 3, '-text' ), 'virtual', 'canvas <<Paste>> invokes PasteCell' );
+$canvas->eventGenerate ('<<Copy>>');
+is ( $grid->clipboardGet, 'virtual', 'canvas <<Copy>> invokes CopyCell' );
+
 $mw->destroy;
 done_testing ();
