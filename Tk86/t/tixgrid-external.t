@@ -56,5 +56,17 @@ is ( $grid->get ( 3, 3, '-text' ), 'virtual', 'canvas <<Paste>> invokes PasteCel
 $canvas->eventGenerate ('<<Copy>>');
 is ( $grid->clipboardGet, 'virtual', 'canvas <<Copy>> invokes CopyCell' );
 
+is ( $grid->SelectionOwnCell ( 0, 0 ), 'source', 'SelectionOwnCell exports cell text' );
+is ( Tk86::invoke ( 'selection', 'own', '-selection', 'PRIMARY' ),
+    $grid->PathName, 'TixGrid owns the PRIMARY selection' );
+is ( $grid->SelectionGet ( '-selection', 'PRIMARY' ),
+    'source', 'PRIMARY selection returns the cell text' );
+$grid->SelectionClear ('PRIMARY');
+is (
+    Tk86::invoke ( 'selection', 'own', '-selection', 'PRIMARY' ),
+    '',
+    'SelectionClear releases PRIMARY ownership'
+);
+
 $mw->destroy;
 done_testing ();

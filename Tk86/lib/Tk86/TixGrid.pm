@@ -440,6 +440,13 @@ sub _clipboard_action ( $self, $method ) {
     return $self->$method ( $x, $y );
 }
 
+sub SelectionOwnCell ( $self, $x, $y ) {
+    my $text = $self->_cell_text ( $x, $y );
+    $self->SelectionHandle ( 'PRIMARY', 'STRING', sub { $text } );
+    $self->SelectionOwn    ('PRIMARY');
+    return $text;
+}
+
 sub CopyCell ( $self, $x, $y ) {
     my $text = $self->_cell_text ( $x, $y );
     $self->clipboardSet ( '--', $text );

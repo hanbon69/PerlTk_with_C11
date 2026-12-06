@@ -113,8 +113,12 @@ sub _clear_callbacks ($self) {
         my $cleanup = _callback_cleanup ($stored);
         $self->_delete_callback ($cleanup);
     }
-    $self->{_option_callbacks} = {};
-    $self->{_bind_callbacks}   = {};
+    for my $stored ( values %{ $self->{_selection_handlers} // {} } ) {
+        $self->_delete_callback ( _callback_cleanup ($stored) );
+    }
+    $self->{_option_callbacks}   = {};
+    $self->{_bind_callbacks}     = {};
+    $self->{_selection_handlers} = {};
     return;
 }
 
@@ -815,6 +819,38 @@ sub clipboardSet ( $self, @data ) {
 
 sub SelectionGet ( $self, @args ) {
     return Tk86::invoke ( 'selection', 'get', @args );
+}
+
+sub SelectionHandle ( $self, $selection, $target, $callback ) {
+    $self->_require_alive;
+    my @cleanup;
+    my $command = $self->_bind_command ( $callback, \@cleanup );
+    my $old     = $self->{_selection_handlers}{$selection};
+    $self->_delete_callback ( _callback_cleanup ($old) ) if $old;
+    my $ok = eval {
+        Tk86::invoke ( 'selection', 'handle',
+            '-selection', $selection, '-type', $target, $self->{_path}, $command );
+        1;
+    };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->_delete_callback ($_) for @cleanup;
+        Carp::croak ($error);
+    }
+    $self->{_selection_handlers}{$selection} = [ $command, $callback, $cleanup[0] ];
+    return $self;
+}
+
+sub SelectionOwn ( $self, $selection = 'PRIMARY' ) {
+    $self->_require_alive;
+    Tk86::invoke ( 'selection', 'own', '-selection', $selection, $self->{_path} );
+    return $self;
+}
+
+sub SelectionClear ( $self, $selection = 'PRIMARY' ) {
+    $self->_require_alive;
+    Tk86::invoke ( 'selection', 'clear', '-selection', $selection );
+    return $self;
 }
 
 sub clipboardGet ( $self, @args ) {
