@@ -1,0 +1,44 @@
+use v5.44;
+use Test::More;
+use Tk86::MainWindow;
+
+plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
+
+my $mw   = Tk86::MainWindow->new;
+my $grid = $mw->TixGrid;
+$grid->pack ( -fill => 'both', -expand => 1 );
+$grid->set  ( 0, 0, -text => 'source' );
+$grid->set  ( 1, 1, -text => 'target' );
+$mw->update;
+
+$grid->dragsiteSet ( 0, 0 );
+is_deeply ( [ $grid->dragsite ('get') ], [ 0, 0 ], 'dragsiteSet sets the source site' );
+$grid->dropsiteSet ( 1, 1 );
+is_deeply ( [ $grid->dropsite ('get') ], [ 1, 1 ], 'dropsiteSet sets the target site' );
+$grid->dragsiteClear;
+is_deeply ( [ $grid->dragsite ('get') ], [], 'dragsiteClear clears the source site' );
+$grid->dropsiteClear;
+is_deeply ( [ $grid->dropsite ('get') ], [], 'dropsiteClear clears the target site' );
+
+my @drag;
+my @drop;
+$grid->configure (
+    -dragcommand => sub { @drag = @_ },
+    -dropcommand => sub { @drop = @_ },
+);
+my $canvas = $grid->Subwidget ('canvas');
+my $sx     = 40 - $canvas->canvasx (0);
+my $sy     = 10 - $canvas->canvasy (0);
+my $tx     = 120 - $canvas->canvasx (0);
+my $ty     = 30 - $canvas->canvasy (0);
+$grid->_button_press ( $sx, $sy );
+$grid->_drag_motion  ( $tx, $ty );
+$grid->_drag_release ( $tx, $ty );
+$mw->update;
+
+is_deeply ( \@drag, [ $grid, 0, 0, 1, 1 ], '-dragcommand alias drives drag callbacks' );
+is_deeply ( \@drop, [ $grid, 0, 0, 1, 1 ], '-dropcommand alias drives drop callbacks' );
+is        ( $grid->get ( 1, 1, '-text' ), 'target', 'external drag does not alter target cell' );
+
+$mw->destroy;
+done_testing ();

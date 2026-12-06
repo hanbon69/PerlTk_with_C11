@@ -41,9 +41,15 @@ $button->ButtonUp;
 $mw->update;
 ok ( !$button->menu->IsMapped, 'ButtonUp unposts the menu' );
 
-$button->Motion ( 'up', $button->rootx + 2, $button->rooty + 2 );
-is ( $button->cget ('-state'), 'active', 'Motion enters the containing menubutton' );
-$button->Leave;
+my $containing =
+    eval { Tk86::invoke ( 'winfo', 'containing', $button->rootx + 2, $button->rooty + 2 ) };
+SKIP: {
+    skip 'window manager did not expose menubutton coordinates', 1
+        unless defined($containing) && $containing eq $button->PathName;
+    $button->Motion ( 'up', $button->rootx + 2, $button->rooty + 2 );
+    is ( $button->cget ('-state'), 'active', 'Motion enters the containing menubutton' );
+    $button->Leave;
+}
 
 $button->PostFirst;
 $mw->update;

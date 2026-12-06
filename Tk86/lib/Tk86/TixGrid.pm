@@ -9,7 +9,7 @@ use Tk86::Ev        ();
 use Tk86::Scrollbar ();
 
 my %PASSIVE = map { $_ => 1 } qw(
-    -bordercolor -browsecmd -command -dragcmd -dropcmd
+    -bordercolor -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand
     -editdonecmd -editnotifycmd -format -gridded -selectmode -selectunit
     -state -anchor -width -height
 );
@@ -51,7 +51,9 @@ sub new ( $class, $parent, %args ) {
         -browsecmd        => undef,
         -command          => undef,
         -dragcmd          => undef,
+        -dragcommand      => undef,
         -dropcmd          => undef,
+        -dropcommand      => undef,
         -editnotifycmd    => undef,
         -editstartcmd     => undef,
         -editdonecmd      => undef,
@@ -391,6 +393,22 @@ sub dropsite ( $self, @args ) {
     return $self->_site ( '_dropsite', @args );
 }
 
+sub dragsiteSet ( $self, $x, $y ) {
+    return $self->dragsite ( 'set', $x, $y );
+}
+
+sub dragsiteClear ($self) {
+    return $self->dragsite ('clear');
+}
+
+sub dropsiteSet ( $self, $x, $y ) {
+    return $self->dropsite ( 'set', $x, $y );
+}
+
+sub dropsiteClear ($self) {
+    return $self->dropsite ('clear');
+}
+
 sub bdtype ( $self, @args ) { $self->{_bdtype} = [@args]; return }
 
 sub geometryinfo ( $self, @args ) {
@@ -489,7 +507,8 @@ sub _drag_motion ( $self, $x, $y ) {
     return if @{$old} && $old->[0] == $cx && $old->[1] == $cy;
     $self->{_dropsite} = [ $cx, $cy ];
     $self->_draw_drag_feedback;
-    $self->_call ( $self->{_options}{-dragcmd}, $origin->[0], $origin->[1], $cx, $cy );
+    $self->_call ( $self->{_options}{-dragcmd} // $self->{_options}{-dragcommand},
+        $origin->[0], $origin->[1], $cx, $cy );
     $self->_generate_drag_event ('<<TixGridDrag>>');
     return;
 }
@@ -502,7 +521,7 @@ sub _drag_release ( $self, $x, $y ) {
     $self->_draw_drag_feedback;
     my $target = $self->{_dropsite} or return;
     return if $target->[0] == $origin->[0] && $target->[1] == $origin->[1];
-    $self->_call ( $self->{_options}{-dropcmd},
+    $self->_call ( $self->{_options}{-dropcmd} // $self->{_options}{-dropcommand},
         $origin->[0], $origin->[1], $target->[0], $target->[1] );
     $self->_generate_drag_event ('<<TixGridDrop>>');
     return;
@@ -744,7 +763,8 @@ use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
     qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded
-        -bordercolor -format -height -width -browsecmd -command -dragcmd -dropcmd
+        -bordercolor -format -height -width -browsecmd -command
+        -dragcmd -dragcommand -dropcmd -dropcommand
         -editnotifycmd -editstartcmd -editdonecmd )
 );
 
