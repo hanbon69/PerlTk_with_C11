@@ -101,6 +101,20 @@ sub new ( $class, $parent, %args ) {
         my ( $sequence, $method ) = @{$binding};
         $canvas->bind ( $sequence, sub { $self->_clipboard_action ($method) } );
     }
+    for my $binding (
+        [ '<Left>',  -1,  0 ],
+        [ '<Right>',  1,  0 ],
+        [ '<Up>',     0, -1 ],
+        [ '<Down>',   0,  1 ],
+        )
+    {
+        my ( $sequence, $dx, $dy ) = @{$binding};
+        $canvas->bind ( $sequence, sub { $self->_move_active ( $dx, $dy ) } );
+    }
+    $canvas->bind ( '<Control-Home>', sub { $self->_move_active_to ( 0,     0 ) } );
+    $canvas->bind ( '<Control-End>',  sub { $self->_move_active_to ( 'end', 'end' ) } );
+    $canvas->bind ( '<space>',        sub { $self->_keyboard_select } );
+    $canvas->bind ( '<Return>',       sub { $self->_keyboard_invoke } );
     $self->_draw;
     return $self;
 }
@@ -548,6 +562,54 @@ sub _generate_drag_event ( $self, $event ) {
     my $canvas = $self->{_grid_canvas} or return;
     eval { $canvas->eventGenerate ( $event, -when => 'now' ) };
     return;
+}
+
+sub _active_cell ($self) {
+    return @{ $self->{_anchor} } if $self->{_anchor};
+    my $max_x = $self->size ('column') - 1;
+    my $max_y = $self->size ('row') - 1;
+    return unless $max_x >= 0 && $max_y >= 0;
+    return ( 0, 0 );
+}
+
+sub _move_active_to ( $self, $x, $y ) {
+    return if $self->_disabled;
+    my $max_x = $self->size ('column') - 1;
+    my $max_y = $self->size ('row') - 1;
+    return if $max_x < 0 || $max_y < 0;
+    $x               = $max_x if $x eq 'end';
+    $y               = $max_y if $y eq 'end';
+    $x               = 0      if $x < 0;
+    $y               = 0      if $y < 0;
+    $x               = $max_x if $x > $max_x;
+    $y               = $max_y if $y > $max_y;
+    $self->{_anchor} = [ $x, $y ];
+    $self->selection ( 'set', $x, $y );
+    $self->see       ( $x, $y );
+    $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );
+    return $self;
+}
+
+sub _move_active ( $self, $dx, $dy ) {
+    my ( $x, $y ) = $self->_active_cell or return;
+    return $self->_move_active_to ( $x + $dx, $y + $dy );
+}
+
+sub _keyboard_select ($self) {
+    my ( $x, $y ) = $self->_active_cell or return;
+    $self->{_anchor} = [ $x, $y ];
+    $self->selection ( 'set', $x, $y );
+    $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );
+    return $self;
+}
+
+sub _keyboard_invoke ($self) {
+    my ( $x, $y ) = $self->_active_cell or return;
+    $self->{_anchor} = [ $x, $y ];
+    $self->selection ( 'set', $x, $y );
+    $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );
+    $self->_call     ( $self->{_options}{-command},   $x, $y );
+    return $self;
 }
 
 sub _button_press ( $self, $x, $y ) {
