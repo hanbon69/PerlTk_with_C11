@@ -58,6 +58,7 @@ sub _bind_events ( $self, $canvas ) {
     $canvas->bind ( '<Configure>',        sub { $self->Arrange } );
     $canvas->bind ( '<Button-1>',         $xy-> ( sub { $self->Btn1 (@_) } ) );
     $canvas->bind ( '<B1-Motion>',        $xy-> ( sub { $self->Motion1 (@_) } ) );
+    $canvas->bind ( '<ButtonRelease-1>',  sub { $self->BtnRelease } );
     $canvas->bind ( '<Control-Button-1>', $xy-> ( sub { $self->CtrlBtn1 (@_) } ) );
     $canvas->bind ( '<Shift-Button-1>',   $xy-> ( sub { $self->ShiftBtn1 (@_) } ) );
     $canvas->bind ( '<Double-Button-1>',  sub { $self->Invoke } );
@@ -388,17 +389,80 @@ sub _point_index ( $self, $x, $y ) {
 sub Btn1 ( $self, $x, $y ) {
     my $index = $self->_point_index ( $x, $y );
     return if !defined($index) || $index eq '';
+    $self->{_dragging} = 1;
     $self->Selection ('clear');
     $self->Selection ( 'set', $index );
     $self->{_anchor} = $index;
+    $self->_update_drag_selection ( $x, $y );
     return;
 }
 
 sub Motion1 ( $self, $x, $y ) {
+    $self->{_dragging} = 1;
+    $self->_update_drag_selection ( $x, $y );
+    $self->_autoscan              ( $x, $y );
+    return;
+}
+
+sub _update_drag_selection ( $self, $x, $y ) {
     my $index = $self->_point_index ( $x, $y );
     return if !defined($index) || $index eq '';
     $self->Selection ('clear');
-    $self->Selection ( 'set', $index );
+    if ( $self->_multiple && defined( $self->{_anchor} ) ) {
+        $self->Selection ( 'set', $self->{_anchor}, $index );
+    }
+    else {
+        $self->Selection ( 'set', $index );
+        $self->{_anchor} = $index;
+    }
+    return;
+}
+
+sub _autoscan ( $self, $x, $y ) {
+    if ( my $after = delete $self->{_drag_after} ) {
+        Tk86::afterCancel ($after);
+    }
+    return unless $self->{_dragging};
+    my $canvas = $self->Subwidget ('canvas');
+    my $width  = $canvas->Width  || 1;
+    my $height = $canvas->Height || 1;
+    return if $x >= 0 && $x < $width && $y >= 0 && $y < $height;
+    $self->{_drag_point} = [ $x, $y ];
+    $self->{_drag_after} = Tk86::after (
+        50,
+        sub {
+            delete $self->{_drag_after};
+            return unless $self->{_dragging};
+            my $point = $self->{_drag_point} or return;
+            my $cx    = $canvas->canvasx (0);
+            my $cy    = $canvas->canvasy (0);
+            my ( $last_x, $last_y ) = @{$point};
+            if ( $last_x < 0 ) {
+                $canvas->xview ( 'scroll', -1, 'units' );
+            }
+            elsif ( $last_x >= $width ) {
+                $canvas->xview ( 'scroll', 1, 'units' );
+            }
+            if ( $last_y < 0 ) {
+                $canvas->yview ( 'scroll', -1, 'units' );
+            }
+            elsif ( $last_y >= $height ) {
+                $canvas->yview ( 'scroll', 1, 'units' );
+            }
+            $self->_update_drag_selection ( $last_x, $last_y );
+            $self->_autoscan              ( $last_x, $last_y );
+            return;
+        }
+    );
+    return;
+}
+
+sub BtnRelease ($self) {
+    $self->{_dragging} = 0;
+    delete $self->{_drag_point};
+    if ( my $after = delete $self->{_drag_after} ) {
+        Tk86::afterCancel ($after);
+    }
     return;
 }
 
