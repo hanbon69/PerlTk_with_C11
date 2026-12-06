@@ -348,6 +348,7 @@ t/progressbar.t
 t/resources.t
 t/scrolled-autohide.t
 t/support.t
+t/table-lazy.t
 t/table.t
 t/tagbind-lifecycle.t
 t/tcl86.t

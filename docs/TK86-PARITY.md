@@ -37,7 +37,7 @@
 | BrowseEntry | 부분 구현 | LabEntry·Button·popup Listbox, choices·insert/get·listcmd·browsecmd·variable·state·readonly·arrowimage·autolimit/autowidth·목록 키/클릭 바인딩 |
 | ProgressBar | 부분 구현 | Canvas 기반 값·variable trace·from/to·길이/폭·색상 구간·블록/gap·resolution·방향 anchor |
 | MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 type·message/detail/title·default 검증·modal Show·Subwidget 버튼·Return/Escape·underline |
-| Table | 부분 구현 | Canvas viewport+place 셀, put/get·totalRows/Columns·Posn·see·clear·x/y view·방향별 지연 스크롤바·고정 행/열 mask·viewport 밖 셀 unmapped·visibleCells·rows/columns 축소 시 범위 밖 셀 정리·Create·scrollbars/fixedrows/fixedcolumns |
+| Table | 부분 구현 | Canvas viewport+place 셀, put/get·totalRows/Columns·Posn·see·clear·x/y view·방향별 지연 스크롤바·고정 행/열 mask·viewport 밖 셀 unmapped·visibleCells·-lazycells proxy 셀·rows/columns 축소 시 범위 밖 셀 정리·Create·scrollbars/fixedrows/fixedcolumns |
 | NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure/raise/delete, underline/state, createcmd 1회·raisecmd, Next/Prev·Control-Tab·FindMenu, 탭 폭 자동 축소·drag 재배치·move_page. -dynamicgeometry 본문 크기 정책은 단순화 |
 | TextEdit | 부분 구현 | TextUndo 상속, EditMenuItems·FileMenuItems, Push/PopUndo·Redo·OperationMode·Load/Save/IncludeFile·ConfirmDiscard·MarkSelectionsSavePositions/Restore·GetMarkedSelectedLineNumbers·insert/deleteStringAtStartOfSelectedLines·clipboardCut/Paste·Column_Copy_or_Cut/clipboardColumnCut/Paste·lowercase insert/delete·InsertKeypress merge·GlobCount/addGlobStart/addGlobEnd, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, KeyRelease/ButtonRelease 자동 강조, GUI callback queue와 Increment/Set/Get·schedule/cancel/restart·SetCursor·searchForBaseCharacterInPair |
 | Tiler | 부분 구현 | Frame+grid 행/열 배치, Manage·Layout·scroll·moveto·yview 기본 |
@@ -88,7 +88,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state(readonly 포함)·arrowimage·autolimitheight·autolistwidth·팝업 현재 값 선택·Return/Escape/클릭 바인딩을 제공한다. 전역 grab과 레거시 style별 hover/relief 세부는 남아 있다.
 - `ProgressBar`는 값·variable write trace·길이/폭·색상 구간·블록/gap·resolution·e/s 방향 채움·음수 범위를 제공한다. 원본의 자동 크기·pixel 단위 옵션 세부는 추가 검증이 필요하다.
 - `MsgBox`는 builtin bitmap과 Image 아이콘·type·message/detail·default 검증·modal Show·버튼 Subwidget·Return/Escape·underline을 제공한다. 표시 후 기본 버튼 focus와 안전한 grab을 사용한다. 플랫폼별 버튼 순서 세부는 추가 검증 대상이다.
-- `Table`은 Canvas viewport+inner Frame에 셀을 `place`로 배치하고 `xview`/`yview`·`see`·방향별 scrollbar·`-fixedrows`/`-fixedcolumns` 실제 freeze mask를 제공한다. 셀 크기는 현재 ReqWidth/ReqHeight에서 매 레이아웃마다 재계산하고, viewport 밖 셀은 `place`에서 제외해 mapped window 수를 제한하며 `visibleCells`로 현재 배치된 셀을 조회한다. `rows`/`columns`를 줄이면 범위 밖 셀을 파괴하고, `Create`·`scrollbars`·`fixedrows`·`fixedcolumns` 편의 메서드를 제공한다. 셀 위젯 자체의 lazy 생성은 아직 eager 방식이다.
+- `Table`은 Canvas viewport+inner Frame에 셀을 `place`로 배치하고 `xview`/`yview`·`see`·방향별 scrollbar·`-fixedrows`/`-fixedcolumns` 실제 freeze mask를 제공한다. 셀 크기는 현재 ReqWidth/ReqHeight에서 매 레이아웃마다 재계산하고, viewport 밖 셀은 `place`에서 제외해 mapped window 수를 제한하며 `visibleCells`로 현재 배치된 셀을 조회한다. `rows`/`columns`를 줄이면 범위 밖 셀을 파괴하고, `Create`·`scrollbars`·`fixedrows`·`fixedcolumns` 편의 메서드를 제공한다. 기본 모드에서는 셀 위젯을 eager 생성하고, `-lazycells` 모드에서는 문자열 셀을 `Tk86::Table::Cell` proxy로 저장해 viewport에 들어올 때 실제 Label을 생성·퇴장 시 unrealize한다.
 - `NoteBook`은 탭 버튼·페이지 전환·underline/state·createcmd 1회 실행·raisecmd·Next/Prev·Control-Tab·FindPage/FindMenu·활성 페이지 삭제 후 자동 선택을 제공한다. 탭 폭은 탭 바 폭에 맞춰 자동 축소되고, 탭 버튼 drag로 순서를 재배치하거나 `move_page`로 이동할 수 있다. `-dynamicgeometry`의 본문 크기 정책은 아직 단순화되어 있다.
 - `TextEdit`은 들여쓰기·주석·GUI callback queue, `EditMenuItems`, 커서 주변 `()`·`{}`·`[]`·`""`·`''` 쌍 highlight tag를 제공한다. `KeyRelease`·`ButtonRelease-1`에서 자동으로 쌍을 강조한다.
 - `Tiler`는 Frame+grid 기반 행/열 배치, 가상 행 슬라이스, 스크롤 이동과 grid row/column weight를 통한 동적 셀 확장을 제공한다. `ScrlTiler`는 `Scrolled(Tiler)`로 동작한다. 세밀한 geometry manager 요청 전달은 아직 단순화되어 있다.
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **87개 프로그램·2812건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **87개 프로그램·2812건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **88개 프로그램·2830건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **88개 프로그램·2830건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **87개 프로그램·2812건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **87개 프로그램·2812건 통과**
+- Tk86 ASan/UBSan: **88개 프로그램·2830건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **88개 프로그램·2830건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

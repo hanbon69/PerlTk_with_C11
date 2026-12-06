@@ -16,6 +16,7 @@ my %DEFAULT = (
     -scrollbars         => 'se',
     -fixedrows          => 0,
     -fixedcolumns       => 0,
+    -lazycells          => 0,
     -takefocus          => 1,
     -highlightthickness => 0,
 );
@@ -33,6 +34,7 @@ sub new ( $class, $parent, %args ) {
     $custom{-scrollbars}   //= $DEFAULT{-scrollbars};
     $custom{-fixedrows}    //= $DEFAULT{-fixedrows};
     $custom{-fixedcolumns} //= $DEFAULT{-fixedcolumns};
+    $custom{-lazycells}    //= $DEFAULT{-lazycells};
     my $self = $class->_create ( $parent, 'frame', 'table', %args );
     $self->{_options} = {%custom};
 
@@ -77,6 +79,21 @@ sub _option ( $self, $name ) {
 sub _cell_size ( $self, $widget ) {
     my $width  = eval { $widget->ReqWidth }  || $MIN_CELL_WIDTH;
     my $height = eval { $widget->ReqHeight } || $MIN_CELL_HEIGHT;
+    return ( $width, $height );
+}
+
+sub _lazy_cells ($self) {
+    return $self->{_options}{-lazycells} ? 1 : 0;
+}
+
+sub _measure_text ( $self, $text ) {
+    my $measure = $self->{_measure} //= Tk86::Label->new ( $self->{_inner} );
+    my $old     = $measure->cget ('-text');
+    $measure->configure ( -text => defined($text) ? $text : '' );
+    $measure->updateIdletasks;
+    my $width  = $measure->ReqWidth  || $MIN_CELL_WIDTH;
+    my $height = $measure->ReqHeight || $MIN_CELL_HEIGHT;
+    $measure->configure ( -text => $old );
     return ( $width, $height );
 }
 
@@ -178,7 +195,7 @@ sub _layout_cells ($self) {
     for my $key ( sort keys %{ $self->{_cells} } ) {
         my ( $row, $col ) = split /,/, $key;
         my $widget = $self->{_cells}{$key};
-        next unless $widget->Exists;
+        next if !$widget->can ('is_lazy_cell') && !$widget->Exists;
         my $x                    = $x_prefix->[$col];
         my $y                    = $y_prefix->[$row];
         my $horizontally_visible = $col < $fixed_cols
@@ -186,6 +203,7 @@ sub _layout_cells ($self) {
         my $vertically_visible = $row < $fixed_rows
             || ( $y + $row_height->[$row] > $content_top && $y < $content_bottom );
         if ( $horizontally_visible && $vertically_visible ) {
+            $widget->realize if $widget->can ('is_lazy_cell');
             my $draw_x = $x - ( $col >= $fixed_cols ? $self->{_scroll_x} : 0 );
             my $draw_y = $y - ( $row >= $fixed_rows ? $self->{_scroll_y} : 0 );
             $widget->place (
@@ -198,7 +216,12 @@ sub _layout_cells ($self) {
             $self->{_placed}{$key} = 1;
         }
         elsif ( delete $self->{_placed}{$key} ) {
-            eval { Tk86::invoke ( 'place', 'forget', $widget->PathName ) };
+            if ( $widget->can ('is_lazy_cell') ) {
+                $widget->unrealize;
+            }
+            else {
+                eval { Tk86::invoke ( 'place', 'forget', $widget->PathName ) };
+            }
         }
     }
     for my $key ( sort keys %{ $self->{_placed} } ) {
@@ -353,17 +376,24 @@ sub put ( $self, $row, $column, $value ) {
     my $key = _key ( $row, $column );
     if ( my $existing = $self->{_cells}{$key} ) {
         if ( blessed ($value) ) {
+            $existing->destroy if $existing->can ('is_lazy_cell');
             $self->{_cells}{$key} = $value;
+        }
+        elsif ( $existing->can ('is_lazy_cell') ) {
+            $existing->set_value ($value);
         }
         else {
             $existing->configure ( -text => $value );
         }
         $self->_layout_cells;
-        return $existing;
+        return $self->{_cells}{$key};
     }
     my $widget;
     if ( blessed ($value) ) {
         $widget = $value;
+    }
+    elsif ( $self->_lazy_cells ) {
+        $widget = Tk86::Table::Cell->_new ( $self, $row, $column, $value );
     }
     else {
         $widget = Tk86::Label->new ( $self->{_inner}, -text => $value );
@@ -388,7 +418,12 @@ sub _drop_cells ( $self, $predicate ) {
         next unless $predicate-> ( $row, $column );
         my $widget = delete $self->{_cells}{$key};
         delete $self->{_placed}{$key};
-        $widget->destroy if $widget && $widget->Exists;
+        if ( $widget && $widget->can ('is_lazy_cell') ) {
+            $widget->destroy;
+        }
+        elsif ( $widget && $widget->Exists ) {
+            $widget->destroy;
+        }
     }
     $self->_layout_cells;
     return $self;
@@ -453,7 +488,12 @@ sub totalColumns ($self) {
 
 sub Posn ( $self, $widget ) {
     for my $key ( keys %{ $self->{_cells} } ) {
-        next unless $self->{_cells}{$key} == $widget;
+        my $cell = $self->{_cells}{$key};
+        next
+            unless $cell == $widget
+            || ( $cell->can ('is_lazy_cell')
+            && $cell->{widget}
+            && $cell->{widget} == $widget );
         return split /,/, $key;
     }
     return;
@@ -502,7 +542,12 @@ sub see ( $self, @args ) {
 
 sub clear ($self) {
     for my $widget ( values %{ $self->{_cells} } ) {
-        $widget->destroy if $widget->Exists;
+        if ( $widget->can ('is_lazy_cell') ) {
+            $widget->destroy;
+        }
+        elsif ( $widget->Exists ) {
+            $widget->destroy;
+        }
     }
     $self->{_cells}    = {};
     $self->{_placed}   = {};
@@ -559,6 +604,116 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -scrollbars -takefocus -rows -fixedrows -columns -fixedcolumns -highlightthickness ) );
+    qw( -scrollbars -takefocus -rows -fixedrows -columns -fixedcolumns -lazycells -highlightthickness )
+);
+
+package Tk86::Table::Cell;
+use v5.44;
+
+our $AUTOLOAD;
+
+sub _new ( $class, $table, $row, $column, $value ) {
+    my ( $width, $height ) = $table->_measure_text ($value);
+    return bless {
+        table      => $table,
+        row        => $row,
+        column     => $column,
+        value      => $value,
+        req_width  => $width,
+        req_height => $height,
+        widget     => undef,
+        destroyed  => 0,
+    }, $class;
+}
+
+sub is_lazy_cell { return 1 }
+sub table        { return $_[0]->{table} }
+sub row          { return $_[0]->{row} }
+sub column       { return $_[0]->{column} }
+sub text         { return $_[0]->{value} }
+
+sub set_value ( $self, $value ) {
+    $self->{value} = $value;
+    my ( $width, $height ) = $self->{table}->_measure_text ($value);
+    $self->{req_width}  = $width;
+    $self->{req_height} = $height;
+    $self->{widget}->configure ( -text => $value ) if $self->{widget};
+    return $self;
+}
+
+sub realize ($self) {
+    return $self if $self->{destroyed} || $self->{widget};
+    my $widget = Tk86::Label->new ( $self->{table}{_inner}, -text => $self->{value}, );
+    $self->{widget} = $widget;
+    $self->{table}{_realized}{ $self->{row} . ',' . $self->{column} } = $self;
+    return $self;
+}
+
+sub unrealize ($self) {
+    return $self unless $self->{widget};
+    my $widget = $self->{widget};
+    $self->{req_width}  = $widget->ReqWidth  || $self->{req_width};
+    $self->{req_height} = $widget->ReqHeight || $self->{req_height};
+    $widget->destroy if $widget->Exists;
+    delete $self->{table}{_realized}{ $self->{row} . ',' . $self->{column} };
+    $self->{widget} = undef;
+    return $self;
+}
+
+sub widget ($self) {
+    $self->realize;
+    return $self->{widget};
+}
+
+sub PathName ($self) { return $self->widget->PathName }
+sub Exists   ($self) { return $self->widget->Exists }
+
+sub manager ($self) {
+    return $self->{widget} ? $self->{widget}->manager : '';
+}
+
+sub place ( $self, @args ) {
+    $self->realize;
+    return $self->{widget}->place (@args);
+}
+
+sub placeForget ($self) {
+    return $self->unrealize;
+}
+
+sub configure ( $self, @args ) {
+    $self->realize;
+    return $self->{widget}->configure (@args);
+}
+
+sub cget ( $self, @args ) {
+    $self->realize;
+    return $self->{widget}->cget (@args);
+}
+
+sub ReqWidth ($self) {
+    return $self->{widget}->ReqWidth if $self->{widget};
+    return $self->{req_width};
+}
+
+sub ReqHeight ($self) {
+    return $self->{widget}->ReqHeight if $self->{widget};
+    return $self->{req_height};
+}
+
+sub destroy ($self) {
+    $self->unrealize;
+    $self->{destroyed} = 1;
+    return;
+}
+
+sub AUTOLOAD {
+    my $self   = shift;
+    my $method = $AUTOLOAD;
+    $method =~ s/.*:://;
+    return $self->widget->$method (@_);
+}
+
+sub DESTROY { return }
 
 1;
