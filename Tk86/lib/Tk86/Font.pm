@@ -5,6 +5,17 @@ use Carp;
 use overload '""' => 'as_string', fallback => 1;
 use Tk86 ();
 
+my %TK_FIELD = (
+    family     => '-family',
+    size       => '-size',
+    weight     => '-weight',
+    slant      => '-slant',
+    underline  => '-underline',
+    overstrike => '-overstrike',
+);
+
+my %X_FIELD = map { $_ => 1 } qw(foundry swidth adstyle xres yres space avgwidth registry encoding);
+
 sub new ( $class, $parent, @args ) {
     croak ('Tk86 font parent must be a widget')
         unless blessed ($parent) && $parent->isa ('Tk86::Widget');
@@ -19,8 +30,22 @@ sub new ( $class, $parent, @args ) {
         my %options;
         while (@args) {
             my ( $key, $value ) = splice @args, 0, 2;
-            $key = "-$key" if $key !~ /^-/;
-            $options{$key} = $value;
+            my $bare = $key =~ s/\A-//r;
+            if ( $bare eq 'point' ) {
+                $options{-size} = -int( $value / 10 + 0.5 );
+            }
+            elsif ( $bare eq 'pixel' ) {
+                $options{-size} = -$value;
+            }
+            elsif ( exists $TK_FIELD{$bare} ) {
+                $options{ $TK_FIELD{$bare} } = $value;
+            }
+            elsif ( exists $X_FIELD{$bare} ) {
+                next;
+            }
+            else {
+                $options{ $key =~ /\A-/ ? $key : "-$key" } = $value;
+            }
         }
         $name = Tk86::invoke ( 'font', 'create', %options );
     }
@@ -49,7 +74,7 @@ sub configure ( $self, @args ) {
     if ( @args == 1 ) {
         return Tk86::invoke ( 'font', 'configure', $self->{_name}, $args[0] );
     }
-    croak            ('Tk86 font configure requires option/value pairs') if @args % 2;
+    croak        ('Tk86 font configure requires option/value pairs') if @args % 2;
     Tk86::invoke ( 'font', 'configure', $self->{_name}, @args );
     return $self;
 }
@@ -81,6 +106,46 @@ sub Size       ( $self, @args ) { return $self->configure ( '-size',       @args
 sub Underline  ( $self, @args ) { return $self->configure ( '-underline',  @args ) }
 sub Overstrike ( $self, @args ) { return $self->configure ( '-overstrike', @args ) }
 
+sub Foundry  { return '*' }
+sub Swidth   { return '*' }
+sub Adstyle  { return '*' }
+sub Xres     { return '*' }
+sub Yres     { return '*' }
+sub Space    { return '*' }
+sub Avgwidth { return '*' }
+sub Registry { return '*' }
+sub Encoding { return '*' }
+
+sub Pattern ($self) {
+    my @fields = qw(
+        foundry family weight slant swidth adstyle pixel point
+        xres yres space avgwidth registry encoding
+    );
+    my @parts;
+    for my $field (@fields) {
+        my $value;
+        if    ( $X_FIELD{$field} ) { $value = '*' }
+        elsif ( $field eq 'family' ) {
+            $value = $self->Family;
+            $value =~ s/(?:Times\s+New\s+Roman|New York)/Times/i;
+            $value =~ s/(?:Courier\s+New|Monaco)/Courier/i;
+            $value =~ s/(?:Arial|Geneva)/Helvetica/i;
+        }
+        elsif ( $field eq 'weight' ) {
+            $value = $self->Weight;
+            $value = 'medium' if $value eq 'normal';
+        }
+        elsif ( $field eq 'slant' ) {
+            $value = substr( $self->Slant, 0, 1 );
+        }
+        elsif ( $field eq 'pixel' ) { $value = $self->Pixel }
+        elsif ( $field eq 'point' ) { $value = $self->Point }
+        else                        { $value = '*' }
+        push @parts, $value;
+    }
+    return join( '-', '', @parts );
+}
+
 sub Pixel ( $self, @args ) {
     my $old = $self->configure ('-size');
     $old = '*' if $old > 0;
@@ -96,7 +161,13 @@ sub Point ( $self, @args ) {
 }
 
 sub Clone ( $self, @args ) {
-    return ref($self)->new ( $self->{_parent}, $self->actual, @args );
+    my %options = $self->actual;
+    while (@args) {
+        my ( $key, $value ) = splice @args, 0, 2;
+        $key = "-$key" if $key !~ /\A-/;
+        $options{$key} = $value;
+    }
+    return ref($self)->new ( $self->{_parent}, %options );
 }
 
 sub ascent  ($self) { return $self->metrics ('-ascent') }

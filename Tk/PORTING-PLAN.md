@@ -618,8 +618,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Table viewport 밖 셀 unmapped·visibleCells 최적화를 보강했다.
 - Table rows/columns 축소·Create·scrollbars/fixedrows/fixedcolumns를 보강했다.
 - Animation GIF add_gif/load_gif·clear_frames를 보강했다.
+- Font Pattern·X11 field getter·bare point/pixel·Clone을 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **85개 프로그램·2737건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **86개 프로그램·2760건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

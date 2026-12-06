@@ -317,6 +317,7 @@ t/features86.t
 t/fileevent.t
 t/fileselect.t
 t/floatentry.t
+t/font.t
 t/guard.t
 t/highlevel86.t
 t/hlist-clipboard.t

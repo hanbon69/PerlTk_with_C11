@@ -1,0 +1,45 @@
+use v5.44;
+use Test::More;
+use Tk86::MainWindow;
+
+plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
+
+my $mw   = Tk86::MainWindow->new;
+my $font = $mw->Font ( -family => 'Courier', -size => 10 );
+isa_ok ( $font, 'Tk86::Font' );
+is     ( $font->Family,   'Courier', 'family option' );
+is     ( $font->Size,     10,        'size option' );
+is     ( $font->Foundry,  '*',       'foundry is an unsupported X field' );
+is     ( $font->Swidth,   '*',       'swidth is an unsupported X field' );
+is     ( $font->Adstyle,  '*',       'adstyle is an unsupported X field' );
+is     ( $font->Xres,     '*',       'xres is an unsupported X field' );
+is     ( $font->Yres,     '*',       'yres is an unsupported X field' );
+is     ( $font->Space,    '*',       'space is an unsupported X field' );
+is     ( $font->Avgwidth, '*',       'avgwidth is an unsupported X field' );
+is     ( $font->Registry, '*',       'registry is an unsupported X field' );
+is     ( $font->Encoding, '*',       'encoding is an unsupported X field' );
+
+my $pattern = $font->Pattern;
+like ( $pattern, qr/^-/, 'Pattern returns an X font pattern' );
+is   ( scalar( split /-/, $pattern, -1 ), 15, 'Pattern has the expected fourteen X fields' );
+
+my $pixel = $mw->Font ( family => 'Courier', pixel => 16 );
+is ( $pixel->cget ('-size'), -16, 'bare pixel maps to negative size' );
+my $point = $mw->Font ( family => 'Courier', point => 120 );
+is ( $point->cget ('-size'), -12, 'bare point maps through the legacy point rule' );
+
+my $clone = $font->Clone ( -size => 14 );
+isa_ok ( $clone, 'Tk86::Font' );
+is     ( $clone->cget ('-size'), 14, 'Clone applies overrides' );
+is     ( $clone->cget ('-family'), $font->actual ('-family'),
+    'Clone keeps the resolved source family' );
+
+my $old_pixel = $font->Pixel (12);
+is ( $old_pixel,            '*', 'Pixel reports unknown old pixel size for a point font' );
+is ( $font->cget ('-size'), -12, 'Pixel sets a negative pixel size' );
+my $old_point = $font->Point (120);
+is ( $old_point,            '*', 'Point reports unknown old point size for a pixel font' );
+is ( $font->cget ('-size'), 12,  'Point sets a positive point size' );
+
+$mw->destroy;
+done_testing ();
