@@ -10,6 +10,7 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 my $dir = tempdir ( CLEANUP => 1 );
 mkdir File::Spec->catdir ( $dir, 'alpha' );
 mkdir File::Spec->catdir ( $dir, 'beta' );
+mkdir File::Spec->catdir ( $dir, 'Aardvark' );
 
 my $mw   = Tk86::MainWindow->new;
 my $tree = $mw->DirTree ( -directory => $dir );
@@ -19,6 +20,16 @@ ok     ( $tree->infoExists ( $tree->fullpath ($dir) ), 'root directory entry' );
 my @names = $tree->dirnames ($dir);
 ok ( ( grep { $_ eq 'alpha' } @names ), 'dirnames lists alpha' );
 ok ( $tree->has_subdir ($dir),          'has_subdir' );
+is ( $tree->sortmode, 'name', 'default DirTree sort is by name' );
+my @sorted = $tree->dirnames ($dir);
+is_deeply (
+    [@sorted],
+    [ 'Aardvark', 'alpha', 'beta' ],
+    'DirTree dirnames sorts case-insensitively'
+);
+$tree->configure ( -sort => 'type' );
+is ( $tree->cget ('-sort'), 'type', 'DirTree sort option follows configure' );
+$tree->sortmode ('name');
 
 $tree->directory ($dir);
 is ( $tree->directory, $tree->fullpath ($dir), 'directory accessor' );

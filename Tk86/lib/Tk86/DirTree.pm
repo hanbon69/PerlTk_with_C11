@@ -10,11 +10,13 @@ sub new ( $class, $parent, %args ) {
     my $directory  = delete $args{-directory}  // '.';
     my $showhidden = delete $args{-showhidden} // 0;
     my $dircmd     = delete $args{-dircmd};
+    my $sort       = delete $args{-sort} // 'name';
     delete $args{-image};
     my $self = $class->SUPER::new ( $parent, %args );
     $self->{_directory}       = $directory;
     $self->{_showhidden}      = $showhidden;
     $self->{_dircmd_callback} = $dircmd;
+    $self->{_sort}            = $sort;
     $self->set_dir ($directory);
     return $self;
 }
@@ -34,11 +36,50 @@ sub DirCmd ( $self, $dir, $showhidden = 0 ) {
 
 sub dircmd ( $self, @args ) { return $self->DirCmd (@args) }
 
-sub dirnames ( $self, $dir ) {
-    if ( ref( $self->{_dircmd_callback} ) eq 'CODE' ) {
-        return $self->{_dircmd_callback}-> ( $dir, $self->{_showhidden} );
+sub _sort_names ( $self, $dir, @names ) {
+    my $mode = $self->{_sort} // 'name';
+    return @names if $mode eq 'none';
+    if ( $mode eq 'size' ) {
+        return CORE::sort {
+            ( -s File::Spec->catfile ( $dir, $b ) ) <=> ( -s File::Spec->catfile ( $dir, $a ) )
+                || lc($a) cmp lc($b)
+        } @names;
     }
-    return $self->DirCmd ( $dir, $self->{_showhidden} );
+    if ( $mode eq 'date' ) {
+        return CORE::sort {
+            ( -M File::Spec->catfile ( $dir, $a ) ) <=> ( -M File::Spec->catfile ( $dir, $b ) )
+                || lc($a) cmp lc($b)
+        } @names;
+    }
+    if ( $mode eq 'type' ) {
+        return CORE::sort {
+            ( -d File::Spec->catfile ( $dir, $a ) ? 0 : 1 )
+                <=> ( -d File::Spec->catfile ( $dir, $b ) ? 0 : 1 )
+                || lc($a) cmp lc($b)
+        } @names;
+    }
+    return CORE::sort { lc($a) cmp lc($b) } @names;
+}
+
+sub dirnames ( $self, $dir ) {
+    my @names;
+    if ( ref( $self->{_dircmd_callback} ) eq 'CODE' ) {
+        @names = $self->{_dircmd_callback}-> ( $dir, $self->{_showhidden} );
+    }
+    else {
+        @names = $self->DirCmd ( $dir, $self->{_showhidden} );
+    }
+    return $self->_sort_names ( $dir, @names );
+}
+
+sub sortmode ( $self, $value = undef ) {
+    if ( defined($value) ) {
+        return $self->{_sort} if defined( $self->{_sort} ) && $value eq $self->{_sort};
+        $self->{_sort} = $value;
+        $self->set_dir ( $self->{_directory} )
+            if defined( $self->{_directory} );
+    }
+    return $self->{_sort};
 }
 
 sub has_subdir ( $self, $dir ) {
@@ -88,13 +129,14 @@ sub configure ( $self, @args ) {
             $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
             undef,    $self->cget ( $args[0] )
             ]
-            if $args[0] =~ /\A-(?:directory|showhidden|dircmd|image)\z/;
+            if $args[0] =~ /\A-(?:directory|showhidden|dircmd|image|sort)\z/;
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
     $self->directory ( delete $args{-directory} ) if exists $args{-directory};
     $self->{_showhidden}      = delete $args{-showhidden} if exists $args{-showhidden};
     $self->{_dircmd_callback} = delete $args{-dircmd}     if exists $args{-dircmd};
+    $self->sortmode ( delete $args{-sort} ) if exists $args{-sort};
     delete $args{-image};
     $self->SUPER::configure (%args) if %args;
     return $self;
@@ -105,11 +147,12 @@ sub cget ( $self, $option ) {
     return $self->{_showhidden}      if $option eq '-showhidden';
     return $self->{_dircmd_callback} if $option eq '-dircmd';
     return $self->{_directory}       if $option eq '-image';
+    return $self->{_sort}            if $option eq '-sort';
     return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -dircmd -directory -showhidden -image ) );
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -dircmd -directory -showhidden -image -sort ) );
 
 # Tk86 option exposure wrapper
 {
