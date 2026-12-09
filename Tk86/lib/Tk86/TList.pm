@@ -66,6 +66,45 @@ sub new ( $class, $parent, %args ) {
         $self->{_anchor}     = undef;
         $self->{_browsecmd}  = $options->{-browsecmd};
         $self->{_command}    = $options->{-command};
+        my $backend = $self->{_list};
+        $hlist->configure (
+            -browsecmd => sub {
+                my ( $widget, $name ) = @_;
+                my $index = $backend->index_of_name ($name);
+                return unless defined($index);
+                my $entry = $self->{_entries}[$index] or return;
+                $self->_call_callback ( $self->{_browsecmd}, $index, $entry->{text} );
+                return;
+            },
+            -command => sub {
+                my ( $widget, $name ) = @_;
+                my $index = $backend->index_of_name ($name);
+                return unless defined($index);
+                my $entry = $self->{_entries}[$index] or return;
+                $self->_call_callback ( $self->{_command}, $index, $entry->{text} );
+                return;
+            },
+            -dragcommand => sub {
+                my ( $widget, $source, $target ) = @_;
+                my $source_index = $backend->index_of_name ($source);
+                my $target_index = $backend->index_of_name ($target);
+                return unless defined($source_index) && defined($target_index);
+                $self->_call_callback ( $self->{_options}{-dragcommand},
+                    $source_index, $target_index );
+                return;
+            },
+            -dropcommand => sub {
+                my ( $widget, $source, $target ) = @_;
+                my $source_index = $backend->index_of_name ($source);
+                my $target_index = $backend->index_of_name ($target);
+                return unless defined($source_index) && defined($target_index);
+                $self->_call_callback ( $self->{_options}{-dropcommand},
+                    $source_index, $target_index );
+                return;
+            },
+        );
+        $canvas->bind ( '<<HListDrag>>', sub { $canvas->eventGenerate ('<<TListDrag>>') } );
+        $canvas->bind ( '<<HListDrop>>', sub { $canvas->eventGenerate ('<<TListDrop>>') } );
         return $self;
     }
     my $list = Tk86::Listbox->new   ( $self, %list_options );
@@ -834,6 +873,14 @@ sub size ($self) { return scalar @{ $self->{names} } }
 
 sub Nearest ( $self, $y ) {
     my $name = $self->{hlist}->nearest ($y);
+    return unless defined($name);
+    for my $index ( 0 .. $#{ $self->{names} } ) {
+        return $index if $self->{names}[$index] eq $name;
+    }
+    return;
+}
+
+sub index_of_name ( $self, $name ) {
     return unless defined($name);
     for my $index ( 0 .. $#{ $self->{names} } ) {
         return $index if $self->{names}[$index] eq $name;

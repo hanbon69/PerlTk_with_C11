@@ -33,6 +33,23 @@ my @texts  = grep { $canvas->type ($_) eq 'text' } @items;
 cmp_ok ( scalar @images, '>=', 2, 'image entries draw images' );
 cmp_ok ( scalar @texts,  '>=', 2, 'image entries draw text' );
 
+my ( $browse_index, $browse_text, $command_index, $drag_pair, $drop_pair );
+$list->configure (
+    -browsecmd   => sub { $browse_index  = $_[1]; $browse_text = $_[2] },
+    -command     => sub { $command_index = $_[1] },
+    -dragcommand => sub { $drag_pair     = [ $_[1], $_[2] ] },
+    -dropcommand => sub { $drop_pair     = [ $_[1], $_[2] ] },
+);
+my $hlist = $list->Subwidget ('hlist');
+$hlist->_button1 ( 10, 10 );
+is ( $browse_index, 0,       'image TList browsecmd receives the entry index' );
+is ( $browse_text,  'Alpha', 'image TList browsecmd receives the text' );
+$hlist->_double1 (10);
+is ( $command_index, 0, 'image TList command receives the entry index' );
+$hlist->_call_callback ( $hlist->_option ('-dragcommand'), 'row0', 'row1' );
+is_deeply ( $drag_pair, [ 0, 1 ], 'image TList dragcommand maps names to indexes' );
+$hlist->_call_callback ( $hlist->_option ('-dropcommand'), 'row0', 'row1' );
+is_deeply ( $drop_pair, [ 0, 1 ], 'image TList dropcommand maps names to indexes' );
 $list->selection ( 'set', 0 );
 is_deeply ( [ $list->info ('selection') ], [0], 'image TList selection maps to entry index' );
 is        ( $list->nearest (10), 0, 'image TList nearest maps a row to an entry' );
