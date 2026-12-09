@@ -31,7 +31,7 @@ DISPLAY=:0 TK86_PREFIX=/path/to/tcltk-8.6.18 make test
 ```
 
 이 저장소의 기준 검증 결과는 Tcl/Tk 8.6.18과 시스템 8.6.17에서 각각
-**89개 프로그램·2894건 통과**이다. 상세 이력은 `Tk/TEST-REPORT.md`를 본다.
+**89개 프로그램·2908건 통과**이다. 상세 이력은 `Tk/TEST-REPORT.md`를 본다.
 
 ## 3. DESTDIR 스테이징 설치
 

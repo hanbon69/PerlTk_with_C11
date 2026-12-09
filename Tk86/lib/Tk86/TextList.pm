@@ -72,7 +72,11 @@ sub get ( $self, $first, $last = undef ) {
 }
 
 sub index ( $self, $index ) {
-    my $value  = $self->_text ( 'index', defined($index) ? ( $index + 1 ) . '.0' : 'insert' );
+    my $target = 'insert';
+    if ( defined($index) ) {
+        $target = $index =~ /\A-?\d+\z/ ? ( $index + 1 ) . '.0' : $index;
+    }
+    my $value  = $self->_text ( 'index', $target );
     my ($line) = split /\./, $value;
     return $line - 1;
 }
@@ -92,6 +96,99 @@ sub activate ( $self, $index ) {
     $self->{_active} = $index;
     return;
 }
+
+sub deleteChar ( $self, $index1, $index2 = undef ) {
+    $index2 //= $index1 . ' +1c';
+    return $self->_text ( 'delete', $index1, $index2 );
+}
+
+sub getChar    ( $self, @args ) { return $self->_text ( 'get',    @args ) }
+sub indexChar  ( $self, @args ) { return $self->_text ( 'index',  @args ) }
+sub insertChar ( $self, @args ) { return $self->_text ( 'insert', @args ) }
+
+sub selectionAnchor ( $self, $element ) {
+    my $line = ( $self->index ($element) + 1 ) . '.0';
+    $self->_text ( 'mark', 'set', 'anchor', $line );
+    return;
+}
+
+sub tagAdd ( $self, $tag, $element1, $element2 = undef ) {
+    $element1 = ( $self->index ($element1) + 1 ) . '.0';
+    my $last = defined($element2) ? ( $self->index ($element2) + 1 ) : undef;
+    $element2 = defined($last) ? "$last.0 lineend +1c" : "$element1 lineend +1c";
+    $self->_text ( 'tag', 'add', $tag, $element1, $element2 );
+    return;
+}
+
+sub tagRemove ( $self, $tag, $element1, $element2 = undef ) {
+    $element1 = ( $self->index ($element1) + 1 ) . '.0';
+    my $last = defined($element2) ? ( $self->index ($element2) + 1 ) : undef;
+    $element2 = defined($last) ? "$last.0 lineend +1c" : "$element1 lineend +1c";
+    $self->_text ( 'tag', 'remove', $tag, $element1, $element2 );
+    return;
+}
+
+sub tagNextRange ( $self, $tag, $element1, $element2 = undef ) {
+    my $start = ( $self->index ($element1) + 1 ) . '.0';
+    my $end =
+        defined($element2)
+        ? ( $self->index ($element2) + 1 ) . '.0 lineend +1c'
+        : "$start lineend +1c";
+    my $index = $self->_text ( 'tag', 'nextrange', $tag, $start, $end );
+    return unless defined($index) && length($index);
+    my ($line) = split /\./, $index;
+    return $line - 1;
+}
+
+sub tagPrevRange ( $self, $tag, $element1, $element2 = undef ) {
+    my $start = ( $self->index ($element1) + 1 ) . '.0';
+    my $end =
+        defined($element2)
+        ? ( $self->index ($element2) + 1 ) . '.0'
+        : '1.0';
+    my $index = $self->_text ( 'tag', 'prevrange', $tag, $start, $end );
+    return unless defined($index) && length($index);
+    my ($line) = split /\./, $index;
+    return $line - 1;
+}
+
+sub tagAddChar    ( $self, @args ) { return $self->_text ( 'tag', 'add',    @args ) }
+sub tagRemoveChar ( $self, @args ) { return $self->_text ( 'tag', 'remove', @args ) }
+sub tagNextRangeChar( $self, @args ) { return $self->_text ( 'tag', 'nextrange', @args ) }
+sub tagPrevRangeChar( $self, @args ) { return $self->_text ( 'tag', 'prevrange', @args ) }
+
+sub markSet ( $self, $mark, $element ) {
+    my $line = ( $self->index ($element) + 1 ) . '.0';
+    $self->_text ( 'mark', 'set', $mark, $line );
+    return;
+}
+
+sub markNext ( $self, $element ) {
+    my $line = ( $self->index ($element) + 1 ) . '.0';
+    return $self->_text ( 'mark', 'next', $line );
+}
+
+sub markPrevious ( $self, $element ) {
+    my $line = ( $self->index ($element) + 1 ) . '.0';
+    return $self->_text ( 'mark', 'previous', $line );
+}
+
+sub markSetChar      ( $self, @args ) { return $self->_text ( 'mark', 'set',      @args ) }
+sub markNextChar     ( $self, @args ) { return $self->_text ( 'mark', 'next',     @args ) }
+sub markPreviousChar ( $self, @args ) { return $self->_text ( 'mark', 'previous', @args ) }
+
+sub SetList ( $self, @items ) {
+    $self->delete ( 0, 'end' );
+    $self->insert ( 'end', @items );
+    return;
+}
+
+sub UpDown          ( $self, $amount ) { return $self->_move_active ($amount) }
+sub Cntrl_Home      ($self)            { return $self->_move_active_to (0) }
+sub Cntrl_End       ($self)            { return $self->_move_active_to ('end') }
+sub Cntrl_backslash ($self)            { return $self->unselectAll }
+sub SelectAll       ($self)            { return $self->selectAll }
+sub Cancel          ($self)            { return $self->unselectAll }
 
 sub curselection ($self) {
     my @ranges = Tk86::splitList ( $self->_text ( 'tag', 'ranges', 'sel' ) );
