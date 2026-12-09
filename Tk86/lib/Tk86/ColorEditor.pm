@@ -45,6 +45,19 @@ sub new ( $class, $parent, %args ) {
     );
     $status_label->pack ( -side => 'bottom', -fill => 'x' );
     $self->Advertise    ( status => $status_label );
+    my $status_window = Tk86::Toplevel->new ( $self, -title => 'ColorEditor Status' );
+    $status_window->withdraw;
+    $status_window->geometry ('+0+0');
+    my $status_window_label = Tk86::Label->new (
+        $status_window,
+        -width  => 50,
+        -anchor => 'w',
+    );
+    $status_window_label->pack ( -side => 'top' );
+    $self->{_status_window}       = $status_window;
+    $self->{_status_window_label} = $status_window_label;
+    $self->Advertise ( status_window       => $status_window );
+    $self->Advertise ( status_window_label => $status_window_label );
     my $buttons = Tk86::Frame->new ($self);
     $buttons->pack ( -side => 'bottom', -fill => 'x' );
     my $apply = Tk86::Button->new ( $buttons, -text => 'Apply' );
@@ -261,8 +274,17 @@ sub color_space ( $self, $value = undef ) {
 }
 
 sub set_colors ( $self, $type, $color ) {
+    my $display = $self->{_display_status};
+    if ($display) {
+        $self->{_status_window}->title ("Configure $type");
+        $self->{_status_window}->deiconify;
+    }
     for my $widget ( @{ $self->{_widgets} } ) {
         next unless $widget && $widget->Exists;
+        if ($display) {
+            $self->{_status_window_label}->configure ( -text => 'WIDGET:  ' . $widget->PathName );
+            $self->{_status_window}->update;
+        }
         my $option = '-' . lc($type);
         if ( defined($color) ) {
             eval { $widget->configure ( $option => $color ) };
@@ -272,6 +294,7 @@ sub set_colors ( $self, $type, $color ) {
             eval { $widget->configure ( $option => $default ) } if defined($default);
         }
     }
+    $self->{_status_window}->withdraw if $display;
     return;
 }
 
@@ -282,6 +305,7 @@ sub Show ($self) {
 }
 
 sub Close ($self) {
+    $self->{_status_window}->withdraw if $self->{_status_window};
     $self->withdraw;
     return;
 }

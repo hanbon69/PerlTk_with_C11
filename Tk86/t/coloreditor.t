@@ -60,7 +60,19 @@ like (
 
 is ( $editor->cget ('-display_status'), 0, 'display_status default' );
 $editor->configure ( -display_status => 1 );
-is ( $editor->cget ('-display_status'), 1, 'display_status configure' );
+is     ( $editor->cget ('-display_status'), 1, 'display_status configure' );
+isa_ok ( $editor->Subwidget ('status_window'),       'Tk86::Toplevel', 'status Toplevel' );
+isa_ok ( $editor->Subwidget ('status_window_label'), 'Tk86::Label',    'status Toplevel label' );
+$editor->color ('orange');
+$editor->Apply;
+is (
+    $editor->{_status_window}->title,
+    'Configure foreground',
+    'status Toplevel follows the applied attribute'
+);
+like ( $editor->{_status_window_label}->cget ('-text'),
+    qr/WIDGET:/, 'status Toplevel reports the target widget' );
+is ( $editor->{_status_window}->state, 'withdrawn', 'status Toplevel hides after applying' );
 
 $editor->setPalette ('green');
 is ( $editor->color,                'green',      'setPalette changes the color' );

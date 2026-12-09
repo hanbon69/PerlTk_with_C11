@@ -529,7 +529,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk86::Tk`, `tk`·`wm`·`event`·
 `option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **89개 프로그램·2873건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **89개 프로그램·2878건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -566,7 +566,7 @@ Font Pattern·X11 field·Clone, LabFrame acrosstop place 레이아웃·option �
 Scrolled corner 배경 상속, Tiler grid weight·ScrlTiler, NBFrame -dynamiclayout 탭 폭 축소,
 IconList drag 범위 선택·자동 스캔, Table -lazycells proxy 셀, FileSelect filetype Optionmenu,
 ColorSelect palette Add/Delete, Dirlist slash separator·정렬 옵션, TList image entry mode,
-DirTree name/size/date/type 정렬, Canvas autocrollregion도 검증했다. 배포판에는
+DirTree name/size/date/type 정렬, Canvas autocrollregion, ColorEditor 상태 Toplevel도 검증했다. 배포판에는
 `Tk86`·`Tk86::TixGrid` POD, `demos/` 예제 2개, `images/` 자원 6개와
 `Tk86::Resources` 경로 조회를 포함했고, `make install`이 데모·이미지와
 man page를 함께 설치한다.
