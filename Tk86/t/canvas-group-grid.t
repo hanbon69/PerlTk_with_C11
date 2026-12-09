@@ -12,7 +12,11 @@ my $mw     = Tk86::MainWindow->new ( -title => 'Tk86 canvas group and grid' );
 my $canvas = $mw->Canvas ( -width => 200, -height => 100 )->pack;
 $mw->update;
 
+$canvas->configure ( -autoscrollregion => 1 );
+is ( $canvas->cget ('-autoscrollregion'), 1, 'autoscrollregion option is exposed' );
 my $grid = $canvas->createGrid ( 0, 0, 20, 20, -color => 'blue', -lines => 1, -tags => 'gridtag' );
+my @auto_region = Tk86::splitList ( $canvas->cget ('-scrollregion') );
+cmp_ok    ( $auto_region[2], '>=', 20, 'createGrid updates the auto scrollregion' );
 is        ( $canvas->type ($grid), 'grid', 'createGrid returns a grid item' );
 is_deeply ( nums ( $canvas->coords ($grid) ), [ 0, 0, 20, 20 ], 'grid coords round trip' );
 is        ( $canvas->itemcget ( $grid, '-color' ), 'blue', 'grid color option' );
@@ -32,13 +36,14 @@ $canvas->itemconfigure ( $grid, -lines => 0 );
 is ( $canvas->itemcget ( $grid, '-lines' ), 0, 'grid switches to dots' );
 $canvas->move ( $grid, 5, 0 );
 is_deeply ( nums ( $canvas->coords ($grid) ), [ 5, 0, 25, 20 ], 'grid move updates coords' );
+my @moved_region = Tk86::splitList ( $canvas->cget ('-scrollregion') );
+cmp_ok ( $moved_region[0], '>=', 0, 'grid move updates the auto scrollregion' );
 $canvas->coords ( $grid, 0, 0, 10, 10 );
 is_deeply ( nums ( $canvas->coords ($grid) ), [ 0, 0, 10, 10 ], 'grid coords setter' );
 $canvas->scale ( $grid, 0, 0, 2, 2 );
 is_deeply ( nums ( $canvas->coords ($grid) ), [ 0, 0, 20, 20 ], 'grid scale updates coords' );
 $canvas->delete ($grid);
-is_deeply ( [ Tk86::splitList ( $canvas->find ('all') ) ],
-    [], 'grid delete removes hidden parts' );
+is_deeply ( [ Tk86::splitList ( $canvas->find ('all') ) ], [], 'grid delete removes hidden parts' );
 
 my $left  = $canvas->createRectangle ( 10, 10, 30, 30, -fill => 'red' );
 my $right = $canvas->createOval      ( 50, 20, 80, 50, -fill => 'green' );
@@ -80,6 +85,10 @@ ok ( ( grep { $_ eq $again } @before ), 'recreated grid is visible' );
 $canvas->delete ('all');
 is_deeply ( [ Tk86::splitList ( $canvas->find ('all') ) ],
     [], 'delete all clears canvas and compatibility registry' );
+ok ( length( $canvas->postscript ), 'compatibility canvas produces postscript' );
+is ( $canvas->AutoScrollRegion, 1, 'AutoScrollRegion getter' );
+$canvas->updateScrollRegion (5);
+pass 'updateScrollRegion accepts padding';
 
 $mw->destroy;
 done_testing;

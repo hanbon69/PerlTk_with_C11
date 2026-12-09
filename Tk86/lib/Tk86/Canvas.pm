@@ -162,6 +162,50 @@ sub createGroup ( $self, @args ) {
     return $self->_compat_create ( 'group', 2, [ 0, 0 ], \@args );
 }
 
+sub AutoScrollRegion ( $self, $value = undef ) {
+    $self->{_autoscrollregion} = $value ? 1 : 0 if defined($value);
+    $self->updateScrollRegion                   if $self->{_autoscrollregion};
+    return $self->{_autoscrollregion} // 0;
+}
+
+sub updateScrollRegion ( $self, $padding = 0 ) {
+    my @box = Tk86::splitList ( $self->_dispatch ( 'bbox', 'all' ) );
+    return $self unless @box == 4;
+    my $pad = defined($padding) ? $padding : 0;
+    $self->SUPER::configure (
+        -scrollregion => [ $box[0] - $pad, $box[1] - $pad, $box[2] + $pad, $box[3] + $pad ] );
+    return $self;
+}
+
+sub _maybe_update_scrollregion ($self) {
+    $self->updateScrollRegion if $self->{_autoscrollregion};
+    return;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args ) {
+        return $self->SUPER::configure;
+    }
+    if ( @args == 1 && $args[0] eq '-autoscrollregion' ) {
+        return [
+            '-autoscrollregion', 'autoScrollRegion', 'AutoScrollRegion',
+            undef, $self->{_autoscrollregion} // 0
+        ];
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args     = @args;
+    my $has_auto = exists $args{-autoscrollregion};
+    my $auto     = $has_auto ? delete $args{-autoscrollregion} : undef;
+    $self->SUPER::configure (%args) if %args;
+    $self->AutoScrollRegion ($auto) if $has_auto;
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_autoscrollregion} // 0 if $option eq '-autoscrollregion';
+    return $self->SUPER::cget ($option);
+}
+
 sub dchars ( $self, @args ) {
     return $self->_dispatch ( 'dchars', @args );
 }
@@ -274,6 +318,7 @@ sub move ( $self, @args ) {
     my $entry = $self->_compat_entry ($id);
     return $self->_dispatch ( 'move', @args ) unless $entry;
     $self->_compat_move_entry ( $entry, $dx, $dy, {} );
+    $self->_maybe_update_scrollregion;
     return $self;
 }
 
@@ -286,6 +331,7 @@ sub scale ( $self, @args ) {
     my $entry = $self->_compat_entry ($id);
     return $self->_dispatch ( 'scale', @args ) unless $entry;
     $self->_compat_scale_entry ( $entry, $ox, $oy, $sx, $sy, {} );
+    $self->_maybe_update_scrollregion;
     return $self;
 }
 
@@ -424,6 +470,7 @@ sub _compat_create ( $self, $type, $count, $default, $args ) {
     $self->_compat_configure   ( $entry, @{$options} ) if @{$options};
     $self->_compat_grid_redraw ($entry)                if $type eq 'grid';
     $self->_compat_bind_configure unless $self->{_compat_configure_bound};
+    $self->_maybe_update_scrollregion;
     return $anchor;
 }
 
@@ -470,6 +517,7 @@ sub _compat_configure ( $self, $entry, @args ) {
         $changed = 1;
     }
     $self->_compat_grid_redraw ($entry) if $changed && $entry->{type} eq 'grid';
+    $self->_maybe_update_scrollregion;
     return $self;
 }
 
@@ -482,6 +530,7 @@ sub _compat_delete_entry ( $self, $entry ) {
     Tk86::invoke ( $self->{_path}, 'delete', @delete ) if @delete;
     delete $state->{parts}{$_} for @{ $entry->{parts} // [] };
     delete $state->{items}{ $entry->{anchor} };
+    $self->_maybe_update_scrollregion;
     return;
 }
 
