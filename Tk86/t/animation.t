@@ -21,6 +21,12 @@ is ( $loaded->load_gif ('t/data/no-such-animation.gif'), 0, 'load_gif rejects a 
 is ( $loaded->frame_count, 3, 'failed load_gif keeps existing frames' );
 is ( $loaded->add_gif ('t/data/no-such-animation.gif'), 0, 'add_gif rejects a missing file' );
 
+is ( $loaded->period,  100,       'GIF frame delay sets the animation period' );
+is ( $loaded->{_loop}, 'forever', 'GIF loop extension is honored' );
+$loaded->set_disposal_method (1);
+$loaded->set_image           (1);
+is ( $loaded->{_disposal}, 1, 'disposal method remains set after frame changes' );
+
 $loaded->set_image (0);
 my $first = $loaded->get ( 0, 0 );
 $loaded->set_image (1);

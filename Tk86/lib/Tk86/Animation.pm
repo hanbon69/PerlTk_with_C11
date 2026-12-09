@@ -52,7 +52,8 @@ sub load_gif ( $self, $file ) {
     return 0 unless @frames;
     $self->clear_frames;
     $self->{_frames} = \@frames;
-    $self->set_image (0);
+    $self->_apply_gif_info ($file);
+    $self->set_image       (0);
     return scalar @frames;
 }
 
@@ -72,9 +73,36 @@ sub add_gif ( $self, $file ) {
     }
     return 0 unless @frames;
     my $was_empty = !@{ $self->{_frames} };
-    $self->add_frame (@frames);
-    $self->set_image (0) if $was_empty;
+    $self->add_frame       (@frames);
+    $self->_apply_gif_info ($file);
+    $self->set_image       (0) if $was_empty;
     return scalar @frames;
+}
+
+sub _apply_gif_info ( $self, $file ) {
+    return unless defined($file) && length($file);
+    open( my $fh, '<:raw', $file ) or return;
+    local $/;
+    my $data = <$fh>;
+    close($fh);
+    return unless defined($data) && substr( $data, 0, 6 ) =~ /\AGIF8[79]a/;
+    my $gce = index( $data, "\x21\xF9\x04" );
+    if ( $gce >= 0 ) {
+        my $packed   = ord( substr( $data, $gce + 3, 1 ) );
+        my ($delay)  = unpack( 'v', substr( $data, $gce + 4, 2 ) );
+        my $disposal = ( $packed >> 2 ) & 7;
+        $self->{_disposal} = $disposal == 2 || $disposal == 3 ? 1 : 0;
+        $self->{_period}   = $delay * 10 if defined($delay) && $delay > 0;
+    }
+    my $netscape = index( $data, "NETSCAPE2.0" );
+    if ( $netscape >= 0 ) {
+        my $loop_at = index( $data, "\x03\x01", $netscape + 11 );
+        if ( $loop_at >= 0 && $loop_at + 3 < length($data) ) {
+            my ($loop) = unpack( 'v', substr( $data, $loop_at + 2, 2 ) );
+            $self->{_loop} = $loop ? $loop : 'forever';
+        }
+    }
+    return;
 }
 
 sub frame_count ($self) {
@@ -91,6 +119,7 @@ sub set_image ( $self, $index ) {
     return unless $frames && @{$frames};
     $index %= @{$frames};
     $self->{_frame_index} = $index;
+    $self->blank if $self->{_disposal};
     $self->copy ( $frames->[$index] );
     return $index;
 }
