@@ -56,6 +56,7 @@ sub new ( $class, $parent, %args ) {
         -dropcommand      => undef,
         -editnotifycmd    => undef,
         -editstartcmd     => undef,
+        -editclass        => 'Entry',
         -editdonecmd      => undef,
     };
     $self->{_options}{$_} = $args{$_} for keys %args;
@@ -767,7 +768,10 @@ sub editSet ( $self, $x, $y ) {
     my $cell   = $self->_cell ( $x, $y );
     my $text   = $cell ? ( $cell->{-text} // '' ) : '';
     my $canvas = $self->{_grid_canvas};
-    my $entry  = Tk86::Entry->new (
+    my $class  = $self->{_options}{-editclass} // 'Entry';
+    $class = "Tk86::$class" unless $class =~ /\ATk86::/;
+    eval "require $class" or Carp::croak ("cannot load TixGrid editor $class: $@");
+    my $entry = $class->new (
         $canvas,
         -bd     => 1,
         -relief => 'solid',
@@ -982,7 +986,7 @@ sub _draw ($self) {
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
-    qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded
+    qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded -editclass
         -bordercolor -format -height -width -browsecmd -command
         -dragcmd -dragcommand -dropcmd -dropcommand
         -editnotifycmd -editstartcmd -editdonecmd )

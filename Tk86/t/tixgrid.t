@@ -85,6 +85,16 @@ $grid->{_editor}{entry}->insert ( 0, 'cancelled' );
 $grid->editCancel;
 is ( $grid->get ( 2, 1, '-text' ), 'done', 'editCancel keeps the old text' );
 
+my $float_grid = $mw->TixGrid ( -editclass => 'FloatEntry' );
+$float_grid->pack;
+$float_grid->set ( 0, 0, -text => 'float' );
+$mw->update;
+$float_grid->editSet ( 0, 0 );
+isa_ok ( $float_grid->{_editor}{entry},
+    'Tk86::FloatEntry', 'editclass selects the FloatEntry editor' );
+$float_grid->editCancel;
+$float_grid->destroy;
+
 $grid->selection ( 'set', 1, 1 );
 my @selection_items =
     Tk86::splitList ( $grid->Subwidget ('canvas')->find ( 'withtag', 'selection' ) );
