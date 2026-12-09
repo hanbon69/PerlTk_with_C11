@@ -7,7 +7,10 @@ use parent 'Tk86::HList';
 
 sub new ( $class, $parent, %args ) {
     my $directory = delete $args{-directory} // '.';
-    my $self      = $class->SUPER::new ( $parent, %args );
+    my $sort      = delete $args{-sort}      // 'name';
+    $args{-separator} = '/' unless exists $args{-separator};
+    my $self = $class->SUPER::new ( $parent, %args );
+    $self->{_options}{-sort} = $sort;
     $self->directory ($directory);
     return $self;
 }
@@ -83,15 +86,50 @@ sub choose_image ( $self, $path ) {
     return 'file';
 }
 
+sub _sorted_names ( $self, $full, @names ) {
+    my $mode = $self->{_options}{-sort} // 'name';
+    return @names if $mode eq 'none';
+    if ( $mode eq 'size' ) {
+        return CORE::sort { ( -s "$full/$b" ) <=> ( -s "$full/$a" ) || lc($a) cmp lc($b) } @names;
+    }
+    if ( $mode eq 'date' ) {
+        return CORE::sort { ( -M "$full/$a" ) <=> ( -M "$full/$b" ) || lc($a) cmp lc($b) } @names;
+    }
+    if ( $mode eq 'type' ) {
+        return
+            CORE::sort { ( -d "$full/$a" ? 0 : 1 ) <=> ( -d "$full/$b" ? 0 : 1 ) || lc($a) cmp lc($b) }
+            @names;
+    }
+    return CORE::sort { lc($a) cmp lc($b) } @names;
+}
+
+sub sortmode ( $self, $value = undef ) {
+    if ( defined($value) ) {
+        return $self->{_options}{-sort}
+            if defined( $self->{_options}{-sort} )
+            && $value eq $self->{_options}{-sort};
+        $self->{_options}{-sort} = $value;
+        $self->directory ( $self->{_directory} )
+            if defined( $self->{_directory} );
+    }
+    return $self->{_options}{-sort};
+}
+
 sub directory ( $self, $value = undef ) {
     if ( defined($value) ) {
         my $full = $self->fullpath ($value);
         Carp::croak ("cannot open Tk86 directory: $value") unless -d $full;
         my $handle = DirHandle->new ($full);
+        if ( $full eq '/' ) {
+            $self->delete ('all');
+        }
+        elsif ( $self->infoExists ($full) ) {
+            $self->delete ( 'entry', $full );
+        }
         $self->AddDir ($full);
         if ($handle) {
-            for my $name ( sort $handle->read ) {
-                next if $name =~ /^\.+$/;
+            my @names = grep { $_ !~ /^\.+$/ } $handle->read;
+            for my $name ( $self->_sorted_names ( $full, @names ) ) {
                 my $path = "$full/$name";
                 $self->add ( $path, -text => $name, -image => $self->getimage ('folder') )
                     unless $self->infoExists ($path);
@@ -101,11 +139,29 @@ sub directory ( $self, $value = undef ) {
             $self->itemConfigure ( $full, 0, -image => $self->getimage ('act_fold') );
         }
         $self->{_directory} = $full;
+        $self->_exposed_option_set ( -directory => $full );
     }
     return $self->{_directory};
 }
 
+sub configure ( $self, @args ) {
+    if ( @args == 1 && $args[0] eq '-sort' ) {
+        return [ '-sort', 'sort', 'Sort', undef, $self->{_options}{-sort} ];
+    }
+    if ( !@args ) {
+        return $self->SUPER::configure;
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
+    my $sort = delete $args{-sort};
+    my $dir  = delete $args{-directory};
+    $self->SUPER::configure (%args) if %args;
+    $self->sortmode         ($sort) if defined($sort);
+    $self->directory        ($dir)  if defined($dir);
+    return $self;
+}
+
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -directory ) );
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -directory -sort ) );
 
 1;

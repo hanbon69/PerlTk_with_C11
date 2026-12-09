@@ -8,9 +8,10 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 my $dir = tempdir ( CLEANUP => 1 );
 mkdir File::Spec->catdir ( $dir, 'sub' );
-for my $file (qw(readme.txt code.c data.bin)) {
+for my $file (qw(readme.txt code.c data.bin big.log)) {
     open( my $fh, '>', File::Spec->catfile ( $dir, $file ) ) or die $!;
     print {$fh} $file =~ /\.bin\z/ ? "\x00\x01\x02" : "text\n";
+    print {$fh} 'x' x 200 if $file eq 'big.log';
     close($fh);
 }
 
@@ -45,8 +46,32 @@ my $canvas = $list->Subwidget ('canvas');
 my @items  = Tk86::splitList ( $canvas->find ('all') );
 my @images = grep { $canvas->type ($_) eq 'image' } @items;
 my @texts  = grep { $canvas->type ($_) eq 'text' } @items;
-cmp_ok ( scalar @images, '>=', 4, 'directory entries draw icon images' );
-cmp_ok ( scalar @texts,  '>=', 4, 'directory entries draw text next to icons' );
+cmp_ok ( scalar @images, '>=', 5, 'directory entries draw icon images' );
+cmp_ok ( scalar @texts,  '>=', 5, 'directory entries draw text next to icons' );
+
+is ( $list->cget ('-separator'), '/',    'Dirlist uses slash as the hierarchy separator' );
+is ( $list->sortmode,            'name', 'default directory sort is by name' );
+$list->sortmode ('size');
+my @size_children = map { ( split m{/}, $_ )[-1] } $list->info ( 'children', $full );
+my %size_position;
+$size_position{ $size_children[$_] } = $_ for 0 .. $#size_children;
+cmp_ok (
+    $size_position{'big.log'},
+    '<',
+    $size_position{'readme.txt'},
+    'size sort places the largest file first'
+);
+$list->sortmode ('type');
+my @type_children = map { ( split m{/}, $_ )[-1] } $list->info ( 'children', $full );
+my %type_position;
+$type_position{ $type_children[$_] } = $_ for 0 .. $#type_children;
+cmp_ok (
+    $type_position{'sub'}, '<',
+    $type_position{'readme.txt'},
+    'type sort places directories first'
+);
+$list->configure ( -sort => 'name' );
+is ( $list->cget ('-sort'), 'name', 'sort option follows configure' );
 
 $mw->destroy;
 done_testing;
