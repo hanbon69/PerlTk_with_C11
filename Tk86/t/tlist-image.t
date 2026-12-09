@@ -1,0 +1,55 @@
+use v5.44;
+use Test::More;
+use Tk86::MainWindow;
+
+plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
+
+my $mw   = Tk86::MainWindow->new;
+my $list = $mw->TList (
+    -itemtype => 'image',
+    -width    => 200,
+    -height   => 80,
+);
+$list->pack;
+isa_ok ( $list->Subwidget ('hlist'), 'Tk86::HList', 'image TList uses an HList backend' );
+ok     ( $list->{_image_mode}, 'image mode is active' );
+
+my $red = $mw->Photo ( -width => 16, -height => 16 );
+$red->put ( 'red', -to => 0, 0, 16, 16 );
+my $blue = $mw->Photo ( -width => 16, -height => 16 );
+$blue->put ( 'blue', -to => 0, 0, 16, 16 );
+
+$list->insert ( 'end', [ 'alpha', 'Alpha', $red ], [ 'beta', 'Beta', $blue ], );
+$mw->update;
+is ( $list->size,                            2,           'image TList inserts entries' );
+is ( $list->get (0),                         'Alpha',     'image TList keeps entry text' );
+is ( $list->entrycget ( 0, '-image' )->Name, $red->Name,  'image entry stores the first image' );
+is ( $list->entrycget ( 1, '-image' )->Name, $blue->Name, 'image entry stores the second image' );
+
+my $canvas = $list->Subwidget ('hlist')->Subwidget ('canvas');
+my @items  = Tk86::splitList ( $canvas->find ('all') );
+my @images = grep { $canvas->type ($_) eq 'image' } @items;
+my @texts  = grep { $canvas->type ($_) eq 'text' } @items;
+cmp_ok ( scalar @images, '>=', 2, 'image entries draw images' );
+cmp_ok ( scalar @texts,  '>=', 2, 'image entries draw text' );
+
+$list->selection ( 'set', 0 );
+is_deeply ( [ $list->info ('selection') ], [0], 'image TList selection maps to entry index' );
+is        ( $list->nearest (10), 0, 'image TList nearest maps a row to an entry' );
+
+$list->entryconfigure ( 0, -image => $blue );
+$mw->update;
+is ( $list->entrycget ( 0, '-image' )->Name, $blue->Name, 'entryconfigure updates the image' );
+
+$list->itemconfigure ( 1, -image => $red );
+is ( $list->itemcget ( 1, '-image' )->Name,
+    $red->Name, 'itemconfigure/itemcget aliases update image entries' );
+
+$list->selection ( 'set', 0, 1 );
+is ( scalar( @{ [ $list->info ('selection') ] } ),
+    2, 'image TList supports multiple selected rows' );
+$list->deleteSelected;
+is ( $list->size, 0, 'deleteSelected removes image entries' );
+
+$mw->destroy;
+done_testing ();

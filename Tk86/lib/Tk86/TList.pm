@@ -4,6 +4,7 @@ use Carp ();
 use parent 'Tk86::Frame';
 use Tk86            ();
 use Tk86::Ev        ();
+use Tk86::HList     ();
 use Tk86::Listbox   ();
 use Tk86::Scrollbar ();
 
@@ -39,6 +40,33 @@ sub new ( $class, $parent, %args ) {
     my %list_options = ( -selectmode => $options->{-selectmode} );
     for my $name (qw(-selectbackground -selectforeground -font -foreground -height -width)) {
         $list_options{$name} = $options->{$name} if defined $options->{$name};
+    }
+    if ( index( $options->{-itemtype} // 'text', 'image' ) >= 0 ) {
+        my %hlist_options;
+        for my $name (
+            qw(-selectbackground -selectforeground -font -foreground -height -width -selectmode))
+        {
+            $hlist_options{$name} = $options->{$name} if defined $options->{$name};
+        }
+        my $hlist = Tk86::HList->new ( $self, %hlist_options );
+        $hlist->pack ( -side => 'left', -expand => 1, -fill => 'both' );
+        my $canvas = $hlist->Subwidget ('canvas');
+        $canvas->bind    ( '<<Cut>>',   sub { return $self->clipboardCut } );
+        $canvas->bind    ( '<<Paste>>', sub { return $self->clipboardPaste } );
+        $canvas->bind    ( '<<Clear>>', sub { return $self->deleteSelected } );
+        $self->Advertise ( listbox => $hlist );
+        $self->Advertise ( hlist   => $hlist );
+        $self->Advertise ( sbar    => $hlist->Subwidget ('sbar') );
+        $self->{_hlist}      = $hlist;
+        $self->{_image_mode} = 1;
+        $self->{_list}       = Tk86::TList::ImageBackend->_new ($hlist);
+        $self->{_entries}    = [];
+        $self->{_visible}    = [];
+        $self->{_options}    = $options;
+        $self->{_anchor}     = undef;
+        $self->{_browsecmd}  = $options->{-browsecmd};
+        $self->{_command}    = $options->{-command};
+        return $self;
     }
     my $list = Tk86::Listbox->new   ( $self, %list_options );
     my $sbar = Tk86::Scrollbar->new ( $self, -orient => 'vertical' );
@@ -176,7 +204,12 @@ sub _refresh ($self) {
     my $list      = $self->{_list};
     my $indent    = $self->_option ('-indent')    // 2;
     my $indicator = $self->_option ('-indicator') // 1;
-    $list->delete ( 0, 'end' );
+    if ( $self->{_image_mode} ) {
+        $list->clear_rows;
+    }
+    else {
+        $list->delete ( 0, 'end' );
+    }
     for my $row ( 0 .. $#visible ) {
         my $entry = $visible[$row];
         $entry->{visible_index} = $row;
@@ -186,9 +219,19 @@ sub _refresh ($self) {
         if ( $indicator && $entry->{has_children} ) {
             $glyph = $entry->{open} ? '-' : '+';
         }
-        $list->insert ( 'end', $prefix . $glyph . $entry->{text} );
-        $list->itemconfigure ( $row, %{ $entry->{item_options} } )
-            if $entry->{item_options} && %{ $entry->{item_options} };
+        my $text = $prefix . $glyph . $entry->{text};
+        if ( $self->{_image_mode} ) {
+            my $image = $entry->{item_options}{-image} // $entry->{image};
+            $list->add_row ( $text, $image );
+        }
+        else {
+            $list->insert ( 'end', $text );
+        }
+        if ( $entry->{item_options} && %{ $entry->{item_options} } ) {
+            my %options = %{ $entry->{item_options} };
+            delete $options{-image}                 if $self->{_image_mode};
+            $list->itemconfigure ( $row, %options ) if %options;
+        }
     }
     my %wanted = map { $_ => 1 } @selected_paths;
     for my $row ( 0 .. $#visible ) {
@@ -215,12 +258,14 @@ sub _new_entry ( $self, %entry ) {
 sub insert ( $self, $index, @items ) {
     my @added;
     for my $item (@items) {
-        my $text = ref($item) eq 'ARRAY' ? $item->[1] : $item;
-        my $path = ref($item) eq 'ARRAY' ? $item->[0] : $item;
+        my $text  = ref($item) eq 'ARRAY' ? $item->[1] : $item;
+        my $path  = ref($item) eq 'ARRAY' ? $item->[0] : $item;
+        my $image = ref($item) eq 'ARRAY' ? $item->[2] : undef;
         push @added,
             $self->_new_entry (
             path   => $path,
             text   => $text,
+            image  => $image,
             parent => $self->_parent_for ( $path, \@added ),
             );
     }
@@ -284,9 +329,18 @@ sub get ( $self, $index ) {
     return $self->entrycget ( $index, '-text' );
 }
 
+sub itemcget ( $self, $index, $option ) {
+    return $self->entrycget ( $index, $option );
+}
+
+sub itemconfigure ( $self, $index, %args ) {
+    return $self->entryconfigure ( $index, %args );
+}
+
 sub entrycget ( $self, $index, $option ) {
     my $entry = $self->_entry ($index) or return;
-    return $entry->{text} if $option eq '-text';
+    return $entry->{text}                  if $option eq '-text';
+    return $entry->{item_options}{$option} if exists $entry->{item_options}{$option};
     my $row = $entry->{visible_index};
     if ( defined($row) ) {
         return $self->{_list}->itemcget ( $row, $option );
@@ -689,5 +743,142 @@ use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
     qw( -browsecmd -command -selectmode -selectbackground -selectforeground -font -foreground -height -width -itemtype -separator -indent -indicator )
 );
+
+package Tk86::TList::ImageBackend;
+use v5.44;
+
+sub _new ( $class, $hlist ) {
+    return bless {
+        hlist => $hlist,
+        names => [],
+    }, $class;
+}
+
+sub clear_rows ($self) {
+    $self->{hlist}->delete ('all');
+    $self->{names} = [];
+    return;
+}
+
+sub add_row ( $self, $text, $image = undef ) {
+    my $name = 'row' . scalar @{ $self->{names} };
+    my %args = ( -text => $text );
+    $args{-image} = $image if defined($image);
+    $self->{hlist}->add ( $name, %args );
+    push @{ $self->{names} }, $name;
+    return;
+}
+
+sub delete ( $self, $first, $last = undef ) {
+    if ( defined($last) && $last eq 'end' && $first == 0 ) {
+        return $self->clear_rows;
+    }
+    return;
+}
+
+sub _name ( $self, $row ) {
+    return unless defined($row);
+    return $self->{names}[-1] if $row eq 'end';
+    return $self->{names}[$row];
+}
+
+sub curselection ($self) {
+    my @names = $self->{hlist}->selection ('get');
+    my %index = map { $self->{names}[$_] => $_ } 0 .. $#{ $self->{names} };
+    return CORE::sort { $a <=> $b } grep { defined($_) } map { $index{$_} } @names;
+}
+
+sub selectionSet ( $self, @rows ) {
+    my @names;
+    if ( @rows == 2 && $rows[0] == 0 && $rows[1] eq 'end' ) {
+        @names = @{ $self->{names} };
+    }
+    else {
+        @names = grep { defined($_) } map { $self->_name ($_) } @rows;
+    }
+    $self->{hlist}->selection ( 'set', @names );
+    return;
+}
+
+sub selectionClear ( $self, @rows ) {
+    if ( !@rows || ( @rows == 2 && $rows[0] == 0 && $rows[1] eq 'end' ) ) {
+        $self->{hlist}->selection ('clear');
+        return;
+    }
+    my @names = grep { defined($_) } map { $self->_name ($_) } @rows;
+    $self->{hlist}->selection ( 'deselect', @names );
+    return;
+}
+
+sub selectionIncludes ( $self, $row ) {
+    my $name = $self->_name ($row) or return 0;
+    return $self->{hlist}->selection ( 'includes', $name );
+}
+
+sub selectionAnchor ( $self, $row ) {
+    my $name = $self->_name ($row) or return;
+    $self->{hlist}->anchor ( 'set', $name );
+    return;
+}
+
+sub activate ( $self, $row ) {
+    return $self->selectionAnchor ($row);
+}
+
+sub see ( $self, $row ) {
+    my $name = $self->_name ($row) or return;
+    return $self->{hlist}->see ($name);
+}
+
+sub size ($self) { return scalar @{ $self->{names} } }
+
+sub Nearest ( $self, $y ) {
+    my $name = $self->{hlist}->nearest ($y);
+    return unless defined($name);
+    for my $index ( 0 .. $#{ $self->{names} } ) {
+        return $index if $self->{names}[$index] eq $name;
+    }
+    return;
+}
+
+sub index ( $self, $what = undef ) {
+    return $self->{names}[$what]      if defined($what) && $what =~ /\A-?\d+\z/;
+    return scalar @{ $self->{names} } if defined($what) && $what eq 'end';
+    return -1 unless defined($what);
+    my $name = $self->{hlist}->anchor ('set');
+    return -1 unless defined($name);
+    for my $index ( 0 .. $#{ $self->{names} } ) {
+        return $index if $self->{names}[$index] eq $name;
+    }
+    return -1;
+}
+
+sub itemcget ( $self, $row, $option ) {
+    my $name = $self->_name ($row) or return;
+    return $self->{hlist}->itemCget ( $name, 0, $option );
+}
+
+sub itemconfigure ( $self, $row, %args ) {
+    my $name = $self->_name ($row) or return $self;
+    $self->{hlist}->itemConfigure ( $name, 0, %args );
+    return $self;
+}
+
+sub configure ( $self, %args ) {
+    $self->{hlist}->configure (%args) if %args;
+    return;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{hlist}->cget ($option);
+}
+
+sub XView ( $self, @args ) {
+    return $self->{hlist}->Subwidget ('canvas')->xview (@args);
+}
+
+sub YView ( $self, @args ) {
+    return $self->{hlist}->Subwidget ('canvas')->yview (@args);
+}
 
 1;
