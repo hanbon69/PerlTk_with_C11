@@ -2,7 +2,8 @@ package Tk86::Menubutton;
 use v5.44;
 use utf8;
 use parent 'Tk86::Widget';
-use Tk86 ();
+use Tk86     ();
+use Tk86::Ev ();
 
 our $IN_MENUBUTTON;
 
@@ -24,6 +25,21 @@ sub new ( $class, $parent, %args ) {
         $self->menu;
     }
     $self->AddItems ( @{$items} ) if defined($items);
+    $self->bind     ( '<Enter>',           sub { return $self->Enter } );
+    $self->bind     ( '<Leave>',           sub { return $self->Leave } );
+    $self->bind     ( '<ButtonPress-1>',   sub { return $self->ButtonDown } );
+    $self->bind     ( '<ButtonRelease-1>', sub { return $self->ButtonUp } );
+    $self->bind (
+        '<B1-Motion>',
+        [
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                return $self->Motion ( 'down', $x, $y );
+            },
+            Tk86::Ev->new ('X'),
+            Tk86::Ev->new ('Y')
+        ]
+    );
     return $self;
 }
 

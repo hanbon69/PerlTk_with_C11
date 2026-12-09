@@ -17,6 +17,12 @@ $button->Enter;
 is ( $button->cget ('-state'), 'active', 'Enter activates the menubutton' );
 $button->Leave;
 is ( $button->cget ('-state'), 'normal', 'Leave restores the menubutton state' );
+$button->eventGenerate ('<Enter>');
+is ( $button->cget ('-state'), 'active', 'Enter event activates the menubutton' );
+$button->eventGenerate ('<Leave>');
+is ( $button->cget ('-state'), 'normal', 'Leave event restores the menubutton state' );
+ok ( length( Tk86::invoke ( 'bind', $button->PathName, '<B1-Motion>' ) ),
+    'B1-Motion is bound on the menubutton' );
 
 is ( $button->FindMenu ('m'), $button, 'FindMenu matches the underline character' );
 ok ( !defined $button->FindMenu ('x'), 'FindMenu rejects other characters' );
