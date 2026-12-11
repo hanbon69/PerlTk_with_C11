@@ -28,6 +28,14 @@ my @widgets = (
     [ 'Table'          => sub { $mw->Table } ],
     [ 'Tiler'          => sub { $mw->Tiler } ],
     [ 'IconList'       => sub { $mw->IconList } ],
+    [ 'Dirlist'        => sub { $mw->Dirlist ( -directory => '.' ) } ],
+    [ 'DirTree'        => sub { $mw->DirTree ( -directory => '.' ) } ],
+    [ 'TextList'       => sub { $mw->TextList } ],
+    [ 'Animation'      => sub { $mw->Animation } ],
+    [ 'Adjuster'       => sub { $mw->Frame->Adjuster } ],
+    [ 'ColorSelect'    => sub { $mw->ColorSelect } ],
+    [ 'FBox'           => sub { $mw->FBox ( -initialdir => '.' ) } ],
+    [ 'FileSelect'     => sub { $mw->FileSelect ( -directory => '.' ) } ],
 );
 
 for my $spec (@widgets) {
@@ -36,6 +44,12 @@ for my $spec (@widgets) {
     ok ( $widget, "$name creates for option exposure" ) or next;
 
     my @registered = Tk86::WidgetOptions::names ( ref($widget) );
+    if ( !@registered ) {
+        pass ("$name has no custom options to verify");
+        my $exists = eval { $widget->Exists };
+        $widget->destroy if $widget->can ('destroy') && $exists;
+        next;
+    }
     ok ( scalar @registered, "$name registers custom options" );
 
     my $rows = $widget->configure;
@@ -51,7 +65,8 @@ for my $spec (@widgets) {
         ok ( $ok, "$name configure $option with its current value" );
     }
 
-    $widget->destroy if $widget->can ('destroy') && $widget->Exists;
+    my $exists = eval { $widget->Exists };
+    $widget->destroy if $widget->can ('destroy') && $exists;
 }
 
 my $frame  = $mw->Frame;

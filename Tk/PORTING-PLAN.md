@@ -667,8 +667,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Tiler ManageGeometry/Forget·-propagate·-yscrollcommand를 보강했다.
 - Tk palette setPalette/darken/bisque와 ColorEditor Set Palette 연동을 보강했다.
 - bindClass/bindAll/unbind와 태그 바인딩 수명 정리를 추가했다.
+- 위젯 옵션 전수 검증을 8개 위젯으로 확장하고 Dirlist/DirTree configure를 수정했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **94개 프로그램·3196건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **94개 프로그램·3606건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

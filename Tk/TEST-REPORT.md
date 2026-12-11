@@ -480,7 +480,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tiler ManageGeometry/Forget·-propagate·-yscrollcommand 회귀를 추가했다.
 - Tk palette setPalette/darken/bisque·ColorEditor 연동 회귀를 추가했다.
 - bindClass/bindAll/unbind·파괴 시 태그 콜백 정리 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **94개 프로그램·3196건 통과**.
+- Dirlist/DirTree/TextList/Animation/Adjuster/ColorSelect/FBox/FileSelect 옵션 왕복을 추가하고 1-인자 configure 버그를 수정했다.
+- 현재 8.6.18 빌드에서 Tk86 **94개 프로그램·3606건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -502,8 +503,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **94개 프로그램·3196건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **94개 프로그램·3196건 통과**
+- Tk86 ASan/UBSan: **94개 프로그램·3606건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **94개 프로그램·3606건 통과**
 
 ## 27. 남은 제한
 

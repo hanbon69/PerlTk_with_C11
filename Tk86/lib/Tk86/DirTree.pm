@@ -132,11 +132,13 @@ sub OpenCmd ( $self, $dir ) {
 
 sub configure ( $self, @args ) {
     if ( @args == 1 && !ref( $args[0] ) ) {
-        return [
-            $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
-            undef,    $self->cget ( $args[0] )
-            ]
-            if $args[0] =~ /\A-(?:directory|showhidden|dircmd|image|sort|showsymlinks)\z/;
+        if ( $args[0] =~ /\A-(?:directory|showhidden|dircmd|image|sort|showsymlinks)\z/ ) {
+            return [
+                $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
+                undef,    $self->cget ( $args[0] )
+            ];
+        }
+        return $self->SUPER::configure ( $args[0] );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args            = @args;

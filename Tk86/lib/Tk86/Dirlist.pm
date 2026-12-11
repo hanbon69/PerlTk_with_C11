@@ -239,6 +239,9 @@ sub directory ( $self, $value = undef ) {
 }
 
 sub configure ( $self, @args ) {
+    if ( @args == 1 && $args[0] eq '-directory' ) {
+        return [ '-directory', 'directory', 'Directory', undef, $self->{_directory} ];
+    }
     if ( @args == 1 && $args[0] eq '-sort' ) {
         return [ '-sort', 'sort', 'Sort', undef, $self->{_options}{-sort} ];
     }
@@ -253,6 +256,9 @@ sub configure ( $self, @args ) {
     }
     if ( @args == 1 && $args[0] eq '-batchsize' ) {
         return [ '-batchsize', 'batchsize', 'Batchsize', undef, $self->{_options}{-batchsize} ];
+    }
+    if ( @args == 1 ) {
+        return $self->SUPER::configure ( $args[0] );
     }
     if ( !@args ) {
         return $self->SUPER::configure;
