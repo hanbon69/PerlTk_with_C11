@@ -60,6 +60,29 @@ cmp_ok ( $slave->Height, '>', $delay_height, 'delayed drag resizes on release' )
 my @line_place = $adj->{_drag_line}->placeInfo;
 is ( scalar @line_place, 0, 'guide line is hidden after release' );
 
+is ( $adj->cget ('-restore'), 1, 'restore option defaults to true' );
+my $restore_height = $slave->Height;
+$adj->_drag_start  ( $drag_x, $adj->rooty + 5 );
+$adj->_drag_motion ( $drag_x, $adj->rooty - 30 );
+$adj->_drag_end    ( $drag_x, $adj->rooty - 30 );
+$tl->update;
+cmp_ok ( $slave->Height, '!=', $restore_height, 'drag changes the height before restore' );
+$adj->_restore_size;
+$tl->update;
+is ( $slave->Height, $restore_height, 'restore returns the slave to its original size' );
+
+$adj->configure ( -restore => 0 );
+my $no_restore_height = $slave->Height;
+$adj->_drag_start  ( $drag_x, $adj->rooty + 5 );
+$adj->_drag_motion ( $drag_x, $adj->rooty - 25 );
+$adj->_drag_end    ( $drag_x, $adj->rooty - 25 );
+$tl->update;
+my $changed_height = $slave->Height;
+$adj->_restore_size;
+$tl->update;
+is ( $slave->Height, $changed_height, 'restore option disables the size restoration' );
+$adj->configure ( -restore => 1 );
+
 $adj->side ('left');
 is ( $adj->side, 'left', 'side setter stores the side' );
 is ( $adj->vert, 1,      'left side is vertical' );

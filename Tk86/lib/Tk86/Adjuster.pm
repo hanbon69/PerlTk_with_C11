@@ -42,6 +42,7 @@ sub new ( $class, $parent, %args ) {
             [ sub { my ( $w, $x, $y ) = @_; $self->_drag_motion ( $x, $y ) }, @drag ] );
         $item->bind ( '<ButtonRelease-1>',
             [ sub { my ( $w, $x, $y ) = @_; $self->_drag_end ( $x, $y ) }, @drag ] );
+        $item->bind ( '<Double-ButtonPress-1>', sub { $self->_restore_size; return } );
     }
     return $self;
 }
@@ -140,9 +141,24 @@ sub _apply_resize ( $self, $root_x, $root_y ) {
     return;
 }
 
+sub _restore_size ($self) {
+    return $self unless $self->cget ('-restore');
+    my $slave = $self->{_slave} or return;
+    delete $self->{_drag};
+    $self->_hide_drag_line;
+    my $width  = $self->{_restore_width}  // $slave->Width;
+    my $height = $self->{_restore_height} // $slave->Height;
+    eval { $slave->configure ( $self->vert ? ( -width => $width ) : ( -height => $height ) ); };
+    return $self;
+}
+
 sub _drag_start ( $self, $root_x, $root_y ) {
     my $slave  = $self->{_slave} or return;
     my $master = $self->_master;
+    if ( $self->cget ('-restore') ) {
+        $self->{_restore_width}  //= $slave->Width;
+        $self->{_restore_height} //= $slave->Height;
+    }
     $self->{_drag} = {
         root_x          => $root_x,
         root_y          => $root_y,
