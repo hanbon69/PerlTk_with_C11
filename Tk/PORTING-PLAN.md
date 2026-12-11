@@ -688,8 +688,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Animation manual frame·prev/next·fast_forward·pause/resume/stop·period를 검증했다.
 - FloatEntry FocusIn·문자열 command·Escape/Return 바인딩을 검증했다.
 - HList `-xdndcommand` X11 drop target과 대상 entry 전달을 추가했다.
+- HList `-xdndexport` 외부 drag export를 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4546건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4564건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

@@ -200,5 +200,37 @@ for ( 1 .. 200 ) {
 is ( $xdnd_text,  'hlist payload', 'HList receives an XDND drop' );
 is ( $xdnd_entry, 'row1',          'HList XDND drop reports the target entry' );
 
+my $export_tl = $mw->Toplevel;
+$export_tl->overrideredirect (1);
+$export_tl->geometry         ('320x140+700+200');
+my $export_list = $export_tl->HList;
+$export_list->pack;
+$export_list->add ( 'row0', -text => 'export zero' );
+$export_list->add ( 'row1', -text => 'export one' );
+$export_tl->update;
+my $sink_tl = $mw->Toplevel;
+$sink_tl->overrideredirect (1);
+$sink_tl->geometry         ('200x80+1000+200');
+my $sink = $sink_tl->Frame ( -width => 160, -height => 60 );
+$sink->pack;
+$sink_tl->update;
+my $exported;
+Tk86::xdnd_register ( $sink->PathName, sub { $exported = $_[0] } );
+$export_list->configure ( -xdndexport => 1 );
+my $export_canvas = $export_list->Subwidget ('canvas');
+$export_list->_button1 ( 10, 10 );
+my $export_x = $sink->rootx + 10 - $export_canvas->rootx;
+my $export_y = $sink->rooty + 10 - $export_canvas->rooty;
+$export_list->_motion1 ( $export_x, $export_y );
+ok ( $export_list->{_xdnd_active}, 'HList starts an XDND export drag' );
+$export_list->_release1 ( $export_x, $export_y );
+
+for ( 1 .. 200 ) {
+    last if defined $exported;
+    Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT );
+    select undef, undef, undef, 0.005;
+}
+is ( $exported, 'export zero', 'HList exports the dragged entry text' );
+
 $mw->destroy;
 done_testing ();

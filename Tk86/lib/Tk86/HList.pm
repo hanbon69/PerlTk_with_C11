@@ -32,6 +32,7 @@ my %DEFAULT = (
     -closecmd         => undef,
     -indicatorcmd     => undef,
     -xdndcommand      => undef,
+    -xdndexport       => 0,
     -foreground       => undef,
 );
 
@@ -145,6 +146,10 @@ sub _sync_xdnd ($self) {
 
 sub destroy ($self) {
     if ( $self->{_advertised}{canvas} && $self->{_advertised}{canvas}->Exists ) {
+        if ( $self->{_xdnd_active} ) {
+            eval { $self->{_advertised}{canvas}->XDNDCancel };
+            eval { $self->{_advertised}{canvas}->grabRelease };
+        }
         $self->{_advertised}{canvas}->XDNDUnregister;
     }
     return $self->SUPER::destroy;
@@ -308,6 +313,8 @@ sub _button1 ( $self, $x, $y = undef, $state = 0 ) {
     my $entry = $self->_row_at_y ($y) or return;
     $self->{_drag_entry}    = $entry;
     $self->{_drag_happened} = 0;
+    $self->{_xdnd_active}   = 0;
+    $self->{_xdnd_tried}    = 0;
     if ( $state & 4 ) {
         $self->_control_click ($entry);
     }
@@ -380,7 +387,8 @@ sub _motion1 ( $self, $x, $y = undef ) {
         $self->_draw;
         return;
     }
-    my $source = $self->{_drag_entry}  or return;
+    my $source = $self->{_drag_entry} or return;
+    $self->_xdnd_motion ( $x, $y, $source );
     my $target = $self->_row_at_y ($y) or return;
     $self->{_dragsite}      = $source;
     $self->{_drag_happened} = 1;
@@ -393,10 +401,43 @@ sub _motion1 ( $self, $x, $y = undef ) {
     return;
 }
 
+sub _xdnd_motion ( $self, $x, $y, $source ) {
+    return unless $self->{_options}{-xdndexport};
+    my $canvas = $self->Subwidget ('canvas') or return;
+    my ( $root_x, $root_y ) = ( $canvas->rootx + $x, $canvas->rooty + $y );
+    if ( !$self->{_xdnd_tried} ) {
+        $self->{_xdnd_tried} = 1;
+        my $text = $source->{text};
+        if ( defined($text) && length($text) ) {
+            eval { $canvas->grab };
+            $self->{_xdnd_active} = $canvas->XDNDBegin ( $text, $root_x, $root_y ) ? 1 : 0;
+            eval { $canvas->grabRelease } unless $self->{_xdnd_active};
+        }
+    }
+    elsif ( $self->{_xdnd_active} ) {
+        $canvas->XDNDMotion ( $root_x, $root_y );
+    }
+    return;
+}
+
 sub _release1 ( $self, $x = undef, $y = undef ) {
     if ( $self->{_resize} ) {
         delete $self->{_resize};
         return;
+    }
+    if ( $self->{_xdnd_active} ) {
+        my $canvas = $self->Subwidget ('canvas');
+        if ( defined($x) && defined($y) ) {
+            $canvas->XDNDMotion ( $canvas->rootx + $x, $canvas->rooty + $y );
+        }
+        $canvas->XDNDDrop;
+        eval { $canvas->grabRelease };
+        delete @{$self}{qw(_xdnd_active _xdnd_tried _drag_entry _drag_happened)};
+        return;
+    }
+    if ( $self->{_xdnd_tried} ) {
+        eval { $self->Subwidget ('canvas')->grabRelease };
+        delete @{$self}{qw(_xdnd_active _xdnd_tried)};
     }
     my $source   = delete $self->{_drag_entry} or return;
     my $happened = delete $self->{_drag_happened};
@@ -1115,7 +1156,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -dragcommand -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -xdndcommand )
+    qw( -browsecmd -command -dragcommand -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -xdndcommand -xdndexport )
 );
 
 1;
