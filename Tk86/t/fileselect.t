@@ -74,6 +74,34 @@ $mw->after ( 1, sub { return $create->Accept } );
 is ( $create->Show, "$dir/new.txt", 'FileSelect create mode accepts a new filename' );
 is ( $commandPath,  "$dir/new.txt", 'FileSelect command receives the selected path' );
 $create->destroy;
+my $regexp_select = $mw->FileSelect ( -directory => $dir, -regexp => '.*\.txt' );
+is ( $regexp_select->Subwidget ('file_list')->Subwidget ('scrolled')->size,
+    1, 'FileSelect regexp filters the file list' );
+is ( $regexp_select->cget ('-regexp'), '.*\.txt', 'regexp option is exposed' );
+$regexp_select->destroy;
+
+my $multi = $mw->FileSelect (
+    -directory => $dir,
+    -filter    => '*',
+    -multiple  => 1,
+);
+is ( $multi->cget ('-multiple'), 1, 'multiple option is exposed' );
+my $multi_list = $multi->Subwidget ('file_list')->Subwidget ('scrolled');
+my @entries    = $multi_list->get ( 0, 'end' );
+my %entry_index;
+$entry_index{ $entries[$_] } = $_ for 0 .. $#entries;
+$multi_list->selectionClear ( 0, 'end' );
+$multi_list->selectionSet   ( $entry_index{'a.txt'} );
+$multi_list->selectionSet   ( $entry_index{'b.log'} );
+$mw->after                  ( 1, sub { return $multi->Accept } );
+my @picked = $multi->Show;
+is_deeply (
+    [ sort @picked ],
+    [ sort map { "$dir/$_" } qw(a.txt b.log) ],
+    'FileSelect multiple selection returns every selected path'
+);
+$multi->destroy;
+
 is ( callback_count (), 0, 'FileSelect releases widget and dialog callbacks' );
 $mw->destroy;
 done_testing;
