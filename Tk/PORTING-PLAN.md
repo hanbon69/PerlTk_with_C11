@@ -651,8 +651,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TextList insert/delete의 태그·마크·selection·active 보존과 SetList 초기화를 보강했다.
 - Adjuster `-restore` 더블 클릭 원복을 구현했다.
 - NoteBook `-dynamicgeometry` 본문 크기 정책을 구현했다.
+- Font/X11Font `Name` 리스트 문맥과 `XListFonts` XSUB를 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **92개 프로그램·3035건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **92개 프로그램·3041건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

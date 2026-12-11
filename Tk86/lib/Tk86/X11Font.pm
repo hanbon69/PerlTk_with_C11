@@ -46,11 +46,16 @@ sub Pattern ($self) {
 }
 
 sub Name ( $self, $count = undef ) {
-    return $self->{Name};
+    return $self->{Name} unless wantarray;
+    my $max     = $count // 128;
+    my $pattern = $self->{Name} || $self->Pattern;
+    my $names   = eval { Tk86::xlistfonts ( $pattern, $max ) };
+    return () unless ref($names) eq 'ARRAY';
+    return @{$names};
 }
 
 sub as_string {
-    return $_[0]->Name;
+    return scalar $_[0]->Name;
 }
 
 sub elem ( $self, $name, $value = undef ) {
@@ -68,11 +73,11 @@ sub Clone ( $self, @args ) {
 }
 
 sub ascent ($self) {
-    return Tk86::invoke ( 'font', 'metrics', $self->Name, '-ascent' );
+    return Tk86::invoke ( 'font', 'metrics', scalar $self->Name, '-ascent' );
 }
 
 sub descent ($self) {
-    return Tk86::invoke ( 'font', 'metrics', $self->Name, '-descent' );
+    return Tk86::invoke ( 'font', 'metrics', scalar $self->Name, '-descent' );
 }
 
 1;

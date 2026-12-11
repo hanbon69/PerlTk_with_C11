@@ -202,7 +202,7 @@ cmp_ok ( $font->measure ('Tk86'), '>', 0, 'Font measure returns a pixel width' )
 my @fontActual = $font->actual;
 ok ( scalar grep { $_ eq '-family' } @fontActual, 'Font actual returns option/value pairs' );
 my $fontLabel = $mw->Label ( -text => 'font', -font => $font );
-is ( $fontLabel->cget ('-font'), $font->Name, 'Font is accepted as a widget option' );
+is ( $fontLabel->cget ('-font'), scalar $font->Name, 'Font is accepted as a widget option' );
 $font->delete;
 
 my $entry = $mw->Entry;
@@ -213,8 +213,8 @@ is ( $entry->get, 'clipboard text', 'Clipboard paste inserts into Entry' );
 
 my $afterHits  = 0;
 my $afterId    = $mw->after ( 1, sub { $afterHits++ } );
-my $afterFlags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS |
-    Tk86::IDLE_EVENTS | Tk86::DONT_WAIT;
+my $afterFlags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS | Tk86::IDLE_EVENTS |
+    Tk86::DONT_WAIT;
 for ( 1 .. 100 ) {
     $mw->doOneEvent ($afterFlags);
     last if $afterHits;

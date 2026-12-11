@@ -58,8 +58,16 @@ sub new ( $class, $parent, @args ) {
     }, $class;
 }
 
-sub Name ($self) { return $self->{_name} }
-sub as_string    { return $_[0]->{_name} }
+sub Name ( $self, $maximum = undef ) {
+    $self->_require_alive;
+    return $self->{_name} unless wantarray;
+    my $max   = $maximum // 128;
+    my $names = eval { Tk86::xlistfonts ( $self->Pattern, $max ) };
+    return () unless ref($names) eq 'ARRAY';
+    return @{$names};
+}
+
+sub as_string { return $_[0]->{_name} }
 
 sub _require_alive ($self) {
     croak ("cannot operate on a deleted font") if $self->{_deleted};

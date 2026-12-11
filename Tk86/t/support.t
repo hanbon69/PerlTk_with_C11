@@ -77,7 +77,11 @@ my $mw = Tk86::MainWindow->new;
     my $font = Tk86::X11Font->new ( $mw, '-*-helvetica-medium-r-normal--*-120-*-*-*-*-*-*' );
     isa_ok ( $font, 'Tk86::X11Font' );
     like   ( $font->Pattern, qr/helvetica/, 'X11Font pattern' );
-    is     ( "$font", $font->Name, 'X11Font string overload' );
+    is     ( "$font", scalar $font->Name, 'X11Font string overload' );
+    my @names = $font->Name;
+    cmp_ok ( scalar(@names), '<=', 128, 'X11Font Name returns a bounded list in list context' );
+    my @few = $font->Name (2);
+    cmp_ok ( scalar(@few), '<=', 2, 'X11Font Name honors the maximum count' );
 }
 
 {

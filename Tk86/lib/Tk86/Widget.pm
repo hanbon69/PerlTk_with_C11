@@ -23,7 +23,7 @@ sub _tcl_value ($value) {
         if blessed ($value) && $value->isa ('Tk86::Variable');
     return $value->Name
         if blessed ($value) && $value->isa ('Tk86::Image');
-    return $value->Name
+    return scalar $value->Name
         if blessed ($value) && $value->isa ('Tk86::Font');
     return $value->PathName
         if blessed ($value) && $value->isa ('Tk86::Widget');

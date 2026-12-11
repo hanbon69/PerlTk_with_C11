@@ -42,7 +42,7 @@ like ( $@, qr/no longer exists/, 'externally deleted image reports a missing err
 $new_photo->delete;
 pass 'deleting an externally removed image is idempotent';
 
-Tk86::invoke ( 'font', 'delete', $new_font->Name );
+Tk86::invoke ( 'font', 'delete', scalar $new_font->Name );
 my $font_gone = eval { $new_font->cget ('-size'); 1 };
 ok ( !$font_gone, 'externally deleted font cannot be used' );
 $new_font->delete;

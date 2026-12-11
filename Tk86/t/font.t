@@ -23,6 +23,14 @@ my $pattern = $font->Pattern;
 like ( $pattern, qr/^-/, 'Pattern returns an X font pattern' );
 is   ( scalar( split /-/, $pattern, -1 ), 15, 'Pattern has the expected fourteen X fields' );
 
+my $name = $font->Name;
+ok ( defined($name) && length($name), 'Name returns the font name in scalar context' );
+my @matching = $font->Name;
+cmp_ok ( scalar(@matching), '<=', 128, 'Name limits the list context to 128 fonts by default' );
+my @limited = $font->Name (3);
+cmp_ok ( scalar(@limited), '<=', 3, 'Name accepts a maximum count in list context' );
+ok     ( !( grep { ref($_) } @limited ), 'Name returns plain font name strings' );
+
 my $pixel = $mw->Font ( family => 'Courier', pixel => 16 );
 is ( $pixel->cget ('-size'), -16, 'bare pixel maps to negative size' );
 my $point = $mw->Font ( family => 'Courier', point => 120 );

@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <X11/Xlib.h>
 #include <tcl.h>
 #include <tk.h>
 #include "backendGuard.h"
@@ -977,6 +978,45 @@ binaryInvoke(command, ...)
 CODE:
     RequireInterp(aTHX);
     RETVAL = EvalCommand(aTHX_ command, &ST(0), 1, items, 1);
+OUTPUT:
+    RETVAL
+
+SV *
+xlistfonts(pattern, maximum)
+    SV *pattern
+    int maximum
+CODE:
+    {
+        Tk_Window mainwin;
+        Display *display;
+        char **names;
+        AV *list;
+        int count = 0;
+        int index;
+        const char *value;
+        RequireInterp(aTHX);
+        mainwin = Tk_MainWindow(tk86Interp);
+        if (mainwin == NULL) {
+            XSRETURN_EMPTY;
+        }
+        display = Tk_Display(mainwin);
+        if (display == NULL) {
+            XSRETURN_EMPTY;
+        }
+        if (maximum <= 0) {
+            maximum = 128;
+        }
+        value = SvPV_nolen(pattern);
+        names = XListFonts(display, value, maximum, &count);
+        list = newAV();
+        if (names != NULL) {
+            for (index = 0; index < count; index++) {
+                av_push(list, newSVpv(names[index], 0));
+            }
+            XFreeFontNames(names);
+        }
+        RETVAL = newRV_noinc((SV *) list);
+    }
 OUTPUT:
     RETVAL
 
