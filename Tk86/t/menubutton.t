@@ -62,5 +62,20 @@ $mw->update;
 is ( $button->menu->index ('active'), 0, 'PostFirst activates the first entry' );
 $button->Unpost;
 
+my $first  = $mw->Menubutton ( -text => 'First',  -menuitems => [] );
+my $second = $mw->Menubutton ( -text => 'Second', -menuitems => [] );
+$first->pack;
+$second->pack;
+$mw->update;
+$Tk86::Menubutton::IN_MENUBUTTON = $first;
+$first->destroy;
+ok ( !defined($Tk86::Menubutton::IN_MENUBUTTON) || $Tk86::Menubutton::IN_MENUBUTTON != $first,
+    'destroy clears the tracked menubutton global' );
+my $motion_ok = eval {
+    $second->Motion ( 'up', $second->rootx + 2, $second->rooty + 2 );
+    1;
+};
+ok ( $motion_ok, 'Motion survives a destroyed tracked menubutton' );
+
 $mw->destroy;
 done_testing ();

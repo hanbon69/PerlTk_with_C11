@@ -127,8 +127,9 @@ sub Motion ( $self, $updown = 'up', $x = undef, $y = undef ) {
     return $self unless defined($path) && length($path);
     my $new = $self->MainWindow->_find_widget ($path);
     return $self unless $new && $new->isa ('Tk86::Menubutton');
-    $IN_MENUBUTTON->Leave
-        if $IN_MENUBUTTON && $IN_MENUBUTTON != $new;
+    if ( $IN_MENUBUTTON && $IN_MENUBUTTON != $new ) {
+        $IN_MENUBUTTON->Leave if $IN_MENUBUTTON->Exists;
+    }
     $IN_MENUBUTTON = $new;
     if ( ( $updown // 'up' ) eq 'down' ) {
         $new->Post ( $x, $y ) unless $new->cget ('-indicatoron');
@@ -148,6 +149,21 @@ sub FindMenu ( $self, $char = undef ) {
     my $key  = defined($text) ? substr( lc($text), $underline, 1 ) : '';
     return unless !defined($char) || $char eq '' || lc($char) eq $key;
     return $self;
+}
+
+sub _release_global ($self) {
+    undef $IN_MENUBUTTON if $IN_MENUBUTTON && $IN_MENUBUTTON == $self;
+    return;
+}
+
+sub destroy ($self) {
+    $self->_release_global;
+    return $self->SUPER::destroy;
+}
+
+sub DESTROY ($self) {
+    $self->_release_global;
+    return;
 }
 
 sub separator      ($self)          { return $self->menu->separator }
