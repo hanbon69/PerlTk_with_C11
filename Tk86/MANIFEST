@@ -374,6 +374,7 @@ t/tlist.t
 t/tree.t
 t/ttk-detail.t
 t/ttk-highlevel.t
+t/ttk-options.t
 t/ttk.t
 t/variable.t
 t/widget-api.t
