@@ -17,16 +17,36 @@ sub new ( $class, $parent, %args ) {
     my $body = Tk86::Frame->new ($self);
     $tabs->pack ( -side => 'top', -fill => 'x' );
     $body->pack ( -side => 'top', -expand => 1, -fill => 'both' );
-    $self->{_tabs}    = $tabs;
-    $self->{_body}    = $body;
-    $self->{_pages}   = {};
-    $self->{_order}   = [];
-    $self->{_active}  = undef;
-    $self->{_options} = {
+    my $leftscroll = Tk86::Button->new (
+        $tabs,
+        -text      => '<',
+        -padx      => 2,
+        -pady      => 0,
+        -takefocus => 0,
+        -command   => sub { $self->_scroll_tabs (-1); return },
+    );
+    my $rightscroll = Tk86::Button->new (
+        $tabs,
+        -text      => '>',
+        -padx      => 2,
+        -pady      => 0,
+        -takefocus => 0,
+        -command   => sub { $self->_scroll_tabs (1); return },
+    );
+    $self->{_tabs}        = $tabs;
+    $self->{_body}        = $body;
+    $self->{_leftscroll}  = $leftscroll;
+    $self->{_rightscroll} = $rightscroll;
+    $self->{_taboffset}   = 0;
+    $self->{_pages}       = {};
+    $self->{_order}       = [];
+    $self->{_active}      = undef;
+    $self->{_options}     = {
         -font          => undef,
         -gap           => 1,
         -underline     => undef,
         -dynamiclayout => 0,
+        -tabscroll     => 0,
         -takefocus     => 0,
     };
     $self->{_options}{$_} = $args{$_} for keys %args;
@@ -132,7 +152,42 @@ sub _forget_tabs ($self) {
         eval { Tk86::invoke ( 'pack',  'forget', $tab->PathName ) };
         eval { Tk86::invoke ( 'place', 'forget', $tab->PathName ) };
     }
+    for my $button ( $self->{_leftscroll}, $self->{_rightscroll} ) {
+        next unless $button;
+        eval { Tk86::invoke ( 'place', 'forget', $button->PathName ) };
+    }
     return;
+}
+
+sub _tab_metrics ( $self, $total, $bar_width ) {
+    my $left  = $self->{_leftscroll};
+    my $right = $self->{_rightscroll};
+    my $width = $left ? $left->ReqWidth : 0;
+    $width = 16 if $width < 1;
+    my $other = $right ? $right->ReqWidth : 0;
+    $width = $other if $other > $width;
+    my $reserved  = $total > $bar_width ? $width * 2 : 0;
+    my $available = $bar_width - $reserved;
+    $available = 1 if $available < 1;
+    my $max = $total - $available;
+    $max = 0 if $max < 0;
+    return ( $width, $available, $max );
+}
+
+sub _scroll_tabs ( $self, $direction ) {
+    return $self unless $self->{_options}{-tabscroll};
+    my $bar_width = $self->{_tabs}->Width;
+    $bar_width = 1 if !$bar_width || $bar_width <= 1;
+    my ( $width, $available, $max ) =
+        $self->_tab_metrics ( $self->{_tabtotal} // 0, $bar_width );
+    my $step = int( $available / 2 );
+    $step = 1 if $step < 1;
+    my $offset = ( $self->{_taboffset} // 0 ) + $direction * $step;
+    $offset             = 0    if $offset < 0;
+    $offset             = $max if $offset > $max;
+    $self->{_taboffset} = $offset;
+    $self->_layout_tabs;
+    return $self;
 }
 
 sub _layout_tabs ($self) {
@@ -142,7 +197,7 @@ sub _layout_tabs ($self) {
     $self->{_laying_out} = 1;
     my $gap = $self->{_options}{-gap} // 1;
     $self->_forget_tabs;
-    if ( !$self->{_options}{-dynamiclayout} ) {
+    if ( !$self->{_options}{-dynamiclayout} && !$self->{_options}{-tabscroll} ) {
         for my $name (@names) {
             $self->{_pages}{$name}{tab}->pack ( -side => 'left', -padx => $gap );
         }
@@ -160,6 +215,49 @@ sub _layout_tabs ($self) {
     $total += $_ for @natural;
     my $available = $self->{_tabs}->Width;
     $available = $total if !$available || $available <= 1;
+    if ( $self->{_options}{-tabscroll} ) {
+        $self->{_tabtotal} = $total;
+        my ( $button_width, $usable, $max ) = $self->_tab_metrics ( $total, $available );
+        $self->{_taboffset} = $max
+            if ( $self->{_taboffset} // 0 ) > $max;
+        $self->{_taboffset} = 0 if ( $self->{_taboffset} // 0 ) < 0;
+        my $offset = $self->{_taboffset} // 0;
+        my $x      = $total > $available ? $button_width : 0;
+        for my $index ( 0 .. $#names ) {
+            my $tab = $self->{_pages}{ $names[$index] }{tab};
+            $tab->place (
+                -x      => $x - $offset,
+                -y      => 0,
+                -width  => $natural[$index],
+                -height => $height,
+            );
+            $x += $natural[$index] + $spacing;
+        }
+        $self->{_tabs}->configure ( -height => $height )
+            if ( $self->{_tabs}->Height || 0 ) != $height;
+        if ( $total > $available ) {
+            my $left  = $self->{_leftscroll};
+            my $right = $self->{_rightscroll};
+            $left->place (
+                -x      => 0,
+                -y      => 0,
+                -width  => $button_width,
+                -height => $height,
+            );
+            $right->place (
+                -x      => $available - $button_width,
+                -y      => 0,
+                -width  => $button_width,
+                -height => $height,
+            );
+            $left->lift;
+            $right->lift;
+            $left->configure  ( -state => $offset > 0    ? 'normal' : 'disabled' );
+            $right->configure ( -state => $offset < $max ? 'normal' : 'disabled' );
+        }
+        delete $self->{_laying_out};
+        return;
+    }
     my @widths = @natural;
     if ( $total > $available ) {
         my $usable = $available - $spacing * @names;
@@ -253,7 +351,7 @@ sub configure ( $self, @args ) {
             if exists $custom{-underline};
     }
     $self->_layout_tabs
-        if grep { exists $custom{$_} } qw(-font -gap -underline -dynamiclayout);
+        if grep { exists $custom{$_} } qw(-font -gap -underline -dynamiclayout -tabscroll);
     Tk86::Widget::configure ( $self, %args ) if %args;
     return $self;
 }
@@ -265,6 +363,6 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -font -gap -underline -dynamiclayout -takefocus ) );
+    qw( -font -gap -underline -dynamiclayout -tabscroll -takefocus ) );
 
 1;
