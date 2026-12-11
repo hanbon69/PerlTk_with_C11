@@ -657,8 +657,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - 변수 중첩 직접 수정 정책과 `Sync` API를 추가했다.
 - Tree `-openwait` 비동기 opencmd와 대기 작업 취소를 구현했다.
 - TextUndo `GlobStart`/`GlobEnd`·`ClassInit`·`<<Undo>>`/`<<Redo>>` 호환을 추가했다.
+- HList ItemStyle anchor/foreground/font/justify 적용과 item override를 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **92개 프로그램·3096건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **92개 프로그램·3107건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

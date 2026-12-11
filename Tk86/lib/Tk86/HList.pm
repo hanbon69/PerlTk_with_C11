@@ -490,6 +490,7 @@ sub itemCget ( $self, $name, $column, $option ) {
 
 sub itemConfigure ( $self, $name, $column, %args ) {
     my $entry = $self->_entry ($name) or return $self;
+    $self->_validate_style ( $args{-style} ) if exists $args{-style};
     return $self unless $entry->{items}{$column};
     @{ $entry->{items}{$column} }{ keys %args } = values %args;
     if ( $column == 0 && exists $args{-text} ) {
@@ -502,6 +503,11 @@ sub itemConfigure ( $self, $name, $column, %args ) {
 sub itemNames ( $self, $name ) {
     my $entry = $self->_entry ($name) or return;
     return sort { $a <=> $b } keys %{ $entry->{items} };
+}
+
+sub _style_options ( $self, $style ) {
+    return {} unless blessed ($style) && $style->isa ('Tk86::ItemStyle');
+    return $style->{options} // {};
 }
 
 sub _validate_style ( $self, $style ) {
@@ -590,6 +596,7 @@ sub header ( $self, $operation, @args ) {
     }
     if ( $operation eq 'configure' ) {
         my ( $index, %args ) = @args;
+        $self->_validate_style ( $args{-style} ) if exists $args{-style};
         return unless exists $self->{_headers}{$index};
         @{ $self->{_headers}{$index} }{ keys %args } = values %args;
         $self->_draw;
@@ -875,16 +882,22 @@ sub _draw ($self) {
         for my $column ( 0 .. $columns - 1 ) {
             my $header = $self->{_headers}{$column} or next;
             my $x      = $x_offsets[$column] + 4;
+            my $style  = $self->_style_options ( $header->{-style} );
+            my $anchor = $header->{-anchor} // $style->{-anchor} // 'nw';
             if ( defined( $header->{-image} ) ) {
-                $canvas->createImage ( $x, 2, -image => $header->{-image}, -anchor => 'nw' );
+                $canvas->createImage ( $x, 2, -image => $header->{-image}, -anchor => $anchor );
             }
             else {
-                $canvas->createText (
-                    $x, 2,
+                my @options = (
                     -text   => $header->{-text} // '',
-                    -anchor => 'nw',
-                    -fill   => $header->{-foreground} // 'black',
+                    -anchor => $anchor,
+                    -fill   => $header->{-foreground} // $style->{-foreground} // 'black',
                 );
+                my $font = $header->{-font} // $style->{-font};
+                push @options, ( -font => $font ) if defined($font);
+                my $justify = $header->{-justify} // $style->{-justify};
+                push @options, ( -justify => $justify ) if defined($justify);
+                $canvas->createText ( $x, 2, @options );
             }
         }
     }
@@ -941,24 +954,35 @@ sub _draw ($self) {
             my $x         = $column_x[$column];
             my $has_image = defined( $item->{-image} );
             my $has_text  = defined( $item->{-text} ) && length( $item->{-text} );
+            my $style     = $item->{-style};
+            $style //= $entry->{args}{-style};
+            my $style_options = $self->_style_options ($style);
+            my $anchor        = $item->{-anchor} // $style_options->{-anchor} // 'nw';
+
             if ($has_image) {
                 my $image_id = $canvas->createImage (
                     $x, $y + 2,
                     -image  => $item->{-image},
-                    -anchor => 'nw',
+                    -anchor => $anchor,
                 );
                 $entry->{item} = $image_id if $column == 0;
                 $x += 18;
             }
             if ( $has_text || !$has_image ) {
-                my @options = ( -text => $item->{-text} // '', -anchor => 'nw' );
-                my $fill    = $item->{-foreground} // $item->{-fg};
+                my @options = ( -text => $item->{-text} // '', -anchor => $anchor );
+                my $fill =
+                      exists( $item->{-foreground} ) ? $item->{-foreground}
+                    : exists( $item->{-fg} )         ? $item->{-fg}
+                    :                                  $style_options->{-foreground};
                 $fill = $selectfg
                     if $selected{ $entry->{name} }
                     && defined($selectfg)
                     && length($selectfg);
-                push @options, ( -fill => $fill )          if defined($fill) && length($fill);
-                push @options, ( -font => $item->{-font} ) if defined( $item->{-font} );
+                push @options, ( -fill => $fill ) if defined($fill) && length($fill);
+                my $font = $item->{-font} // $style_options->{-font};
+                push @options, ( -font => $font ) if defined($font);
+                my $justify = $item->{-justify} // $style_options->{-justify};
+                push @options, ( -justify => $justify ) if defined($justify);
                 my $id = $canvas->createText ( $x, $y + 2, @options );
                 $entry->{item} = $id if $column == 0;
             }
