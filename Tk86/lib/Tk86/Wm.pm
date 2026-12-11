@@ -1,6 +1,6 @@
 package Tk86::Wm;
 use v5.44;
-use Carp     ();
+use Carp ();
 use Tk86 ();
 
 my @SUBCOMMANDS = qw(
@@ -35,35 +35,44 @@ sub SetBindtags ($self) {
 }
 
 sub WmDeleteWindow ($self) {
-    my $callback = $self->protocol ('WM_DELETE_WINDOW');
+    my $top      = $self->toplevel;
+    my $callback = $top->protocol ('WM_DELETE_WINDOW');
     if ( ref($callback) eq 'CODE' ) {
-        $callback-> ($self);
+        $callback-> ($top);
     }
     else {
-        $self->destroy;
+        $top->destroy;
     }
     return;
 }
 
 sub MoveResizeWindow ( $self, $x, $y, $width, $height ) {
-    $self->withdraw;
-    $self->geometry ( $width . 'x' . $height . '+' . $x . '+' . $y );
-    $self->deiconify;
+    my $top = $self->toplevel;
+    $top->withdraw;
+    $top->geometry ( $width . 'x' . $height . '+' . $x . '+' . $y );
+    $top->deiconify;
     return $self;
 }
 
 sub Post ( $self, $x, $y ) {
-    $self->geometry ( '+' . int($x) . '+' . int($y) );
-    $self->deiconify;
-    $self->raise;
+    my $top = $self->toplevel;
+    $top->geometry ( '+' . int($x) . '+' . int($y) );
+    $top->deiconify;
+    Tk86::invoke ( 'raise', $top->PathName );
     return $self;
 }
 
 sub FullScreen ( $self, $over = 0 ) {
-    $self->overrideredirect ($over) if $over;
-    $self->geometry         ( '+' . 0 . '+' . 0 );
-    $self->deiconify;
+    my $top = $self->toplevel;
+    $top->overrideredirect ($over) if $over;
+    $top->geometry         ( '+' . 0 . '+' . 0 );
+    $top->deiconify;
     return $self;
 }
+
+*Tk86::Widget::WmDeleteWindow   = \&WmDeleteWindow;
+*Tk86::Widget::MoveResizeWindow = \&MoveResizeWindow;
+*Tk86::Widget::Post             = \&Post;
+*Tk86::Widget::FullScreen       = \&FullScreen;
 
 1;

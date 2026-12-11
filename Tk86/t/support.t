@@ -58,6 +58,37 @@ my $mw = Tk86::MainWindow->new;
     require Tk86::Wm;
     $mw->wmTitle ('Tk86 support');
     is ( $mw->title, 'Tk86 support', 'wmTitle delegates to wm title' );
+    ok ( $mw->can ('WmDeleteWindow'),   'WmDeleteWindow is a Widget method' );
+    ok ( $mw->can ('MoveResizeWindow'), 'MoveResizeWindow is a Widget method' );
+    ok ( $mw->can ('Post'),             'Post is a Widget method' );
+    ok ( $mw->can ('FullScreen'),       'FullScreen is a Widget method' );
+
+    my $top = $mw->Toplevel;
+    $top->overrideredirect (1);
+    $top->geometry         ('200x100+60+60');
+    $top->update;
+    $top->MoveResizeWindow ( 20, 30, 150, 80 );
+    $top->update;
+    like ( $top->geometry, qr/^150x80\+20\+30\z/, 'MoveResizeWindow applies position and size' );
+    $top->Post ( 40, 50 );
+    $top->update;
+    like ( $top->geometry, qr/\+40\+50\z/, 'Post moves the toplevel' );
+    $top->FullScreen;
+    $top->update;
+    like ( $top->geometry, qr/\+0\+0\z/, 'FullScreen moves to the origin' );
+
+    my $delete_hits = 0;
+    $top->protocol ( 'WM_DELETE_WINDOW', sub { $delete_hits++ } );
+    $top->WmDeleteWindow;
+    is ( $delete_hits, 1, 'WmDeleteWindow invokes the protocol callback' );
+    my $child = $top->Frame;
+    $child->WmDeleteWindow;
+    is ( $delete_hits, 2, 'WmDeleteWindow delegates from a child widget' );
+    $top->destroy;
+
+    my $plain = $mw->Toplevel;
+    $plain->WmDeleteWindow;
+    ok ( !$plain->Exists, 'WmDeleteWindow destroys without a protocol handler' );
     my $maxsize = $mw->wmMaxsize;
     ok ( defined($maxsize) && length($maxsize), 'wmMaxsize returns size' );
 }
