@@ -24,7 +24,13 @@ sub new ( $class, $parent, %args ) {
     }
     $self->bind ( '<<Tk86TextUndo>>', sub { return $self->undo } );
     $self->bind ( '<<Tk86TextRedo>>', sub { return $self->redo } );
+    $self->bind ( '<<Undo>>',         sub { return $self->undo } );
+    $self->bind ( '<<Redo>>',         sub { return $self->redo } );
     return $self;
+}
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class;
 }
 
 sub _text ($self) {
@@ -330,6 +336,24 @@ sub addGlobEnd ( $self, $who = undef ) {
         @{ $self->{REDO} } = ();
     }
     return $self;
+}
+
+sub GlobStart ( $self, $who = undef ) {
+    return $self->addGlobStart ($who);
+}
+
+sub GlobEnd ( $self, $who = undef ) {
+    return $self->addGlobEnd ($who);
+}
+
+sub GlobStart_UNDO ( $self, $who = undef ) {
+    $who //= 'GlobEnd_UNDO';
+    return [ 'GlobEnd', $who ];
+}
+
+sub GlobEnd_UNDO ( $self, $who = undef ) {
+    $who //= 'GlobStart_UNDO';
+    return [ 'GlobStart', $who ];
 }
 
 sub CheckForRedoShuffle ($self) {

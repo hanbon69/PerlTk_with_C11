@@ -109,9 +109,24 @@ is ( $undo->GlobCount, 1, 'addGlobStart increments the glob count' );
 $undo->Insert ( '1.0', 'a' );
 $undo->Insert ( 'end', 'b' );
 $undo->addGlobEnd;
-is ( $undo->GlobCount,               0,    'addGlobEnd clears the glob count' );
-is ( $undo->numberChanges,           1,    'glob operations record one undo step' );
-is ( $undo->Get ( '1.0', 'end-1c' ), 'ab', 'glob operations keep the text' );
+is ( $undo->GlobCount, 0, 'addGlobEnd clears the glob count' );
+$undo->GlobStart;
+is ( $undo->GlobCount, 1, 'GlobStart aliases addGlobStart' );
+$undo->GlobEnd;
+is ( $undo->GlobCount, 0, 'GlobEnd aliases addGlobEnd' );
+is_deeply (
+    $undo->GlobStart_UNDO,
+    [ 'GlobEnd', 'GlobEnd_UNDO' ],
+    'GlobStart_UNDO builds the matching marker'
+);
+is_deeply (
+    $undo->GlobEnd_UNDO,
+    [ 'GlobStart', 'GlobStart_UNDO' ],
+    'GlobEnd_UNDO builds the matching marker'
+);
+is ( Tk86::TextUndo->ClassInit ($mw), 'Tk86::TextUndo', 'ClassInit returns the class' );
+is ( $undo->numberChanges,            1,                'glob operations record one undo step' );
+is ( $undo->Get ( '1.0', 'end-1c' ),  'ab',             'glob operations keep the text' );
 $undo->undo;
 is ( $undo->Get ( '1.0', 'end-1c' ), '', 'glob undo removes all grouped edits' );
 $undo->redo;
@@ -192,6 +207,31 @@ $undo->TextUndoFileProgress ( 'Loading', 'doc.txt', 10, undef, undef );
 is ( $progress->{PROGBAR}->manager, '', 'file progress bar hides without totals' );
 $undo->CloseFileProgress;
 ok ( !$progress->Exists, 'CloseFileProgress destroys the popup' );
+
+$undo->ResetUndo;
+$undo->Delete ( '1.0', 'end' );
+$undo->Insert ( '1.0', 'base' );
+$undo->ResetUndo;
+$undo->GlobStart;
+$undo->Insert ( 'end-1c', ' one' );
+$undo->Insert ( 'end-1c', ' two' );
+is ( $undo->numberChanges, 0, 'operations inside a glob are not recorded separately' );
+$undo->GlobEnd;
+is ( $undo->numberChanges, 1, 'GlobEnd records one combined change' );
+$undo->undo;
+is ( $undo->_text, 'base', 'undo restores the text from before the glob' );
+$undo->redo;
+is ( $undo->_text, 'base one two', 'redo restores the whole glob' );
+
+$undo->ResetUndo;
+$undo->Insert ( 'end-1c', '!' );
+$undo->focus;
+$undo->eventGenerate ('<<Undo>>');
+$mw->update;
+is ( $undo->_text, 'base one two', '<<Undo>> invokes undo' );
+$undo->eventGenerate ('<<Redo>>');
+$mw->update;
+is ( $undo->_text, 'base one two!', '<<Redo>> invokes redo' );
 
 $mw->destroy;
 done_testing ();
