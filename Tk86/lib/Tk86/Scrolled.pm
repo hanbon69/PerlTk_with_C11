@@ -8,9 +8,10 @@ use Tk86 ();
 our $AUTOLOAD;
 
 sub new ( $class, $parent, $type, %args ) {
-    my $scrollbars = delete $args{-scrollbars} // 'se';
-    my $self       = $class->_create ( $parent, 'frame', 'scrolled' );
-    my $file       = "Tk86/$type.pm";
+    my $scrollbars   = delete $args{-scrollbars}   // 'se';
+    my $autohidetime = delete $args{-autohidetime} // 0;
+    my $self         = $class->_create ( $parent, 'frame', 'scrolled' );
+    my $file         = "Tk86/$type.pm";
     require $file;
     my $widgetClass = "Tk86::$type";
     my $widget      = $widgetClass->new ( $self, %args );
@@ -35,7 +36,9 @@ sub new ( $class, $parent, $type, %args ) {
     $self->{_xscrollbar}   = $xscrollbar;
     $self->{_yscrollbar}   = $yscrollbar;
     $self->{_scrollbars}   = $scrollbars;
-    $self->{_needed}       = { x => 1, y => 1 };
+    $self->{_autohidetime} = $autohidetime;
+    $self->{_needed}       = { x => 1,     y => 1 };
+    $self->{_hide_after}   = { x => undef, y => undef };
     $self->{_in_layout}    = 0;
     $self->Advertise ( 'scrolled'   => $widget );
     $self->Advertise ( 'xscrollbar' => $xscrollbar );
@@ -93,6 +96,36 @@ sub _pack_scrollbar ( $self, $axis ) {
     return;
 }
 
+sub _cancel_hide ( $self, $axis ) {
+    if ( my $after = delete $self->{_hide_after}{$axis} ) {
+        Tk86::afterCancel ($after);
+    }
+    return;
+}
+
+sub _schedule_hide ( $self, $axis ) {
+    $self->_cancel_hide ($axis);
+    my $scrollbar = $axis eq 'x' ? $self->{_xscrollbar} : $self->{_yscrollbar};
+    return unless $scrollbar && ( $scrollbar->manager // '' ) eq 'pack';
+    my $delay = $self->{_autohidetime} // 0;
+    if ( $delay > 0 ) {
+        $self->{_hide_after}{$axis} = Tk86::after (
+            $delay,
+            sub {
+                delete $self->{_hide_after}{$axis};
+                return if $self->{_needed}{$axis};
+                return unless ( $scrollbar->manager // '' ) eq 'pack';
+                $self->_forget ($scrollbar);
+                $self->_place_corner;
+                return;
+            }
+        );
+        return;
+    }
+    $self->_forget ($scrollbar);
+    return;
+}
+
 sub _apply_visibility ($self) {
     return if $self->{_in_layout};
     my $option     = $self->{_scrollbars};
@@ -107,10 +140,11 @@ sub _apply_visibility ($self) {
         my $wanted  = !$autohide || $self->{_needed}{$axis};
         my $managed = $scrollbar->manager;
         if ($wanted) {
+            $self->_cancel_hide    ($axis);
             $self->_pack_scrollbar ($axis) if ( $managed // '' ) ne 'pack';
         }
         elsif ( ( $managed // '' ) eq 'pack' ) {
-            $self->_forget ($scrollbar);
+            $self->_schedule_hide ($axis);
         }
     }
     return;
@@ -174,7 +208,7 @@ sub _layout ($self) {
         $self->_pack_scrollbar ('x');
         $widget->configure (
             -xscrollcommand => $autohide
-            ? sub { $self->_scrollbar_set ( 'x', @_ ) }
+            ? sub { my ( $callback, @args ) = @_; $self->_scrollbar_set ( 'x', @args ) }
             : [ 'set', $xsb ]
         );
     }
@@ -185,7 +219,7 @@ sub _layout ($self) {
         $self->_pack_scrollbar ('y');
         $widget->configure (
             -yscrollcommand => $autohide
-            ? sub { $self->_scrollbar_set ( 'y', @_ ) }
+            ? sub { my ( $callback, @args ) = @_; $self->_scrollbar_set ( 'y', @args ) }
             : [ 'set', $ysb ]
         );
     }
@@ -225,16 +259,19 @@ sub sync_corner_color ($self) {
 
 sub configure ( $self, %args ) {
     $self->_require_alive;
-    my $scrollbars = delete $args{-scrollbars};
-    my $background = exists $args{-background} ? $args{-background} : undef;
+    my $scrollbars   = delete $args{-scrollbars};
+    my $autohidetime = delete $args{-autohidetime};
+    my $background   = exists $args{-background} ? $args{-background} : undef;
     $self->{_scrolled}->configure (%args) if %args;
     $self->cornerBackground ($background) if exists $args{-background};
     $self->scrollbars       ($scrollbars) if defined($scrollbars);
+    $self->{_autohidetime} = $autohidetime if defined($autohidetime);
     return $self;
 }
 
 sub cget ( $self, $option ) {
-    return $self->scrollbars if $option eq '-scrollbars';
+    return $self->scrollbars      if $option eq '-scrollbars';
+    return $self->{_autohidetime} if $option eq '-autohidetime';
     return $self->{_scrolled}->cget ($option);
 }
 
@@ -247,7 +284,7 @@ sub AUTOLOAD ( $self, @args ) {
 sub DESTROY ($self) { return }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -scrollbars ) );
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -scrollbars -autohidetime ) );
 
 # Tk86 option exposure wrapper
 {

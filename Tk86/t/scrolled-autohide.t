@@ -1,5 +1,6 @@
 use v5.44;
 use Test::More;
+use Time::HiRes qw(sleep);
 use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
@@ -9,6 +10,11 @@ my $mw = Tk86::MainWindow->new ( -title => 'Tk86 scrollbars' );
 my $scrolled = $mw->Scrolled ( 'Text', -scrollbars => 'osoe' );
 my $xsb      = $scrolled->Subwidget ('xscrollbar');
 my $ysb      = $scrolled->Subwidget ('yscrollbar');
+my $inner    = $scrolled->Subwidget ('scrolled');
+$inner->insert ( 'end', map { "line $_\n" } 1 .. 40 );
+$inner->yview  ( 'moveto', 0.5 );
+$mw->update;
+pass 'Tcl scroll callback does not pass the callback command to the scrollbar';
 
 my $colored = $mw->Scrolled (
     'Text',
@@ -66,6 +72,28 @@ $scrolled->scrollbars ('');
 is ( $xsb->manager,    '', 'disabled horizontal scrollbar is hidden' );
 is ( $ysb->manager,    '', 'disabled vertical scrollbar is hidden' );
 is ( $corner->manager, '', 'corner is hidden with disabled scrollbars' );
+
+my $delayed = $mw->Scrolled (
+    'Text',
+    -scrollbars   => 'osoe',
+    -autohidetime => 50,
+);
+my $dxsb = $delayed->Subwidget ('xscrollbar');
+is ( $delayed->cget ('-autohidetime'), 50, 'autohidetime option is exposed' );
+$delayed->_scrollbar_set ( 'x', 0, 0.5 );
+is ( $dxsb->manager, 'pack', 'delayed autohide shows the scrollbar' );
+$delayed->_scrollbar_set ( 'x', 0, 1 );
+is ( $dxsb->manager, 'pack', 'delayed autohide keeps the scrollbar during the delay' );
+sleep 0.08;
+$mw->update;
+is ( $dxsb->manager, '', 'delayed autohide hides after the timeout' );
+$delayed->_scrollbar_set ( 'x', 0, 0.5 );
+$delayed->_scrollbar_set ( 'x', 0, 1 );
+$delayed->_scrollbar_set ( 'x', 0, 0.5 );
+sleep 0.08;
+$mw->update;
+is ( $dxsb->manager, 'pack', 'showing again cancels the delayed hide' );
+$delayed->destroy;
 $scrolled->destroy;
 
 my $frame = $mw->Frame;
