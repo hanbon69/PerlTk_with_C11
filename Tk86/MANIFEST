@@ -301,6 +301,7 @@ t/coloreditor.t
 t/compat.t
 t/composite-detail.t
 t/data/anim3.gif
+t/data/partial.gif
 t/derived-lifecycle.t
 t/derived.t
 t/dialog-file-detail.t

@@ -27,6 +27,12 @@ $loaded->set_disposal_method (1);
 $loaded->set_image           (1);
 is ( $loaded->{_disposal}, 1, 'disposal method remains set after frame changes' );
 
+my $partial = $mw->Animation;
+is ( $partial->load_gif ('t/data/partial.gif'), 2, 'load_gif loads partial frames' );
+$partial->set_image (1);
+is ( $partial->get ( 0, 0 ), '255 0 0', 'partial frame preserves the previous background' );
+is ( $partial->get ( 1, 1 ), '0 0 255', 'partial frame overlays its changed pixels' );
+
 $loaded->set_image (0);
 my $first = $loaded->get ( 0, 0 );
 $loaded->set_image (1);
