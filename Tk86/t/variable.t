@@ -192,6 +192,42 @@ is (
     'a {7 8} b {c 4}',
     'Perl nested hash value updates Tcl dictionary'
 );
+$nestedItems[0][0] = 99;
+is (
+    Tk86::variableGet ($nestedName),
+    '{7 8} {b {5 6}}',
+    'direct nested array modification is not observed automatically'
+);
+$nestedList->Sync;
+is (
+    Tk86::variableGet ($nestedName),
+    '{99 8} {b {5 6}}',
+    'Sync pushes a direct nested array modification'
+);
+
+$nestedHash{b}{c} = 9;
+is (
+    Tk86::variableGet ( $deepHash->Name ),
+    'a {7 8} b {c 4}',
+    'direct nested hash modification is not observed automatically'
+);
+$deepHash->Sync;
+is (
+    Tk86::variableGet ( $deepHash->Name ),
+    'a {7 8} b {c 9}',
+    'Sync pushes a direct nested hash modification'
+);
+
+$nestedScalar->{a}[0] = 42;
+is ( Tk86::variableGet ($scalarName),
+    'b {5 6}', 'direct nested scalar modification is not observed automatically' );
+$nestedValue->Sync;
+is (
+    Tk86::variableGet ($scalarName),
+    'a 42 b {5 6}',
+    'Sync pushes a direct nested scalar modification'
+);
+
 $deepHash->Release;
 $nestedList->Release;
 $nestedValue->Release;

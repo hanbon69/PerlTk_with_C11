@@ -264,6 +264,12 @@ sub Ref ($self) {
     return $self->{_target};
 }
 
+sub Sync ($self) {
+    croak ("Tk86 variable is destroyed") if $self->{_destroyed};
+    $self->_sync_to_tcl;
+    return $self;
+}
+
 sub Get ($self) {
     return $self->{_value};
 }
