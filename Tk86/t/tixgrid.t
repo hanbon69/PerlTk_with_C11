@@ -329,5 +329,63 @@ $mover->move ( 'row', 2, 3, -1 );
 is ( $mover->get ( 0, 1, '-text' ), 'r1', 'negative range move shifts rows back' );
 is ( $mover->get ( 0, 2, '-text' ), 'r2', 'negative range move keeps row order' );
 
+my $sized = $mw->TixGrid;
+$sized->pack;
+$sized->set ( 0, 0, -text => 'w0' );
+$sized->set ( 1, 0, -text => 'w1' );
+$sized->set ( 0, 1, -text => 'h1' );
+$mw->update;
+is_deeply (
+    [ $sized->size ( 'column', 0 ) ],
+    [ '-size', 'default', '-pad0', 2, '-pad1', 2 ],
+    'size reports the default column settings'
+);
+$sized->size ( 'column', 0, -size => 120, -pad0 => 3, -pad1 => 5 );
+is_deeply (
+    [ $sized->size ( 'column', 0 ) ],
+    [ '-size', 120, '-pad0', 3, '-pad1', 5 ],
+    'size stores column settings'
+);
+is_deeply (
+    [ $sized->info ( 'bbox', 0, 0 ) ],
+    [ 0, 0, 128, 20 ],
+    'column size changes the cell bbox'
+);
+is_deeply ( [ $sized->nearest ( 127, 10 ) ], [ 0, 0 ], 'nearest uses the configured column width' );
+is_deeply ( [ $sized->nearest ( 129, 10 ) ], [ 1, 0 ], 'nearest crosses into the next column' );
+$sized->size ( 'row', 0, -size => 60, -pad0 => 0, -pad1 => 0 );
+is_deeply ( [ $sized->info ( 'bbox', 0, 0 ) ],
+    [ 0, 0, 128, 60 ], 'row size changes the cell bbox' );
+is_deeply ( [ $sized->nearest ( 10, 61 ) ], [ 0, 1 ], 'nearest uses the configured row height' );
+$sized->size ( 'column', 3, -size => 100 );
+is ( $sized->size ('column'), 4, 'explicit size extends the column count' );
+$sized->size ( 'column', 1, -size => 'auto' );
+is ( ( $sized->size ( 'column', 1 ) )[1], 'auto', 'size accepts auto' );
+$sized->size ( 'column', 1, -size => '5chars' );
+is ( ( $sized->size ( 'column', 1 ) )[1], '5chars', 'size accepts character widths' );
+$sized->size ( 'column', 'default', -size => 90 );
+is ( ( $sized->size ( 'column', 2 ) )[1], 90, 'default size applies to unset columns' );
+
+$sized->selection ( 'set', 0, 0 );
+$mw->update;
+my $sized_canvas     = $sized->Subwidget ('canvas');
+my @selection_items  = Tk86::splitList ( $sized_canvas->find ( 'withtag', 'selection' ) );
+my @selection_coords = Tk86::splitList ( $sized_canvas->coords ( $selection_items[0] ) );
+is_deeply (
+    [ map { 0 + $_ } @selection_coords ],
+    [ 0, 0, 128, 60 ],
+    'selection drawing uses the configured cell size'
+);
+
+my $bad_size_option = eval { $sized->size ( 'column', 0, -bogus => 1 ); 1 };
+ok   ( !$bad_size_option, 'unknown size option is rejected' );
+like ( $@, qr/unknown TixGrid size option/, 'unknown size option reports an error' );
+my $bad_size_value = eval { $sized->size ( 'column', 0, -size => 'nonsense' ); 1 };
+ok   ( !$bad_size_value, 'invalid size value is rejected' );
+like ( $@, qr/invalid TixGrid size value/, 'invalid size value reports an error' );
+my $bad_size_index = eval { $sized->size ( 'column', -1 ); 1 };
+ok   ( !$bad_size_index, 'negative size index is rejected' );
+like ( $@, qr/non-negative integer/, 'negative size index reports an error' );
+
 $mw->destroy;
 done_testing ();

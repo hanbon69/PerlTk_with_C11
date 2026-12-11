@@ -692,8 +692,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TList image 모드가 XDND 옵션을 HList로 전달하고 index로 매핑하도록 보강했다.
 - Balloon motioncommand/cancelcommand를 실제 이벤트에 연결했다.
 - TixGrid index/info/bbox/xview/yview/geometryinfo와 범위 move를 원본 시그니처에 맞춰 보강했다.
+- TixGrid size(-size/-pad0/-pad1, auto/chars)와 가변 행/열 렌더링을 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4601건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4619건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

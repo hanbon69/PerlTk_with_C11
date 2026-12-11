@@ -37,9 +37,13 @@ sub new ( $class, $parent, %args ) {
     $self->{_grid_canvas} = $canvas;
     $self->{_format}      = {};
     $self->{_cells}       = {};
-    $self->{_selection}   = {};
-    $self->{_anchor}      = undef;
-    $self->{_options}     = {
+    $self->{_sizes}       = {
+        column => { default => { -size => 'default', -pad0 => 2, -pad1 => 2 } },
+        row    => { default => { -size => 'default', -pad0 => 2, -pad1 => 2 } },
+    };
+    $self->{_selection} = {};
+    $self->{_anchor}    = undef;
+    $self->{_options}   = {
         -selectunit       => 'cell',
         -selectmode       => 'single',
         -state            => 'normal',
@@ -238,17 +242,177 @@ sub delete ( $self, $what, @values ) {
     return;
 }
 
-sub size ( $self, $what ) {
-    my $axis =
-          $what eq 'column' ? 0
-        : $what eq 'row'    ? 1
-        :                     Carp::croak ("unknown TixGrid size unit: $what");
-    my $max = -1;
-    for my $key ( keys %{ $self->{_cells} } ) {
-        my @parts = split /,/, $key;
-        $max = $parts[$axis] if $parts[$axis] > $max;
+sub _size_axis ( $self, $what ) {
+    return $what eq 'column' ? 'column' : $what eq 'row' ? 'row' : undef;
+}
+
+sub _size_config ( $self, $axis, $index ) {
+    my $slot = $self->{_sizes}{$axis} //= {};
+    return $slot->{$index} if exists $slot->{$index};
+    return $slot->{default};
+}
+
+sub _size_value ( $self, $value ) {
+    return unless defined($value) && !ref($value);
+    my $text = lc $value;
+    return 'auto'    if $text eq 'auto';
+    return 'default' if $text eq 'default';
+    if ( $value =~ /\A\d+(?:\.\d+)?\s*chars?\z/i ) {
+        ( my $chars = $value ) =~ s/\s+//g;
+        return lc $chars;
     }
-    return $max + 1;
+    my $pixels = eval { Tk86::invoke ( 'winfo', 'pixels', $self->PathName, $value ); };
+    if ( defined($pixels) && !$@ && $pixels =~ /\A\d+\z/ ) {
+        return 0 + $pixels;
+    }
+    return;
+}
+
+sub _size_pad ( $self, $value ) {
+    my $pixels = eval { Tk86::invoke ( 'winfo', 'pixels', $self->PathName, $value ); };
+    return 0 + $pixels if defined($pixels) && !$@ && $pixels =~ /\A\d+\z/;
+    return;
+}
+
+sub _char_width ($self) {
+    my $width = eval { Tk86::invoke ( 'font', 'measure', 'TkDefaultFont', '0' ) };
+    return defined($width) && $width =~ /\A\d+\z/ ? 0 + $width : 7;
+}
+
+sub _char_height ($self) {
+    my $height = eval { Tk86::invoke ( 'font', 'metrics', 'TkDefaultFont', '-linespace' ) };
+    return defined($height) && $height =~ /\A\d+\z/ ? 0 + $height : 16;
+}
+
+sub _auto_size ( $self, $axis, $index ) {
+    my $best = $axis eq 'column' ? 76 : 16;
+    for my $cell ( values %{ $self->{_cells} } ) {
+        next unless defined( $cell->{ $axis eq 'column' ? 'x' : 'y' } );
+        next unless $cell->{ $axis eq 'column' ? 'x' : 'y' } == $index;
+        my $size;
+        if ( defined( $cell->{-image} ) && eval { $cell->{-image}->Width } ) {
+            $size = $axis eq 'column' ? $cell->{-image}->Width : $cell->{-image}->Height;
+        }
+        else {
+            my $text = $cell->{-text} // '';
+            $size =
+                $axis eq 'column'
+                ? eval { Tk86::invoke ( 'font', 'measure', 'TkDefaultFont', $text ) }
+                : $self->_char_height;
+        }
+        $best = $size if defined($size) && $size > $best;
+    }
+    return $best;
+}
+
+sub _size_pixels ( $self, $axis, $index ) {
+    my $cfg  = $self->_size_config ( $axis, $index );
+    my $spec = $cfg->{-size} // 'default';
+    my $base;
+    if ( $spec eq 'auto' ) {
+        $base = $self->_auto_size ( $axis, $index );
+    }
+    elsif ( $spec =~ /\A(\d+(?:\.\d+)?)chars?\z/ ) {
+        my $chars = 0 + $1;
+        $base = int( $chars * ( $axis eq 'column' ? $self->_char_width : $self->_char_height ) );
+    }
+    elsif ( $spec =~ /\A\d+\z/ ) {
+        $base = 0 + $spec;
+    }
+    else {
+        $base = $axis eq 'column' ? 76 : 16;
+    }
+    return $base + ( $cfg->{-pad0} // 2 ) + ( $cfg->{-pad1} // 2 );
+}
+
+sub _column_width ( $self, $x ) {
+    return $self->_size_pixels ( 'column', $x );
+}
+
+sub _row_height ( $self, $y ) {
+    return $self->_size_pixels ( 'row', $y );
+}
+
+sub _column_origin ( $self, $x ) {
+    my $position = 0;
+    $position += $self->_column_width ($_) for 0 .. $x - 1;
+    return $position;
+}
+
+sub _row_origin ( $self, $y ) {
+    my $position = 0;
+    $position += $self->_row_height ($_) for 0 .. $y - 1;
+    return $position;
+}
+
+sub _grid_width ($self) {
+    my $count = $self->size ('column');
+    my $width = 0;
+    $width += $self->_column_width ($_) for 0 .. $count - 1;
+    return $width;
+}
+
+sub _grid_height ($self) {
+    my $count  = $self->size ('row');
+    my $height = 0;
+    $height += $self->_row_height ($_) for 0 .. $count - 1;
+    return $height;
+}
+
+sub size ( $self, $what, @args ) {
+    my $axis = $self->_size_axis ($what)
+        or Carp::croak ("unknown TixGrid size unit: $what");
+    my $index_offset = $axis eq 'column' ? 0 : 1;
+    if ( !@args ) {
+        my $max = -1;
+        for my $key ( keys %{ $self->{_cells} } ) {
+            my @parts = split /,/, $key;
+            $max = $parts[$index_offset] if $parts[$index_offset] > $max;
+        }
+        for my $index ( keys %{ $self->{_sizes}{$axis} } ) {
+            next          if $index eq 'default';
+            $max = $index if $index > $max;
+        }
+        return $max + 1;
+    }
+    my $index = shift @args;
+    Carp::croak ('TixGrid size index must be default or a non-negative integer')
+        unless defined($index) && !ref($index);
+    my $key =
+        $index eq 'default'
+        ? 'default'
+        : _check_coordinate ( "$axis index", $index );
+    my $slot = $self->{_sizes}{$axis} //= {};
+    my $cfg  = $slot->{$key}          //= { %{ $slot->{default} } };
+    if ( !@args ) {
+        my @values = (
+            '-size' => $cfg->{-size} // 'default',
+            '-pad0' => $cfg->{-pad0} // 2,
+            '-pad1' => $cfg->{-pad1} // 2,
+        );
+        return wantarray ? @values : \@values;
+    }
+    Carp::croak ('TixGrid size requires option pairs') if @args % 2;
+    my %options = @args;
+    for my $option ( keys %options ) {
+        if ( $option eq '-size' ) {
+            my $value = $self->_size_value ( $options{$option} );
+            Carp::croak ("invalid TixGrid size value: $options{$option}")
+                unless defined($value);
+            $cfg->{-size} = $value;
+        }
+        elsif ( $option eq '-pad0' || $option eq '-pad1' ) {
+            my $value = $self->_size_pad ( $options{$option} );
+            Carp::croak ("invalid TixGrid size padding: $options{$option}")
+                unless defined($value);
+            $cfg->{$option} = $value;
+        }
+        else {
+            Carp::croak ("unknown TixGrid size option: $option");
+        }
+    }
+    $self->_draw;
+    return $self;
 }
 
 sub format ( $self, $what, @args ) {
@@ -279,7 +443,13 @@ sub info ( $self, $what, @args ) {
         my $x = $self->_normalize_index ( 'column', $args[0] );
         my $y = $self->_normalize_index ( 'row',    $args[1] );
         return unless $self->_cell ( $x, $y );
-        return wantarray ? ( $x * 80, $y * 20, 80, 20 ) : [ $x * 80, $y * 20, 80, 20 ];
+        my @bbox = (
+            $self->_column_origin ($x),
+            $self->_row_origin ($y),
+            $self->_column_width ($x),
+            $self->_row_height ($y)
+        );
+        return wantarray ? @bbox : \@bbox;
     }
     if ( CORE::index( 'anchor', $name ) == 0 ) {
         return unless $self->{_anchor};
@@ -303,12 +473,30 @@ sub grid ($self) {
 }
 
 sub nearest ( $self, $x, $y ) {
-    my $gx    = int( $x / 80 );
-    my $gy    = int( $y / 20 );
-    my $max_x = $self->size ('column') - 1;
-    my $max_y = $self->size ('row') - 1;
-    return if $max_x < 0 || $max_y < 0;
-    return if $gx < 0 || $gy < 0 || $gx > $max_x || $gy > $max_y;
+    my $max_x = $self->size ('column');
+    my $max_y = $self->size ('row');
+    return if $max_x < 1 || $max_y < 1 || $x < 0 || $y < 0;
+    my ( $gx, $gy );
+    my $position = 0;
+    for my $column ( 0 .. $max_x - 1 ) {
+        my $width = $self->_column_width ($column);
+        if ( $x < $position + $width ) {
+            $gx = $column;
+            last;
+        }
+        $position += $width;
+    }
+    return unless defined($gx);
+    $position = 0;
+    for my $row ( 0 .. $max_y - 1 ) {
+        my $height = $self->_row_height ($row);
+        if ( $y < $position + $height ) {
+            $gy = $row;
+            last;
+        }
+        $position += $height;
+    }
+    return unless defined($gy);
     return ( $gx, $gy );
 }
 
@@ -418,8 +606,10 @@ sub selectionIncludes ( $self, @args ) { return $self->selection ( 'includes', @
 
 sub see ( $self, $x, $y ) {
     my $canvas = $self->{_grid_canvas};
-    $canvas->xview ( 'moveto', ( $x * 80 ) / ( ( $self->size ('column') || 1 ) * 80 ) );
-    $canvas->yview ( 'moveto', ( $y * 20 ) / ( ( $self->size ('row')    || 1 ) * 20 ) );
+    my $width  = $self->_grid_width  || 1;
+    my $height = $self->_grid_height || 1;
+    $canvas->xview ( 'moveto', $self->_column_origin ($x) / $width );
+    $canvas->yview ( 'moveto', $self->_row_origin ($y) / $height );
     return;
 }
 
@@ -717,12 +907,18 @@ sub _disabled ($self) {
     return ( $self->{_options}{-state} // 'normal' ) eq 'disabled';
 }
 
-sub _cell_span_rectangle ( $x1, $y1, $x2, $y2 ) {
+sub _cell_span_rectangle ( $self, $x1, $y1, $x2, $y2 ) {
     my $left   = $x1 < $x2 ? $x1 : $x2;
     my $top    = $y1 < $y2 ? $y1 : $y2;
     my $right  = $x1 > $x2 ? $x1 : $x2;
     my $bottom = $y1 > $y2 ? $y1 : $y2;
-    return ( $left * 80, $top * 20, ( $right + 1 ) * 80, ( $bottom + 1 ) * 20 );
+    my $x      = $self->_column_origin ($left);
+    my $y      = $self->_row_origin ($top);
+    return (
+        $x, $y,
+        $self->_column_origin ($right) + $self->_column_width ($right),
+        $self->_row_origin ($bottom) + $self->_row_height ($bottom),
+    );
 }
 
 sub _draw_drag_feedback ($self) {
@@ -731,7 +927,7 @@ sub _draw_drag_feedback ($self) {
     my $origin = $self->{_drag_origin} or return;
     my $target = $self->{_dropsite} // $origin;
     my ( $x1, $y1, $x2, $y2 ) =
-        _cell_span_rectangle ( $origin->[0], $origin->[1], $target->[0], $target->[1] );
+        $self->_cell_span_rectangle ( $origin->[0], $origin->[1], $target->[0], $target->[1] );
     $canvas->createRectangle (
         $x1, $y1, $x2, $y2,
         -outline => '#3070d0',
@@ -961,11 +1157,11 @@ sub editSet ( $self, $x, $y ) {
     $entry->bind      ( '<Escape>', sub { $self->editCancel } );
     $entry->bind      ( '<Tab>',    sub { $self->editApply } );
     my $window = $canvas->createWindow (
-        $x * 80, $y * 20,
+        $self->_column_origin ($x), $self->_row_origin ($y),
         -anchor => 'nw',
         -window => $entry,
-        -width  => 80,
-        -height => 20,
+        -width  => $self->_column_width ($x),
+        -height => $self->_row_height ($y),
     );
     $entry->focus;
     $self->{_editor} = { x => $x, y => $y, entry => $entry, window => $window };
@@ -1124,26 +1320,29 @@ sub _draw ($self) {
     my $unit             = $self->{_options}{-selectunit}       // 'cell';
     my $select_cols      = $self->size ('column') || 1;
     my $select_rows      = $self->size ('row')    || 1;
+    my $grid_width       = $self->_grid_width     || $self->_column_width (0);
+    my $grid_height      = $self->_grid_height    || $self->_row_height (0);
+
     for my $key ( keys %{ $self->{_selection} } ) {
         my ( $x1, $y1, $x2, $y2 );
         if ( $unit eq 'column' ) {
-            $x1 = $key * 80;
+            $x1 = $self->_column_origin ($key);
             $y1 = 0;
-            $x2 = ( $key + 1 ) * 80;
-            $y2 = $select_rows * 20;
+            $x2 = $x1 + $self->_column_width ($key);
+            $y2 = $grid_height;
         }
         elsif ( $unit eq 'row' ) {
             $x1 = 0;
-            $y1 = $key * 20;
-            $x2 = $select_cols * 80;
-            $y2 = ( $key + 1 ) * 20;
+            $y1 = $self->_row_origin ($key);
+            $x2 = $grid_width;
+            $y2 = $y1 + $self->_row_height ($key);
         }
         else {
             my ( $sx, $sy ) = split /,/, $key;
-            $x1 = $sx * 80;
-            $y1 = $sy * 20;
-            $x2 = ( $sx + 1 ) * 80;
-            $y2 = ( $sy + 1 ) * 20;
+            $x1 = $self->_column_origin ($sx);
+            $y1 = $self->_row_origin ($sy);
+            $x2 = $x1 + $self->_column_width ($sx);
+            $y2 = $y1 + $self->_row_height ($sy);
         }
         $canvas->createRectangle (
             $x1, $y1, $x2, $y2,
@@ -1152,12 +1351,10 @@ sub _draw ($self) {
             -tags    => 'selection',
         );
     }
-    my $max_x = 0;
-    my $max_y = 0;
     for my $key ( sort keys %{ $self->{_cells} } ) {
         my $cell = $self->{_cells}{$key};
-        my $x    = $cell->{x} * 80;
-        my $y    = $cell->{y} * 20;
+        my $x    = $self->_column_origin ( $cell->{x} );
+        my $y    = $self->_row_origin ( $cell->{y} );
         if ( defined( $cell->{-image} ) ) {
             $canvas->createImage ( $x + 2, $y + 2, -image => $cell->{-image}, -anchor => 'nw' );
         }
@@ -1169,21 +1366,25 @@ sub _draw ($self) {
             push @options, ( -font => $cell->{-font} ) if defined( $cell->{-font} );
             $canvas->createText ( $x + 4, $y + 2, @options );
         }
-        $max_x = $cell->{x} if $cell->{x} > $max_x;
-        $max_y = $cell->{y} if $cell->{y} > $max_y;
     }
     if ( $self->{_options}{-gridded} ) {
-        my $color = $self->{_format}{grid}{-color} // '#d0d0d0';
-        for my $x ( 0 .. $max_x + 1 ) {
+        my $color   = $self->{_format}{grid}{-color} // '#d0d0d0';
+        my @x_lines = (0);
+        push @x_lines, $x_lines[-1] + $self->_column_width ($_)
+            for 0 .. $select_cols - 1;
+        my @y_lines = (0);
+        push @y_lines, $y_lines[-1] + $self->_row_height ($_)
+            for 0 .. $select_rows - 1;
+        for my $x (@x_lines) {
             $canvas->createLine (
-                $x * 80, 0, $x * 80, ( $max_y + 1 ) * 20,
+                $x, 0, $x, $grid_height,
                 -fill => $color,
                 -tags => 'grid'
             );
         }
-        for my $y ( 0 .. $max_y + 1 ) {
+        for my $y (@y_lines) {
             $canvas->createLine (
-                0, $y * 20, ( $max_x + 1 ) * 80, $y * 20,
+                0, $y, $grid_width, $y,
                 -fill => $color,
                 -tags => 'grid'
             );
@@ -1191,7 +1392,7 @@ sub _draw ($self) {
         $canvas->lower ('grid');
     }
     $canvas->lower     ('selection') if keys %{ $self->{_selection} };
-    $canvas->configure ( -scrollregion => [ 0, 0, ( $max_x + 1 ) * 80, ( $max_y + 1 ) * 20 ] );
+    $canvas->configure ( -scrollregion => [ 0, 0, $grid_width, $grid_height ] );
     $self->_draw_drag_feedback;
     return;
 }
