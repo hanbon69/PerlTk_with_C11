@@ -13,29 +13,38 @@ sub new ( $class, $parent, %args ) {
         $frame_args{$name} = delete $args{$name}
             if $name =~ /\A-(?:background|borderwidth|relief|width|height)\z/;
     }
-    my $self   = $class->_create ( $parent, 'frame', 'pane', %frame_args );
-    my $canvas = Tk86::Canvas->new    ( $self, -highlightthickness => 0 );
-    my $xsb    = Tk86::Scrollbar->new ( $self, -orient             => 'horizontal' );
-    my $ysb    = Tk86::Scrollbar->new ( $self, -orient             => 'vertical' );
-    my $inner  = Tk86::Frame->new ($canvas);
-    $canvas->pack      ( -side => 'top',    -expand => 1, -fill => 'both' );
-    $ysb->pack         ( -side => 'right',  -fill   => 'y' );
-    $xsb->pack         ( -side => 'bottom', -fill   => 'x' );
-    $canvas->configure ( -xscrollcommand => [ 'set',   $xsb ] );
-    $canvas->configure ( -yscrollcommand => [ 'set',   $ysb ] );
-    $xsb->configure    ( -command        => [ 'xview', $canvas ] );
-    $ysb->configure    ( -command        => [ 'yview', $canvas ] );
+    my $scrollbars   = delete $args{-scrollbars}   // 'se';
+    my $autohidetime = delete $args{-autohidetime} // 0;
+    my $self         = $class->_create ( $parent, 'frame', 'pane', %frame_args );
+    my $canvas       = Tk86::Canvas->new    ( $self, -highlightthickness => 0 );
+    my $xsb          = Tk86::Scrollbar->new ( $self, -orient             => 'horizontal' );
+    my $ysb          = Tk86::Scrollbar->new ( $self, -orient             => 'vertical' );
+    my $inner        = Tk86::Frame->new ($canvas);
+    $canvas->pack   ( -side => 'top', -expand => 1, -fill => 'both' );
+    $xsb->configure ( -command => [ 'xview', $canvas ] );
+    $ysb->configure ( -command => [ 'yview', $canvas ] );
     my $window = $canvas->createWindow ( 0, 0, -anchor => 'nw', -window => $inner );
-    $self->{_canvas}  = $canvas;
-    $self->{_inner}   = $inner;
-    $self->{_window}  = $window;
-    $self->{_options} = {
+    $self->{_canvas}       = $canvas;
+    $self->{_inner}        = $inner;
+    $self->{_window}       = $window;
+    $self->{_xsb}          = $xsb;
+    $self->{_ysb}          = $ysb;
+    $self->{_scrollbars}   = $scrollbars;
+    $self->{_autohidetime} = $autohidetime;
+    $self->{_needed}       = { x => 1,     y => 1 };
+    $self->{_visible}      = { x => 0,     y => 0 };
+    $self->{_hide_after}   = { x => undef, y => undef };
+    $self->{_options}      = {
         -sticky         => '',
         -gridded        => 1,
         -xscrollcommand => undef,
         -yscrollcommand => undef,
+        -scrollbars     => $scrollbars,
+        -autohidetime   => $autohidetime,
     };
     $self->{_options}{$_} = $args{$_} for keys %args;
+    $self->_wire_scrollbars;
+    $self->_apply_visibility (1);
     $self->Advertise ( 'frame'      => $inner );
     $self->Advertise ( 'canvas'     => $canvas );
     $self->Advertise ( 'xscrollbar' => $xsb );
@@ -77,6 +86,131 @@ sub _layout ($self) {
     return;
 }
 
+sub _autohide ($self) { return $self->{_scrollbars} =~ /o/ ? 1 : 0 }
+
+sub _wire_scrollbars ($self) {
+    my $canvas = $self->{_canvas};
+    my $xsb    = $self->{_xsb};
+    my $ysb    = $self->{_ysb};
+    my $xcmd   = $self->{_options}{-xscrollcommand};
+    my $ycmd   = $self->{_options}{-yscrollcommand};
+    if ( defined $xcmd ) {
+        $canvas->configure ( -xscrollcommand => $xcmd );
+    }
+    elsif ( $self->_autohide ) {
+        $canvas->configure (
+            -xscrollcommand => sub {
+                my ( $callback, @args ) = @_;
+                $self->_scrollbar_set ( 'x', @args );
+                return;
+            }
+        );
+    }
+    else {
+        $canvas->configure ( -xscrollcommand => [ 'set', $xsb ] );
+    }
+    if ( defined $ycmd ) {
+        $canvas->configure ( -yscrollcommand => $ycmd );
+    }
+    elsif ( $self->_autohide ) {
+        $canvas->configure (
+            -yscrollcommand => sub {
+                my ( $callback, @args ) = @_;
+                $self->_scrollbar_set ( 'y', @args );
+                return;
+            }
+        );
+    }
+    else {
+        $canvas->configure ( -yscrollcommand => [ 'set', $ysb ] );
+    }
+    return;
+}
+
+sub _scrollbar_set ( $self, $axis, @args ) {
+    my $scrollbar = $axis eq 'x' ? $self->{_xsb} : $self->{_ysb};
+    Tk86::invoke ( $scrollbar->PathName, 'set', @args );
+    my ( $first, $last ) = @args;
+    my $needed = 1;
+    $needed = 0
+        if defined($first)
+        && defined($last)
+        && $first <= 0
+        && $last >= 1;
+    $self->{_needed}{$axis} = $needed;
+    $self->_apply_visibility;
+    return;
+}
+
+sub _cancel_hide ( $self, $axis ) {
+    if ( my $after = delete $self->{_hide_after}{$axis} ) {
+        Tk86::afterCancel ($after);
+    }
+    return;
+}
+
+sub _schedule_hide ( $self, $axis ) {
+    $self->_cancel_hide ($axis);
+    return unless $self->{_visible}{$axis};
+    my $delay = $self->{_autohidetime} // 0;
+    if ( $delay > 0 ) {
+        $self->{_hide_after}{$axis} = Tk86::after (
+            $delay,
+            sub {
+                delete $self->{_hide_after}{$axis};
+                return if $self->{_needed}{$axis};
+                return unless $self->{_visible}{$axis};
+                $self->{_visible}{$axis} = 0;
+                $self->_repack_scrollbars;
+                return;
+            }
+        );
+        return;
+    }
+    $self->{_visible}{$axis} = 0;
+    $self->_repack_scrollbars;
+    return;
+}
+
+sub _repack_scrollbars ($self) {
+    my $xsb = $self->{_xsb};
+    my $ysb = $self->{_ysb};
+    eval { Tk86::invoke ( 'pack', 'forget', $xsb->PathName ) };
+    eval { Tk86::invoke ( 'pack', 'forget', $ysb->PathName ) };
+    $ysb->pack ( -side => 'right',  -fill => 'y' ) if $self->{_visible}{y};
+    $xsb->pack ( -side => 'bottom', -fill => 'x' ) if $self->{_visible}{x};
+    return;
+}
+
+sub _apply_visibility ( $self, $force = 0 ) {
+    my $option     = $self->{_scrollbars};
+    my $horizontal = $option =~ /[ns]/;
+    my $vertical   = $option =~ /[ew]/;
+    my $autohide   = $self->_autohide;
+    my $changed    = 0;
+    for my $spec ( [ 'x', $horizontal ], [ 'y', $vertical ] ) {
+        my ( $axis, $enabled ) = @{$spec};
+        next unless $enabled;
+        if ( !$autohide || $self->{_needed}{$axis} ) {
+            $self->_cancel_hide ($axis);
+            if ( !$self->{_visible}{$axis} ) {
+                $self->{_visible}{$axis} = 1;
+                $changed = 1;
+            }
+            next;
+        }
+        next if $force && !$self->{_visible}{$axis};
+        if ( $self->{_visible}{$axis} ) {
+            if ( $force || !$self->{_hide_after}{$axis} ) {
+                $self->_schedule_hide ($axis);
+                $changed = 1;
+            }
+        }
+    }
+    $self->_repack_scrollbars if $changed || $force;
+    return;
+}
+
 sub slave ($self) { return $self->{_inner} }
 
 sub pack ( $self, @args ) {
@@ -109,20 +243,24 @@ sub configure ( $self, @args ) {
             $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
             undef,    $self->cget ( $args[0] )
             ]
-            if $args[0] =~ /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand)\z/;
+            if $args[0] =~
+            /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand|scrollbars|autohidetime)\z/;
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
     my %pane;
     for my $name ( keys %args ) {
         $pane{$name} = delete $args{$name}
-            if $name =~ /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand)\z/;
+            if $name =~
+            /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand|scrollbars|autohidetime)\z/;
     }
     $self->{_options}{$_} = $pane{$_} for keys %pane;
-    $self->{_canvas}->configure ( -xscrollcommand => $pane{-xscrollcommand} )
-        if exists $pane{-xscrollcommand};
-    $self->{_canvas}->configure ( -yscrollcommand => $pane{-yscrollcommand} )
-        if exists $pane{-yscrollcommand};
+    my $rewire = exists $pane{-xscrollcommand} || exists $pane{-yscrollcommand};
+    $self->{_scrollbars}   = $pane{-scrollbars}   if exists $pane{-scrollbars};
+    $self->{_autohidetime} = $pane{-autohidetime} if exists $pane{-autohidetime};
+    $self->_wire_scrollbars if $rewire || exists $pane{-scrollbars};
+    $self->_apply_visibility (1)
+        if $rewire || exists $pane{-scrollbars} || exists $pane{-autohidetime};
     $self->SUPER::configure (%args) if %args;
     $self->_layout                  if %pane;
     return $self;
@@ -135,7 +273,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -sticky -gridded -xscrollcommand -yscrollcommand ) );
+    qw( -sticky -gridded -xscrollcommand -yscrollcommand -scrollbars -autohidetime ) );
 
 # Tk86 option exposure wrapper
 {
