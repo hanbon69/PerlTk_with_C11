@@ -59,6 +59,7 @@ sub new ( $class, $parent, %args ) {
         -editclass        => 'Entry',
         -editdonecmd      => undef,
         -xdndcommand      => undef,
+        -xdndexport       => 0,
     };
     $self->{_options}{$_} = $args{$_} for keys %args;
     $self->_sync_xdnd;
@@ -742,6 +743,8 @@ sub _button_press ( $self, $x, $y, $state = 0 ) {
     $self->{_drag_origin} = [ $cx, $cy ];
     $self->{_dragsite}    = [ $cx, $cy ];
     $self->{_dropsite}    = [ $cx, $cy ];
+    $self->{_xdnd_active} = 0;
+    $self->{_xdnd_tried}  = 0;
     $self->SelectionOwnCell ( $cx, $cy );
     if    ( $state & 4 ) { $self->_control_click ( $x, $y ) }
     elsif ( $state & 1 ) { $self->_shift_click ( $x, $y ) }
@@ -750,9 +753,37 @@ sub _button_press ( $self, $x, $y, $state = 0 ) {
     return;
 }
 
+sub _xdnd_root ( $self, $x, $y ) {
+    my $canvas = $self->{_grid_canvas} or return;
+    return ( $canvas->rootx + $x, $canvas->rooty + $y );
+}
+
+sub _xdnd_motion ( $self, $x, $y, $origin ) {
+    return unless $self->{_options}{-xdndexport};
+    my $canvas = $self->{_grid_canvas} or return;
+    my ( $root_x, $root_y ) = $self->_xdnd_root ( $x, $y );
+    if ( !$self->{_xdnd_tried} ) {
+        $self->{_xdnd_tried} = 1;
+        my $text = $self->get ( $origin->[0], $origin->[1], '-text' );
+        if ( defined($text) && length($text) ) {
+            eval { $canvas->grab };
+            $self->{_xdnd_active} =
+                $canvas->XDNDBegin ( $text, $root_x, $root_y )
+                ? 1
+                : 0;
+            eval { $canvas->grabRelease } unless $self->{_xdnd_active};
+        }
+    }
+    elsif ( $self->{_xdnd_active} ) {
+        $canvas->XDNDMotion ( $root_x, $root_y );
+    }
+    return;
+}
+
 sub _drag_motion ( $self, $x, $y ) {
     return if $self->_disabled;
     my $origin = $self->{_drag_origin} or return;
+    $self->_xdnd_motion ( $x, $y, $origin );
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     return unless defined($cx);
     my $old = $self->{_dropsite} // [];
@@ -767,7 +798,21 @@ sub _drag_motion ( $self, $x, $y ) {
 
 sub _drag_release ( $self, $x, $y ) {
     return if $self->_disabled;
-    my $origin = delete $self->{_drag_origin} or return;
+    my $origin = $self->{_drag_origin} or return;
+    if ( $self->{_xdnd_active} ) {
+        my $canvas = $self->{_grid_canvas};
+        my ( $root_x, $root_y ) = $self->_xdnd_root ( $x, $y );
+        $canvas->XDNDMotion ( $root_x, $root_y );
+        $canvas->XDNDDrop;
+        eval { $canvas->grabRelease };
+        delete @{$self}{qw(_xdnd_active _xdnd_tried _drag_origin)};
+        return;
+    }
+    if ( $self->{_xdnd_tried} ) {
+        eval { $self->{_grid_canvas}->grabRelease };
+        delete @{$self}{qw(_xdnd_active _xdnd_tried)};
+    }
+    delete $self->{_drag_origin};
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     $self->{_dropsite} = [ $cx, $cy ] if defined($cx);
     $self->_draw_drag_feedback;
@@ -918,6 +963,10 @@ sub _sync_xdnd ($self) {
 
 sub destroy ($self) {
     if ( $self->{_grid_canvas} && $self->{_grid_canvas}->Exists ) {
+        if ( $self->{_xdnd_active} ) {
+            eval { $self->{_grid_canvas}->XDNDCancel };
+            eval { $self->{_grid_canvas}->grabRelease };
+        }
         $self->{_grid_canvas}->XDNDUnregister;
     }
     return $self->SUPER::destroy;
@@ -1052,7 +1101,7 @@ Tk86::WidgetOptions::register (
     qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded -editclass
         -bordercolor -format -height -width -browsecmd -command
         -dragcmd -dragcommand -dropcmd -dropcommand
-        -editnotifycmd -editstartcmd -editdonecmd -xdndcommand )
+        -editnotifycmd -editstartcmd -editdonecmd -xdndcommand -xdndexport )
 );
 
 # Tk86 option exposure wrapper
