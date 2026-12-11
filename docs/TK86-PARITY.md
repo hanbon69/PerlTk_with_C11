@@ -100,7 +100,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `FloatEntry`는 Entry 기반 value·invoke·post/unpost·FocusIn 전체 선택·configure value/command·array callback·Escape unpost·Return invoke를 제공한다. grab은 매핑된 위젯에서만 시도하며, TixGrid `-editclass`로 셀 편집기로 선택할 수 있다.
 - `TixGrid`는 2차원 셀·selection 시각화·nearest·format·이미지 셀·grid line·Entry 기반 셀 편집기·Tab/Shift-Tab 셀 이동·`editnotifycmd`/`editstartcmd`/`editdonecmd`·클릭 browse·드래그/드롭을 제공한다. `dragsite`/`dropsite`의 `get`·`set`·`clear`와 `dragsiteSet`/`Clear`·`dropsiteSet`/`Clear`, `-dragcmd`/`-dragcommand`·`-dropcmd`/`-dropcommand`, 점선 드래그 피드백, `<<TixGridDrag>>`·`<<TixGridDrop>>` 가상 이벤트와 이미지 셀 드래그를 지원한다. CopyCell/CutCell/PasteCell과 캔버스 `<<Copy>>`·`<<Cut>>`·`<<Paste>>` 바인딩으로 클립보드 연동을 제공하고, SelectionOwnCell과 드래그 시작 시 PRIMARY selection을 export한다. 방향키·Control-Home/End·space·Return으로 활성 셀을 이동·선택·호출하고 Shift-click·Shift+방향키 범위 선택과 Control-click 토글, PRIMARY selection 기반 PasteSelection/DropSelection을 지원한다. `-editclass`로 Entry 계열 셀 편집기를 선택할 수 있다. `-xdndcommand`로 실제 X11 XDND drop target을 등록해 UTF8_STRING 텍스트를 셀 좌표와 함께 받는다. Widget의 `XDNDBegin`/`XDNDMotion`/`XDNDDrop`/`XDNDCancel`로 XDND source도 시작할 수 있다. `-xdndexport`가 켜지면 TixGrid 셀 드래그가 포인터 grab과 함께 XDND source로 외부에 텍스트를 export한다.
 - `Tree`는 `OpenCmd`·`CloseCmd`·모드·`add_pathimage` regex 기반 image indicator·text fallback·HList 이미지 indicator 렌더링, Up/Down/Left/Right/Return 키 탐색, `-opencmd` 동적 자식 추가·`-closecmd`·`-ignoreinvoke`를 제공한다. `-openwait`로 `-opencmd` 실행을 지연해 비동기 로딩 중복 실행을 막고, 대기 중 파괴·닫기 시 예약 작업을 취소한다. `OpenCmd`는 자식 추가·indicator·show를 묶어 한 번만 다시 그린다.
-- `DirTree`·`Dirlist`는 디렉터리 탐색 기본 경로를 제공한다. `Dirlist`는 folder/act_fold/srcfile/textfile/file Photo 아이콘, HList image+text 렌더링, `/` separator 기반 계층, `-sort` name/size/date/type/none 정렬과 디렉터리 재로드를 제공한다. `DirTree`는 `-sort` name/size/date/type/none과 `sortmode`를 제공한다. `DirTreeDialog`는 mustexist·Return/Escape·선택 갱신·안전한 grab을 제공한다. `-showsymlinks`로 심볼릭 링크에 `@` marker를 표시할 수 있다. `-lazyload`와 `-batchsize`로 대량 디렉터리를 배치 단위로 지연 로딩하며, 각 배치는 한 번만 다시 그린다. 파괴·재로드 시 대기 배치를 취소한다.
+- `DirTree`·`Dirlist`는 디렉터리 탐색 기본 경로를 제공한다. `Dirlist`는 folder/act_fold/srcfile/textfile/file Photo 아이콘, HList image+text 렌더링, `/` separator 기반 계층, `-sort` name/size/date/type/none 정렬과 디렉터리 재로드를 제공한다. `DirTree`는 `-sort` name/size/date/type/none과 `sortmode`를 제공한다. `DirTreeDialog`는 mustexist·Return/Escape·선택 갱신·안전한 grab과 showhidden/sort/showsymlinks/dircmd 전달을 제공한다. `-showsymlinks`로 심볼릭 링크에 `@` marker를 표시할 수 있다. `-lazyload`와 `-batchsize`로 대량 디렉터리를 배치 단위로 지연 로딩하며, 각 배치는 한 번만 다시 그린다. 파괴·재로드 시 대기 배치를 취소한다.
 - `Balloon`은 attach/message/show/hide 기본형, `-state`(both/balloon/status)·`-statusbar` 상태바 연동·`-balloonposition`(widget/mouse/cursor) 위치 지정과 가상 화면 전체 경계 보정을 제공한다.
 - `NBFrame`은 tab font/gap/underline/page state, 페이지 삭제 후 선택 복구, `move`, `-dynamiclayout` 탭 폭 자동 축소와 `-tabscroll` 탭 스크롤·오버플로 시 자동 표시되는 `<`/`>` 버튼을 제공한다. `Pane`은 sticky→canvas anchor, scrollregion, 내부 Frame 레이아웃과 `-scrollbars`/`-autohidetime` 스크롤바 자동 숨김을 제공한다.
 - `TextList`는 Text 기반 0기반 목록 API, selection, selectAll/getSelected/deleteSelected, clipboard copy/cut/paste, `SetList`, character-level get/index/insert/delete, element/character tag·mark API, selectionAnchor와 UpDown/Cntrl_Home/Cntrl_End alias를 제공한다. Text 클래스 바인딩 대신 Tk86TextList 바인딩을 사용한다. insert/delete가 커스텀 태그·마크·selection·active 인덱스를 함께 이동·정리하고 SetList가 selection/active 상태를 초기화한다.
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **97개 프로그램·4470건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **97개 프로그램·4470건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **97개 프로그램·4473건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **97개 프로그램·4473건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **97개 프로그램·4470건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **97개 프로그램·4470건 통과**
+- Tk86 ASan/UBSan: **97개 프로그램·4473건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **97개 프로그램·4473건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

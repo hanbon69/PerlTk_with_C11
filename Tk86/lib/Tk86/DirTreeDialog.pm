@@ -12,7 +12,12 @@ sub new ( $class, $parent, %args ) {
     my $initial   = delete $args{-initialdir} // getcwd ();
     my $title     = delete $args{-title}      // 'Choose directory:';
     my $mustexist = delete $args{-mustexist}  // 0;
-    my $self      = $class->SUPER::new ( $parent, -title => $title, %args );
+    my %tree_options;
+    for my $option (qw(-showhidden -sort -showsymlinks -dircmd)) {
+        $tree_options{$option} = delete $args{$option}
+            if exists $args{$option};
+    }
+    my $self = $class->SUPER::new ( $parent, -title => $title, %args );
     $self->{curr_dir}   = $initial;
     $self->{ok}         = 0;
     $self->{_done}      = 0;
@@ -20,7 +25,11 @@ sub new ( $class, $parent, %args ) {
 
     my $buttons = Tk86::Frame->new ($self);
     $buttons->pack ( -side => 'bottom', -fill => 'x' );
-    my $tree = Tk86::DirTree->new ( $self, -directory => $initial );
+    my $tree = Tk86::DirTree->new (
+        $self,
+        -directory => $initial,
+        %tree_options,
+    );
     $tree->pack ( -side => 'top', -expand => 1, -fill => 'both' );
     my $select_dir = sub {
         my ($name) = $tree->info ('selection');

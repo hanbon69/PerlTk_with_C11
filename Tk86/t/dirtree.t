@@ -53,8 +53,16 @@ else {
     skip 'symlink is not available', 3;
 }
 
-my $dialog = $mw->DirTreeDialog ( -initialdir => $dir );
+my $dialog = $mw->DirTreeDialog (
+    -initialdir   => $dir,
+    -showhidden   => 1,
+    -sort         => 'size',
+    -showsymlinks => 1,
+);
 isa_ok ( $dialog, 'Tk86::DirTreeDialog' );
+is     ( $dialog->tree->cget ('-showhidden'),   1,      'DirTreeDialog forwards showhidden' );
+is     ( $dialog->tree->cget ('-sort'),         'size', 'DirTreeDialog forwards sort' );
+is     ( $dialog->tree->cget ('-showsymlinks'), 1,      'DirTreeDialog forwards showsymlinks' );
 $mw->after ( 50, sub { $dialog->{ok} = 1 } );
 my $selected = $dialog->Show;
 is ( $selected, $dialog->{curr_dir}, 'DirTreeDialog Show returns current directory' );
