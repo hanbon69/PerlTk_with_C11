@@ -10,19 +10,29 @@ our $AUTOLOAD;
 sub new ( $class, $parent, %args ) {
     my $labels = delete $args{-radiobuttons};
     croak ('LabRadiobutton requires -radiobuttons') unless ref($labels) eq 'ARRAY' && @{$labels};
+    my $value = delete $args{-value};
+    $value = $labels->[-1] unless defined($value);
     my $variable = delete $args{-variable};
-    my $self     = $class->_create ( $parent, 'frame', 'labRadiobutton' );
+    $variable = \$value unless defined($variable);
+    my $self = $class->_create ( $parent, 'frame', 'labRadiobutton' );
     my @buttons;
+
     for my $label ( @{$labels} ) {
-        my %buttonArgs = ( %args, -text => $label, -value => $label );
-        $buttonArgs{-variable} = $variable if defined($variable);
+        my %buttonArgs = (
+            %args,
+            -text     => $label,
+            -value    => $label,
+            -variable => $variable,
+        );
         my $button = Tk86::Radiobutton->new ( $self, %buttonArgs );
         $button->pack ( -side => 'left', -expand => 1, -fill => 'both' );
         push @buttons, $button;
         $self->Advertise ( $label => $button );
     }
     $self->{_buttons}  = \@buttons;
+    $self->{_labels}   = [ @{$labels} ];
     $self->{_variable} = $variable;
+    $self->{_value}    = $value;
     $self->Advertise ( buttons => \@buttons );
     return $self;
 }
@@ -37,17 +47,23 @@ sub configure ( $self, @args ) {
     croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
     delete $args{-radiobuttons};
-    $self->{_buttons}[0]->configure (%args) if %args;
-    for my $button ( @{ $self->{_buttons} }[ 1 .. $#{ $self->{_buttons} } ] ) {
-        $button->configure (%args) if %args;
+    my $variable = delete $args{-variable};
+    my $value    = delete $args{-value};
+    if (%args) {
+        $_->configure (%args) for @{ $self->{_buttons} };
     }
+    if ( defined($variable) ) {
+        $self->{_variable} = $variable;
+        $_->configure ( -variable => $variable ) for @{ $self->{_buttons} };
+    }
+    $self->{_value} = $value if defined($value);
     return $self;
 }
 
 sub cget ( $self, $option ) {
-    return [ map { $_->cget ('-text') } @{ $self->{_buttons} } ]
-        if $option eq '-radiobuttons';
-    return $self->{_variable} if $option eq '-variable';
+    return [ @{ $self->{_labels} } ] if $option eq '-radiobuttons';
+    return $self->{_variable}        if $option eq '-variable';
+    return $self->{_value}           if $option eq '-value';
     return $self->{_buttons}[0]->cget ($option);
 }
 
@@ -64,7 +80,7 @@ sub AUTOLOAD ( $self, @args ) {
 sub DESTROY ($self) { return }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -radiobuttons -variable ) );
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -radiobuttons -variable -value ) );
 
 # Tk86 option exposure wrapper
 {
