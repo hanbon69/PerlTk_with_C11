@@ -9,12 +9,70 @@ sub new ( $class, $parent, %args ) {
     my $directory    = delete $args{-directory}    // '.';
     my $sort         = delete $args{-sort}         // 'name';
     my $showsymlinks = delete $args{-showsymlinks} // 0;
+    my $lazyload     = delete $args{-lazyload}     // 0;
+    my $batchsize    = delete $args{-batchsize}    // 200;
     $args{-separator} = '/' unless exists $args{-separator};
     my $self = $class->SUPER::new ( $parent, %args );
     $self->{_options}{-sort}         = $sort;
     $self->{_options}{-showsymlinks} = $showsymlinks;
+    $self->{_options}{-lazyload}     = $lazyload;
+    $self->{_options}{-batchsize}    = $batchsize;
     $self->directory ($directory);
     return $self;
+}
+
+sub _cancel_pending ($self) {
+    if ( my $after = delete $self->{_pending_after} ) {
+        Tk86::afterCancel ($after);
+    }
+    delete $self->{_pending};
+    return;
+}
+
+sub _add_directory_entry ( $self, $full, $name ) {
+    my $path = "$full/$name";
+    $self->add (
+        $path,
+        -text  => $self->_display_name ( $path, $name ),
+        -image => $self->getimage ('folder'),
+    ) unless $self->infoExists ($path);
+    return;
+}
+
+sub _flush_pending ($self) {
+    my $pending = $self->{_pending} or return $self;
+    my $full    = $pending->{full};
+    my @names   = @{ $pending->{names} };
+    delete $self->{_pending};
+    $self->_cancel_pending;
+    $self->_add_directory_entry ( $full, $_ ) for @names;
+    return $self;
+}
+
+sub _load_next_batch ($self) {
+    delete $self->{_pending_after};
+    my $pending = $self->{_pending} or return $self;
+    my $full    = $pending->{full};
+    my $names   = $pending->{names};
+    my $size    = $self->{_options}{-batchsize} // 200;
+    $size = 1 if $size < 1;
+    my $count = @{$names} < $size ? scalar @{$names} : $size;
+    my @chunk = splice @{$names}, 0, $count;
+    $self->_add_directory_entry ( $full, $_ ) for @chunk;
+
+    if ( @{$names} ) {
+        $self->{_pending_after} =
+            Tk86::after ( 0, sub { $self->_load_next_batch; return } );
+    }
+    else {
+        delete $self->{_pending};
+    }
+    return $self;
+}
+
+sub destroy ($self) {
+    $self->_cancel_pending;
+    return $self->SUPER::destroy;
 }
 
 sub _display_name ( $self, $path, $name ) {
@@ -133,16 +191,21 @@ sub directory ( $self, $value = undef ) {
         elsif ( $self->infoExists ($full) ) {
             $self->delete ( 'entry', $full );
         }
+        $self->_cancel_pending;
         $self->AddDir ($full);
         if ($handle) {
-            my @names = grep { $_ !~ /^\.+$/ } $handle->read;
-            for my $name ( $self->_sorted_names ( $full, @names ) ) {
-                my $path = "$full/$name";
-                $self->add (
-                    $path,
-                    -text  => $self->_display_name ( $path, $name ),
-                    -image => $self->getimage ('folder'),
-                ) unless $self->infoExists ($path);
+            my @names = $self->_sorted_names ( $full, grep { $_ !~ /^\.+$/ } $handle->read );
+            my $size  = $self->{_options}{-batchsize} // 200;
+            $size = 1 if $size < 1;
+            if ( $self->{_options}{-lazyload} && @names > $size ) {
+                my @first = splice @names, 0, $size;
+                $self->_add_directory_entry ( $full, $_ ) for @first;
+                $self->{_pending} = { full => $full, names => \@names };
+                $self->{_pending_after} =
+                    Tk86::after ( 0, sub { $self->_load_next_batch; return } );
+            }
+            else {
+                $self->_add_directory_entry ( $full, $_ ) for @names;
             }
         }
         if ( $self->infoExists ($full) ) {
@@ -164,6 +227,12 @@ sub configure ( $self, @args ) {
             undef,           $self->{_options}{-showsymlinks}
         ];
     }
+    if ( @args == 1 && $args[0] eq '-lazyload' ) {
+        return [ '-lazyload', 'lazyload', 'Lazyload', undef, $self->{_options}{-lazyload} ];
+    }
+    if ( @args == 1 && $args[0] eq '-batchsize' ) {
+        return [ '-batchsize', 'batchsize', 'Batchsize', undef, $self->{_options}{-batchsize} ];
+    }
     if ( !@args ) {
         return $self->SUPER::configure;
     }
@@ -172,9 +241,14 @@ sub configure ( $self, @args ) {
     my $sort         = delete $args{-sort};
     my $dir          = delete $args{-directory};
     my $showsymlinks = delete $args{-showsymlinks};
+    my $lazyload     = delete $args{-lazyload};
+    my $batchsize    = delete $args{-batchsize};
     $self->SUPER::configure (%args) if %args;
     $self->sortmode         ($sort) if defined($sort);
     $self->{_options}{-showsymlinks} = $showsymlinks if defined($showsymlinks);
+    $self->{_options}{-lazyload}     = $lazyload     if defined($lazyload);
+    $self->{_options}{-batchsize}    = $batchsize    if defined($batchsize);
+    $self->_flush_pending if defined($lazyload) && !$lazyload;
     $self->directory ($dir) if defined($dir);
     $self->directory ( $self->{_directory} )
         if defined($showsymlinks) && !defined($dir) && defined( $self->{_directory} );
@@ -182,6 +256,7 @@ sub configure ( $self, @args ) {
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -directory -sort -showsymlinks ) );
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -directory -sort -showsymlinks -lazyload -batchsize ) );
 
 1;

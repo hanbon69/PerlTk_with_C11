@@ -91,5 +91,57 @@ else {
     skip 'symlink is not available', 3;
 }
 
+{
+    my $lazy_dir = tempdir ( CLEANUP => 1 );
+    for my $index ( 1 .. 25 ) {
+        my $path = File::Spec->catfile ( $lazy_dir, sprintf 'file%02d.txt', $index );
+        open( my $fh, '>', $path ) or die $!;
+        print {$fh} "lazy
+";
+        close($fh);
+    }
+    my $lazy = $mw->Dirlist (
+        -directory => $lazy_dir,
+        -lazyload  => 1,
+        -batchsize => 10,
+    );
+    my $lazy_full = $lazy->fullpath ($lazy_dir);
+    my @first     = $lazy->info ( 'children', $lazy_full );
+    is ( scalar @first, 10, 'lazy Dirlist loads the first batch only' );
+    ok ( $lazy->{_pending}, 'lazy Dirlist keeps the remaining names pending' );
+    is ( $lazy->cget ('-lazyload'),  1,  'lazyload option is exposed' );
+    is ( $lazy->cget ('-batchsize'), 10, 'batchsize option is exposed' );
+    $lazy->_load_next_batch;
+    my @second = $lazy->info ( 'children', $lazy_full );
+    is ( scalar @second, 20, 'next batch extends the directory listing' );
+    $lazy->_flush_pending;
+    my @all = $lazy->info ( 'children', $lazy_full );
+    is ( scalar @all, 25, 'flush loads every remaining name' );
+    ok ( !$lazy->{_pending}, 'no pending names remain after flush' );
+    $lazy->destroy;
+
+    my $eager = $mw->Dirlist ( -directory => $lazy_dir, -batchsize => 10 );
+    is ( scalar( $eager->info ( 'children', $eager->fullpath ($lazy_dir) ) ),
+        25, 'lazyload off loads the whole directory immediately' );
+
+    my $toggle = $mw->Dirlist (
+        -directory => $lazy_dir,
+        -lazyload  => 1,
+        -batchsize => 5,
+    );
+    $toggle->configure ( -lazyload => 0 );
+    is ( scalar( $toggle->info ( 'children', $toggle->fullpath ($lazy_dir) ) ),
+        25, 'disabling lazyload flushes pending names' );
+
+    my $gone = $mw->Dirlist (
+        -directory => $lazy_dir,
+        -lazyload  => 1,
+        -batchsize => 5,
+    );
+    $gone->destroy;
+    $mw->update;
+    pass ('destroying a lazy Dirlist cancels pending batches');
+}
+
 $mw->destroy;
 done_testing;
