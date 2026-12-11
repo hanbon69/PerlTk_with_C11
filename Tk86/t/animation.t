@@ -8,11 +8,14 @@ my $mw   = Tk86::MainWindow->new;
 my $anim = $mw->Animation;
 isa_ok ( $anim, 'Tk86::Animation' );
 
-is ( $anim->add_gif ('t/data/anim3.gif'), 3, 'add_gif loads every GIF frame' );
-is ( $anim->frame_count,                  3, 'add_gif appends three frames' );
-is ( $anim->set_image (1),                1, 'set_image selects the second frame' );
-is ( $anim->next_image,                   2, 'next_image advances to the third frame' );
-is ( $anim->next_image,                   0, 'next_image wraps to the first frame' );
+is ( $anim->add_gif ('t/data/anim3.gif'), 3,   'add_gif loads every GIF frame' );
+is ( $anim->frame_count,                  3,   'add_gif appends three frames' );
+is ( scalar @{ $anim->{_frame_info} },    3,   'GIF frame metadata is parsed' );
+is ( $anim->{_frame_info}[0]{delay},      100, 'GIF frame delay metadata' );
+is ( $anim->{_frame_info}[0]{width},      4,   'GIF frame descriptor width' );
+is ( $anim->set_image (1),                1,   'set_image selects the second frame' );
+is ( $anim->next_image,                   2,   'next_image advances to the third frame' );
+is ( $anim->next_image,                   0,   'next_image wraps to the first frame' );
 
 my $loaded = $mw->Animation;
 is ( $loaded->load_gif ('t/data/anim3.gif'), 3, 'load_gif replaces the frame list' );

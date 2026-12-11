@@ -50,11 +50,13 @@ sub load_gif ( $self, $file ) {
         push @frames, $frame;
     }
     return 0 unless @frames;
-    $self->clear_frames;
-    $self->{_frames} = \@frames;
     $self->_apply_gif_info ($file);
-    $self->set_image       (0);
-    return scalar @frames;
+    my @composited = $self->_composite_frames ( 0, @frames );
+    $_->delete for @frames;
+    $self->clear_frames;
+    $self->{_frames} = \@composited;
+    $self->set_image (0);
+    return scalar @composited;
 }
 
 sub add_gif ( $self, $file ) {
@@ -73,10 +75,12 @@ sub add_gif ( $self, $file ) {
     }
     return 0 unless @frames;
     my $was_empty = !@{ $self->{_frames} };
-    $self->add_frame       (@frames);
     $self->_apply_gif_info ($file);
-    $self->set_image       (0) if $was_empty;
-    return scalar @frames;
+    my @composited = $self->_composite_frames ( 1, @frames );
+    $_->delete for @frames;
+    $self->add_frame (@composited);
+    $self->set_image (0) if $was_empty;
+    return scalar @composited;
 }
 
 sub _apply_gif_info ( $self, $file ) {
@@ -86,13 +90,14 @@ sub _apply_gif_info ( $self, $file ) {
     my $data = <$fh>;
     close($fh);
     return unless defined($data) && substr( $data, 0, 6 ) =~ /\AGIF8[79]a/;
-    my $gce = index( $data, "\x21\xF9\x04" );
-    if ( $gce >= 0 ) {
-        my $packed   = ord( substr( $data, $gce + 3, 1 ) );
-        my ($delay)  = unpack( 'v', substr( $data, $gce + 4, 2 ) );
-        my $disposal = ( $packed >> 2 ) & 7;
+    my @frame_info = $self->_gif_frame_info ($data);
+    $self->{_frame_info} = \@frame_info if @frame_info;
+
+    if (@frame_info) {
+        my ($first) = grep { defined( $_->{delay} ) && $_->{delay} > 0 } @frame_info;
+        $self->{_period} = $first->{delay} if $first;
+        my $disposal = $frame_info[0]{disposal} // 0;
         $self->{_disposal} = $disposal == 2 || $disposal == 3 ? 1 : 0;
-        $self->{_period}   = $delay * 10 if defined($delay) && $delay > 0;
     }
     my $netscape = index( $data, "NETSCAPE2.0" );
     if ( $netscape >= 0 ) {
@@ -103,6 +108,102 @@ sub _apply_gif_info ( $self, $file ) {
         }
     }
     return;
+}
+
+sub _gif_frame_info ( $self, $data ) {
+    my $pos = 6;
+    my $lsd = substr( $data, $pos, 7 );
+    return unless length($lsd) == 7;
+    $pos += 7;
+    my $packed = ord( substr( $lsd, 4, 1 ) );
+    if ( $packed & 0x80 ) {
+        $pos += 3 * ( 2 << ( $packed & 7 ) );
+    }
+    my @frames;
+    my $disposal = 0;
+    my $delay    = 0;
+    while ( $pos < length($data) ) {
+        my $block = ord( substr( $data, $pos++, 1 ) );
+        last if $block == 0x3B;
+        if ( $block == 0x21 ) {
+            my $label = ord( substr( $data, $pos++, 1 ) );
+            if ( $label == 0xF9 && $pos + 1 < length($data) ) {
+                my $size = ord( substr( $data, $pos++, 1 ) );
+                if ( $size >= 4 ) {
+                    my $gce_packed = ord( substr( $data, $pos, 1 ) );
+                    ($delay) = unpack( 'v', substr( $data, $pos + 1, 2 ) );
+                    $disposal = ( $gce_packed >> 2 ) & 7;
+                }
+                $pos += $size;
+            }
+            while ( $pos < length($data) ) {
+                my $size = ord( substr( $data, $pos++, 1 ) );
+                last if $size == 0;
+                $pos += $size;
+            }
+            next;
+        }
+        if ( $block == 0x2C && $pos + 9 <= length($data) ) {
+            my $image = substr( $data, $pos, 9 );
+            $pos += 9;
+            my ( $left, $top, $width, $height ) = unpack( 'v4', substr( $image, 0, 8 ) );
+            my $flags = ord( substr( $image, 8, 1 ) );
+            if ( $flags & 0x80 ) {
+                $pos += 3 * ( 2 << ( $flags & 7 ) );
+            }
+            $pos++ if $pos < length($data);
+            while ( $pos < length($data) ) {
+                my $size = ord( substr( $data, $pos++, 1 ) );
+                last if $size == 0;
+                $pos += $size;
+            }
+            push @frames,
+                {
+                disposal => $disposal,
+                delay    => $delay * 10,
+                left     => $left,
+                top      => $top,
+                width    => $width,
+                height   => $height,
+                };
+            $disposal = 0;
+            $delay    = 0;
+            next;
+        }
+        last;
+    }
+    return @frames;
+}
+
+sub _composite_frames ( $self, $append, @raw ) {
+    my @info = @{ $self->{_frame_info} // [] };
+    my $base = Tk86::Photo->new ( $self->MainWindow );
+    if ( $append && @{ $self->{_frames} } ) {
+        $base->copy ( $self->{_frames}[-1] );
+    }
+    else {
+        $base->blank;
+    }
+    my @composited;
+    for my $index ( 0 .. $#raw ) {
+        my $before;
+        if ( ( $info[$index]{disposal} // 0 ) == 3 ) {
+            $before = Tk86::Photo->new ( $self->MainWindow );
+            $before->copy ($base);
+        }
+        $base->copy ( $raw[$index], -compositingrule => 'over' );
+        my $snapshot = Tk86::Photo->new ( $self->MainWindow );
+        $snapshot->copy ($base);
+        push @composited, $snapshot;
+        my $disposal = $info[$index]{disposal} // 0;
+        if ( $disposal == 2 ) {
+            $base->blank;
+        }
+        elsif ( $disposal == 3 && $before ) {
+            $base->copy ($before);
+        }
+    }
+    return @composited;
 }
 
 sub frame_count ($self) {
