@@ -1,6 +1,7 @@
 package Tk86::Tiler;
 use v5.44;
 use parent 'Tk86::Frame';
+use Carp ();
 use Tk86 ();
 
 sub new ( $class, $parent, %args ) {
@@ -14,12 +15,19 @@ sub new ( $class, $parent, %args ) {
     $self->{_need}        = 1;
     $self->{_weight_rows} = 0;
     $self->{_weight_cols} = 0;
+    $self->{_options}     = {
+        -rows           => $rows,
+        -columns        => $cols,
+        -propagate      => 1,
+        -yscrollcommand => undef,
+    };
     return $self;
 }
 
 sub rows ( $self, $value = undef ) {
     if ( defined($value) ) {
         $self->{_rows} = $value;
+        $self->{_options}{-rows} = $value;
         $self->_update_weights;
         $self->Layout;
     }
@@ -29,6 +37,7 @@ sub rows ( $self, $value = undef ) {
 sub columns ( $self, $value = undef ) {
     if ( defined($value) ) {
         $self->{_columns} = $value;
+        $self->{_options}{-columns} = $value;
         $self->_update_weights;
         $self->Layout;
     }
@@ -57,8 +66,17 @@ sub _update_weights ($self) {
     return $self;
 }
 
+sub ManageGeometry ( $self, $widget ) {
+    return $self unless $widget;
+    push @{ $self->{_slaves} }, $widget
+        unless grep { $_ == $widget } @{ $self->{_slaves} };
+    $self->Layout;
+    return $self;
+}
+
 sub Manage ( $self, @widgets ) {
     for my $widget (@widgets) {
+        next if grep { $_ == $widget } @{ $self->{_slaves} };
         push @{ $self->{_slaves} }, $widget;
     }
     $self->Layout;
@@ -67,10 +85,28 @@ sub Manage ( $self, @widgets ) {
 
 sub add ( $self, @widgets ) { return $self->Manage (@widgets) }
 
-sub ManageGeometry       ($self) { return }
-sub SlaveGeometryRequest ($self) { return }
-sub change_size          ($self) { return }
-sub FocusChildren        ($self) { return wantarray ? () : 0 }
+sub Forget ( $self, @widgets ) {
+    for my $widget (@widgets) {
+        eval { Tk86::invoke ( 'grid', 'remove', $widget->PathName ) };
+        $self->{_slaves} = [ grep { $_ != $widget } @{ $self->{_slaves} } ];
+    }
+    $self->Layout;
+    return $self;
+}
+
+sub forget ( $self, @widgets ) { return $self->Forget (@widgets) }
+
+sub SlaveGeometryRequest ( $self, $widget = undef ) {
+    $self->Layout;
+    return $self;
+}
+
+sub change_size ( $self, %args ) {
+    $self->Layout;
+    return $self;
+}
+
+sub FocusChildren ($self) { return wantarray ? () : 0 }
 
 sub LostSlave ( $self, $widget ) {
     $self->{_slaves} = [ grep { $_ != $widget } @{ $self->{_slaves} } ];
@@ -112,6 +148,7 @@ sub Layout ($self) {
             -sticky => 'nsew',
         );
     }
+    $self->_report_yview;
     return;
 }
 
@@ -143,8 +180,75 @@ sub yview ( $self, @args ) {
     return ( $self->{_start} / $need, ( $self->{_start} + $rows ) / $need );
 }
 
+sub _report_yview ($self) {
+    my $callback = $self->{_options}{-yscrollcommand};
+    return unless defined($callback);
+    my ( $first, $last ) = $self->yview;
+    if ( ref($callback) eq 'CODE' ) {
+        $callback-> ( $first, $last );
+    }
+    elsif ( ref($callback) eq 'ARRAY' ) {
+        my @parts = @{$callback};
+        my $head  = shift @parts;
+        if ( ref($head) ) {
+            my $method = shift @parts;
+            $head->$method ( @parts, $first, $last ) if defined($method);
+        }
+        else {
+            eval {
+                Tk86::invoke ( $head, map { Tk86::Widget::_tcl_value ($_) } @parts, $first, $last );
+            };
+        }
+    }
+    elsif ( !ref($callback) && length($callback) ) {
+        eval { Tk86::invoke ( $callback, $first, $last ) };
+    }
+    return;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args ) {
+        my @rows = Tk86::Widget::configure ($self);
+        my %have = map { ref($_) eq 'ARRAY' ? ( $_->[0] => 1 ) : () } @rows;
+        for my $option ( sort keys %{ $self->{_options} } ) {
+            next if $have{$option};
+            push @rows, $self->_custom_option_row ($option);
+        }
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 && !ref( $args[0] ) ) {
+        return $self->_custom_option_row ( $args[0] )
+            if exists $self->{_options}{ $args[0] };
+        return $self->SUPER::configure ( $args[0] );
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args    = @args;
+    my $rows    = delete $args{-rows};
+    my $columns = delete $args{-columns};
+    my $prop    = delete $args{-propagate};
+    my $yscroll = delete $args{-yscrollcommand};
+    $self->rows    ($rows)    if defined($rows);
+    $self->columns ($columns) if defined($columns);
+
+    if ( defined($prop) ) {
+        $self->{_options}{-propagate} = $prop;
+        eval { $self->gridPropagate ( $prop ? 1 : 0 ) };
+    }
+    if ( exists( $args{-yscrollcommand} ) || defined($yscroll) ) {
+        $self->{_options}{-yscrollcommand} = $yscroll;
+    }
+    $self->SUPER::configure (%args) if %args;
+    $self->_report_yview;
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_options}{$option} if exists $self->{_options}{$option};
+    return $self->SUPER::cget ($option);
+}
+
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -takefocus -highlightthickness -yscrollcommand -columns -rows ) );
+    qw( -takefocus -highlightthickness -yscrollcommand -columns -rows -propagate ) );
 
 1;
