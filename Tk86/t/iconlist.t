@@ -88,6 +88,21 @@ is ( $browse_value, 'gamma', 'selection calls the browse callback' );
 $list->See ('end');
 pass 'See end does not fail';
 
+my $sized = $mw->IconList ( -itemwidth => 120, -itemheight => 30 );
+$sized->Add ( undef, 'fixed one', 'fixed two' );
+$sized->Arrange;
+is ( $sized->cget ('-itemwidth'),  120, 'itemwidth option' );
+is ( $sized->cget ('-itemheight'), 30,  'itemheight option' );
+my $sized_canvas = $sized->Subwidget ('canvas');
+my @fixed_box    = Tk86::splitList ( $sized_canvas->bbox ( $sized->{_items}[0]{rect_id} ) );
+is ( $fixed_box[2] - $fixed_box[0], 120, 'itemwidth sets the cell width' );
+is ( $fixed_box[3] - $fixed_box[1], 30,  'itemheight sets the cell height' );
+$sized->configure ( -itemwidth => 80, -itemheight => 24 );
+$sized->Arrange;
+my @resized_box = Tk86::splitList ( $sized_canvas->bbox ( $sized->{_items}[0]{rect_id} ) );
+is ( $resized_box[2] - $resized_box[0], 80, 'configured itemwidth is applied' );
+is ( $resized_box[3] - $resized_box[1], 24, 'configured itemheight is applied' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();

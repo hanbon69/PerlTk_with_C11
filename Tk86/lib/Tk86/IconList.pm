@@ -7,8 +7,8 @@ use Tk86::Canvas    ();
 use Tk86::Ev        ();
 use Tk86::Scrollbar ();
 
-my @CUSTOM_OPTIONS =
-    qw( -browsecmd -command -font -foreground -fg -multiple -selectmode -selectbackground );
+my @CUSTOM_OPTIONS = qw( -browsecmd -command -font -foreground -fg -multiple -selectmode
+    -selectbackground -itemwidth -itemheight );
 
 sub new ( $class, $parent, %args ) {
     my %custom;
@@ -333,11 +333,22 @@ sub Arrange ($self) {
     $pad = 2 if $pad < 2;
     my $height = $canvas->Height - $pad * 2;
     $height = 1 if $height < 1;
-    my $dx = $self->{_max_iw} + $self->{_max_tw} + 8;
-    $dx = 8 if $dx < 8;
-    my $dy = $self->{_max_th} > $self->{_max_ih} ? $self->{_max_th} : $self->{_max_ih};
-    $dy += 2;
-    $dy = 2 if $dy < 2;
+    my $natural_dx = $self->{_max_iw} + $self->{_max_tw} + 8;
+    $natural_dx = 8 if $natural_dx < 8;
+    my $natural_dy =
+        $self->{_max_th} > $self->{_max_ih} ? $self->{_max_th} : $self->{_max_ih};
+    $natural_dy += 2;
+    $natural_dy = 2 if $natural_dy < 2;
+    my $item_width  = $self->_option ( '-itemwidth',  0 );
+    my $item_height = $self->_option ( '-itemheight', 0 );
+    my $dx =
+        ( defined($item_width) && $item_width =~ /\A\d+\z/ && $item_width > 0 )
+        ? $item_width
+        : $natural_dx;
+    my $dy =
+        ( defined($item_height) && $item_height =~ /\A\d+\z/ && $item_height > 0 )
+        ? $item_height
+        : $natural_dy;
     my $shift = $self->{_max_iw} + 4;
     my $x     = $pad;
     my $y     = $pad;
