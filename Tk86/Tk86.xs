@@ -12,6 +12,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <X11/Xlib.h>
+#include <X11/Xatom.h>
 #include <tcl.h>
 #include <tk.h>
 #include "backendGuard.h"
@@ -502,6 +503,381 @@ static int DeleteCallback(const char *name);
 static void PerlCallbackDeleteProc(ClientData clientData);
 static void CancelAllFileHandlers(void);
 
+
+/* ------------------------------------------------------------------ */
+/* Minimal XDND drop target support                                    */
+/* ------------------------------------------------------------------ */
+
+typedef struct Tk86XdndTarget {
+    Window window;
+    SV *callback;
+    Window source;
+    long drop_x;
+    long drop_y;
+} Tk86XdndTarget;
+
+static Tk86XdndTarget **xdndTargets = NULL;
+static int xdndTargetCount = 0;
+static int xdndHandlerInstalled = 0;
+static Display *xdndDisplay = NULL;
+static Atom xdndAwareAtom = None;
+static Atom xdndEnterAtom = None;
+static Atom xdndLeaveAtom = None;
+static Atom xdndPositionAtom = None;
+static Atom xdndStatusAtom = None;
+static Atom xdndDropAtom = None;
+static Atom xdndFinishedAtom = None;
+static Atom xdndSelectionAtom = None;
+static Atom xdndActionCopyAtom = None;
+static Atom xdndTypeListAtom = None;
+static Atom xdndUtf8Atom = None;
+static Atom xdndTextPropertyAtom = None;
+
+static int XdndGenericHandler(ClientData clientData, XEvent *eventPtr);
+
+static void XdndCleanup(void) {
+    int index;
+    dTHX;
+    for (index = 0; index < xdndTargetCount; index++) {
+        Tk86XdndTarget *target = xdndTargets[index];
+        SvREFCNT_dec(target->callback);
+        Safefree(target);
+    }
+    Safefree(xdndTargets);
+    xdndTargets = NULL;
+    xdndTargetCount = 0;
+    if (xdndHandlerInstalled) {
+        Tk_DeleteGenericHandler(XdndGenericHandler, NULL);
+        xdndHandlerInstalled = 0;
+    }
+    xdndDisplay = NULL;
+    xdndAwareAtom = None;
+    xdndEnterAtom = None;
+    xdndLeaveAtom = None;
+    xdndPositionAtom = None;
+    xdndStatusAtom = None;
+    xdndDropAtom = None;
+    xdndFinishedAtom = None;
+    xdndSelectionAtom = None;
+    xdndActionCopyAtom = None;
+    xdndTypeListAtom = None;
+    xdndUtf8Atom = None;
+    xdndTextPropertyAtom = None;
+    return;
+}
+
+static void XdndInit(Display *display) {
+    if (xdndDisplay == display && xdndAwareAtom != None) {
+        return;
+    }
+    xdndDisplay = display;
+    xdndAwareAtom = XInternAtom(display, "XdndAware", False);
+    xdndEnterAtom = XInternAtom(display, "XdndEnter", False);
+    xdndLeaveAtom = XInternAtom(display, "XdndLeave", False);
+    xdndPositionAtom = XInternAtom(display, "XdndPosition", False);
+    xdndStatusAtom = XInternAtom(display, "XdndStatus", False);
+    xdndDropAtom = XInternAtom(display, "XdndDrop", False);
+    xdndFinishedAtom = XInternAtom(display, "XdndFinished", False);
+    xdndSelectionAtom = XInternAtom(display, "XdndSelection", False);
+    xdndActionCopyAtom = XInternAtom(display, "XdndActionCopy", False);
+    xdndTypeListAtom = XInternAtom(display, "XdndTypeList", False);
+    xdndUtf8Atom = XInternAtom(display, "UTF8_STRING", False);
+    xdndTextPropertyAtom = XInternAtom(display, "Tk86XdndText", False);
+    if (!xdndHandlerInstalled) {
+        Tk_CreateGenericHandler(XdndGenericHandler, NULL);
+        xdndHandlerInstalled = 1;
+    }
+    return;
+}
+
+static Tk86XdndTarget *XdndFindTarget(Window window) {
+    int index;
+    for (index = 0; index < xdndTargetCount; index++) {
+        if (xdndTargets[index]->window == window) {
+            return xdndTargets[index];
+        }
+    }
+    return NULL;
+}
+
+static void XdndSendStatus(Display *display, Window target, Window source,
+                           int accept) {
+    XEvent event;
+    XWindowAttributes attributes;
+    long width = 0;
+    long height = 0;
+    if (XGetWindowAttributes(display, target, &attributes) != 0) {
+        width = attributes.width;
+        height = attributes.height;
+    }
+    memset(&event, 0, sizeof(event));
+    event.xclient.type = ClientMessage;
+    event.xclient.window = source;
+    event.xclient.message_type = xdndStatusAtom;
+    event.xclient.format = 32;
+    event.xclient.data.l[0] = (long) target;
+    event.xclient.data.l[1] = accept ? 1 : 0;
+    event.xclient.data.l[2] = 0;
+    event.xclient.data.l[3] = (width & 0xFFFF) | ((height & 0xFFFF) << 16);
+    event.xclient.data.l[4] = (long) xdndActionCopyAtom;
+    XSendEvent(display, source, False, NoEventMask, &event);
+    XFlush(display);
+    return;
+}
+
+static void XdndSendFinished(Display *display, Window target, Window source,
+                             int success) {
+    XEvent event;
+    memset(&event, 0, sizeof(event));
+    event.xclient.type = ClientMessage;
+    event.xclient.window = source;
+    event.xclient.message_type = xdndFinishedAtom;
+    event.xclient.format = 32;
+    event.xclient.data.l[0] = (long) target;
+    event.xclient.data.l[1] = success ? 1 : 0;
+    event.xclient.data.l[4] = (long) xdndActionCopyAtom;
+    XSendEvent(display, source, False, NoEventMask, &event);
+    XFlush(display);
+    return;
+}
+
+static void XdndRunCallback(Tk86XdndTarget *target, SV *text) {
+    dTHX;
+    dSP;
+    ENTER;
+    SAVETMPS;
+    PUSHMARK(SP);
+    XPUSHs(sv_2mortal(text));
+    XPUSHs(sv_2mortal(newSViv((IV) target->drop_x)));
+    XPUSHs(sv_2mortal(newSViv((IV) target->drop_y)));
+    PUTBACK;
+    call_sv(target->callback, G_DISCARD | G_EVAL);
+    if (SvTRUE(ERRSV)) {
+        warn("Tk86 XDND callback failed: %s", SvPV_nolen(ERRSV));
+    }
+    FREETMPS;
+    LEAVE;
+    return;
+}
+
+static void XdndHandleSelectionNotify(Display *display, XSelectionEvent *event) {
+    Tk86XdndTarget *target = XdndFindTarget(event->requestor);
+    Window source;
+    Atom actualType = None;
+    int actualFormat = 0;
+    unsigned long itemCount = 0;
+    unsigned long bytesAfter = 0;
+    unsigned char *property = NULL;
+    SV *text;
+    if (target == NULL) {
+        return;
+    }
+    source = target->source;
+    target->source = None;
+    if (event->property == None) {
+        if (source != None) {
+            XdndSendFinished(display, target->window, source, 0);
+        }
+        text = newSV(0);
+        XdndRunCallback(target, text);
+        return;
+    }
+    if (XGetWindowProperty(display, target->window, event->property, 0,
+                           0x1FFFFFFF, True, AnyPropertyType, &actualType,
+                           &actualFormat, &itemCount, &bytesAfter,
+                           &property) != Success) {
+        property = NULL;
+    }
+    if (property != NULL && actualFormat == 8) {
+        text = newSVpvn((char *) property, (STRLEN) itemCount);
+    } else {
+        text = newSV(0);
+    }
+    if (property != NULL) {
+        XFree(property);
+    }
+    if (source != None) {
+        XdndSendFinished(display, target->window, source, 1);
+    }
+    XdndRunCallback(target, text);
+    return;
+}
+
+static int XdndGenericHandler(ClientData clientData, XEvent *eventPtr) {
+    dTHX;
+    Tk86XdndTarget *target;
+    (void) clientData;
+    if (xdndDisplay == NULL) {
+        return 0;
+    }
+    if (eventPtr->type == SelectionNotify) {
+        XdndHandleSelectionNotify(xdndDisplay, &eventPtr->xselection);
+        return 0;
+    }
+    if (eventPtr->type != ClientMessage) {
+        return 0;
+    }
+    target = XdndFindTarget(eventPtr->xclient.window);
+    if (target == NULL) {
+        return 0;
+    }
+    if (eventPtr->xclient.message_type == xdndEnterAtom) {
+        target->source = (Window) eventPtr->xclient.data.l[0];
+        return 0;
+    }
+    if (eventPtr->xclient.message_type == xdndPositionAtom) {
+        long packed = eventPtr->xclient.data.l[2];
+        if (target->source == None) {
+            target->source = (Window) eventPtr->xclient.data.l[0];
+        }
+        target->drop_x = packed & 0xFFFF;
+        target->drop_y = (packed >> 16) & 0xFFFF;
+        if (target->drop_x & 0x8000) {
+            target->drop_x -= 0x10000;
+        }
+        if (target->drop_y & 0x8000) {
+            target->drop_y -= 0x10000;
+        }
+        XdndSendStatus(xdndDisplay, target->window, target->source, 1);
+        return 0;
+    }
+    if (eventPtr->xclient.message_type == xdndLeaveAtom) {
+        target->source = None;
+        return 0;
+    }
+    if (eventPtr->xclient.message_type == xdndDropAtom) {
+        Time timestamp = (Time) eventPtr->xclient.data.l[2];
+        target->source = (Window) eventPtr->xclient.data.l[0];
+        XConvertSelection(xdndDisplay, xdndSelectionAtom, xdndUtf8Atom,
+                          xdndTextPropertyAtom, target->window, timestamp);
+        XFlush(xdndDisplay);
+        return 0;
+    }
+    return 0;
+}
+
+static Window XdndWidgetWindow(pTHX_ SV *path) {
+    Tk_Window tkwin;
+    const char *name;
+    RequireInterp(aTHX);
+    name = SvPV_nolen(path);
+    tkwin = Tk_NameToWindow(tk86Interp, name, Tk_MainWindow(tk86Interp));
+    if (tkwin == NULL) {
+        croak("unknown Tk86 widget path: %s", name);
+    }
+    if (Tk_WindowId(tkwin) == None) {
+        Tk_MakeWindowExist(tkwin);
+    }
+    if (Tk_WindowId(tkwin) == None) {
+        croak("Tk86 widget has no X window: %s", name);
+    }
+    return Tk_WindowId(tkwin);
+}
+
+static void XdndRegister(pTHX_ SV *path, SV *callback) {
+    Tk_Window tkwin;
+    Display *display;
+    Window window;
+    Tk86XdndTarget *target;
+    Atom version = 5;
+    int index;
+    if (!SvROK(callback) || SvTYPE(SvRV(callback)) != SVt_PVCV) {
+        croak("Tk86 XDND callback must be a code reference");
+    }
+    window = XdndWidgetWindow(aTHX_ path);
+    tkwin = Tk_NameToWindow(tk86Interp, SvPV_nolen(path),
+                            Tk_MainWindow(tk86Interp));
+    display = Tk_Display(tkwin);
+    XdndInit(display);
+    target = XdndFindTarget(window);
+    if (target == NULL) {
+        Renew(xdndTargets, xdndTargetCount + 1, Tk86XdndTarget *);
+        target = (Tk86XdndTarget *) safemalloc(sizeof(Tk86XdndTarget));
+        target->window = window;
+        target->callback = NULL;
+        target->source = None;
+        target->drop_x = 0;
+        target->drop_y = 0;
+        xdndTargets[xdndTargetCount++] = target;
+    } else {
+        SvREFCNT_dec(target->callback);
+        target->source = None;
+    }
+    SvREFCNT_inc(callback);
+    target->callback = callback;
+    XChangeProperty(display, window, xdndAwareAtom, XA_ATOM, 32,
+                    PropModeReplace, (unsigned char *) &version, 1);
+    XFlush(display);
+    (void) index;
+    return;
+}
+
+static void XdndUnregister(pTHX_ SV *path) {
+    Window window = XdndWidgetWindow(aTHX_ path);
+    int index;
+    for (index = 0; index < xdndTargetCount; index++) {
+        Tk86XdndTarget *target = xdndTargets[index];
+        if (target->window == window) {
+            if (xdndDisplay != NULL) {
+                XDeleteProperty(xdndDisplay, window, xdndAwareAtom);
+                XFlush(xdndDisplay);
+            }
+            SvREFCNT_dec(target->callback);
+            Safefree(target);
+            xdndTargets[index] = xdndTargets[--xdndTargetCount];
+            return;
+        }
+    }
+    return;
+}
+
+static void XdndSendTestMessage(pTHX_ SV *path, SV *message, SV *source_path,
+                                long timestamp, long x, long y) {
+    Tk_Window tkwin;
+    Display *display;
+    Window window;
+    Window source;
+    XEvent event;
+    const char *type;
+    window = XdndWidgetWindow(aTHX_ path);
+    source = XdndWidgetWindow(aTHX_ source_path);
+    tkwin = Tk_NameToWindow(tk86Interp, SvPV_nolen(path),
+                            Tk_MainWindow(tk86Interp));
+    display = Tk_Display(tkwin);
+    XdndInit(display);
+    type = SvPV_nolen(message);
+    memset(&event, 0, sizeof(event));
+    event.xclient.type = ClientMessage;
+    event.xclient.window = window;
+    event.xclient.format = 32;
+    if (strcmp(type, "XdndEnter") == 0) {
+        event.xclient.message_type = xdndEnterAtom;
+        event.xclient.data.l[0] = (long) source;
+        event.xclient.data.l[1] = (long) (5 << 24);
+        event.xclient.data.l[2] = (long) xdndUtf8Atom;
+    } else if (strcmp(type, "XdndPosition") == 0) {
+        event.xclient.message_type = xdndPositionAtom;
+        event.xclient.data.l[0] = (long) source;
+        event.xclient.data.l[1] = 0;
+        event.xclient.data.l[2] = (x & 0xFFFF) | ((y & 0xFFFF) << 16);
+        event.xclient.data.l[3] = timestamp;
+        event.xclient.data.l[4] = (long) xdndActionCopyAtom;
+    } else if (strcmp(type, "XdndDrop") == 0) {
+        event.xclient.message_type = xdndDropAtom;
+        event.xclient.data.l[0] = (long) source;
+        event.xclient.data.l[1] = 0;
+        event.xclient.data.l[2] = timestamp;
+    } else if (strcmp(type, "XdndLeave") == 0) {
+        event.xclient.message_type = xdndLeaveAtom;
+        event.xclient.data.l[0] = (long) source;
+    } else {
+        croak("unknown Tk86 XDND test message: %s", type);
+    }
+    XSendEvent(display, window, False, NoEventMask, &event);
+    XFlush(display);
+    return;
+}
+
 static void DeleteInterpNow(void) {
     int i;
 
@@ -510,6 +886,7 @@ static void DeleteInterpNow(void) {
         return;
     }
     CancelAllFileHandlers();
+    XdndCleanup();
     while (callbackCount > 0) {
         int before = callbackCount;
         Tk86Callback *entry = callbacks[callbackCount - 1];
@@ -1019,6 +1396,30 @@ CODE:
     }
 OUTPUT:
     RETVAL
+
+void
+xdnd_register(path, callback)
+    SV *path
+    SV *callback
+CODE:
+    XdndRegister(aTHX_ path, callback);
+
+void
+xdnd_unregister(path)
+    SV *path
+CODE:
+    XdndUnregister(aTHX_ path);
+
+void
+xdnd_send_test(path, message, source_path, timestamp, x, y)
+    SV *path
+    SV *message
+    SV *source_path
+    long timestamp
+    long x
+    long y
+CODE:
+    XdndSendTestMessage(aTHX_ path, message, source_path, timestamp, x, y);
 
 SV *
 callback(cv)

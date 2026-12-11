@@ -379,3 +379,4 @@ t/widget-api.t
 t/widget-options.t
 t/widget.t
 t/widgets2.t
+t/xdnd.t

@@ -901,6 +901,15 @@ sub Scrolled ( $self, $type, @args ) {
     return Tk86::Scrolled->new ( $self, $type, @args );
 }
 
+sub XDNDRegister ( $self, $callback ) {
+    $self->_require_alive;
+    return Tk86::xdnd_register ( $self->{_path}, $callback );
+}
+
+sub XDNDUnregister ($self) {
+    return Tk86::xdnd_unregister ( $self->{_path} );
+}
+
 sub Advertise ( $self, $name, $widget = undef ) {
     if ( defined($widget) ) {
         $self->{_advertised}{$name} = $widget;

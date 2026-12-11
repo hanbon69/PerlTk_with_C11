@@ -58,8 +58,10 @@ sub new ( $class, $parent, %args ) {
         -editstartcmd     => undef,
         -editclass        => 'Entry',
         -editdonecmd      => undef,
+        -xdndcommand      => undef,
     };
     $self->{_options}{$_} = $args{$_} for keys %args;
+    $self->_sync_xdnd;
     $canvas->bind (
         '<Double-Button-1>',
         [
@@ -890,6 +892,37 @@ sub edit ( $self, @args ) {
     return;
 }
 
+sub _xdnd_handler ($self) {
+    return sub {
+        my ( $text, $root_x, $root_y ) = @_;
+        return unless defined($text) && length($text);
+        my $canvas = $self->{_grid_canvas};
+        return unless $canvas;
+        my ( $cx, $cy ) =
+            $self->_cell_coordinates ( $root_x - $canvas->rootx, $root_y - $canvas->rooty, );
+        $self->_call ( $self->{_options}{-xdndcommand}, $text, $cx, $cy );
+        return;
+    };
+}
+
+sub _sync_xdnd ($self) {
+    my $canvas = $self->{_grid_canvas} or return;
+    if ( defined( $self->{_options}{-xdndcommand} ) ) {
+        $canvas->XDNDRegister ( $self->_xdnd_handler );
+    }
+    else {
+        $canvas->XDNDUnregister;
+    }
+    return;
+}
+
+sub destroy ($self) {
+    if ( $self->{_grid_canvas} && $self->{_grid_canvas}->Exists ) {
+        $self->{_grid_canvas}->XDNDUnregister;
+    }
+    return $self->SUPER::destroy;
+}
+
 sub configure ( $self, @args ) {
     if ( @args == 1 && !ref( $args[0] ) ) {
         my $option = $args[0];
@@ -910,6 +943,7 @@ sub configure ( $self, @args ) {
         }
     }
     $self->{_options}{$_} = $grid{$_} for keys %grid;
+    $self->_sync_xdnd if exists $grid{-xdndcommand};
     if ( exists $grid{-selectunit} ) {
         $self->{_selection} = {};
         $self->{_anchor}    = undef;
@@ -1018,7 +1052,7 @@ Tk86::WidgetOptions::register (
     qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded -editclass
         -bordercolor -format -height -width -browsecmd -command
         -dragcmd -dragcommand -dropcmd -dropcommand
-        -editnotifycmd -editstartcmd -editdonecmd )
+        -editnotifycmd -editstartcmd -editdonecmd -xdndcommand )
 );
 
 # Tk86 option exposure wrapper
@@ -1046,6 +1080,8 @@ Tk86::WidgetOptions::register (
             my ( $option, $value ) = @args[ $index, $index + 1 ];
             if ( $self->_custom_option_registered ($option) && !defined($value) ) {
                 $self->_exposed_option_set ( $option, $value );
+                $self->$tk86_original_configure ( $option => $value )
+                    if $option eq '-xdndcommand';
                 next;
             }
             my $ok = eval { $self->$tk86_original_configure ( $option => $value ); 1 };

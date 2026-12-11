@@ -1,0 +1,126 @@
+use v5.44;
+use Test::More;
+use Tk86::MainWindow;
+
+plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
+
+sub pump_until ($condition) {
+    for ( 1 .. 200 ) {
+        return 1 if $condition-> ();
+        Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT );
+        select undef, undef, undef, 0.005;
+    }
+    return 0;
+}
+
+my $mw = Tk86::MainWindow->new;
+$mw->geometry ('+120+120');
+$mw->update;
+my $target = $mw->Frame ( -width => 120, -height => 80 );
+$target->pack;
+$mw->update;
+
+my $got_text;
+my $got_calls = 0;
+Tk86::xdnd_register (
+    $target->PathName,
+    sub {
+        $got_calls++;
+        $got_text = $_[0];
+        return;
+    }
+);
+$target->SelectionOwn    ('XdndSelection');
+$target->SelectionHandle ( 'XdndSelection', 'UTF8_STRING', sub { return 'drop payload' } );
+
+Tk86::xdnd_send_test ( $target->PathName, 'XdndEnter',    $target->PathName, 0, 0, 0 );
+Tk86::xdnd_send_test ( $target->PathName, 'XdndPosition', $target->PathName, 0, 0, 0 );
+Tk86::xdnd_send_test ( $target->PathName, 'XdndDrop',     $target->PathName, 0, 0, 0 );
+ok                   ( pump_until ( sub { defined $got_text } ), 'drop callback runs' );
+is                   ( $got_text,  'drop payload', 'XDND target receives UTF8 selection text' );
+is                   ( $got_calls, 1,              'drop callback runs once' );
+
+$got_text = undef;
+Tk86::xdnd_send_test ( $target->PathName, 'XdndEnter',    $target->PathName, 0, 0, 0 );
+Tk86::xdnd_send_test ( $target->PathName, 'XdndPosition', $target->PathName, 0, 0, 0 );
+Tk86::xdnd_send_test ( $target->PathName, 'XdndDrop',     $target->PathName, 0, 0, 0 );
+ok                   ( pump_until ( sub { defined $got_text } ), 'second drop callback runs' );
+is                   ( $got_text,  'drop payload', 'second drop receives the selection text' );
+is                   ( $got_calls, 2,              'second drop callback runs once' );
+
+Tk86::xdnd_unregister ( $target->PathName );
+Tk86::xdnd_send_test  ( $target->PathName, 'XdndEnter',    $target->PathName, 0, 0, 0 );
+Tk86::xdnd_send_test  ( $target->PathName, 'XdndPosition', $target->PathName, 0, 0, 0 );
+Tk86::xdnd_send_test  ( $target->PathName, 'XdndDrop',     $target->PathName, 0, 0, 0 );
+Tk86::doOneEvent      ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT ) for 1 .. 20;
+is                    ( $got_calls, 2, 'unregistered target ignores further drops' );
+
+my $bad = eval { Tk86::xdnd_register ( $target->PathName, 'not-a-coderef' ); 1 };
+ok   ( !$bad, 'xdnd_register rejects a non-code callback' );
+like ( $@, qr/code reference/, 'invalid callback reports an error' );
+
+$target->SelectionClear ('XdndSelection');
+my $empty = $mw->Frame ( -width => 80, -height => 40 );
+$empty->pack;
+$mw->update;
+my $empty_calls = 0;
+my $empty_text  = 'unchanged';
+Tk86::xdnd_register (
+    $empty->PathName,
+    sub {
+        $empty_calls++;
+        $empty_text = $_[0];
+        return;
+    }
+);
+Tk86::xdnd_send_test ( $empty->PathName, 'XdndEnter',    $empty->PathName, 0, 0, 0 );
+Tk86::xdnd_send_test ( $empty->PathName, 'XdndPosition', $empty->PathName, 0, 0, 0 );
+Tk86::xdnd_send_test ( $empty->PathName, 'XdndDrop',     $empty->PathName, 0, 0, 0 );
+ok ( pump_until ( sub { $empty_calls > 0 } ), 'failed conversion still calls back' );
+ok ( !defined($empty_text),                   'failed conversion reports undef text' );
+Tk86::xdnd_unregister ( $empty->PathName );
+
+my $grid = $mw->TixGrid ( -width => 300, -height => 200 );
+$grid->set ( 0, 0, -text => 'cell' );
+$grid->pack;
+$mw->update;
+my ( $drop_text, $drop_x, $drop_y, $grid_calls );
+$grid->configure (
+    -xdndcommand => sub {
+        my ( $widget, $text, $x, $y ) = @_;
+        $grid_calls++;
+        $drop_text = $text;
+        $drop_x    = $x;
+        $drop_y    = $y;
+        return;
+    }
+);
+is ( ref( $grid->cget ('-xdndcommand') ), 'CODE', 'TixGrid exposes -xdndcommand' );
+my $grid_canvas = $grid->Subwidget ('canvas');
+$grid_canvas->SelectionOwn    ('XdndSelection');
+$grid_canvas->SelectionHandle ( 'XdndSelection', 'UTF8_STRING', sub { return 'grid payload' } );
+my $grid_x = $grid_canvas->rootx + 10;
+my $grid_y = $grid_canvas->rooty + 10;
+Tk86::xdnd_send_test ( $grid_canvas->PathName, 'XdndEnter',
+    $grid_canvas->PathName, 0, $grid_x, $grid_y );
+Tk86::xdnd_send_test ( $grid_canvas->PathName, 'XdndPosition',
+    $grid_canvas->PathName, 0, $grid_x, $grid_y );
+Tk86::xdnd_send_test ( $grid_canvas->PathName, 'XdndDrop',
+    $grid_canvas->PathName, 0, $grid_x, $grid_y );
+ok ( pump_until ( sub { defined $drop_text } ), 'TixGrid receives an XDND drop' );
+is ( $drop_text, 'grid payload', 'TixGrid XDND text is delivered' );
+ok ( defined($drop_x) && defined($drop_y), 'TixGrid XDND drop reports cell coordinates' );
+is ( $grid_calls, 1, 'TixGrid XDND callback runs once' );
+
+$grid->configure ( -xdndcommand => undef );
+Tk86::xdnd_send_test ( $grid_canvas->PathName, 'XdndEnter',
+    $grid_canvas->PathName, 0, $grid_x, $grid_y );
+Tk86::xdnd_send_test ( $grid_canvas->PathName, 'XdndPosition',
+    $grid_canvas->PathName, 0, $grid_x, $grid_y );
+Tk86::xdnd_send_test ( $grid_canvas->PathName, 'XdndDrop',
+    $grid_canvas->PathName, 0, $grid_x, $grid_y );
+Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT ) for 1 .. 20;
+is               ( $grid_calls, 1, 'clearing -xdndcommand unregisters the TixGrid canvas' );
+
+$mw->destroy;
+done_testing ();
