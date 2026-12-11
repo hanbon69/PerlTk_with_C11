@@ -162,5 +162,43 @@ is        ( $batch->drawCount, $draw_before + 2, 'AddMany draws once for the who
 is_deeply ( \@batch_names, [ 'd', 'e' ], 'AddMany returns added entry names' );
 is        ( scalar @{ $batch->{_entries} }, 5, 'AddMany preserves all entries' );
 
+my $xdnd_tl = $mw->Toplevel;
+$xdnd_tl->overrideredirect (1);
+$xdnd_tl->geometry         ('320x140+220+220');
+my $xdnd_list = $xdnd_tl->HList;
+$xdnd_list->pack;
+$xdnd_list->add ( 'row0', -text => 'zero' );
+$xdnd_list->add ( 'row1', -text => 'one' );
+$xdnd_tl->update;
+my ( $xdnd_text, $xdnd_entry );
+$xdnd_list->configure (
+    -xdndcommand => sub {
+        my ( $widget, $text, $entry ) = @_;
+        $xdnd_text  = $text;
+        $xdnd_entry = $entry;
+        return;
+    }
+);
+is ( ref( $xdnd_list->cget ('-xdndcommand') ), 'CODE', 'HList exposes -xdndcommand' );
+my $xdnd_canvas = $xdnd_list->Subwidget ('canvas');
+$xdnd_canvas->SelectionOwn    ('XdndSelection');
+$xdnd_canvas->SelectionHandle ( 'XdndSelection', 'UTF8_STRING', sub { return 'hlist payload' } );
+my $xdnd_x = $xdnd_canvas->rootx + 10;
+my $xdnd_y = $xdnd_canvas->rooty + 25;
+Tk86::xdnd_send_test ( $xdnd_canvas->PathName, 'XdndEnter',
+    $xdnd_canvas->PathName, 0, $xdnd_x, $xdnd_y );
+Tk86::xdnd_send_test ( $xdnd_canvas->PathName, 'XdndPosition',
+    $xdnd_canvas->PathName, 0, $xdnd_x, $xdnd_y );
+Tk86::xdnd_send_test ( $xdnd_canvas->PathName, 'XdndDrop',
+    $xdnd_canvas->PathName, 0, $xdnd_x, $xdnd_y );
+
+for ( 1 .. 200 ) {
+    last if defined $xdnd_text;
+    Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT );
+    select undef, undef, undef, 0.005;
+}
+is ( $xdnd_text,  'hlist payload', 'HList receives an XDND drop' );
+is ( $xdnd_entry, 'row1',          'HList XDND drop reports the target entry' );
+
 $mw->destroy;
 done_testing ();

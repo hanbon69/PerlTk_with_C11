@@ -31,6 +31,7 @@ my %DEFAULT = (
     -opencmd          => undef,
     -closecmd         => undef,
     -indicatorcmd     => undef,
+    -xdndcommand      => undef,
     -foreground       => undef,
 );
 
@@ -113,7 +114,40 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind ( '<Control-End>',  sub { $self->_move_active_to ('end') } );
     $canvas->bind ( '<space>',        sub { $self->_toggle_active } );
     $canvas->bind ( '<Return>',       sub { $self->_invoke_active } );
+    $self->_sync_xdnd;
     return $self;
+}
+
+sub _xdnd_handler ($self) {
+    return sub {
+        my ( $text, $root_x, $root_y ) = @_;
+        return unless defined($text) && length($text);
+        my $canvas = $self->Subwidget ('canvas') or return;
+        my $x      = $root_x - $canvas->rootx;
+        my $y      = $root_y - $canvas->rooty;
+        my $entry  = $self->_row_at_y ( $canvas->canvasy ($y) );
+        my $name   = $entry ? $entry->{name} : undef;
+        $self->_call_callback ( $self->{_options}{-xdndcommand}, $text, $name );
+        return;
+    };
+}
+
+sub _sync_xdnd ($self) {
+    my $canvas = $self->Subwidget ('canvas') or return;
+    if ( defined( $self->{_options}{-xdndcommand} ) ) {
+        $canvas->XDNDRegister ( $self->_xdnd_handler );
+    }
+    else {
+        $canvas->XDNDUnregister;
+    }
+    return;
+}
+
+sub destroy ($self) {
+    if ( $self->{_advertised}{canvas} && $self->{_advertised}{canvas}->Exists ) {
+        $self->{_advertised}{canvas}->XDNDUnregister;
+    }
+    return $self->SUPER::destroy;
 }
 
 sub _option ( $self, $name ) {
@@ -1069,6 +1103,7 @@ sub configure ( $self, @args ) {
     }
     $self->{_header} = $custom{-header}      if exists $custom{-header};
     $self->_draw                             if %custom;
+    $self->_sync_xdnd                        if exists $custom{-xdndcommand};
     Tk86::Widget::configure ( $self, %args ) if %args;
     return $self;
 }
@@ -1080,7 +1115,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -dragcommand -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height )
+    qw( -browsecmd -command -dragcommand -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -xdndcommand )
 );
 
 1;
