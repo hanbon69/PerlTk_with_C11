@@ -910,6 +910,32 @@ sub XDNDUnregister ($self) {
     return Tk86::xdnd_unregister ( $self->{_path} );
 }
 
+sub XDNDBegin ( $self, $text, $root_x, $root_y ) {
+    $self->_require_alive;
+    $self->SelectionOwn    ('XdndSelection');
+    $self->SelectionHandle ( 'XdndSelection', 'UTF8_STRING', sub { return $text } );
+    return Tk86::xdnd_source_start ( $self->{_path}, $text, $root_x, $root_y );
+}
+
+sub XDNDMotion ( $self, $root_x, $root_y ) {
+    $self->_require_alive;
+    return Tk86::xdnd_source_motion ( $self->{_path}, $root_x, $root_y );
+}
+
+sub XDNDDrop ($self) {
+    $self->_require_alive;
+    return Tk86::xdnd_source_drop ( $self->{_path} );
+}
+
+sub XDNDCancel ($self) {
+    $self->_require_alive;
+    return Tk86::xdnd_source_cancel ( $self->{_path} );
+}
+
+sub XDNDActive ($self) {
+    return Tk86::xdnd_source_active ();
+}
+
 sub Advertise ( $self, $name, $widget = undef ) {
     if ( defined($widget) ) {
         $self->{_advertised}{$name} = $widget;

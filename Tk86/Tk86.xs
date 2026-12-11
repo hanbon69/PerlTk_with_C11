@@ -532,8 +532,20 @@ static Atom xdndActionCopyAtom = None;
 static Atom xdndTypeListAtom = None;
 static Atom xdndUtf8Atom = None;
 static Atom xdndTextPropertyAtom = None;
+static Atom xdndTargetsAtom = None;
+
+typedef struct Tk86XdndSource {
+    Window window;
+    Window target;
+    int active;
+    SV *text;
+} Tk86XdndSource;
+
+static Tk86XdndSource xdndSource = { None, None, 0, NULL };
 
 static int XdndGenericHandler(ClientData clientData, XEvent *eventPtr);
+static Window XdndWidgetWindow(pTHX_ SV *path);
+extern Time TkCurrentTime(Display *display);
 
 static void XdndCleanup(void) {
     int index;
@@ -563,6 +575,14 @@ static void XdndCleanup(void) {
     xdndTypeListAtom = None;
     xdndUtf8Atom = None;
     xdndTextPropertyAtom = None;
+    xdndTargetsAtom = None;
+    if (xdndSource.text != NULL) {
+        SvREFCNT_dec(xdndSource.text);
+        xdndSource.text = NULL;
+    }
+    xdndSource.window = None;
+    xdndSource.target = None;
+    xdndSource.active = 0;
     return;
 }
 
@@ -583,6 +603,7 @@ static void XdndInit(Display *display) {
     xdndTypeListAtom = XInternAtom(display, "XdndTypeList", False);
     xdndUtf8Atom = XInternAtom(display, "UTF8_STRING", False);
     xdndTextPropertyAtom = XInternAtom(display, "Tk86XdndText", False);
+    xdndTargetsAtom = XInternAtom(display, "TARGETS", False);
     if (!xdndHandlerInstalled) {
         Tk_CreateGenericHandler(XdndGenericHandler, NULL);
         xdndHandlerInstalled = 1;
@@ -638,6 +659,196 @@ static void XdndSendFinished(Display *display, Window target, Window source,
     event.xclient.data.l[4] = (long) xdndActionCopyAtom;
     XSendEvent(display, source, False, NoEventMask, &event);
     XFlush(display);
+    return;
+}
+
+
+static void XdndSendMessage(Display *display, Window target, Atom type,
+                            long l0, long l1, long l2, long l3, long l4) {
+    XEvent event;
+    memset(&event, 0, sizeof(event));
+    event.xclient.type = ClientMessage;
+    event.xclient.window = target;
+    event.xclient.message_type = type;
+    event.xclient.format = 32;
+    event.xclient.data.l[0] = l0;
+    event.xclient.data.l[1] = l1;
+    event.xclient.data.l[2] = l2;
+    event.xclient.data.l[3] = l3;
+    event.xclient.data.l[4] = l4;
+    XSendEvent(display, target, False, NoEventMask, &event);
+    XFlush(display);
+    return;
+}
+
+static int XdndIsAware(Display *display, Window window) {
+    Atom actualType = None;
+    int actualFormat = 0;
+    unsigned long itemCount = 0;
+    unsigned long bytesAfter = 0;
+    unsigned char *property = NULL;
+    int aware = 0;
+    if (XGetWindowProperty(display, window, xdndAwareAtom, 0, 1, False,
+                           AnyPropertyType, &actualType, &actualFormat,
+                           &itemCount, &bytesAfter, &property) == Success
+        && property != NULL) {
+        aware = 1;
+        XFree(property);
+    }
+    return aware;
+}
+
+static Window XdndFindTargetAt(Display *display, int root_x, int root_y) {
+    Window root = RootWindow(display, DefaultScreen(display));
+    Window current = root;
+    Window found = None;
+    int depth;
+    for (depth = 0; depth < 64; depth++) {
+        Window root_return = None;
+        Window parent_return = None;
+        Window *children = NULL;
+        unsigned int childCount = 0;
+        Window next = None;
+        int index;
+        if (!XQueryTree(display, current, &root_return, &parent_return,
+                        &children, &childCount)) {
+            break;
+        }
+        for (index = (int) childCount - 1; index >= 0; index--) {
+            int child_x = 0;
+            int child_y = 0;
+            Window child_return = None;
+            XWindowAttributes attributes;
+            if (!XTranslateCoordinates(display, root, children[index], root_x,
+                                       root_y, &child_x, &child_y,
+                                       &child_return)) {
+                continue;
+            }
+            if (!XGetWindowAttributes(display, children[index], &attributes)) {
+                continue;
+            }
+            if (child_x >= 0 && child_y >= 0 && child_x < attributes.width
+                && child_y < attributes.height) {
+                next = children[index];
+                if (XdndIsAware(display, next)) {
+                    found = next;
+                }
+                break;
+            }
+        }
+        if (children != NULL) {
+            XFree(children);
+        }
+        if (next == None) {
+            break;
+        }
+        current = next;
+    }
+    return found;
+}
+
+
+static int XdndSourceStart(pTHX_ SV *path, SV *text, long root_x, long root_y) {
+    Window window = XdndWidgetWindow(aTHX_ path);
+    Tk_Window tkwin = Tk_NameToWindow(tk86Interp, SvPV_nolen(path),
+                                      Tk_MainWindow(tk86Interp));
+    Display *display = Tk_Display(tkwin);
+    Window target;
+    XdndInit(display);
+    target = XdndFindTargetAt(display, (int) root_x, (int) root_y);
+    if (xdndSource.text != NULL) {
+        SvREFCNT_dec(xdndSource.text);
+    }
+    SvREFCNT_inc(text);
+    xdndSource.text = text;
+    xdndSource.window = window;
+    xdndSource.target = target;
+    xdndSource.active = target != None ? 1 : 0;
+    if (target == None) {
+        return 0;
+    }
+    {
+        Time timestamp = TkCurrentTime(display);
+        XdndSendMessage(display, target, xdndEnterAtom, (long) window,
+                        (long) (5 << 24), (long) xdndUtf8Atom, 0, 0);
+        XdndSendMessage(display, target, xdndPositionAtom, (long) window, 0,
+                        (root_x & 0xFFFF) | ((root_y & 0xFFFF) << 16),
+                        (long) timestamp, (long) xdndActionCopyAtom);
+    }
+    return 1;
+}
+
+static int XdndSourceMotion(pTHX_ SV *path, long root_x, long root_y) {
+    Window window;
+    Tk_Window tkwin;
+    Display *display;
+    Window target;
+    if (!xdndSource.active) {
+        return 0;
+    }
+    window = XdndWidgetWindow(aTHX_ path);
+    tkwin = Tk_NameToWindow(tk86Interp, SvPV_nolen(path),
+                            Tk_MainWindow(tk86Interp));
+    display = Tk_Display(tkwin);
+    if (window != xdndSource.window) {
+        return 0;
+    }
+    target = XdndFindTargetAt(display, (int) root_x, (int) root_y);
+    if (target != xdndSource.target) {
+        if (xdndSource.target != None) {
+            XdndSendMessage(display, xdndSource.target, xdndLeaveAtom,
+                            (long) window, 0, 0, 0, 0);
+        }
+        xdndSource.target = target;
+        if (target == None) {
+            xdndSource.active = 0;
+            return 0;
+        }
+        XdndSendMessage(display, target, xdndEnterAtom, (long) window,
+                        (long) (5 << 24), (long) xdndUtf8Atom, 0, 0);
+    }
+    XdndSendMessage(display, target, xdndPositionAtom, (long) window, 0,
+                    (root_x & 0xFFFF) | ((root_y & 0xFFFF) << 16),
+                    (long) TkCurrentTime(display), (long) xdndActionCopyAtom);
+    return 1;
+}
+
+static int XdndSourceDrop(pTHX_ SV *path) {
+    Tk_Window tkwin;
+    Display *display;
+    Window window;
+    if (!xdndSource.active || xdndSource.target == None) {
+        return 0;
+    }
+    window = XdndWidgetWindow(aTHX_ path);
+    tkwin = Tk_NameToWindow(tk86Interp, SvPV_nolen(path),
+                            Tk_MainWindow(tk86Interp));
+    display = Tk_Display(tkwin);
+    if (window != xdndSource.window) {
+        return 0;
+    }
+    XdndSendMessage(display, xdndSource.target, xdndDropAtom, (long) window,
+                    0, (long) TkCurrentTime(display), 0, 0);
+    return 1;
+}
+
+static void XdndSourceCancel(pTHX_ SV *path) {
+    Tk_Window tkwin;
+    Display *display;
+    Window window;
+    if (!xdndSource.active) {
+        return;
+    }
+    window = XdndWidgetWindow(aTHX_ path);
+    tkwin = Tk_NameToWindow(tk86Interp, SvPV_nolen(path),
+                            Tk_MainWindow(tk86Interp));
+    display = Tk_Display(tkwin);
+    if (xdndSource.target != None) {
+        XdndSendMessage(display, xdndSource.target, xdndLeaveAtom,
+                        (long) window, 0, 0, 0, 0);
+    }
+    xdndSource.target = None;
+    xdndSource.active = 0;
     return;
 }
 
@@ -703,6 +914,8 @@ static void XdndHandleSelectionNotify(Display *display, XSelectionEvent *event) 
     return;
 }
 
+
+
 static int XdndGenericHandler(ClientData clientData, XEvent *eventPtr) {
     dTHX;
     Tk86XdndTarget *target;
@@ -710,20 +923,38 @@ static int XdndGenericHandler(ClientData clientData, XEvent *eventPtr) {
     if (xdndDisplay == NULL) {
         return 0;
     }
-    if (eventPtr->type == SelectionNotify) {
-        XdndHandleSelectionNotify(xdndDisplay, &eventPtr->xselection);
-        return 0;
+    if (eventPtr->type == SelectionNotify
+        && eventPtr->xselection.selection == xdndSelectionAtom) {
+        Tk86XdndTarget *notifyTarget =
+            XdndFindTarget(eventPtr->xselection.requestor);
+        if (notifyTarget != NULL) {
+            XdndHandleSelectionNotify(xdndDisplay, &eventPtr->xselection);
+            return 1;
+        }
     }
     if (eventPtr->type != ClientMessage) {
         return 0;
     }
+    if (eventPtr->xclient.message_type == xdndStatusAtom) {
+        if (xdndSource.active && xdndSource.window == eventPtr->xclient.window) {
+            /* Accept flag is informational for this minimal source. */
+        }
+        return 1;
+    }
+    if (eventPtr->xclient.message_type == xdndFinishedAtom) {
+        if (xdndSource.window == eventPtr->xclient.window) {
+            xdndSource.target = None;
+            xdndSource.active = 0;
+        }
+        return 1;
+    }
     target = XdndFindTarget(eventPtr->xclient.window);
     if (target == NULL) {
-        return 0;
+        return 1;
     }
     if (eventPtr->xclient.message_type == xdndEnterAtom) {
         target->source = (Window) eventPtr->xclient.data.l[0];
-        return 0;
+        return 1;
     }
     if (eventPtr->xclient.message_type == xdndPositionAtom) {
         long packed = eventPtr->xclient.data.l[2];
@@ -739,11 +970,11 @@ static int XdndGenericHandler(ClientData clientData, XEvent *eventPtr) {
             target->drop_y -= 0x10000;
         }
         XdndSendStatus(xdndDisplay, target->window, target->source, 1);
-        return 0;
+        return 1;
     }
     if (eventPtr->xclient.message_type == xdndLeaveAtom) {
         target->source = None;
-        return 0;
+        return 1;
     }
     if (eventPtr->xclient.message_type == xdndDropAtom) {
         Time timestamp = (Time) eventPtr->xclient.data.l[2];
@@ -751,7 +982,7 @@ static int XdndGenericHandler(ClientData clientData, XEvent *eventPtr) {
         XConvertSelection(xdndDisplay, xdndSelectionAtom, xdndUtf8Atom,
                           xdndTextPropertyAtom, target->window, timestamp);
         XFlush(xdndDisplay);
-        return 0;
+        return 1;
     }
     return 0;
 }
@@ -1394,6 +1625,48 @@ CODE:
         }
         RETVAL = newRV_noinc((SV *) list);
     }
+OUTPUT:
+    RETVAL
+
+int
+xdnd_source_start(path, text, x, y)
+    SV *path
+    SV *text
+    long x
+    long y
+CODE:
+    RETVAL = XdndSourceStart(aTHX_ path, text, x, y);
+OUTPUT:
+    RETVAL
+
+int
+xdnd_source_motion(path, x, y)
+    SV *path
+    long x
+    long y
+CODE:
+    RETVAL = XdndSourceMotion(aTHX_ path, x, y);
+OUTPUT:
+    RETVAL
+
+int
+xdnd_source_drop(path)
+    SV *path
+CODE:
+    RETVAL = XdndSourceDrop(aTHX_ path);
+OUTPUT:
+    RETVAL
+
+void
+xdnd_source_cancel(path)
+    SV *path
+CODE:
+    XdndSourceCancel(aTHX_ path);
+
+int
+xdnd_source_active()
+CODE:
+    RETVAL = xdndSource.active ? 1 : 0;
 OUTPUT:
     RETVAL
 

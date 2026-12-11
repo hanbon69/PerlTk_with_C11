@@ -122,5 +122,34 @@ Tk86::xdnd_send_test ( $grid_canvas->PathName, 'XdndDrop',
 Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT ) for 1 .. 20;
 is               ( $grid_calls, 1, 'clearing -xdndcommand unregisters the TixGrid canvas' );
 
+my $drag_tl = $mw->Toplevel;
+$drag_tl->overrideredirect (1);
+$drag_tl->geometry         ('200x80+200+200');
+my $source = $drag_tl->Frame ( -width => 90, -height => 40 );
+$source->pack ( -side => 'left' );
+my $sink = $drag_tl->Frame ( -width => 90, -height => 40 );
+$sink->pack ( -side => 'left' );
+$drag_tl->update;
+my $outgoing;
+Tk86::xdnd_register ( $sink->PathName, sub { $outgoing = $_[0] } );
+my $sink_x = $sink->rootx + 10;
+my $sink_y = $sink->rooty + 10;
+ok (
+    $source->XDNDBegin ( 'outgoing text', $sink_x, $sink_y ),
+    'XDND source finds a target under the pointer'
+);
+ok ( $source->XDNDActive,                      'XDND source is active' );
+ok ( $source->XDNDMotion ( $sink_x, $sink_y ), 'XDND source sends motion' );
+ok ( $source->XDNDDrop,                        'XDND source sends drop' );
+ok ( pump_until ( sub { defined $outgoing } ), 'XDND target receives source drop' );
+is ( $outgoing, 'outgoing text', 'XDND source text is delivered' );
+ok ( pump_until ( sub { !$source->XDNDActive } ), 'XDND source receives finished' );
+ok ( !$source->XDNDActive,                        'XDND source is inactive after finished' );
+
+my $no_target = $source->XDNDBegin ( 'orphan', 0, 0 );
+ok ( !$no_target,          'XDND source reports no target at the origin' );
+ok ( !$source->XDNDActive, 'XDND source stays inactive without a target' );
+$source->XDNDCancel;
+
 $mw->destroy;
 done_testing ();
