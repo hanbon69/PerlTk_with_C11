@@ -5,9 +5,17 @@ use Scalar::Util qw(blessed);
 use parent 'Tk86::HList';
 
 sub new ( $class, $parent, %args ) {
+    my %tree_options;
+    for my $name (qw(-openwait)) {
+        $tree_options{$name} = delete $args{$name} if exists $args{$name};
+    }
     my $self = $class->SUPER::new ( $parent, %args );
-    $self->{Images}     = [];
-    $self->{_tree_mode} = {};
+    $self->{Images}                 = [];
+    $self->{_tree_mode}             = {};
+    $self->{_pending_open}          = {};
+    $self->{_pending_open_after}    = {};
+    $self->{_options}{-openwait}    = $tree_options{-openwait}    // 0;
+    $self->{_options}{-loadingtext} = $tree_options{-loadingtext} // '...';
     my $canvas = $self->Subwidget ('canvas');
     $canvas->bind ( '<Up>',     sub { $self->UpDown (-1) } );
     $canvas->bind ( '<Down>',   sub { $self->UpDown (1) } );
@@ -197,12 +205,43 @@ sub close ( $self, $ent ) {
     return;
 }
 
+sub is_loading ( $self, $ent ) {
+    return $self->{_pending_open}{$ent} ? 1 : 0;
+}
+
+sub _cancel_pending_open ( $self, $ent ) {
+    if ( my $after = delete $self->{_pending_open_after}{$ent} ) {
+        Tk86::afterCancel ($after);
+    }
+    delete $self->{_pending_open}{$ent};
+    return;
+}
+
+sub _finish_open ( $self, $ent ) {
+    delete $self->{_pending_open_after}{$ent};
+    delete $self->{_pending_open}{$ent};
+    return unless $self->Exists;
+    return unless $self->getmode ($ent) eq 'close';
+    $self->_call_callback ( $self->_option ('-opencmd'), $ent );
+    $self->OpenCmd        ($ent);
+    return;
+}
+
 sub Activate ( $self, $ent, $mode ) {
     if ( $mode eq 'open' ) {
-        $self->_call_callback ( $self->_option ('-closecmd'), $ent );
-        $self->CloseCmd       ($ent);
+        $self->_cancel_pending_open ($ent);
+        $self->_call_callback       ( $self->_option ('-closecmd'), $ent );
+        $self->CloseCmd             ($ent);
     }
     elsif ( $mode eq 'close' ) {
+        my $wait = $self->_option ('-openwait') // 0;
+        if ( $wait > 0 && defined( $self->_option ('-opencmd') ) ) {
+            return if $self->{_pending_open}{$ent};
+            $self->{_pending_open}{$ent} = 1;
+            $self->{_pending_open_after}{$ent} =
+                Tk86::after ( $wait, sub { $self->_finish_open ($ent); return }, );
+            return;
+        }
         $self->_call_callback ( $self->_option ('-opencmd'), $ent );
         $self->OpenCmd        ($ent);
     }
@@ -217,6 +256,7 @@ sub Command ( $self, $ent ) {
 }
 
 sub OpenCmd ( $self, $ent ) {
+    $self->_cancel_pending_open ($ent);
     my @children = $self->infoChildren ($ent);
     $self->add_to_tree ( $_, $_ ) for grep { !$self->infoExists ($_) } @children;
     $self->{_tree_mode}{$ent} = 'open';
@@ -226,6 +266,10 @@ sub OpenCmd ( $self, $ent ) {
 }
 
 sub CloseCmd ( $self, $ent ) {
+    $self->_cancel_pending_open ($ent);
+    for my $child ( $self->infoChildren ($ent) ) {
+        $self->_cancel_pending_open ($child);
+    }
     $self->{_tree_mode}{$ent} = 'close';
     $self->_set_indicator ( $ent, 'close' );
     for my $child ( $self->infoChildren ($ent) ) {
@@ -251,13 +295,18 @@ sub child_entries ( $self, $path = '', $depth = 1 ) {
     return @all;
 }
 
+sub destroy ($self) {
+    $self->_cancel_pending_open ($_) for keys %{ $self->{_pending_open} // {} };
+    return $self->SUPER::destroy;
+}
+
 sub _open        { shift->_set_indicator ( shift, 'open' ) }
 sub _close       { shift->_set_indicator ( shift, 'close' ) }
 sub IndicatorCmd { return }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -ignoreinvoke -opencmd -indicatorcmd -closecmd -indicator -indent -itemtype -width -foreground )
+    qw( -ignoreinvoke -opencmd -indicatorcmd -closecmd -indicator -indent -itemtype -width -foreground -openwait )
 );
 
 1;

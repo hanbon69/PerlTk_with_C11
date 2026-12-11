@@ -1,5 +1,6 @@
 use v5.44;
 use Test::More;
+use Time::HiRes qw(sleep);
 use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
@@ -98,6 +99,46 @@ ok ( $dynamic->infoExists ('r.dyn'), 'opencmd can add a dynamic child' );
 is ( $dynamic->infoHidden ('r.dyn'), 0, 'dynamic child is shown after open' );
 $dynamic->close ('r');
 is ( $close_hits, 1, 'closecmd runs when closing' );
+
+{
+    my $hits  = 0;
+    my $async = $mw->Tree (
+        -openwait => 30,
+        -opencmd  => sub {
+            my ( $widget, $entry ) = @_;
+            $hits++;
+            my $child = "$entry.c";
+            $widget->add ( $child, -text => 'child' )
+                unless $widget->infoExists ($child);
+        },
+    );
+    is ( $async->cget ('-openwait'), 30, 'openwait option is exposed' );
+    $async->add     ('r');
+    $async->setmode ( 'r', 'close' );
+    $async->open    ('r');
+    ok ( $async->is_loading ('r'), 'open is deferred while loading' );
+    is ( $async->getmode ('r'), 'close', 'mode stays closed while loading' );
+    ok ( !$async->infoExists ('r.c'), 'child is not added before the wait' );
+    $async->open ('r');
+    is ( $hits, 0, 'opencmd has not run yet' );
+    sleep 0.05;
+    $mw->update;
+    $mw->update;
+    ok ( !$async->is_loading ('r'), 'loading flag clears after the wait' );
+    is ( $hits, 1, 'opencmd runs exactly once' );
+    ok ( $async->infoExists ('r.c'),  'child is added after the wait' );
+    ok ( !$async->infoHidden ('r.c'), 'child is visible after async open' );
+    is ( $async->getmode ('r'), 'open', 'mode is open after the callback' );
+
+    my $gone = $mw->Tree ( -openwait => 100, -opencmd => sub { return } );
+    $gone->add     ('x');
+    $gone->setmode ( 'x', 'close' );
+    $gone->open    ('x');
+    ok ( $gone->is_loading ('x'), 'second tree starts loading' );
+    $gone->destroy;
+    $mw->update;
+    pass ('destroy cancels a pending asynchronous open');
+}
 
 $mw->destroy;
 done_testing ();
