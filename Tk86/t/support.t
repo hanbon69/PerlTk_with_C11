@@ -27,6 +27,53 @@ my $mw = Tk86::MainWindow->new;
     pump ();
     ok ( $repeat > 1, 'repeat runs more than once' );
     $object->cancel;
+
+    my $repeat_count  = 0;
+    my $repeat_object = Tk86::After->new ( $mw, 5, sub { $repeat_count++ } )->repeat;
+    for ( 1 .. 100 ) {
+        last if $repeat_count >= 3;
+        $mw->doOneEvent (Tk86::DONT_WAIT);
+        select undef, undef, undef, 0.002;
+    }
+    cmp_ok ( $repeat_count, '>=', 3, 'After repeat runs multiple times' );
+    $repeat_object->cancel;
+    my $frozen = $repeat_count;
+    for ( 1 .. 20 ) {
+        $mw->doOneEvent (Tk86::DONT_WAIT);
+        select undef, undef, undef, 0.002;
+    }
+    is ( $repeat_count, $frozen, 'After cancel stops the repeat' );
+
+    my $rescheduled_count = 0;
+    my $rescheduled       = Tk86::After->new ( $mw, 60000, sub { $rescheduled_count++ } );
+    is ( $rescheduled->time (5), 5, 'After time updates the interval' );
+    for ( 1 .. 100 ) {
+        last if $rescheduled_count >= 1;
+        $mw->doOneEvent (Tk86::DONT_WAIT);
+        select undef, undef, undef, 0.002;
+    }
+    is ( $rescheduled_count, 1, 'After resubmits at the new interval' );
+    $rescheduled->cancel;
+
+    my $once_count  = 0;
+    my $once_object = Tk86::After->new ( $mw, 5, sub { $once_count++ } )->repeat->once;
+    for ( 1 .. 100 ) {
+        last if $once_count >= 1;
+        $mw->doOneEvent (Tk86::DONT_WAIT);
+        select undef, undef, undef, 0.002;
+    }
+    $once_object->cancel;
+    is ( $once_count, 1, 'After once stops repeating after one invocation' );
+
+    my $destroyed       = $mw->Toplevel;
+    my $destroyed_count = 0;
+    Tk86::After->new ( $destroyed, 5, sub { $destroyed_count++ } )->repeat;
+    $destroyed->destroy;
+    for ( 1 .. 20 ) {
+        $mw->doOneEvent (Tk86::DONT_WAIT);
+        select undef, undef, undef, 0.002;
+    }
+    is ( $destroyed_count, 0, 'widget destroy cancels After callbacks' );
 }
 
 {
