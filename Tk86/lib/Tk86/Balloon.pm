@@ -55,17 +55,46 @@ sub attach ( $self, $client, %args ) {
     $args{-balloonmsg} //= $msg;
     $args{-statusmsg}  //= $msg;
     $self->{_clients}{$client} = \%args;
-    $client->bind (
-        '<Enter>',
-        sub {
-            $self->{_client} = $client;
-            $self->_schedule;
-            return;
-        }
-    );
-    $client->bind ( '<Leave>',       sub { $self->hide; return } );
-    $client->bind ( '<ButtonPress>', sub { $self->hide; return } );
+    $client->bind ( '<Enter>',       sub { $self->_enter ($client); return } );
+    $client->bind ( '<Leave>',       sub { $self->_leave ($client); return } );
+    $client->bind ( '<ButtonPress>', sub { $self->hide;             return } );
     return $self;
+}
+
+sub _state_includes ( $self, $state, $part ) {
+    return 1 if $state eq 'both';
+    return 1 if $state eq $part;
+    return 0;
+}
+
+sub _enter ( $self, $client ) {
+    $self->{_client} = $client;
+    my $state = $self->GetOption ( '-state', $client ) // 'both';
+    $self->_set_status ( $client, $self->GetOption ( '-statusmsg', $client ) )
+        if $self->_state_includes ( $state, 'status' );
+    $self->_schedule if $self->_state_includes ( $state, 'balloon' );
+    return;
+}
+
+sub _leave ( $self, $client ) {
+    my $state = $self->GetOption ( '-state', $client ) // 'both';
+    $self->_set_status ( $client, '' )
+        if $self->_state_includes ( $state, 'status' );
+    $self->hide;
+    return;
+}
+
+sub _set_status ( $self, $client, $message ) {
+    my $statusbar = $self->GetOption ( '-statusbar', $client );
+    return unless defined $statusbar && length "$statusbar";
+    $message //= '';
+    if ( ref($statusbar) eq 'CODE' ) {
+        $statusbar-> ( $self, $client, $message );
+        return;
+    }
+    my $path = ref($statusbar) ? $statusbar->PathName : "$statusbar";
+    eval { Tk86::invoke ( $path, 'configure', '-text', $message ); 1 };
+    return;
 }
 
 sub detach ( $self, $client ) {
@@ -86,6 +115,8 @@ sub GetOption ( $self, $option, $client = undef ) {
 
 sub _schedule ($self) {
     return unless $self->{_client};
+    my $state = $self->GetOption ( '-state', $self->{_client} ) // 'both';
+    return unless $self->_state_includes ( $state, 'balloon' );
     $self->hide;
     $self->{_after} = Tk86::after (
         $self->{_initwait},
@@ -98,24 +129,51 @@ sub _schedule ($self) {
     return;
 }
 
+sub _pointer_xy ($self) {
+    return (
+        Tk86::invoke ( 'winfo', 'pointerx', $self->PathName ),
+        Tk86::invoke ( 'winfo', 'pointery', $self->PathName ),
+    );
+}
+
+sub _balloon_origin ( $self, $client, $width, $height ) {
+    my $position      = $self->GetOption ( '-balloonposition', $client ) // 'widget';
+    my $screen_width  = $self->screenwidth;
+    my $screen_height = $self->screenheight;
+    my ( $x, $y );
+    if ( $position eq 'mouse' || $position eq 'cursor' ) {
+        my ( $pointer_x, $pointer_y ) = $self->_pointer_xy;
+        $x = $pointer_x + 10;
+        $y = $pointer_y + 12;
+        $x = $pointer_x - $width - 10  if $x + $width > $screen_width;
+        $y = $pointer_y - $height - 12 if $y + $height > $screen_height;
+    }
+    else {
+        $x = $client->rootx;
+        $y = $client->rooty + $client->ReqHeight + 2;
+        $y = $client->rooty - $height - 2 if $y + $height > $screen_height;
+        $x = $screen_width - $width       if $x + $width > $screen_width;
+    }
+    $x = 0                        if $x < 0;
+    $y = 0                        if $y < 0;
+    $x = $screen_width - $width   if $x + $width > $screen_width;
+    $y = $screen_height - $height if $y + $height > $screen_height;
+    return ( $x, $y );
+}
+
 sub show ($self) {
     my $client = $self->{_client} or return;
-    my $msg    = $self->GetOption ( '-balloonmsg', $client );
+    my $state  = $self->GetOption ( '-state', $client ) // 'both';
+    return unless $self->_state_includes ( $state, 'balloon' );
+    my $msg = $self->GetOption ( '-balloonmsg', $client );
     return unless defined($msg) && length($msg);
     my $callback = $self->GetOption ( '-postcommand', $client );
     $callback-> ( $self, $client ) if ref($callback) eq 'CODE';
     $self->Subwidget ('message')->configure ( -text => $msg );
     $self->updateIdletasks;
-    my $width         = $self->ReqWidth;
-    my $height        = $self->ReqHeight;
-    my $screen_width  = $self->screenwidth;
-    my $screen_height = $self->screenheight;
-    my $x             = $client->rootx;
-    my $y             = $client->rooty + $client->ReqHeight;
-    $x = $screen_width - $width   if $x + $width > $screen_width;
-    $y = $client->rooty - $height if $y + $height > $screen_height;
-    $x = 0                        if $x < 0;
-    $y = 0                        if $y < 0;
+    my $width  = $self->ReqWidth;
+    my $height = $self->ReqHeight;
+    my ( $x, $y ) = $self->_balloon_origin ( $client, $width, $height );
     $self->geometry ( '+' . $x . '+' . $y );
     $self->deiconify;
     $self->lift;

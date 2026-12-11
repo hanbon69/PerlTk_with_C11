@@ -29,5 +29,83 @@ cmp_ok ( $y + $height, '<=', $screen_height, 'balloon stays inside the screen he
 $balloon->hide;
 is ( $balloon->state, 'withdrawn', 'hide withdraws the balloon' );
 
+{
+    my $statusbar     = $mw->Label ( -text => '', -anchor => 'w' );
+    my $status_client = $mw->Label ( -text => 'status target' );
+    $status_client->pack;
+    $mw->updateIdletasks;
+    $balloon->attach ( $status_client, -msg => 'status hint', -statusbar => $statusbar );
+    $balloon->_enter ($status_client);
+    is ( $statusbar->cget ('-text'), 'status hint', 'Balloon writes the status message on enter' );
+    ok ( $balloon->{_after}, 'Balloon schedules the popup on enter' );
+    $balloon->_leave ($status_client);
+    is ( $statusbar->cget ('-text'), '',          'Balloon clears the status message on leave' );
+    is ( $balloon->state,            'withdrawn', 'Balloon hides on leave' );
+}
+
+{
+    my $statusbar     = $mw->Label ( -text => '', -anchor => 'w' );
+    my $status_client = $mw->Label ( -text => 'status only' );
+    $status_client->pack;
+    $mw->updateIdletasks;
+    $balloon->configure ( -state => 'status' );
+    $balloon->attach (
+        $status_client,
+        -msg       => 'status only hint',
+        -statusbar => $statusbar
+    );
+    $balloon->_enter ($status_client);
+    is ( $statusbar->cget ('-text'), 'status only hint', 'status state updates the statusbar' );
+    ok ( !$balloon->{_after}, 'status state does not schedule a popup' );
+    $balloon->show;
+    is ( $balloon->state, 'withdrawn', 'status state keeps the popup hidden' );
+    $balloon->_leave    ($status_client);
+    $balloon->configure ( -state => 'both' );
+}
+
+{
+    my $statusbar      = $mw->Label ( -text => '', -anchor => 'w' );
+    my $balloon_client = $mw->Label ( -text => 'balloon only' );
+    $balloon_client->pack;
+    $mw->updateIdletasks;
+    $balloon->configure ( -state => 'balloon' );
+    $balloon->attach (
+        $balloon_client,
+        -msg       => 'balloon only hint',
+        -statusbar => $statusbar
+    );
+    $balloon->_enter ($balloon_client);
+    is ( $statusbar->cget ('-text'), '', 'balloon state leaves the statusbar untouched' );
+    ok ( $balloon->{_after}, 'balloon state schedules the popup' );
+    $balloon->_leave    ($balloon_client);
+    $balloon->configure ( -state => 'both' );
+}
+
+{
+    my $mouse_client = $mw->Label ( -text => 'mouse target' );
+    $mouse_client->pack;
+    $mw->updateIdletasks;
+    $balloon->configure ( -balloonposition => 'mouse' );
+    $balloon->attach    ( $mouse_client, -msg => 'mouse hint' );
+    $balloon->{_client} = $mouse_client;
+    $balloon->show;
+    $mw->updateIdletasks;
+    my ( $width, $height, $x, $y ) = $balloon->geometry =~ /^(\d+)x(\d+)\+(-?\d+)\+(-?\d+)$/;
+    my ( $pointer_x, $pointer_y ) = (
+        Tk86::invoke ( 'winfo', 'pointerx', $mw->PathName ),
+        Tk86::invoke ( 'winfo', 'pointery', $mw->PathName )
+    );
+    ok (
+        abs( $x - $pointer_x ) <= 20 || abs( $x + $width - $pointer_x ) <= 20,
+        'mouse positioning aligns the balloon near the pointer x'
+    );
+    ok (
+        abs( $y - $pointer_y ) <= 24 || abs( $y + $height - $pointer_y ) <= 24,
+        'mouse positioning aligns the balloon near the pointer y'
+    );
+    $balloon->hide;
+    $balloon->configure ( -balloonposition => 'widget' );
+}
+
 $mw->destroy;
 done_testing ();
