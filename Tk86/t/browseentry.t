@@ -84,6 +84,25 @@ is ( $command_hits, 1, '-command alias drives browsecmd' );
 $be->configure ( -options => [ 'red', 'green' ] );
 is ( $be->size, 2, '-options alias replaces choices' );
 
+my $label_font = $mw->Font ( -family => 'Courier', -size => 9 );
+my $labeled    = $mw->BrowseEntry (
+    -label           => 'Pick',
+    -choices         => [],
+    -labelFont       => $label_font,
+    -labelForeground => 'red',
+    -labelBackground => '#eeeeee',
+);
+my $label_widget = $labeled->Subwidget ('entry')->Subwidget ('label');
+isa_ok ( $label_widget, 'Tk86::Label', 'label subwidget' );
+is     ( $label_widget->cget ('-font'), scalar $label_font->Name, 'labelFont reaches the label' );
+is     ( $label_widget->cget ('-foreground'), 'red',     'labelForeground reaches the label' );
+is     ( $label_widget->cget ('-background'), '#eeeeee', 'labelBackground reaches the label' );
+is     ( $labeled->cget ('-labelForeground'), 'red',     'labelForeground is exposed' );
+$labeled->configure ( -labelForeground => 'blue', -labelBackground => '#dddddd' );
+is ( $label_widget->cget ('-foreground'), 'blue',    'label foreground reconfigures' );
+is ( $label_widget->cget ('-background'), '#dddddd', 'label background reconfigures' );
+is ( $labeled->cget ('-labelBackground'), '#dddddd', 'labelBackground cget follows configure' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();

@@ -26,28 +26,35 @@ sub new ( $class, $parent, %args ) {
     my $labelPack     = delete $args{-labelPack};
     my $arrowimage    = delete $args{-arrowimage};
 
-    for my $key (
-        qw(-labelFont -labelForeground -labelBackground
-        -buttontakefocus -colorstate)
-        )
-    {
-        delete $args{$key};
+    my %label_options;
+    my %label_map = (
+        -labelFont       => '-font',
+        -labelForeground => '-foreground',
+        -labelBackground => '-background',
+    );
+    for my $key ( keys %label_map ) {
+        $label_options{ $label_map{$key} } = delete $args{$key}
+            if exists $args{$key};
     }
+    delete $args{-buttontakefocus};
+    delete $args{-colorstate};
 
     my $self      = $class->_create ( $parent, 'frame', 'browseEntry' );
     my %entryArgs = %args;
     $entryArgs{-label}     = $label     if defined($label);
     $entryArgs{-labelPack} = $labelPack if defined($labelPack);
     my $entry = Tk86::LabEntry->new ( $self, %entryArgs );
-    my $arrow = Tk86::Button->new   ( $self, -text => 'v', -width => 2 );
+    if ( my $label_widget = $entry->Subwidget ('label') ) {
+        $label_widget->configure (%label_options) if %label_options;
+    }
+    my $arrow = Tk86::Button->new ( $self, -text => 'v', -width => 2 );
     $arrow->pack ( -side => 'right', -padx => 1 );
     $entry->pack ( -side => 'right', -expand => 1, -fill => 'x' );
 
     my $top = Tk86::Toplevel->new ( $self, -bd => 2, -relief => 'raised' );
     $top->overrideredirect (1);
     $top->withdraw;
-    my $sl =
-        Tk86::Scrolled->new ( $top, 'Listbox', -selectmode => 'browse', -scrollbars => 'e' );
+    my $sl   = Tk86::Scrolled->new ( $top, 'Listbox', -selectmode => 'browse', -scrollbars => 'e' );
     my $list = $sl->Subwidget ('scrolled');
     $sl->Advertise    ( listbox => $list );
     $sl->pack         ( -expand => 1, -fill => 'both' );
@@ -72,6 +79,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_autolimit}     = $autolimit;
     $self->{_style}         = $style;
     $self->{_arrowimage}    = $arrowimage;
+    $self->{_label_options} = \%label_options;
     $self->{_popped}        = 0;
     $self->{_state}         = $state;
     $arrow->configure ( -command => sub { $self->BtnDown } );
@@ -272,6 +280,24 @@ sub configure ( $self, @args ) {
         my $listheight     = delete $args{-listheight};
         my $autolimit      = delete $args{-autolimitheight};
         my $autowidth      = delete $args{-autolistwidth};
+        my %label_changes;
+        my %label_map = (
+            -labelFont       => '-font',
+            -labelForeground => '-foreground',
+            -labelBackground => '-background',
+        );
+
+        for my $key ( keys %label_map ) {
+            $label_changes{ $label_map{$key} } = delete $args{$key}
+                if exists $args{$key};
+        }
+        if (%label_changes) {
+            $self->{_label_options}{$_} = $label_changes{$_}
+                for keys %label_changes;
+            if ( my $label_widget = $self->{_entry}->Subwidget ('label') ) {
+                $label_widget->configure (%label_changes);
+            }
+        }
         $self->choices ($choices) if defined($choices);
         $self->{_listcmd}    = $listcmd    if $has_listcmd;
         $self->{_browsecmd}  = $browsecmd  if $has_browsecmd;
@@ -307,6 +333,16 @@ sub cget ( $self, $option ) {
     return $self->{_autolimit}     if $option eq '-autolimitheight';
     return $self->{_style}         if $option eq '-style';
     return $self->{_arrowimage}    if $option eq '-arrowimage';
+
+    if ( $option eq '-labelFont' ) {
+        return $self->{_label_options}{-font};
+    }
+    if ( $option eq '-labelForeground' ) {
+        return $self->{_label_options}{-foreground};
+    }
+    if ( $option eq '-labelBackground' ) {
+        return $self->{_label_options}{-background};
+    }
     return $self->{_entry}->cget ('-label')        if $option eq '-label';
     return $self->{_entry}->cget ('-labelPack')    if $option eq '-labelPack';
     return $self->{_entry}->cget ('-textvariable') if $option eq '-variable';
@@ -323,7 +359,7 @@ sub DESTROY ($self) { return }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -font -listwidth -listheight -listcmd -autolistwidth -autolimitheight -browsecmd -browse2cmd -choices -state -arrowimage -variable -colorstate -command -options -label -labelPack )
+    qw( -font -listwidth -listheight -listcmd -autolistwidth -autolimitheight -browsecmd -browse2cmd -choices -state -arrowimage -variable -colorstate -command -options -label -labelPack -labelFont -labelForeground -labelBackground )
 );
 
 # Tk86 option exposure wrapper

@@ -674,8 +674,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - IconList -itemwidth/-itemheight 고정 셀 크기를 추가했다.
 - IconList -autocenter 중앙 배치를 추가했다.
 - IconList -anchor 셀 정렬을 추가했다.
+- BrowseEntry label 전용 옵션을 Label subwidget에 연결했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **96개 프로그램·4408건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **96개 프로그램·4428건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 
