@@ -6,13 +6,20 @@ use DirHandle ();
 use parent 'Tk86::HList';
 
 sub new ( $class, $parent, %args ) {
-    my $directory = delete $args{-directory} // '.';
-    my $sort      = delete $args{-sort}      // 'name';
+    my $directory    = delete $args{-directory}    // '.';
+    my $sort         = delete $args{-sort}         // 'name';
+    my $showsymlinks = delete $args{-showsymlinks} // 0;
     $args{-separator} = '/' unless exists $args{-separator};
     my $self = $class->SUPER::new ( $parent, %args );
-    $self->{_options}{-sort} = $sort;
+    $self->{_options}{-sort}         = $sort;
+    $self->{_options}{-showsymlinks} = $showsymlinks;
     $self->directory ($directory);
     return $self;
+}
+
+sub _display_name ( $self, $path, $name ) {
+    return $name . '@' if $self->{_options}{-showsymlinks} && -l $path;
+    return $name;
 }
 
 sub _make_icon ( $self, $key ) {
@@ -131,8 +138,11 @@ sub directory ( $self, $value = undef ) {
             my @names = grep { $_ !~ /^\.+$/ } $handle->read;
             for my $name ( $self->_sorted_names ( $full, @names ) ) {
                 my $path = "$full/$name";
-                $self->add ( $path, -text => $name, -image => $self->getimage ('folder') )
-                    unless $self->infoExists ($path);
+                $self->add (
+                    $path,
+                    -text  => $self->_display_name ( $path, $name ),
+                    -image => $self->getimage ('folder'),
+                ) unless $self->infoExists ($path);
             }
         }
         if ( $self->infoExists ($full) ) {
@@ -148,20 +158,30 @@ sub configure ( $self, @args ) {
     if ( @args == 1 && $args[0] eq '-sort' ) {
         return [ '-sort', 'sort', 'Sort', undef, $self->{_options}{-sort} ];
     }
+    if ( @args == 1 && $args[0] eq '-showsymlinks' ) {
+        return [
+            '-showsymlinks', 'showsymlinks', 'Showsymlinks',
+            undef,           $self->{_options}{-showsymlinks}
+        ];
+    }
     if ( !@args ) {
         return $self->SUPER::configure;
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
-    my $sort = delete $args{-sort};
-    my $dir  = delete $args{-directory};
+    my %args         = @args;
+    my $sort         = delete $args{-sort};
+    my $dir          = delete $args{-directory};
+    my $showsymlinks = delete $args{-showsymlinks};
     $self->SUPER::configure (%args) if %args;
     $self->sortmode         ($sort) if defined($sort);
-    $self->directory        ($dir)  if defined($dir);
+    $self->{_options}{-showsymlinks} = $showsymlinks if defined($showsymlinks);
+    $self->directory ($dir) if defined($dir);
+    $self->directory ( $self->{_directory} )
+        if defined($showsymlinks) && !defined($dir) && defined( $self->{_directory} );
     return $self;
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -directory -sort ) );
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -directory -sort -showsymlinks ) );
 
 1;

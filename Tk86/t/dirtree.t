@@ -34,6 +34,25 @@ $tree->sortmode ('name');
 $tree->directory ($dir);
 is ( $tree->directory, $tree->fullpath ($dir), 'directory accessor' );
 
+my $link_dir = File::Spec->catdir ( $dir, 'linkdir' );
+if ( symlink( 'alpha', $link_dir ) ) {
+    my $link_tree = $mw->DirTree (
+        -directory    => $dir,
+        -showsymlinks => 1,
+    );
+    my $link_full = File::Spec->catdir ( $link_tree->fullpath ($dir), 'linkdir' );
+    is ( $link_tree->entrycget ( $link_full, '-text' ),
+        'linkdir@', 'DirTree marks symbolic directory links' );
+    is ( $link_tree->cget ('-showsymlinks'), 1, 'DirTree showsymlinks option' );
+    $link_tree->configure ( -showsymlinks => 0 );
+    is ( $link_tree->entrycget ( $link_full, '-text' ),
+        'linkdir', 'DirTree hides the symlink marker when disabled' );
+    $link_tree->destroy;
+}
+else {
+    skip 'symlink is not available', 3;
+}
+
 my $dialog = $mw->DirTreeDialog ( -initialdir => $dir );
 isa_ok ( $dialog, 'Tk86::DirTreeDialog' );
 $mw->after ( 50, sub { $dialog->{ok} = 1 } );

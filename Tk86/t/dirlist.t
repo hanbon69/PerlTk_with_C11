@@ -73,5 +73,23 @@ cmp_ok (
 $list->configure ( -sort => 'name' );
 is ( $list->cget ('-sort'), 'name', 'sort option follows configure' );
 
+my $link_path = File::Spec->catfile ( $dir, 'link.log' );
+if ( symlink( 'big.log', $link_path ) ) {
+    my $link_list = $mw->Dirlist (
+        -directory    => $dir,
+        -showsymlinks => 1,
+    );
+    is ( $link_list->entrycget ( File::Spec->catfile ( $full, 'link.log' ), '-text' ),
+        'link.log@', 'Dirlist marks symbolic links' );
+    is ( $link_list->cget ('-showsymlinks'), 1, 'Dirlist showsymlinks option' );
+    $link_list->configure ( -showsymlinks => 0 );
+    is ( $link_list->entrycget ( File::Spec->catfile ( $full, 'link.log' ), '-text' ),
+        'link.log', 'Dirlist hides the symlink marker when disabled' );
+    $link_list->destroy;
+}
+else {
+    skip 'symlink is not available', 3;
+}
+
 $mw->destroy;
 done_testing;

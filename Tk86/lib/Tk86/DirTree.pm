@@ -7,18 +7,25 @@ use File::Spec ();
 use parent 'Tk86::Tree';
 
 sub new ( $class, $parent, %args ) {
-    my $directory  = delete $args{-directory}  // '.';
-    my $showhidden = delete $args{-showhidden} // 0;
-    my $dircmd     = delete $args{-dircmd};
-    my $sort       = delete $args{-sort} // 'name';
+    my $directory    = delete $args{-directory}  // '.';
+    my $showhidden   = delete $args{-showhidden} // 0;
+    my $dircmd       = delete $args{-dircmd};
+    my $sort         = delete $args{-sort}         // 'name';
+    my $showsymlinks = delete $args{-showsymlinks} // 0;
     delete $args{-image};
     my $self = $class->SUPER::new ( $parent, %args );
     $self->{_directory}       = $directory;
     $self->{_showhidden}      = $showhidden;
     $self->{_dircmd_callback} = $dircmd;
     $self->{_sort}            = $sort;
+    $self->{_showsymlinks}    = $showsymlinks;
     $self->set_dir ($directory);
     return $self;
+}
+
+sub _display_name ( $self, $path, $name ) {
+    return $name . '@' if $self->{_showsymlinks} && -l $path;
+    return $name;
 }
 
 sub fullpath ( $self, $path = undef ) {
@@ -117,7 +124,7 @@ sub OpenCmd ( $self, $dir ) {
     for my $name ( $self->dirnames ($dir) ) {
         my $subdir = File::Spec->catfile ( $dir, $name );
         next unless -d $subdir;
-        $self->add_to_tree ( $subdir, $name );
+        $self->add_to_tree ( $subdir, $self->_display_name ( $subdir, $name ) );
     }
     $self->SUPER::OpenCmd ($dir);
     return;
@@ -129,15 +136,20 @@ sub configure ( $self, @args ) {
             $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
             undef,    $self->cget ( $args[0] )
             ]
-            if $args[0] =~ /\A-(?:directory|showhidden|dircmd|image|sort)\z/;
+            if $args[0] =~ /\A-(?:directory|showhidden|dircmd|image|sort|showsymlinks)\z/;
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
+    my %args            = @args;
+    my $symlink_changed = exists $args{-showsymlinks}
+        && ( $args{-showsymlinks} ? 1 : 0 ) != ( $self->{_showsymlinks} ? 1 : 0 );
     $self->directory ( delete $args{-directory} ) if exists $args{-directory};
     $self->{_showhidden}      = delete $args{-showhidden} if exists $args{-showhidden};
     $self->{_dircmd_callback} = delete $args{-dircmd}     if exists $args{-dircmd};
-    $self->sortmode ( delete $args{-sort} ) if exists $args{-sort};
+    $self->sortmode ( delete $args{-sort} )              if exists $args{-sort};
+    $self->{_showsymlinks} = delete $args{-showsymlinks} if exists $args{-showsymlinks};
     delete $args{-image};
+    $self->set_dir ( $self->{_directory} )
+        if $symlink_changed && defined( $self->{_directory} );
     $self->SUPER::configure (%args) if %args;
     return $self;
 }
@@ -148,11 +160,13 @@ sub cget ( $self, $option ) {
     return $self->{_dircmd_callback} if $option eq '-dircmd';
     return $self->{_directory}       if $option eq '-image';
     return $self->{_sort}            if $option eq '-sort';
+    return $self->{_showsymlinks}    if $option eq '-showsymlinks';
     return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -dircmd -directory -showhidden -image -sort ) );
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -dircmd -directory -showhidden -image -sort -showsymlinks ) );
 
 # Tk86 option exposure wrapper
 {
