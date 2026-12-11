@@ -31,6 +31,38 @@ is ( $cleanup, 1, 'ErrorDialog invokes its cleanup callback' );
 ok ( $dialog->Exists, 'Stack trace window exists after selection' );
 $dialog->withdraw;
 $dialog->destroy;
+
+my $append_dialog = $mw->ErrorDialog ( -appendtraceback => 1 );
+is ( $append_dialog->cget ('-appendtraceback'), 1, 'appendtraceback option' );
+for my $answer ( 'OK', 'Skip Messages' ) {
+    $mw->after (
+        1,
+        sub {
+            $append_dialog->Subwidget ('error_dialog')->SelectButton ($answer);
+            return;
+        }
+    );
+    my $got = Tk86::Error ( $mw, "$answer boom" );
+    is ( $got, $answer, "ErrorDialog returns $answer" );
+}
+my $trace      = $append_dialog->Subwidget ('text')->Get ( '1.0', 'end-1c' );
+my $boom_count = () = $trace =~ /boom/g;
+is ( $boom_count, 2, 'appendtraceback keeps earlier errors' );
+
+my $cleanup_count = 0;
+$append_dialog->configure (
+    -appendtraceback => 0,
+    -cleanupcode     => sub { $cleanup_count++ },
+);
+is ( $append_dialog->cget ('-appendtraceback'), 0, 'appendtraceback can be disabled' );
+$mw->after ( 1, sub { $append_dialog->Subwidget ('error_dialog')->SelectButton ('OK') } );
+is ( Tk86::Error ( $mw, 'single boom' ), 'OK', 'disabled append dialog runs' );
+is ( $cleanup_count,                     1,    'configured cleanup callback runs' );
+$trace = $append_dialog->Subwidget ('text')->Get ( '1.0', 'end-1c' );
+my $single_count = () = $trace =~ /boom/g;
+is ( $single_count, 1, 'appendtraceback 0 replaces earlier errors' );
+$append_dialog->destroy;
+
 is ( callback_count (), 0, 'ErrorDialog releases dialog and binding callbacks' );
 $mw->destroy;
 done_testing;
