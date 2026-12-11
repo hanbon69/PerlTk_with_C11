@@ -341,6 +341,7 @@ t/nbframe-tabscroll.t
 t/nbframe.t
 t/notebook.t
 t/optionmenu.t
+t/palette.t
 t/pane-autohide.t
 t/parity86.t
 t/pgm.t

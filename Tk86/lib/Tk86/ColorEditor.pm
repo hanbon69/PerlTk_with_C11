@@ -202,7 +202,10 @@ sub setPalette ( $self, $color ) {
     $self->highlight ('background');
     $self->color     ($color);
     $self->Apply;
-    eval { Tk86::invoke ( 'option', 'add', '*Background', $color, 60 ) };
+    eval {
+        require Tk86::Tk;
+        Tk86::Tk->setPalette ($color);
+    };
     $self->_update_status;
     return $color;
 }

@@ -1,6 +1,6 @@
 package Tk86::Tk;
 use v5.44;
-use Carp     ();
+use Carp ();
 use Tk86 ();
 
 sub scaling ( $class, $factor = undef ) {
@@ -36,12 +36,25 @@ sub busy ( $class, @args ) {
 }
 
 sub fontchooser ( $class, @args ) {
-    return Tk86::invoke ( 'tk', 'fontchooser',
-        map { Tk86::Widget::_tcl_value ($_) } @args );
+    return Tk86::invoke ( 'tk', 'fontchooser', map { Tk86::Widget::_tcl_value ($_) } @args );
 }
 
 sub setPalette ( $class, @args ) {
+    if ( @args == 1 && ref( $args[0] ) eq 'HASH' ) {
+        @args = %{ $args[0] };
+    }
+    elsif ( @args == 1 && ref( $args[0] ) eq 'ARRAY' ) {
+        @args = @{ $args[0] };
+    }
     return Tk86::invoke ( 'tk_setPalette', map { Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub bisque ($class) {
+    return Tk86::invoke ('tk_bisque');
+}
+
+sub darken ( $class, $color, $percent ) {
+    return Tk86::invoke ( 'tk::Darken', $color, $percent );
 }
 
 sub messageBox ( $class, %args ) {
