@@ -6,7 +6,7 @@ my %RESOURCES;
 
 sub get ( $class, $name, $class_name = undef, $default = undef ) {
     if ( defined($class_name) && exists $RESOURCES{ lc("$class_name.$name") } ) {
-        return $RESOURCES{ lc("$class_name.$name") };
+        return $RESOURCES{ lc("$class_name.$name") }{value};
     }
     my @args = ( 'option', 'get', 'Tk86', $name );
     push @args, $class_name if defined($class_name);
@@ -17,8 +17,12 @@ sub get ( $class, $name, $class_name = undef, $default = undef ) {
 sub Get ( $class, @args ) { return $class->get (@args) }
 
 sub add ( $class, $pattern, $value, $priority = 20 ) {
-    if ( $pattern =~ /\A\*?([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)\z/ ) {
-        $RESOURCES{ lc("$1.$2") } = $value;
+    if ( $pattern =~ /([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)\z/ ) {
+        $RESOURCES{ lc("$1.$2") } = {
+            value    => $value,
+            pattern  => $pattern,
+            priority => $priority,
+        };
     }
     Tk86::invoke ( 'option', 'add', $pattern, $value, $priority );
     return;
@@ -27,8 +31,21 @@ sub add ( $class, $pattern, $value, $priority = 20 ) {
 sub Add ( $class, @args ) { return $class->add (@args) }
 
 sub clear ( $class, $pattern = undef ) {
-    Tk86::invoke ( 'option', 'clear', defined($pattern) ? $pattern : () );
-    return;
+    if ( defined($pattern) ) {
+        for my $key ( keys %RESOURCES ) {
+            delete $RESOURCES{$key}
+                if $RESOURCES{$key}{pattern} eq $pattern;
+        }
+    }
+    else {
+        %RESOURCES = ();
+    }
+    Tk86::invoke ( 'option', 'clear' );
+    for my $resource ( values %RESOURCES ) {
+        Tk86::invoke ( 'option', 'add', $resource->{pattern},
+            $resource->{value}, $resource->{priority} );
+    }
+    return $class;
 }
 
 1;

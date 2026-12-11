@@ -141,6 +141,27 @@ my $mw = Tk86::MainWindow->new;
     require Tk86::Xrm;
     Tk86::Xrm->add ( '*Tk86Test.background', 'red', 50 );
     is ( Tk86::Xrm->get ( 'background', 'Tk86Test', 'blue' ), 'red', 'Xrm add/get' );
+    Tk86::Xrm->add ( '*Tk86Keep.foreground',  'green',  50 );
+    Tk86::Xrm->add ( '*Tk86Clear.background', 'yellow', 50 );
+    is ( Tk86::Xrm->get ( 'foreground', 'Tk86Keep', 'black' ),
+        'green', 'Xrm keeps multiple resources' );
+    Tk86::Xrm->clear ('*Tk86Clear.background');
+    is (
+        Tk86::Xrm->get ( 'background', 'Tk86Clear', 'blue' ),
+        'blue',
+        'Xrm clear removes a matching resource'
+    );
+    is (
+        Tk86::Xrm->get ( 'foreground', 'Tk86Keep', 'black' ),
+        'green',
+        'Xrm clear keeps unrelated resources'
+    );
+    is ( Tk86::Xrm->clear (), 'Tk86::Xrm', 'Xrm clear returns the class' );
+    is (
+        Tk86::Xrm->get ( 'background', 'Tk86Test', 'blue' ),
+        'blue',
+        'Xrm clear all removes stored resources'
+    );
 }
 
 {
