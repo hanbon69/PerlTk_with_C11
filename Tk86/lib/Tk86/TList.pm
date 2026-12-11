@@ -24,6 +24,8 @@ my %DEFAULT = (
     -command          => undef,
     -dragcommand      => undef,
     -dropcommand      => undef,
+    -xdndcommand      => undef,
+    -xdndexport       => 0,
 );
 
 sub _options_from_args ($args) {
@@ -44,7 +46,9 @@ sub new ( $class, $parent, %args ) {
     if ( index( $options->{-itemtype} // 'text', 'image' ) >= 0 ) {
         my %hlist_options;
         for my $name (
-            qw(-selectbackground -selectforeground -font -foreground -height -width -selectmode))
+            qw(-selectbackground -selectforeground -font -foreground -height -width
+            -selectmode -xdndexport)
+            )
         {
             $hlist_options{$name} = $options->{$name} if defined $options->{$name};
         }
@@ -103,6 +107,7 @@ sub new ( $class, $parent, %args ) {
                 return;
             },
         );
+        $self->_sync_xdnd;
         $canvas->bind ( '<<HListDrag>>', sub { $canvas->eventGenerate ('<<TListDrag>>') } );
         $canvas->bind ( '<<HListDrop>>', sub { $canvas->eventGenerate ('<<TListDrop>>') } );
         return $self;
@@ -762,6 +767,9 @@ sub configure ( $self, @args ) {
         $list_options{$name} = $custom{$name} if exists $custom{$name};
     }
     $self->{_list}->configure (%list_options) if %list_options;
+    $self->_sync_xdnd
+        if $self->{_image_mode}
+        && grep { exists $custom{$_} } qw(-xdndcommand -xdndexport);
     $self->_refresh
         if grep { exists $custom{$_} } qw(-indent -indicator -separator);
     Tk86::Widget::configure ( $self, %args ) if %args;
@@ -780,8 +788,31 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -selectmode -selectbackground -selectforeground -font -foreground -height -width -itemtype -separator -indent -indicator )
+    qw( -browsecmd -command -selectmode -selectbackground -selectforeground -font -foreground -height -width -itemtype -separator -indent -indicator -xdndcommand -xdndexport )
 );
+
+sub _sync_xdnd ($self) {
+    return unless $self->{_hlist};
+    my $callback = $self->{_options}{-xdndcommand};
+    if ( defined($callback) ) {
+        my $backend = $self->{_list};
+        $self->{_hlist}->configure (
+            -xdndcommand => sub {
+                my ( $widget, $text, $name ) = @_;
+                my $index = $backend->index_of_name ($name);
+                return unless defined($index);
+                $self->_call_callback ( $callback, $text, $index );
+                return;
+            },
+        );
+    }
+    else {
+        $self->{_hlist}->configure ( -xdndcommand => undef );
+    }
+    $self->{_hlist}->configure ( -xdndexport => $self->{_options}{-xdndexport} )
+        if exists $self->{_options}{-xdndexport};
+    return;
+}
 
 package Tk86::TList::ImageBackend;
 use v5.44;

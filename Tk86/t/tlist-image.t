@@ -68,5 +68,23 @@ is ( scalar( @{ [ $list->info ('selection') ] } ),
 $list->deleteSelected;
 is ( $list->size, 0, 'deleteSelected removes image entries' );
 
+$list->insert ( 'end', [ 'alpha', 'Alpha', $red ], [ 'beta', 'Beta', $blue ] );
+my ( $xdnd_text, $xdnd_index );
+$list->configure (
+    -xdndcommand => sub {
+        my ( $widget, $text, $index ) = @_;
+        $xdnd_text  = $text;
+        $xdnd_index = $index;
+        return;
+    },
+    -xdndexport => 1,
+);
+my $xdnd_hlist = $list->Subwidget ('hlist');
+is ( $xdnd_hlist->cget ('-xdndexport'), 1, 'image TList forwards xdndexport to HList' );
+my $xdnd_callback = $xdnd_hlist->{_options}{-xdndcommand};
+$xdnd_hlist->_call_callback ( $xdnd_callback, 'dropped text', $list->{_list}->_name (1) );
+is ( $xdnd_text,  'dropped text', 'image TList xdndcommand receives text' );
+is ( $xdnd_index, 1,              'image TList xdndcommand maps the entry index' );
+
 $mw->destroy;
 done_testing ();
