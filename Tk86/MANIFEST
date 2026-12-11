@@ -306,6 +306,7 @@ t/derived-lifecycle.t
 t/derived.t
 t/dialog-file-detail.t
 t/dialog-safe-grab.t
+t/dialog.t
 t/dialogbox.t
 t/dirlist.t
 t/dirtree.t
