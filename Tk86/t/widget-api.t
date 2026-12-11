@@ -61,5 +61,54 @@ ok ( $canvas->can ('createLine'), 'Canvas exposes createLine' );
 my $line = $canvas->createLine ( 0, 0, 10, 10 );
 is ( $canvas->type ($line), 'line', 'Canvas alias creates a line item' );
 
+my $class_button = $mw->Button ( -text => 'class' );
+my $other_button = $mw->Button ( -text => 'other' );
+$class_button->pack;
+$other_button->pack;
+$mw->update;
+my $class_hits = 0;
+$class_button->bindClass     ( 'Button', '<<ClassPing>>', sub { $class_hits++ } );
+$other_button->eventGenerate ('<<ClassPing>>');
+$mw->update;
+is ( $class_hits, 1, 'bindClass binding reaches another Button' );
+$other_button->eventGenerate ('<<ClassPing>>');
+$mw->update;
+is ( $class_hits, 2, 'bindClass binding fires repeatedly' );
+$class_button->unbindClass   ( 'Button', '<<ClassPing>>' );
+$other_button->eventGenerate ('<<ClassPing>>');
+$mw->update;
+is ( $class_hits, 2, 'unbindClass removes the class binding' );
+
+my $all_hits = 0;
+$class_button->bindAll       ( '<<AllPing>>', sub { $all_hits++ } );
+$other_button->eventGenerate ('<<AllPing>>');
+$mw->update;
+is ( $all_hits, 1, 'bindAll reaches any widget' );
+$class_button->unbindAll     ('<<AllPing>>');
+$other_button->eventGenerate ('<<AllPing>>');
+$mw->update;
+is ( $all_hits, 1, 'unbindAll removes the global binding' );
+
+my $widget_hits = 0;
+$class_button->bind          ( '<<WidgetPing>>', sub { $widget_hits++ } );
+$class_button->eventGenerate ('<<WidgetPing>>');
+$mw->update;
+is ( $widget_hits, 1, 'widget bind fires' );
+$class_button->unbind        ('<<WidgetPing>>');
+$class_button->eventGenerate ('<<WidgetPing>>');
+$mw->update;
+is ( $widget_hits, 1, 'unbind removes the widget binding' );
+
+my $destroy_hits = 0;
+$class_button->bindClass ( 'Button', '<<DestroyPing>>', sub { $destroy_hits++ } );
+$class_button->destroy;
+my $destroy_ok = eval {
+    $other_button->eventGenerate ('<<DestroyPing>>');
+    $mw->update;
+    1;
+};
+ok ( $destroy_ok, 'class binding survives owner destroy without callback errors' );
+is ( $destroy_hits, 0, 'destroy clears class binding callbacks' );
+
 $mw->destroy;
 done_testing ();

@@ -113,11 +113,21 @@ sub _clear_callbacks ($self) {
         my $cleanup = _callback_cleanup ($stored);
         $self->_delete_callback ($cleanup);
     }
+    for my $key ( keys %{ $self->{_tag_bindings} // {} } ) {
+        my ( $tag, $sequence ) = split /\0/, $key, 2;
+        my $stored  = $self->{_tag_bindings}{$key};
+        my $current = eval { Tk86::invoke ( 'bind', $tag, $sequence ) };
+        if ( defined($current) && defined( $stored->[0] ) && $current eq $stored->[0] ) {
+            eval { Tk86::invoke ( 'bind', $tag, $sequence, '' ) };
+        }
+        $self->_delete_callback ( _callback_cleanup ($stored) );
+    }
     for my $stored ( values %{ $self->{_selection_handlers} // {} } ) {
         $self->_delete_callback ( _callback_cleanup ($stored) );
     }
     $self->{_option_callbacks}   = {};
     $self->{_bind_callbacks}     = {};
+    $self->{_tag_bindings}       = {};
     $self->{_selection_handlers} = {};
     return;
 }
@@ -206,6 +216,7 @@ sub _create ( $class, $parent, $command, $pathName, %args ) {
         _destroyed        => 0,
         _option_callbacks => {},
         _bind_callbacks   => {},
+        _tag_bindings     => {},
         _variables        => {},
     }, $class;
 
@@ -641,6 +652,61 @@ sub bind {
     else {
         delete $self->{_bind_callbacks}{$sequence};
     }
+    return $self;
+}
+
+sub _tag_bind ( $self, $tag, $sequence, $callback ) {
+    $self->_require_alive;
+    my $key = "$tag\0$sequence";
+    if ( my $old = $self->{_tag_bindings}{$key} ) {
+        my $cleanup = _callback_cleanup ($old);
+        $self->_delete_callback ($cleanup);
+        delete $self->{_tag_bindings}{$key};
+    }
+    my @cleanup;
+    my $command = $self->_bind_command ( $callback, \@cleanup );
+    my $ok      = eval { Tk86::invoke ( 'bind', $tag, $sequence, $command ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->_delete_callback ($_) for @cleanup;
+        croak ($error);
+    }
+    $self->{_tag_bindings}{$key} = [ $command, $callback, $cleanup[0] ];
+    return $self;
+}
+
+sub bindClass ( $self, $class, $sequence, $callback ) {
+    return $self->_tag_bind ( $class, $sequence, $callback );
+}
+
+sub bindAll ( $self, $sequence, $callback ) {
+    return $self->_tag_bind ( 'all', $sequence, $callback );
+}
+
+sub _tag_unbind ( $self, $tag, $sequence ) {
+    my $key     = "$tag\0$sequence";
+    my $stored  = delete $self->{_tag_bindings}{$key};
+    my $current = eval { Tk86::invoke ( 'bind', $tag, $sequence ) };
+    my $ours    = $stored ? $stored->[0] : '';
+    eval { Tk86::invoke ( 'bind', $tag, $sequence, '' ) }
+        if !$stored || ( defined($current) && $current eq $ours );
+    $self->_delete_callback ( _callback_cleanup ($stored) ) if $stored;
+    return $self;
+}
+
+sub unbindClass ( $self, $class, $sequence ) {
+    return $self->_tag_unbind ( $class, $sequence );
+}
+
+sub unbindAll ( $self, $sequence ) {
+    return $self->_tag_unbind ( 'all', $sequence );
+}
+
+sub unbind ( $self, $sequence ) {
+    $self->_require_alive;
+    Tk86::invoke ( 'bind', $self->{_path}, $sequence, '' );
+    my $stored = delete $self->{_bind_callbacks}{$sequence};
+    $self->_delete_callback ( _callback_cleanup ($stored) ) if $stored;
     return $self;
 }
 
