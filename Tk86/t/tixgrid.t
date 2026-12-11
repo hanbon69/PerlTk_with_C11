@@ -262,5 +262,31 @@ is_deeply ( \@image_drop, [ $grid, 0, 0, 1, 1 ], 'image cell drop reports source
 is        ( $grid->get ( 0, 0, '-image' ), $photo, 'image cell survives drag and drop' );
 is        ( $grid->get ( 1, 1, '-text' ), 'target', 'drop target keeps its text' );
 
+my $row_grid = $mw->TixGrid ( -selectunit => 'row' );
+$row_grid->set ( 0, 0, -text => 'r0' );
+$row_grid->set ( 1, 0, -text => 'r1' );
+$row_grid->set ( 0, 1, -text => 's0' );
+$row_grid->set ( 1, 1, -text => 's1' );
+$row_grid->selectionSet ( 0, 0, 0, 1 );
+is_deeply ( [ $row_grid->selection ('get') ], [ 0, 1 ], 'row selection stores row keys' );
+is        ( $row_grid->selectionIncludes ( 0, 0 ), 1, 'row selection includes first row' );
+is        ( $row_grid->selectionIncludes ( 1, 1 ), 1, 'row selection includes second row' );
+$row_grid->selectionClear ( 0, 0 );
+is ( $row_grid->selectionIncludes ( 0, 0 ), 0, 'row selection clear removes one row' );
+is ( $row_grid->selectionIncludes ( 1, 1 ), 1, 'row selection clear keeps other rows' );
+
+my $column_grid = $mw->TixGrid ( -selectunit => 'column' );
+$column_grid->set ( 0, 0, -text => 'c0' );
+$column_grid->set ( 0, 1, -text => 'c1' );
+$column_grid->set ( 1, 0, -text => 'd0' );
+$column_grid->set ( 1, 1, -text => 'd1' );
+$column_grid->selectionSet ( 0, 0, 1, 0 );
+is_deeply ( [ $column_grid->selection ('get') ], [ 0, 1 ], 'column selection stores column keys' );
+is        ( $column_grid->selectionIncludes ( 0, 0 ), 1, 'column selection includes first column' );
+is ( $column_grid->selectionIncludes ( 1, 1 ), 1, 'column selection includes second column' );
+$column_grid->selectionClear ( 1, 0 );
+is ( $column_grid->selectionIncludes ( 0, 0 ), 1, 'column selection clear keeps other columns' );
+is ( $column_grid->selectionIncludes ( 1, 1 ), 0, 'column selection clear removes one column' );
+
 $mw->destroy;
 done_testing ();

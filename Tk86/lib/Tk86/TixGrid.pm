@@ -302,12 +302,9 @@ sub _range_keys ( $self, $x1, $y1, $x2, $y2 ) {
 }
 
 sub _selection_add ( $self, @keys ) {
-    for my $key (@keys) {
-        if ( ( $self->{_options}{-selectmode} // 'single' ) eq 'single' ) {
-            $self->{_selection} = {};
-        }
-        $self->{_selection}{$key} = 1;
-    }
+    $self->{_selection} = {}
+        if ( $self->{_options}{-selectmode} // 'single' ) eq 'single';
+    $self->{_selection}{$_} = 1 for @keys;
     return;
 }
 
