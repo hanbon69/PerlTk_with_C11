@@ -17,8 +17,11 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
     sub Populate ( $self, $args ) {
         my $entry = $self->Component ( Entry => 'entry', -width => 20 );
         my $label = $self->Component ( Label => 'label', -text  => 'caption' );
-        $entry->pack ( -expand => 1, -fill => 'both' );
-        $label->pack ( -fill   => 'x' );
+        my $deep  = $self->Component ( Frame => 'deep' );
+        my $grand = $deep->Label     ( -text => 'grand' );
+        $self->Advertise ( grand => $grand );
+        $entry->pack     ( -expand => 1, -fill => 'both' );
+        $label->pack     ( -fill   => 'x' );
         $self->ConfigSpecs (
             DEFAULT       => [$entry],
             '-width'      => [ $entry,              'width',      'Width',      25 ],
@@ -29,8 +32,12 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
             '-set_late'           => [ 'SETMETHOD', undef, undef, undef ],
             '-highlightthickness' =>
                 [ [ 'SELF', 'CHILDREN' ], 'highlightThickness', 'HighlightThickness', 1 ],
+            '-advfg'        => [ 'ADVERTISED',  'foreground', 'Foreground', 'black' ],
+            '-descendantbg' => [ 'DESCENDANTS', 'background', 'Background', 'white' ],
         );
         $self->ConfigAlias ( '-fg' => '-foreground' );
+        $self->ConfigAlias ( '-f1' => '-fg' );
+        $self->ConfigAlias ( '-f2' => '-f1' );
         $self->Delegates   ( DEFAULT => $entry );
         return;
     }
@@ -75,6 +82,19 @@ is ( $box->Subwidget ('entry')->cget ('-highlightthickness'),
     3, 'multi-target CHILDREN receives the option' );
 
 is ( $box->cget ('-fg'), 'black', 'ConfigAlias resolves to the main option' );
+is ( $box->cget ('-f2'), 'black', 'chained ConfigAlias resolves to the main option' );
+$box->configure ( -f2 => 'green' );
+is ( $box->Subwidget ('entry')->cget ('-foreground'),
+    'green', 'chained ConfigAlias configures the main target' );
+
+$box->configure ( -advfg => 'red' );
+is ( $box->Subwidget ('entry')->cget ('-foreground'),
+    'red', 'ADVERTISED target configures the entry' );
+is ( $box->Subwidget ('label')->cget ('-foreground'),
+    'red', 'ADVERTISED target configures the label' );
+$box->configure ( -descendantbg => '#abcdef' );
+is ( $box->Subwidget ('grand')->cget ('-background'),
+    '#abcdef', 'DESCENDANTS target reaches a nested widget' );
 
 is ( $box->cget ('-caption'), 'caption', 'hash-target ConfigSpecs cget delegates' );
 $box->configure ( -caption => 'changed caption' );

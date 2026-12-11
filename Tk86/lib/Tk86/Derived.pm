@@ -117,10 +117,16 @@ sub _config_option ( $self, $option ) {
 
 sub _descendants ($self) {
     my @descendants;
-    for my $child ( $self->children ) {
-        push @descendants, $child;
-        push @descendants, $child->_descendants if $child->can ('_descendants');
-    }
+    my $walk;
+    $walk = sub {
+        my ($widget) = @_;
+        for my $child ( $widget->children ) {
+            push @descendants, $child;
+            $walk-> ($child);
+        }
+        return;
+    };
+    $walk-> ($self);
     return @descendants;
 }
 
