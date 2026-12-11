@@ -49,6 +49,31 @@ is_deeply ( [ $select->palette ], [ 'red', 'green', 'blue' ], 'set_palette repla
 is        ( $select->{_names}->size, 3, 'set_palette rebuilds the listbox' );
 $select->destroy;
 
+my $custom = $mw->ColorSelect ( -palette => [ 'red', 'green', '#010203' ] );
+is_deeply (
+    [ $custom->palette ],
+    [ 'red', 'green', '#010203' ],
+    'initial palette option builds the palette'
+);
+is        ( $custom->{_names}->size, 3, 'initial palette fills the listbox' );
+is_deeply ( $custom->cget ('-palette'), [ 'red', 'green', '#010203' ], 'cget exposes the palette' );
+$custom->configure ( -palette => [ 'blue', 'white' ] );
+is_deeply ( [ $custom->palette ], [ 'blue', 'white' ], 'configure replaces the palette' );
+is        ( $custom->{_names}->size, 2, 'configure rebuilds the listbox' );
+$custom->set_palette ( 'red', 'red', 'definitely-not-a-color', 'green' );
+is_deeply ( [ $custom->palette ], [ 'red', 'green' ], 'set_palette dedupes and validates names' );
+$custom->color ('green');
+my $green_index = $custom->{_palette_index}{green};
+is_deeply ( [ $custom->{_names}->curselection ],
+    [$green_index], 'current color selects its palette row' );
+$custom->add_color ('red');
+is_deeply (
+    [ $custom->{_names}->curselection ],
+    [ $custom->{_palette_index}{red} ],
+    'duplicate add_color selects the existing row'
+);
+$custom->destroy;
+
 my $dialog = $mw->ColorDialog ( -initialcolor => 'red', -color_space => 'rgb' );
 is ( $dialog->color_space, 'rgb', 'ColorDialog color space option' );
 $dialog->color_space ('hsb');

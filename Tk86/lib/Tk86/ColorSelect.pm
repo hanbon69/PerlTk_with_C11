@@ -6,9 +6,10 @@ use parent 'Tk86::Frame';
 use Tk86 ();
 
 sub new ( $class, $parent, %args ) {
-    my $color = delete $args{-color}       // delete $args{-initialcolor};
-    my $space = delete $args{-color_space} // 'hsb';
-    my $self  = $class->_create ( $parent, 'frame', 'colorselect', %args );
+    my $color   = delete $args{-color}       // delete $args{-initialcolor};
+    my $space   = delete $args{-color_space} // 'hsb';
+    my $palette = delete $args{-palette};
+    my $self    = $class->_create ( $parent, 'frame', 'colorselect', %args );
     $self->{_color}       = defined($color) ? $color : $self->cget ('-background');
     $self->{_entry}       = $self->{_color};
     $self->{_color_space} = $space;
@@ -109,6 +110,9 @@ sub new ( $class, $parent, %args ) {
     $names->bind ( '<KP_Delete>',       sub { return $self->_delete_selected_color } );
     $self->color_space ($space);
     $self->_load_names;
+    if ( defined($palette) ) {
+        $self->set_palette ( ref($palette) eq 'ARRAY' ? @{$palette} : $palette );
+    }
     $self->color ( $self->{_color} );
     return $self;
 }
@@ -256,7 +260,13 @@ sub set_palette ( $self, @names ) {
 sub add_color ( $self, $name = undef ) {
     $name //= $self->{_entry};
     return unless defined($name) && length($name);
-    return if exists $self->{_palette_index}{$name};
+    if ( exists $self->{_palette_index}{$name} ) {
+        my $index = $self->{_palette_index}{$name};
+        $self->{_names}->selectionClear ( 0, 'end' );
+        $self->{_names}->selectionSet   ($index);
+        $self->{_names}->see            ($index);
+        return;
+    }
     return unless eval { $self->rgb ($name); 1 };
     push @{ $self->{_palette} }, $name;
     my $index = $#{ $self->{_palette} };
@@ -369,9 +379,13 @@ sub color ( $self, $name = undef ) {
 }
 
 sub configure ( $self, %args ) {
+    my $palette = delete $args{-palette};
     $self->color       ( $args{-color} )        if exists $args{-color};
     $self->color       ( $args{-initialcolor} ) if exists $args{-initialcolor};
     $self->color_space ( $args{-color_space} )  if exists $args{-color_space};
+    if ( defined($palette) ) {
+        $self->set_palette ( ref($palette) eq 'ARRAY' ? @{$palette} : $palette );
+    }
     delete @args{qw(-color -initialcolor -color_space)};
     return $self->SUPER::configure (%args);
 }
@@ -379,11 +393,16 @@ sub configure ( $self, %args ) {
 sub cget ( $self, $option ) {
     return $self->color       if $option eq '-color' || $option eq '-initialcolor';
     return $self->color_space if $option eq '-color_space';
+    if ( $option eq '-palette' ) {
+        my @palette = $self->palette;
+        return \@palette;
+    }
     return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -color -color_space -initialcolor -selectmode ) );
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -color -color_space -initialcolor -palette -selectmode ) );
 
 # Tk86 option exposure wrapper
 {
