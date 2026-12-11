@@ -65,6 +65,7 @@ sub add ( $self, $name, %args ) {
     $self->_bind_keys unless $self->{_keys_bound};
     $self->_layout_tabs;
     $self->raise ($name) if !defined $self->{_active};
+    $self->_sync_geometry;
     return $page;
 }
 
@@ -293,7 +294,28 @@ sub raise ( $self, $name ) {
         $self->_callback ( $create, $page );
     }
     $self->_callback ( $meta->{raisecmd}, $page );
+    $self->_sync_geometry;
     return $page;
+}
+
+sub _sync_geometry ($self) {
+    return unless $self->{_body} && $self->{_body}->Exists;
+    if ( $self->cget ('-dynamicgeometry') ) {
+        eval { $self->{_body}->packPropagate (1) };
+        eval { $self->{_body}->configure ( -width => 0, -height => 0 ) };
+        return;
+    }
+    my ( $width, $height ) = ( 1, 1 );
+    for my $name ( @{ $self->{_order} } ) {
+        my $page        = $self->{_pages}{$name} or next;
+        my $page_width  = eval { $page->ReqWidth }  || 0;
+        my $page_height = eval { $page->ReqHeight } || 0;
+        $width  = $page_width  if $page_width > $width;
+        $height = $page_height if $page_height > $height;
+    }
+    eval { $self->{_body}->packPropagate (0) };
+    eval { $self->{_body}->configure ( -width => $width, -height => $height ) };
+    return;
 }
 
 sub pagecget ( $self, $name, $option ) {
@@ -339,6 +361,7 @@ sub delete ( $self, $name, $destroy = 0 ) {
             last;
         }
     }
+    $self->_sync_geometry;
     return;
 }
 
@@ -363,6 +386,13 @@ sub FindMenu ( $self, $char ) {
     return unless defined($name);
     $self->raise ($name);
     return $self;
+}
+
+sub configure ( $self, @args ) {
+    my $sync   = @args && @args % 2 == 0 && exists {@args}->{-dynamicgeometry};
+    my $result = $self->SUPER::configure (@args);
+    $self->_sync_geometry if $sync;
+    return $result;
 }
 
 use Tk86::WidgetOptions ();

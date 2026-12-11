@@ -114,6 +114,44 @@ is_deeply (
     'dragging a tab moves it after the target tab'
 );
 
+{
+    my $tl = $mw->Toplevel;
+    $tl->geometry ('500x400');
+    my $nb3 = $tl->NoteBook;
+    $nb3->pack;
+    my $small = $nb3->add ( 'small', -label => 'S' );
+    $small->Label ( -text => 'small' )->pack;
+    my $large = $nb3->add ( 'large', -label => 'L' );
+    $large->Label ( -text => 'wide ' x 40 )->pack;
+    $tl->update;
+    $nb3->raise ('small');
+    $nb3->_sync_geometry;
+    $tl->update;
+    is ( $nb3->cget ('-dynamicgeometry'), 0, 'dynamicgeometry defaults to false' );
+    my $static_width = $nb3->ReqWidth;
+    $nb3->raise ('large');
+    $tl->update;
+    cmp_ok ( $nb3->ReqWidth, '>=', $static_width,
+        'static geometry does not shrink for a different page' );
+
+    $nb3->configure ( -dynamicgeometry => 1 );
+    $nb3->raise     ('small');
+    $tl->update;
+    cmp_ok ( $nb3->ReqWidth, '<', $static_width, 'dynamic geometry shrinks to the active page' );
+    my $small_width = $nb3->ReqWidth;
+    $nb3->raise ('large');
+    $tl->update;
+    cmp_ok ( $nb3->ReqWidth, '>', $small_width, 'dynamic geometry grows for a larger page' );
+    my $dynamic_large = $nb3->ReqWidth;
+
+    $nb3->configure ( -dynamicgeometry => 0 );
+    $nb3->raise     ('small');
+    $nb3->_sync_geometry;
+    $tl->update;
+    cmp_ok ( $nb3->ReqWidth, '>=', $dynamic_large,
+        'static geometry reserves the largest page again' );
+}
+
 $mw->update;
 $mw->destroy;
 done_testing ();
