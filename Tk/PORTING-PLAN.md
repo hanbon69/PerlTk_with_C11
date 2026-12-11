@@ -686,8 +686,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TixGrid single selectmode 범위 선택과 row/column selectunit을 수정·검증했다.
 - After repeat/once/time/cancel·파괴 취소를 검증했다.
 - Animation manual frame·prev/next·fast_forward·pause/resume/stop·period를 검증했다.
+- FloatEntry FocusIn·문자열 command·Escape/Return 바인딩을 검증했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4521건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4527건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

@@ -37,15 +37,44 @@ $entry->invoke;
 is ( $target->{value},                 'array', 'array command callback' );
 is ( ref( $entry->cget ('-command') ), 'ARRAY', 'cget command callback' );
 
-ok ( length( Tk86::invoke ( 'bind', $entry->PathName, '<Escape>' ) ),
-    'Escape is bound to unpost' );
-ok ( length( Tk86::invoke ( 'bind', $entry->PathName, '<Return>' ) ),
-    'Return is bound to invoke' );
+ok ( length( Tk86::invoke ( 'bind', $entry->PathName, '<Escape>' ) ), 'Escape is bound to unpost' );
+ok ( length( Tk86::invoke ( 'bind', $entry->PathName, '<Return>' ) ), 'Return is bound to invoke' );
 
 $entry->post ( 20, 20, 120, 24 );
 $entry->unpost;
 $entry->unpost;
 is ( $entry->manager, '', 'unpost is idempotent' );
+
+is ( $entry->cget ('-highlightthickness'), 0, 'FloatEntry defaults to no highlight border' );
+$entry->value ('focus me');
+$entry->FocusIn;
+is ( $entry->getSelected, 'focus me', 'FocusIn selects the whole value' );
+
+Tk86::eval ('proc tk86FloatCommand {value} {set ::tk86_float_seen $value}');
+$entry->configure ( -command => 'tk86FloatCommand' );
+$entry->value     ('Tcl command');
+$entry->invoke;
+is (
+    Tk86::eval ('set ::tk86_float_seen'),
+    'Tcl command',
+    'string command callback receives the value'
+);
+
+$entry->post ( 10, 10, 100, 24 );
+my $escape_command = Tk86::invoke ( 'bind', $entry->PathName, '<Escape>' );
+Tk86::invoke ($escape_command);
+is           ( $entry->manager, '', 'Escape unposts the entry' );
+
+$entry->post  ( 10, 10, 100, 24 );
+$entry->value ('Return value');
+my $return_command = Tk86::invoke ( 'bind', $entry->PathName, '<Return>' );
+Tk86::invoke ($return_command);
+is           ( $entry->manager, '', 'Return unposts the entry' );
+is (
+    Tk86::eval ('set ::tk86_float_seen'),
+    'Return value',
+    'Return invokes the command before unposting'
+);
 
 $mw->update;
 $mw->destroy;
