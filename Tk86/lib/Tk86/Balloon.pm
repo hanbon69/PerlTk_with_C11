@@ -58,7 +58,37 @@ sub attach ( $self, $client, %args ) {
     $client->bind ( '<Enter>',       sub { $self->_enter ($client); return } );
     $client->bind ( '<Leave>',       sub { $self->_leave ($client); return } );
     $client->bind ( '<ButtonPress>', sub { $self->hide;             return } );
+    $client->bind (
+        '<Motion>',
+        [
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                return unless $self->{_shown};
+                return unless $self->{_client} && $self->{_client} == $client;
+                $self->_call_option ( $client, '-motioncommand', $x, $y );
+                return;
+            },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y'),
+        ],
+    );
     return $self;
+}
+
+sub _call_option ( $self, $client, $name, @args ) {
+    my $callback = $self->GetOption ( $name, $client );
+    return unless defined $callback;
+    if ( ref($callback) eq 'CODE' ) {
+        $callback-> ( $self, $client, @args );
+    }
+    elsif ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        $target->$method ( @extra, $self, $client, @args );
+    }
+    elsif ( ref($callback) && $callback->can ('Call') ) {
+        $callback->Call ( $self, $client, @args );
+    }
+    return;
 }
 
 sub _state_includes ( $self, $state, $part ) {
@@ -177,12 +207,18 @@ sub show ($self) {
     $self->geometry ( '+' . $x . '+' . $y );
     $self->deiconify;
     $self->lift;
+    $self->{_shown} = 1;
     return;
 }
 
 sub hide ($self) {
     if ( my $after = delete $self->{_after} ) {
         Tk86::afterCancel ($after);
+    }
+    if ( $self->{_shown} ) {
+        my $client = $self->{_client};
+        $self->{_shown} = 0;
+        $self->_call_option ( $client, '-cancelcommand' ) if $client;
     }
     $self->withdraw if $self->Exists;
     return;

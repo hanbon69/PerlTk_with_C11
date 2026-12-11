@@ -107,5 +107,37 @@ is ( $balloon->state, 'withdrawn', 'hide withdraws the balloon' );
     $balloon->configure ( -balloonposition => 'widget' );
 }
 
+{
+    my $motion_x;
+    my $motion_y;
+    my $cancel_hits = 0;
+    my $client      = $mw->Label ( -text => 'motion target' );
+    $client->pack;
+    $mw->updateIdletasks;
+    $balloon->attach (
+        $client,
+        -msg           => 'motion hint',
+        -motioncommand => sub {
+            my ( $balloon, $widget, $x, $y ) = @_;
+            $motion_x = $x;
+            $motion_y = $y;
+            return;
+        },
+        -cancelcommand => sub { $cancel_hits++ },
+    );
+    $balloon->{_client} = $client;
+    $balloon->show;
+    $mw->update;
+    $client->eventGenerate ( '<Motion>', -x => 7, -y => 9 );
+    $mw->update;
+    is ( $motion_x, 7, 'Balloon motioncommand receives pointer x' );
+    is ( $motion_y, 9, 'Balloon motioncommand receives pointer y' );
+    $balloon->hide;
+    is ( $cancel_hits, 1, 'Balloon cancelcommand runs when a shown balloon hides' );
+    $balloon->show;
+    $balloon->hide;
+    is ( $cancel_hits, 2, 'cancelcommand runs for each shown-balloon hide' );
+}
+
 $mw->destroy;
 done_testing ();
