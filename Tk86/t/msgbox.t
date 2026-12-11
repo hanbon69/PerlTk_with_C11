@@ -64,5 +64,31 @@ is ( $box->Subwidget ('icon')->cget ('-bitmap'), 'warning', 'reconfigured bitmap
 my $bad_type = eval { $box->configure ( -type => 'bogus' ); 1 };
 ok ( !$bad_type, 'invalid type is rejected on configure' );
 
+my $styled = $mw->MsgBox (
+    -type       => 'ok',
+    -message    => 'Styled',
+    -separator  => 1,
+    -justify    => 'center',
+    -wraplength => '2i',
+);
+is ( $styled->cget ('-separator'),  1,        'separator option' );
+is ( $styled->cget ('-justify'),    'center', 'justify option' );
+is ( $styled->cget ('-wraplength'), '2i',     'wraplength option' );
+$mw->after ( 1, sub { $styled->Subwidget ('ok')->invoke } );
+is     ( $styled->Show, 'ok', 'styled dialog runs' );
+isa_ok ( $styled->Subwidget ('separator'), 'Tk86::Frame', 'separator subwidget' );
+is ( $styled->Subwidget ('message')->cget ('-justify'),    'center', 'message justify is applied' );
+is ( $styled->Subwidget ('message')->cget ('-wraplength'), '2i', 'message wraplength is applied' );
+
+my $plain = $mw->MsgBox ( -type => 'ok', -message => 'Plain', -separator => 0 );
+is ( $plain->cget ('-separator'), 0, 'separator can be disabled' );
+$mw->after ( 1, sub { $plain->Subwidget ('ok')->invoke } );
+is ( $plain->Show, 'ok', 'plain dialog runs' );
+ok ( !defined $plain->Subwidget ('separator'), 'no separator subwidget when disabled' );
+
+$styled->configure ( -separator => 0, -justify => 'left' );
+is ( $styled->cget ('-separator'), 0,      'separator can be reconfigured' );
+is ( $styled->cget ('-justify'),   'left', 'justify can be reconfigured' );
+
 $mw->destroy;
 done_testing ();

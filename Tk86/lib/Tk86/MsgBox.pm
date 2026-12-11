@@ -40,21 +40,27 @@ sub _check_default ( $type, $default ) {
 }
 
 sub new ( $class, $parent, %args ) {
-    my $icon    = delete $args{-icon}    // 'info';
-    my $type    = delete $args{-type}    // 'ok';
-    my $message = delete $args{-message} // '';
-    my $detail  = delete $args{-detail}  // '';
-    my $title   = delete $args{-title}   // ' ';
-    my $default = delete $args{-default};
+    my $icon       = delete $args{-icon}    // 'info';
+    my $type       = delete $args{-type}    // 'ok';
+    my $message    = delete $args{-message} // '';
+    my $detail     = delete $args{-detail}  // '';
+    my $title      = delete $args{-title}   // ' ';
+    my $default    = delete $args{-default};
+    my $separator  = delete $args{-separator}  // 1;
+    my $justify    = delete $args{-justify}    // 'left';
+    my $wraplength = delete $args{-wraplength} // '3i';
     _check_icon ($icon);
     Carp::croak ("bad -type value \"$type\"") unless exists $TYPES{$type};
     my $self = $class->SUPER::new ( $parent, -title => $title, %args );
-    $self->{_icon}    = $icon;
-    $self->{_type}    = $type;
-    $self->{_message} = $message;
-    $self->{_detail}  = $detail;
-    $self->{_title}   = $title;
-    $self->{_default} = $default // $TYPES{$type}[0][0];
+    $self->{_icon}       = $icon;
+    $self->{_type}       = $type;
+    $self->{_message}    = $message;
+    $self->{_detail}     = $detail;
+    $self->{_title}      = $title;
+    $self->{_default}    = $default // $TYPES{$type}[0][0];
+    $self->{_separator}  = $separator ? 1 : 0;
+    $self->{_justify}    = $justify;
+    $self->{_wraplength} = $wraplength;
     _check_default ( $type, $self->{_default} ) if defined($default);
     $self->withdraw;
     return $self;
@@ -66,6 +72,11 @@ sub _build ($self) {
     my $bot = Tk86::Frame->new ( $self, -relief => 'raised', -bd => 1 );
     $top->pack ( -side => 'top', -expand => 1, -fill => 'both' );
     $bot->pack ( -side => 'bottom', -fill => 'x' );
+    if ( $self->{_separator} ) {
+        my $sep = Tk86::Frame->new ( $self, -height => 1, -bd => 1, -relief => 'sunken' );
+        $sep->pack       ( -side => 'bottom', -fill => 'x' );
+        $self->Advertise ( separator => $sep );
+    }
 
     my %icon_options =
         _image_icon ( $self->{_icon} )
@@ -78,8 +89,8 @@ sub _build ($self) {
         $top,
         -text       => $self->{_message},
         -anchor     => 'nw',
-        -justify    => 'left',
-        -wraplength => '3i',
+        -justify    => $self->{_justify},
+        -wraplength => $self->{_wraplength},
     );
     $message->pack   ( -side => 'left', -expand => 1, -fill => 'both', -padx => 6, -pady => 6 );
     $self->Advertise ( message => $message );
@@ -89,8 +100,8 @@ sub _build ($self) {
             $top,
             -text       => $self->{_detail},
             -anchor     => 'nw',
-            -justify    => 'left',
-            -wraplength => '3i',
+            -justify    => $self->{_justify},
+            -wraplength => $self->{_wraplength},
         );
         $detail->pack    ( -side => 'bottom', -fill => 'x', -padx => 6 );
         $self->Advertise ( detail => $detail );
@@ -155,7 +166,13 @@ sub configure ( $self, @args ) {
             _check_default ( $self->{_type}, $args{-default} );
             $self->{_default} = $args{-default};
         }
-        delete @args{qw(-message -detail -title -default -icon -type)};
+        $self->{_separator}  = $args{-separator} ? 1 : 0 if exists $args{-separator};
+        $self->{_justify}    = $args{-justify}           if exists $args{-justify};
+        $self->{_wraplength} = $args{-wraplength}        if exists $args{-wraplength};
+        delete @args{
+            qw(-message -detail -title -default -icon -type
+                -separator -justify -wraplength)
+        };
         $self->SUPER::configure (%args)             if %args;
         $self->title            ( $self->{_title} ) if $has_title;
         return $self;
@@ -164,18 +181,21 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
-    return $self->{_message} if $option eq '-message';
-    return $self->{_detail}  if $option eq '-detail';
-    return $self->{_title}   if $option eq '-title';
-    return $self->{_default} if $option eq '-default';
-    return $self->{_icon}    if $option eq '-icon';
-    return $self->{_type}    if $option eq '-type';
+    return $self->{_message}    if $option eq '-message';
+    return $self->{_detail}     if $option eq '-detail';
+    return $self->{_title}      if $option eq '-title';
+    return $self->{_default}    if $option eq '-default';
+    return $self->{_icon}       if $option eq '-icon';
+    return $self->{_type}       if $option eq '-type';
+    return $self->{_separator}  if $option eq '-separator';
+    return $self->{_justify}    if $option eq '-justify';
+    return $self->{_wraplength} if $option eq '-wraplength';
     return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -message -detail -title -default -icon -type ) );
+    qw( -message -detail -title -default -icon -type -separator -justify -wraplength ) );
 
 # Tk86 option exposure wrapper
 {
