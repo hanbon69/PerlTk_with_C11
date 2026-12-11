@@ -171,6 +171,15 @@ sub _check_coordinate ( $name, $value ) {
     return 0 + $value;
 }
 
+sub _normalize_index ( $self, $axis, $value ) {
+    my $size = $self->size ($axis);
+    return $size - 1 < 0 ? 0 : $size - 1 if defined($value) && $value eq 'max';
+    return $size                         if defined($value) && $value eq 'end';
+    Carp::croak ("TixGrid $axis index must be an integer, max or end")
+        unless defined($value) && !ref($value) && $value =~ /\A-?\d+\z/;
+    return $value < 0 ? 0 : 0 + $value;
+}
+
 sub set ( $self, $x, $y, @args ) {
     $x = _check_coordinate ( 'x coordinate', $x );
     $y = _check_coordinate ( 'y coordinate', $y );
@@ -252,7 +261,41 @@ sub format ( $self, $what, @args ) {
 }
 
 sub index ( $self, $x, $y ) {
-    return $self->{_cells}{ _key ( $x, $y ) } ? 0 : '';
+    my $nx = $self->_normalize_index ( 'column', $x );
+    my $ny = $self->_normalize_index ( 'row',    $y );
+    return wantarray ? ( $nx, $ny ) : [ $nx, $ny ];
+}
+
+sub info ( $self, $what, @args ) {
+    my $name = defined($what) ? $what : '';
+    if ( CORE::index( 'exists', $name ) == 0 ) {
+        Carp::croak ('TixGrid info exists requires x and y') unless @args >= 2;
+        my $x = $self->_normalize_index ( 'column', $args[0] );
+        my $y = $self->_normalize_index ( 'row',    $args[1] );
+        return $self->_cell ( $x, $y ) ? 1 : 0;
+    }
+    if ( CORE::index( 'bbox', $name ) == 0 ) {
+        Carp::croak ('TixGrid info bbox requires x and y') unless @args >= 2;
+        my $x = $self->_normalize_index ( 'column', $args[0] );
+        my $y = $self->_normalize_index ( 'row',    $args[1] );
+        return unless $self->_cell ( $x, $y );
+        return wantarray ? ( $x * 80, $y * 20, 80, 20 ) : [ $x * 80, $y * 20, 80, 20 ];
+    }
+    if ( CORE::index( 'anchor', $name ) == 0 ) {
+        return unless $self->{_anchor};
+        return wantarray ? @{ $self->{_anchor} } : [ @{ $self->{_anchor} } ];
+    }
+    Carp::croak ("TixGrid info option must be bbox, exists or anchor");
+}
+
+sub xview ( $self, @args ) {
+    my $result = $self->{_grid_canvas}->xview (@args);
+    return wantarray ? Tk86::splitList ($result) : $result;
+}
+
+sub yview ( $self, @args ) {
+    my $result = $self->{_grid_canvas}->yview (@args);
+    return wantarray ? Tk86::splitList ($result) : $result;
 }
 
 sub grid ($self) {
@@ -380,20 +423,78 @@ sub see ( $self, $x, $y ) {
     return;
 }
 
-sub move ( $self, $what, $from, $to ) {
+sub move ( $self, $what, $from, $to, $by = undef ) {
+    Carp::croak ("TixGrid move requires row or column") unless $what =~ /\A(?:row|column)\z/;
     my $axis = $what eq 'column' ? 0 : 1;
+    Carp::croak ("TixGrid move from and to must be integers")
+        unless defined($from)
+        && defined($to)
+        && $from =~ /\A-?\d+\z/
+        && $to   =~ /\A-?\d+\z/;
+    Carp::croak ("TixGrid move offset must be an integer")
+        if defined($by) && $by !~ /\A-?\d+\z/;
+    $from = 0 + $from;
+    $to   = 0 + $to;
+    ( $from, $to ) = ( $to, $from ) if $to < $from;
+    if ( !defined($by) ) {
+        my %moved;
+        for my $key ( keys %{ $self->{_cells} } ) {
+            my @parts = split /,/, $key;
+            my $cell  = delete $self->{_cells}{$key};
+            if ( $parts[$axis] == $from ) {
+                $parts[$axis] = $to;
+            }
+            elsif ( $from < $to && $parts[$axis] > $from && $parts[$axis] <= $to ) {
+                $parts[$axis]--;
+            }
+            elsif ( $from > $to && $parts[$axis] >= $to && $parts[$axis] < $from ) {
+                $parts[$axis]++;
+            }
+            $cell->{ $axis ? 'y' : 'x' } = $parts[$axis];
+            $moved{ _key ( $parts[0], $parts[1] ) } = $cell;
+        }
+        $self->{_cells} = \%moved;
+        $self->_draw;
+        return;
+    }
+    $by = 0 + $by;
+    return if $by == 0;
+    if ( $from + $by < 0 ) {
+        my $drop = -( $from + $by );
+        $drop = $to - $from + 1 if $drop > $to - $from + 1;
+        for my $key ( keys %{ $self->{_cells} } ) {
+            my @parts = split /,/, $key;
+            delete $self->{_cells}{$key}
+                if $parts[$axis] >= $from && $parts[$axis] < $from + $drop;
+        }
+        $from += $drop;
+        return if $from > $to;
+    }
+    my ( $drop_from, $drop_to );
+    if ( $by > 0 ) {
+        $drop_from = $from + $by;
+        $drop_from = $to + 1 if $drop_from <= $to;
+        $drop_to   = $to + $by;
+    }
+    else {
+        $drop_from = $from + $by;
+        $drop_to   = $to + $by;
+        $drop_to   = $from - 1 if $drop_to >= $from;
+    }
+    if ( $drop_from <= $drop_to ) {
+        for my $key ( keys %{ $self->{_cells} } ) {
+            my @parts = split /,/, $key;
+            delete $self->{_cells}{$key}
+                if $parts[$axis] >= $drop_from && $parts[$axis] <= $drop_to;
+        }
+    }
     my %moved;
     for my $key ( keys %{ $self->{_cells} } ) {
         my @parts = split /,/, $key;
         my $cell  = delete $self->{_cells}{$key};
-        if ( $parts[$axis] == $from ) {
-            $parts[$axis] = $to;
-        }
-        elsif ( $from < $to && $parts[$axis] > $from && $parts[$axis] <= $to ) {
-            $parts[$axis]--;
-        }
-        elsif ( $from > $to && $parts[$axis] >= $to && $parts[$axis] < $from ) {
-            $parts[$axis]++;
+        if ( $parts[$axis] >= $from && $parts[$axis] <= $to ) {
+            $parts[$axis] += $by;
+            next if $parts[$axis] < 0;
         }
         $cell->{ $axis ? 'y' : 'x' } = $parts[$axis];
         $moved{ _key ( $parts[0], $parts[1] ) } = $cell;
@@ -534,7 +635,10 @@ sub bdtype ( $self, @args ) { $self->{_bdtype} = [@args]; return }
 
 sub geometryinfo ( $self, @args ) {
     my $canvas = $self->{_grid_canvas};
-    return ( $canvas->cget ('-width'), $canvas->cget ('-height') );
+    my @xview  = Tk86::splitList ( $canvas->xview );
+    my @yview  = Tk86::splitList ( $canvas->yview );
+    my @values = ( $xview[0] // 0, $xview[1] // 1, $yview[0] // 0, $yview[1] // 1 );
+    return wantarray ? @values : \@values;
 }
 
 sub _call ( $self, $callback, @args ) {

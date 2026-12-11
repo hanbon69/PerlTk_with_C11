@@ -288,5 +288,46 @@ $column_grid->selectionClear ( 1, 0 );
 is ( $column_grid->selectionIncludes ( 0, 0 ), 1, 'column selection clear keeps other columns' );
 is ( $column_grid->selectionIncludes ( 1, 1 ), 0, 'column selection clear removes one column' );
 
+my $meta = $mw->TixGrid;
+$meta->set ( 0, 0, -text => 'zero' );
+$meta->set ( 1, 1, -text => 'one' );
+$meta->set ( 2, 0, -text => 'two' );
+$mw->update;
+is_deeply ( [ $meta->index ( 0, 1 ) ], [ 0, 1 ], 'index returns coordinates' );
+is_deeply ( [ $meta->index ( 'max', 'max' ) ], [ 2, 1 ], 'index resolves max' );
+is_deeply ( [ $meta->index ( 'end', 'end' ) ], [ 3, 2 ], 'index resolves end' );
+is_deeply ( [ $meta->index ( -5, -2 ) ], [ 0, 0 ], 'index clamps negative values' );
+is        ( $meta->info ( 'exists', 0, 0 ), 1, 'info exists reports a cell' );
+is        ( $meta->info ( 'exists', 1, 0 ), 0, 'info exists rejects an empty cell' );
+is_deeply (
+    [ $meta->info ( 'bbox', 1, 1 ) ],
+    [ 80, 20, 80, 20 ],
+    'info bbox reports the cell rectangle'
+);
+is_deeply ( [ $meta->info ( 'bbox', 1, 0 ) ], [], 'info bbox is empty for an empty cell' );
+$meta->anchor ( 'set', 2, 1 );
+is_deeply ( [ $meta->info ('anchor') ], [ 2, 1 ], 'info anchor reports the anchor cell' );
+my @xview = $meta->xview;
+my @yview = $meta->yview;
+is ( scalar(@xview), 2, 'xview delegates to the canvas' );
+is ( scalar(@yview), 2, 'yview delegates to the canvas' );
+my @geometry = $meta->geometryinfo;
+is     ( scalar(@geometry), 4, 'geometryinfo returns four scroll fractions' );
+cmp_ok ( $geometry[0], '>=', 0, 'geometryinfo x first fraction' );
+cmp_ok ( $geometry[1], '<=', 1, 'geometryinfo x last fraction' );
+cmp_ok ( $geometry[2], '>=', 0, 'geometryinfo y first fraction' );
+cmp_ok ( $geometry[3], '<=', 1, 'geometryinfo y last fraction' );
+
+my $mover = $mw->TixGrid;
+$mover->set  ( 0, $_, -text => "r$_" ) for 0 .. 3;
+$mover->move ( 'row', 1, 2, 1 );
+is ( $mover->get ( 0, 0, '-text' ), 'r0', 'range move keeps rows above the range' );
+is ( $mover->get ( 0, 1, '-text' ), undef, 'range move leaves the vacated row empty' );
+is ( $mover->get ( 0, 2, '-text' ), 'r1', 'range move shifts the first row' );
+is ( $mover->get ( 0, 3, '-text' ), 'r2', 'range move shifts the second row' );
+$mover->move ( 'row', 2, 3, -1 );
+is ( $mover->get ( 0, 1, '-text' ), 'r1', 'negative range move shifts rows back' );
+is ( $mover->get ( 0, 2, '-text' ), 'r2', 'negative range move keeps row order' );
+
 $mw->destroy;
 done_testing ();
