@@ -8,7 +8,7 @@ use Tk86::Ev        ();
 use Tk86::Scrollbar ();
 
 my @CUSTOM_OPTIONS = qw( -browsecmd -command -font -foreground -fg -multiple -selectmode
-    -selectbackground -itemwidth -itemheight -autocenter );
+    -selectbackground -itemwidth -itemheight -autocenter -anchor );
 
 sub new ( $class, $parent, %args ) {
     my %custom;
@@ -369,13 +369,33 @@ sub Arrange ($self) {
     my $y    = $pad;
     my $used = 0;
 
+    my $anchor  = $self->_option ( '-anchor', 'w' );
+    my $west    = $anchor =~ /e/        ? 0 : $anchor =~ /center|c/ ? 0 : 1;
+    my $east    = $anchor =~ /e/        ? 1 : 0;
+    my $hcenter = $anchor =~ /center|c/ ? 1 : 0;
+    my $north   = $anchor =~ /n/ && $anchor !~ /center|c/ ? 1 : 0;
+    my $south   = $anchor =~ /s/ && $anchor !~ /center|c/ ? 1 : 0;
+
     for my $index ( 0 .. $#{ $self->{_items} } ) {
-        my $item    = $self->{_items}[$index];
-        my $image_y = $y + ( $dy - $item->{ih} ) / 2;
-        my $text_y  = $y + ( $dy - $item->{th} ) / 2;
-        $canvas->coords ( $item->{image_id}, $x,          $image_y ) if $item->{image_id};
-        $canvas->coords ( $item->{text_id},  $x + $shift, $text_y );
-        $canvas->coords ( $item->{rect_id},  $x,          $y, $x + $dx, $y + $dy );
+        my $item      = $self->{_items}[$index];
+        my $content_w = $self->{_max_iw} + 4 + $item->{tw};
+        my $content_h = $item->{ih} > $item->{th} ? $item->{ih} : $item->{th};
+        my $off_x =
+              $east    ? $dx - $content_w
+            : $hcenter ? int( ( $dx - $content_w ) / 2 )
+            :            0;
+        my $off_y =
+              $north ? 0
+            : $south ? $dy - $content_h
+            :          int( ( $dy - $content_h ) / 2 );
+        my $image_y = $y + $off_y + ( $content_h - $item->{ih} ) / 2;
+        my $text_y  = $y + $off_y + ( $content_h - $item->{th} ) / 2;
+        my $image_x = $x + $off_x;
+        my $text_x  = $x + $off_x + $shift;
+        $canvas->coords ( $item->{image_id}, $image_x, $image_y )
+            if $item->{image_id};
+        $canvas->coords ( $item->{text_id}, $text_x, $text_y );
+        $canvas->coords ( $item->{rect_id}, $x, $y, $x + $dx, $y + $dy );
         $used = 1;
         $y += $dy;
 

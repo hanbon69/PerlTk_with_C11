@@ -123,6 +123,32 @@ $left->Arrange;
 my @left_box = Tk86::splitList ( $left_canvas->bbox ( $left->{_items}[0]{rect_id} ) );
 cmp_ok ( $left_box[0], '<', $center_box[0], 'autocenter 0 keeps the grid left' );
 
+my $aligned = $mw->IconList ( -itemwidth => 120, -itemheight => 30, -anchor => 'e' );
+$aligned->Add ( undef, 'right' );
+my $aligned_canvas = $aligned->Subwidget ('canvas');
+$aligned_canvas->configure ( -width => 300 );
+$mw->updateIdletasks;
+$aligned->Arrange;
+my @right_box =
+    Tk86::splitList ( $aligned_canvas->bbox ( $aligned->{_items}[0]{text_id} ) );
+cmp_ok ( $right_box[2], '>=', 100, 'east anchor aligns text to the right' );
+is     ( $aligned->cget ('-anchor'), 'e', 'anchor option' );
+$aligned->configure ( -anchor => 'w' );
+$aligned->Arrange;
+my @west_box =
+    Tk86::splitList ( $aligned_canvas->bbox ( $aligned->{_items}[0]{text_id} ) );
+cmp_ok ( $west_box[0], '<', $right_box[0], 'west anchor moves text left' );
+
+my $top_aligned = $mw->IconList ( -itemwidth => 120, -itemheight => 40, -anchor => 'n' );
+$top_aligned->Add ( undef, 'top' );
+my $top_canvas = $top_aligned->Subwidget ('canvas');
+$top_canvas->configure ( -width => 300 );
+$mw->updateIdletasks;
+$top_aligned->Arrange;
+my @top_box =
+    Tk86::splitList ( $top_canvas->bbox ( $top_aligned->{_items}[0]{text_id} ) );
+cmp_ok ( $top_box[1], '<', 10, 'north anchor aligns text to the top' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();
