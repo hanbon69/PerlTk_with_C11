@@ -440,6 +440,70 @@ sub deleteStringAtStartOfSelectedLines ( $self, $string ) {
     );
 }
 
+sub TextUndoFileProgress ( $self, $action, $filename, $count, $val, $total ) {
+    return unless defined($filename) && defined($count);
+    require Tk86::Toplevel;
+    require Tk86::Frame;
+    require Tk86::Label;
+    my $popup = $self->{FILE_PROGRESS_POP_UP};
+    unless ($popup) {
+        $self->updateIdletasks;
+        my $top = $self->toplevel;
+        $popup = Tk86::Toplevel->new ( $top, -title => 'File Progress' );
+        $popup->transient ( $top->PathName );
+        $popup->withdraw;
+        $popup->resizable ( 'no', 'no' );
+        Tk86::Label->new ( $popup, -textvariable => \$popup->{ACTION} )->pack;
+        Tk86::Label->new ( $popup, -textvariable => \$popup->{FILENAME} )->pack;
+        Tk86::Label->new ( $popup, -textvariable => \$popup->{COUNT} )->pack;
+        my $frame = Tk86::Frame->new (
+            $popup,
+            -height      => 10,
+            -borderwidth => 2,
+            -relief      => 'sunken',
+        );
+        $frame->pack ( -fill => 'x' );
+        my $bar = Tk86::Frame->new (
+            $frame,
+            -background  => 'blue',
+            -relief      => 'raised',
+            -borderwidth => 2,
+        );
+        $popup->{PROGBAR}             = $bar;
+        $self->{FILE_PROGRESS_POP_UP} = $popup;
+    }
+    $popup->{ACTION}   = $action;
+    $popup->{COUNT}    = "lines: $count";
+    $popup->{FILENAME} = "Filename: $filename";
+    if ( defined($val) && defined($total) && $total != 0 ) {
+        $popup->{PROGBAR}->place (
+            -x         => 0,
+            -y         => 0,
+            -relheight => 1,
+            -relwidth  => $val / $total,
+        );
+    }
+    else {
+        $popup->{PROGBAR}->placeForget;
+    }
+    $popup->updateIdletasks;
+    unless ( Tk86::invoke ( 'winfo', 'viewable', $popup->PathName ) ) {
+        $self->updateIdletasks;
+        $self->toplevel->deiconify
+            unless Tk86::invoke ( 'winfo', 'viewable', $self->toplevel->PathName );
+        $popup->deiconify;
+        $popup->lift;
+    }
+    $popup->update;
+    return $popup;
+}
+
+sub CloseFileProgress ($self) {
+    my $popup = delete $self->{FILE_PROGRESS_POP_UP} or return;
+    $popup->destroy if $popup->Exists;
+    return;
+}
+
 sub FileName {
     my $self = shift;
     $self->{FILENAME} = shift if @_;

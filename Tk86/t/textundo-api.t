@@ -182,5 +182,16 @@ $undo->undo;
 is ( $undo->Get ( '1.0', 'end-1c' ), 'abc', 'overstrike undo restores text' );
 $undo->OverstrikeMode (0);
 
+my $progress = $undo->TextUndoFileProgress ( 'Loading', 'doc.txt', 10, 5, 10 );
+isa_ok ( $progress, 'Tk86::Toplevel', 'file progress popup' );
+is     ( $progress->{ACTION},           'Loading',           'file progress action' );
+is     ( $progress->{COUNT},            'lines: 10',         'file progress line count' );
+is     ( $progress->{FILENAME},         'Filename: doc.txt', 'file progress filename' );
+is     ( $progress->{PROGBAR}->manager, 'place',             'file progress bar is placed' );
+$undo->TextUndoFileProgress ( 'Loading', 'doc.txt', 10, undef, undef );
+is ( $progress->{PROGBAR}->manager, '', 'file progress bar hides without totals' );
+$undo->CloseFileProgress;
+ok ( !$progress->Exists, 'CloseFileProgress destroys the popup' );
+
 $mw->destroy;
 done_testing ();
