@@ -43,7 +43,7 @@
 | Tiler | 부분 구현 | Frame+grid 행/열 배치, Manage·Layout·scroll·moveto·yview 기본 |
 | Adjuster | 부분 구현 | separator·button, packAdjust·slave·side·vert, 실제 드래그 크기 조절·-delay 가이드·resize cursor. -restore는 단순화 |
 | IconList | 부분 구현 | Canvas+스크롤바, Add/Get/Delete/DeleteAll/Size/Selection/Curselection/Index/See/Arrange, drag 범위 선택·자동 스캔 |
-| ColorEditor | 부분 구현 | Toplevel+ColorSelect, menubar File/Colors/Help, attribute menu·status label/Toplevel·Set Palette·Apply/Close/Show |
+| ColorEditor | 부분 구현 | Toplevel+ColorSelect, menubar File/Colors/Help, attribute menu·status label/Toplevel·Set Palette·palette/add_color/delete_color/set_palette·Apply/Close/Show |
 | TList | 부분 구현 | Listbox 기반 text 모드·HList 기반 image 모드, 계층 entry·indent/+/− indicator·open/close/toggle·addchild·entry insert/delete/entrycget/get/selection/anchor/nearest/see·command/browsecmd·selectAll/unselectAll/getSelected/deleteSelected/clipboardCopy/Cut/Paste·dragsite/dropsite·실제 drag/drop 콜백과 가상 이벤트·Up/Down/Control-Home/End 키 탐색·native selection anchor/Shift/Ctrl 동기화 |
 | HList | 부분 구현 | Canvas 기반 add/info/entrycget/get/hide/show/selection/anchor/selectAll/getSelected/deleteSelected, multi-column itemCreate/Configure/Cget/Delete, header 렌더링·dragsite/dropsite·clipboard Copy/Cut/Paste·실제 drag/drop 콜백과 가상 이벤트·Up/Down/Control-Home/End/space/Return 키 탐색·Shift/Ctrl 클릭 |
 | FloatEntry | 부분 구현 | Entry 기반 value·invoke·post/unpost·FocusIn·configure value/command·array callback·Escape/Return·TixGrid -editclass 편집기 |
@@ -94,7 +94,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Tiler`는 Frame+grid 기반 행/열 배치, 가상 행 슬라이스, 스크롤 이동과 grid row/column weight를 통한 동적 셀 확장을 제공한다. `ScrlTiler`는 `Scrolled(Tiler)`로 동작한다. 세밀한 geometry manager 요청 전달은 아직 단순화되어 있다.
 - `Adjuster`는 separator·button, `packAdjust`, side별 resize cursor, 포인터 드래그에 따른 slave 크기 조절을 제공한다. `-delay`가 켜져 있으면 드래그 중 가이드 선을 표시하고 release 시 크기를 적용한다. `-restore`의 자동 복원은 아직 단순화되어 있다.
 - `IconList`는 이미지·텍스트 셀 레이아웃, 다중 선택, anchor·range clear, 마우스·Shift/Ctrl 클릭, 방향키·Home/End·Return, prefix 검색(`Goto`), 실제 `See` 스크롤, command/browsecmd callback, anchor 기준 drag 범위 선택과 가장자리 자동 스캔을 제공한다.
-- `ColorEditor`는 ColorSelect 내장·File/Colors/Help 메뉴·색상 attribute 메뉴·상태 label·Apply Default/Set Palette·`add_menu_item`/`delete_menu_item`·`-display_status`를 제공한다. `-display_status`가 켜지면 별도 상태 Toplevel에 적용 attribute와 대상 widget을 표시한다. 전체 Tk palette 엔진은 추가 보완 대상이다.
+- `ColorEditor`는 ColorSelect 내장·File/Colors/Help 메뉴·색상 attribute 메뉴·상태 label·Apply Default/Set Palette·`add_menu_item`/`delete_menu_item`·`-display_status`를 제공한다. `-display_status`가 켜지면 별도 상태 Toplevel에 적용 attribute와 대상 widget을 표시한다. 내장 ColorSelect의 palette/add_color/delete_color/set_palette를 위임한다. 전체 Tk palette 엔진은 추가 보완 대상이다.
 - `TList`는 Listbox 기반 계층 entry·indent/indicator·open/close/toggle·addchild·entry index와 표시 row 매핑·selection/anchor/nearest/see·command/browsecmd·font/height/width/select 색상 옵션을 제공한다. `dragsite`/`dropsite`의 set/clear·info, `-dragcommand`/`-dropcommand`, 실제 마우스 드래그·드롭과 `<<TListDrag>>`/`<<TListDrop>>` 가상 이벤트를 지원한다. image 모드는 HList backend를 사용해 `[path, text, image]` entry, 이미지 그리기, selection·nearest·itemconfigure/itemcget와 browsecmd/command/dragcommand/dropcommand, `<<TListDrag>>`/`<<TListDrop>>` 가상 이벤트 매핑을 지원한다.
 - `HList`는 Canvas 기반 행 목록, separator·indent·indicator·selection·browse/command·addchild·계층 삭제, 다중 column item API, header 렌더링·header divider drag column resize·dragsite/dropsite를 제공한다. 실제 마우스 드래그·드롭, `-dragcommand`/`-dropcommand`, `<<HListDrag>>`/`<<HListDrop>>` 가상 이벤트, Up/Down·Control-Home/End·space·Return 키 탐색, Shift-click 범위 선택·Control-click 토글을 지원하며, entry style 세부는 추가 보완 대상이다.
 - `FloatEntry`는 Entry 기반 value·invoke·post/unpost·FocusIn 전체 선택·configure value/command·array callback·Escape unpost·Return invoke를 제공한다. grab은 매핑된 위젯에서만 시도하며, TixGrid `-editclass`로 셀 편집기로 선택할 수 있다.
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **89개 프로그램·2936건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **89개 프로그램·2936건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **89개 프로그램·2940건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **89개 프로그램·2940건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **89개 프로그램·2936건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **89개 프로그램·2936건 통과**
+- Tk86 ASan/UBSan: **89개 프로그램·2940건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **89개 프로그램·2940건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

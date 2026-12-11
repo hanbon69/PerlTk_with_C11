@@ -103,6 +103,17 @@ $editor->delete_menu_item ('customColor');
 ok ( !( grep { $_ eq 'customColor' } $editor->highlight_list ),
     'delete_menu_item removes from the list' );
 
+ok ( scalar( $editor->palette ), 'ColorEditor exposes the palette' );
+my $added_palette = $editor->add_color ('#123456');
+ok ( defined($added_palette),           'ColorEditor add_color delegates to ColorSelect' );
+ok ( $editor->delete_color ('#123456'), 'ColorEditor delete_color delegates to ColorSelect' );
+$editor->set_palette ( 'red', 'green', 'blue' );
+is_deeply (
+    [ $editor->palette ],
+    [ 'red', 'green', 'blue' ],
+    'ColorEditor set_palette replaces the palette'
+);
+
 $mw->update;
 $mw->destroy;
 done_testing ();

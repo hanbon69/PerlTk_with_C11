@@ -207,6 +207,23 @@ sub setPalette ( $self, $color ) {
     return $color;
 }
 
+sub palette ($self) {
+    return $self->Subwidget ('colorselect')->palette;
+}
+
+sub add_color ( $self, @args ) {
+    return $self->Subwidget ('colorselect')->add_color (@args);
+}
+
+sub delete_color ( $self, @args ) {
+    return $self->Subwidget ('colorselect')->delete_color (@args);
+}
+
+sub set_palette ( $self, @args ) {
+    $self->Subwidget ('colorselect')->set_palette (@args);
+    return $self;
+}
+
 sub display_status ( $self, $value = undef ) {
     $self->{_display_status} = $value if defined($value);
     return $self->{_display_status};
