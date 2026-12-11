@@ -693,8 +693,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Balloon motioncommand/cancelcommand를 실제 이벤트에 연결했다.
 - TixGrid index/info/bbox/xview/yview/geometryinfo와 범위 move를 원본 시그니처에 맞춰 보강했다.
 - TixGrid size(-size/-pad0/-pad1, auto/chars)와 가변 행/열 렌더링을 추가했다.
+- TixGrid -formatcmd와 format grid/border 배경·테두리·선택색을 캔버스에 반영했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4619건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4647건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

@@ -387,5 +387,125 @@ my $bad_size_index = eval { $sized->size ( 'column', -1 ); 1 };
 ok   ( !$bad_size_index, 'negative size index is rejected' );
 like ( $@, qr/non-negative integer/, 'negative size index reports an error' );
 
+my $fmt = $mw->TixGrid;
+$fmt->pack;
+$fmt->set ( 0, 0, -text => 'f0' );
+$fmt->set ( 1, 0, -text => 'f1' );
+$fmt->set ( 0, 1, -text => 'f2' );
+$fmt->set ( 1, 1, -text => 'f3' );
+$mw->update;
+my @format_calls;
+$fmt->configure (
+    -formatcmd => sub {
+        my ( $widget, $type, $x1, $y1, $x2, $y2 ) = @_;
+        push @format_calls, [ $type, $x1, $y1, $x2, $y2 ];
+        $widget->formatGrid (
+            0, 0, 1, 0,
+            -background       => '#ff0000',
+            -selectbackground => '#0000ff',
+            -filled           => 1,
+            -bordercolor      => '#00ff00',
+            -borderwidth      => 1,
+        );
+        $widget->formatBorder ( 0, 1, 1, 1, -background => '#abcdef', -borderwidth => 2 );
+        return;
+    }
+);
+$mw->update;
+ok        ( scalar(@format_calls), '-formatcmd is called during drawing' );
+is_deeply ( $format_calls[0], [ 'main', 0, 0, 1, 1 ], '-formatcmd receives the main region' );
+is        ( ref( $fmt->cget ('-formatcmd') ), 'CODE', '-formatcmd is exposed' );
+my $fmt_canvas = $fmt->Subwidget ('canvas');
+my @format_bg  = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'formatbg' ) );
+is ( scalar(@format_bg), 2, 'format grid fills the requested cells' );
+my %format_fill = map { ( $fmt_canvas->itemcget ( $_, '-fill' ) => 1 ) } @format_bg;
+ok ( $format_fill{'#ff0000'}, 'format grid uses the background color' );
+my @format_lines = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'formatline' ) );
+is ( scalar(@format_lines), 5, 'format grid and border draw lines' );
+my @format_rects = grep { $fmt_canvas->type ($_) eq 'rectangle' } @format_lines;
+is ( scalar(@format_rects), 1, 'format border draws one outline' );
+is ( $fmt_canvas->itemcget ( $format_rects[0], '-outline' ),
+    '#abcdef', 'format border uses the background as its outline' );
+cmp_ok ( $fmt_canvas->itemcget ( $format_rects[0], '-width' ),
+    '==', 2, 'format border uses the requested width' );
+$fmt->selection ( 'set', 1, 0 );
+$mw->update;
+my @selected_bg   = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'formatbg' ) );
+my %selected_fill = map { ( $fmt_canvas->itemcget ( $_, '-fill' ) => 1 ) } @selected_bg;
+ok ( $selected_fill{'#0000ff'}, 'format grid uses selectbackground for selected cells' );
+
+$fmt->configure (
+    -formatcmd => sub {
+        my ($widget) = @_;
+        $widget->formatGrid (
+            0, 0, 0, 0,
+            -bg          => '#111111',
+            -filled      => 1,
+            -bd          => 3,
+            -bordercolor => '#222222',
+        );
+        return;
+    }
+);
+$mw->update;
+my @alias_bg = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'formatbg' ) );
+is ( $fmt_canvas->itemcget ( $alias_bg[0], '-fill' ), '#111111', 'format -bg aliases -background' );
+my @alias_lines = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'formatline' ) );
+cmp_ok ( $fmt_canvas->itemcget ( $alias_lines[0], '-width' ),
+    '==', 3, 'format -bd aliases -borderwidth' );
+is ( $fmt_canvas->itemcget ( $alias_lines[0], '-fill' ),
+    '#222222', 'format grid uses -bordercolor' );
+
+$fmt->configure (
+    -formatcmd => sub {
+        my ($widget) = @_;
+        $widget->formatBorder (
+            0, 0, 0, 0,
+            -background  => '#808080',
+            -borderwidth => 1,
+            -relief      => 'raised',
+        );
+        return;
+    }
+);
+$mw->update;
+my @relief_lines = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'formatline' ) );
+is ( scalar(@relief_lines),                  4,      'format border relief draws four edges' );
+is ( $fmt_canvas->type ( $relief_lines[0] ), 'line', 'format border relief uses lines' );
+
+$fmt->configure ( -formatcmd => undef );
+$mw->update;
+my $outside_format = eval { $fmt->format ( 'grid', 0, 0, 0, 0 ); 1 };
+ok   ( !$outside_format, 'format is restricted to the -formatcmd handler' );
+like ( $@, qr/-formatcmd handler/, 'format restriction reports an error' );
+my $bad_format_type = eval {
+    local $fmt->{_in_formatcmd} = 1;
+    $fmt->format ( 'cell', 0, 0, 0, 0 );
+    1;
+};
+ok   ( !$bad_format_type, 'unknown format type is rejected' );
+like ( $@, qr/type must be grid or border/, 'unknown format type reports an error' );
+my $bad_format_option = eval {
+    local $fmt->{_in_formatcmd} = 1;
+    $fmt->format ( 'grid', 0, 0, 0, 0, -bogus => 1 );
+    1;
+};
+ok   ( !$bad_format_option, 'unknown format option is rejected' );
+like ( $@, qr/unknown TixGrid format option/, 'unknown format option reports an error' );
+my $bad_format_args = eval {
+    local $fmt->{_in_formatcmd} = 1;
+    $fmt->format ( 'grid', 0, 0, 0, 0, -background => '#ffffff', -filled );
+    1;
+};
+ok   ( !$bad_format_args, 'odd format options are rejected' );
+like ( $@, qr/option pairs/, 'odd format options report an error' );
+
+$fmt->format    ( 'grid', -color => '#ff00ff' );
+$fmt->configure ( -gridded => 1 );
+$mw->update;
+my @format_grid_lines = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'grid' ) );
+is ( $fmt_canvas->itemcget ( $format_grid_lines[0], '-fill' ),
+    '#ff00ff', 'legacy format grid color controls grid lines' );
+
 $mw->destroy;
 done_testing ();

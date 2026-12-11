@@ -10,7 +10,7 @@ use Tk86::Scrollbar ();
 
 my %PASSIVE = map { $_ => 1 } qw(
     -bordercolor -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand
-    -editdonecmd -editnotifycmd -format -gridded -selectmode -selectunit
+    -editdonecmd -editnotifycmd -formatcmd -format -gridded -selectmode -selectunit
     -state -anchor -width -height
 );
 
@@ -49,6 +49,7 @@ sub new ( $class, $parent, %args ) {
         -state            => 'normal',
         -gridded          => 1,
         -bordercolor      => 'black',
+        -formatcmd        => undef,
         -format           => undef,
         -selectbackground => '#a0a0ff',
         -selectforeground => undef,
@@ -415,13 +416,253 @@ sub size ( $self, $what, @args ) {
     return $self;
 }
 
-sub format ( $self, $what, @args ) {
-    if (@args) {
-        Carp::croak ('TixGrid format requires option pairs') if @args % 2;
-        my %args = @args;
-        $self->{_format}{$what} = \%args;
+sub _format_coordinate ( $self, $axis, $value ) {
+    return $self->_normalize_index ( $axis, $value );
+}
+
+sub _format_boolean ($value) {
+    return 0 unless defined($value);
+    my $text = lc $value;
+    return 1 if $text =~ /\A(?:1|true|yes|on)\z/;
+    return 0 if $text =~ /\A(?:0|false|no|off)\z/;
+    return $value ? 1 : 0;
+}
+
+sub _shade_color ( $self, $color, $percent ) {
+    return $color unless defined($color) && $color =~ /\A#([0-9a-fA-F]{6})\z/;
+    my @channels = map { hex substr( $1, $_ * 2, 2 ) } 0 .. 2;
+    my $factor   = 1 + $percent / 100;
+    @channels = map {
+        my $value = int( $_ * $factor );
+        $value < 0 ? 0 : $value > 255 ? 255 : $value;
+    } @channels;
+    return sprintf( '#%02x%02x%02x', @channels );
+}
+
+sub _format_blocks ( $self, $format ) {
+    my $opts = $format->{options};
+    my ( $left, $top, $right, $bottom ) =
+        @{$format}{qw(x1 y1 x2 y2)};
+    my $x_on = $opts->{-xon} // ( $format->{type} eq 'grid' ? 1 : $right - $left + 1 );
+    my $y_on = $opts->{-yon} // ( $format->{type} eq 'grid' ? 1 : $bottom - $top + 1 );
+    $x_on = 1 if !defined($x_on) || $x_on < 1;
+    $y_on = 1 if !defined($y_on) || $y_on < 1;
+    my $x_off = $opts->{-xoff} // 0;
+    my $y_off = $opts->{-yoff} // 0;
+    $x_off = 0 if $x_off < 0;
+    $y_off = 0 if $y_off < 0;
+    my @blocks;
+
+    for ( my $x = $left ; $x <= $right ; $x += $x_on + $x_off ) {
+        for ( my $y = $top ; $y <= $bottom ; $y += $y_on + $y_off ) {
+            my $x2 = $x + $x_on - 1;
+            my $y2 = $y + $y_on - 1;
+            $x2 = $right  if $x2 > $right;
+            $y2 = $bottom if $y2 > $bottom;
+            push @blocks, [ $x, $y, $x2, $y2 ];
+        }
     }
-    return $self->{_format}{$what} // {};
+    return @blocks;
+}
+
+sub _cell_selected ( $self, $x, $y ) {
+    my $unit = $self->{_options}{-selectunit} // 'cell';
+    return 1 if $unit eq 'column' && $self->{_selection}{$x};
+    return 1 if $unit eq 'row'    && $self->{_selection}{$y};
+    return $self->{_selection}{ _key ( $x, $y ) } ? 1 : 0;
+}
+
+sub _draw_format_backgrounds ( $self, $canvas ) {
+    for my $format ( @{ $self->{_formats} } ) {
+        my $opts = $format->{options};
+        next unless _format_boolean ( $opts->{-filled} );
+        for my $block ( $self->_format_blocks ($format) ) {
+            my ( $bx1, $by1, $bx2, $by2 ) = @{$block};
+            for my $x ( $bx1 .. $bx2 ) {
+                for my $y ( $by1 .. $by2 ) {
+                    my $selected = $self->_cell_selected ( $x, $y );
+                    my $color =
+                        $selected
+                        ? ( $opts->{-selectbackground} // $self->{_options}{-selectbackground}
+                            // '#a0a0ff' )
+                        : $opts->{-background};
+                    next unless defined($color) && length($color);
+                    my $x0 = $self->_column_origin ($x);
+                    my $y0 = $self->_row_origin ($y);
+                    my $x1 = $x0 + $self->_column_width ($x);
+                    my $y1 = $y0 + $self->_row_height ($y);
+                    $canvas->createRectangle (
+                        $x0, $y0, $x1, $y1,
+                        -fill    => $color,
+                        -outline => $color,
+                        -tags    => 'formatbg',
+                    );
+                }
+            }
+        }
+    }
+    return;
+}
+
+sub _draw_format_borders ( $self, $canvas ) {
+    for my $format ( @{ $self->{_formats} } ) {
+        my $opts  = $format->{options};
+        my $type  = $format->{type};
+        my $width = $opts->{-borderwidth} // 2;
+        next unless defined($width) && $width =~ /\A\d+\z/ && $width > 0;
+        my $color =
+            $type eq 'grid'
+            ? ( $opts->{-bordercolor} // $self->{_options}{-bordercolor} // '#d0d0d0' )
+            : ( $opts->{-background} // '#d0d0d0' );
+        next unless defined($color) && length($color);
+        for my $block ( $self->_format_blocks ($format) ) {
+            my ( $bx1, $by1, $bx2, $by2 ) = @{$block};
+            my $x1 = $self->_column_origin ($bx1);
+            my $y1 = $self->_row_origin ($by1);
+            my $x2 = $self->_column_origin ($bx2) + $self->_column_width ($bx2);
+            my $y2 = $self->_row_origin ($by2) + $self->_row_height ($by2);
+            if ( $type eq 'grid' ) {
+                my $anchor = $opts->{-anchor} // 'se';
+                $canvas->createLine (
+                    $x1, $y1, $x2, $y1,
+                    -fill  => $color,
+                    -width => $width,
+                    -tags  => 'formatline'
+                ) if $anchor =~ /n/;
+                $canvas->createLine (
+                    $x1, $y2, $x2, $y2,
+                    -fill  => $color,
+                    -width => $width,
+                    -tags  => 'formatline'
+                ) if $anchor =~ /s/;
+                $canvas->createLine (
+                    $x1, $y1, $x1, $y2,
+                    -fill  => $color,
+                    -width => $width,
+                    -tags  => 'formatline'
+                ) if $anchor =~ /w/;
+                $canvas->createLine (
+                    $x2, $y1, $x2, $y2,
+                    -fill  => $color,
+                    -width => $width,
+                    -tags  => 'formatline'
+                ) if $anchor =~ /e/;
+            }
+            else {
+                my $relief = lc( $opts->{-relief} // 'flat' );
+                if ( $relief eq 'raised' || $relief eq 'sunken' ) {
+                    my $light = $self->_shade_color ( $color,  30 );
+                    my $dark  = $self->_shade_color ( $color, -30 );
+                    my ( $outer, $inner ) =
+                        $relief eq 'raised' ? ( $light, $dark ) : ( $dark, $light );
+                    $canvas->createLine (
+                        $x1, $y1, $x2, $y1,
+                        -fill  => $outer,
+                        -width => $width,
+                        -tags  => 'formatline'
+                    );
+                    $canvas->createLine (
+                        $x1, $y1, $x1, $y2,
+                        -fill  => $outer,
+                        -width => $width,
+                        -tags  => 'formatline'
+                    );
+                    $canvas->createLine (
+                        $x1, $y2, $x2, $y2,
+                        -fill  => $inner,
+                        -width => $width,
+                        -tags  => 'formatline'
+                    );
+                    $canvas->createLine (
+                        $x2, $y1, $x2, $y2,
+                        -fill  => $inner,
+                        -width => $width,
+                        -tags  => 'formatline'
+                    );
+                }
+                else {
+                    $canvas->createRectangle (
+                        $x1, $y1, $x2, $y2,
+                        -outline => $color,
+                        -width   => $width,
+                        -tags    => 'formatline',
+                    );
+                }
+            }
+        }
+    }
+    return;
+}
+
+sub format ( $self, $type, @args ) {
+    my $legacy =
+        !( @args >= 4 && defined( $args[0] ) && $args[0] =~ /\A(?:-?\d+|max|end)\z/ );
+    if ($legacy) {
+        if (@args) {
+            Carp::croak ('TixGrid format requires option pairs') if @args % 2;
+            $self->{_format}{$type} = {@args};
+        }
+        return $self->{_format}{$type} // {};
+    }
+    my ( $x1, $y1, $x2, $y2, @options_args ) = @args;
+    Carp::croak ('the format command can only be called by the -formatcmd handler')
+        unless $self->{_in_formatcmd};
+    Carp::croak ('TixGrid format type must be grid or border')
+        unless defined($type) && ( $type eq 'grid' || $type eq 'border' );
+    Carp::croak ('TixGrid format requires x1 y1 x2 y2')
+        if !defined($x1) || !defined($y1) || !defined($x2) || !defined($y2);
+    my %options;
+    Carp::croak ('TixGrid format requires option pairs') if @options_args % 2;
+    my %raw   = @options_args;
+    my %alias = ( '-bg' => '-background', '-bd' => '-borderwidth' );
+    my %known = map { $_ => 1 } qw(
+        -anchor -background -bordercolor -borderwidth -filled -relief
+        -selectbackground -xoff -xon -yoff -yon
+    );
+
+    for my $name ( keys %raw ) {
+        my $canonical = $alias{$name} // $name;
+        Carp::croak ("unknown TixGrid format option: $name")
+            unless $known{$canonical};
+        if ( $canonical eq '-borderwidth' ) {
+            my $width = $self->_size_pad ( $raw{$name} );
+            Carp::croak ("invalid TixGrid format border width: $raw{$name}")
+                unless defined($width);
+            $options{$canonical} = $width;
+        }
+        elsif ( $canonical =~ /\A-(?:xon|xoff|yon|yoff)\z/ ) {
+            Carp::croak ("invalid TixGrid format offset: $raw{$name}")
+                unless defined( $raw{$name} ) && $raw{$name} =~ /\A\d+\z/;
+            $options{$canonical} = 0 + $raw{$name};
+        }
+        else {
+            $options{$canonical} = $raw{$name};
+        }
+    }
+    my $left   = $self->_format_coordinate ( 'column', $x1 );
+    my $top    = $self->_format_coordinate ( 'row',    $y1 );
+    my $right  = $self->_format_coordinate ( 'column', $x2 );
+    my $bottom = $self->_format_coordinate ( 'row',    $y2 );
+    ( $left, $right )  = ( $right,  $left ) if $right < $left;
+    ( $top,  $bottom ) = ( $bottom, $top )  if $bottom < $top;
+    push @{ $self->{_formats} },
+        {
+        type    => $type,
+        x1      => $left,
+        y1      => $top,
+        x2      => $right,
+        y2      => $bottom,
+        options => \%options,
+        };
+    return $self;
+}
+
+sub formatGrid ( $self, @args ) {
+    return $self->format ( 'grid', @args );
+}
+
+sub formatBorder ( $self, @args ) {
+    return $self->format ( 'border', @args );
 }
 
 sub index ( $self, $x, $y ) {
@@ -1322,6 +1563,14 @@ sub _draw ($self) {
     my $select_rows      = $self->size ('row')    || 1;
     my $grid_width       = $self->_grid_width     || $self->_column_width (0);
     my $grid_height      = $self->_grid_height    || $self->_row_height (0);
+    $self->{_formats} = [];
+
+    if ( my $format_cmd = $self->{_options}{-formatcmd} ) {
+        local $self->{_in_formatcmd} = 1;
+        $self->_call ( $format_cmd, 'main', 0, 0, $select_cols - 1, $select_rows - 1 );
+    }
+    $self->_draw_format_backgrounds ($canvas);
+    $self->_draw_format_borders     ($canvas);
 
     for my $key ( keys %{ $self->{_selection} } ) {
         my ( $x1, $y1, $x2, $y2 );
@@ -1368,7 +1617,7 @@ sub _draw ($self) {
         }
     }
     if ( $self->{_options}{-gridded} ) {
-        my $color   = $self->{_format}{grid}{-color} // '#d0d0d0';
+        my $color = $self->{_format}{grid}{-color} // $self->{_options}{-bordercolor} // '#d0d0d0';
         my @x_lines = (0);
         push @x_lines, $x_lines[-1] + $self->_column_width ($_)
             for 0 .. $select_cols - 1;
@@ -1391,6 +1640,7 @@ sub _draw ($self) {
         }
         $canvas->lower ('grid');
     }
+    $canvas->lower     ('formatbg');
     $canvas->lower     ('selection') if keys %{ $self->{_selection} };
     $canvas->configure ( -scrollregion => [ 0, 0, $grid_width, $grid_height ] );
     $self->_draw_drag_feedback;
@@ -1401,7 +1651,7 @@ use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
     qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded -editclass
-        -bordercolor -format -height -width -browsecmd -command
+        -bordercolor -format -formatcmd -height -width -browsecmd -command
         -dragcmd -dragcommand -dropcmd -dropcommand
         -editnotifycmd -editstartcmd -editdonecmd -xdndcommand -xdndexport )
 );
@@ -1541,9 +1791,11 @@ Tk86 확장 옵션이다.
 
 셀 편집 시작·완료 알림 콜백.
 
-=item C<-format>, C<-gridded>, C<-bordercolor>
+=item C<-formatcmd>, C<-format>, C<-gridded>, C<-bordercolor>
 
-격자선과 테두리 표시 설정.
+C<-formatcmd>는 그리기 전에 C<($grid, 'main', $x1, $y1, $x2, $y2)>로
+호출되며, 콜백 안에서 C<formatGrid>·C<formatBorder>로 영역 서식을
+지정할 수 있다. C<-gridded>와 C<-bordercolor>는 기본 격자선을 제어한다.
 
 =back
 
@@ -1580,6 +1832,17 @@ Tk86 확장 옵션이다.
 =item C<< $grid->editCancel >>
 
 셀 편집기를 열고 적용·취소한다.
+
+=item C<< $grid->formatGrid($x1, $y1, $x2, $y2, %options) >>
+
+=item C<< $grid->formatBorder($x1, $y1, $x2, $y2, %options) >>
+
+C<-formatcmd> 콜백 안에서 영역의 배경·테두리·선택 색상을 지정한다.
+C<formatGrid>는 C<-background>, C<-selectbackground>, C<-bordercolor>,
+C<-borderwidth>, C<-filled>, C<-anchor>, C<-xon>/C<-xoff>/C<-yon>/C<-yoff>를
+지원하고, C<formatBorder>는 C<-background>, C<-borderwidth>, C<-filled>,
+C<-relief>를 지원한다. C<-bg>와 C<-bd>는 각각 C<-background>와
+C<-borderwidth>의 별칭이다.
 
 =back
 
