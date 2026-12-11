@@ -648,8 +648,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Balloon `-state`·`-statusbar` 상태바 연동과 `-balloonposition` mouse/cursor 위치를 보강했다.
 - Pane `-scrollbars`/`-autohidetime` 스크롤바 자동 숨김을 추가했다.
 - NBFrame `-tabscroll` 탭 스크롤과 오버플로 시 `<`/`>` 버튼 자동 표시를 추가했다.
+- TextList insert/delete의 태그·마크·selection·active 보존과 SetList 초기화를 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **91개 프로그램·3004건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **92개 프로그램·3026건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

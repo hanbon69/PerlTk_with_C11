@@ -48,20 +48,55 @@ sub size ($self) {
 
 sub insert ( $self, $index, @elements ) {
     Carp::croak ('TextList insert requires an index') unless defined($index);
-    my $text = join( "\n", @elements ) . "\n";
-    my $at   = $index eq 'end' ? 'end-1c' : ( $index + 1 ) . '.0';
+    my $count   = scalar @elements;
+    my $at_line = $index eq 'end' ? $self->size : $index + 0;
+    my $text    = join( "\n", @elements ) . "\n";
+    my $at      = $index eq 'end' ? 'end-1c' : ( $index + 1 ) . '.0';
     $self->_text ( 'insert', $at, $text );
+    if ($count) {
+        my %shifted;
+        for my $key ( keys %{ $self->{_selection} } ) {
+            my $new = $key >= $at_line ? $key + $count : $key;
+            $shifted{$new} = 1;
+        }
+        $self->{_selection} = \%shifted;
+        if ( defined( $self->{_active} ) && $self->{_active} >= $at_line ) {
+            $self->{_active} += $count;
+        }
+    }
     return;
 }
 
 sub delete ( $self, $first, $last = undef ) {
     return unless defined($first);
     $last //= $first;
+    my $size       = $self->size;
+    my $first_line = $first eq 'end' ? $size - 1 : $first + 0;
+    my $last_line  = $last eq 'end'  ? $size - 1 : $last + 0;
+    my $count      = $last_line - $first_line + 1;
+    $count = 0 if $count < 0;
     my $from = $first eq 'end' ? 'end-1c linestart' : ( $first + 1 ) . '.0';
     my $to   = $last eq 'end'  ? 'end'              : ( $last + 1 ) . '.0 lineend + 1 char';
     $self->_text ( 'delete', $from, $to );
-    delete $self->{_selection}{$_}
-        for grep { $_ >= $first && $_ <= $last } keys %{ $self->{_selection} };
+    my %kept;
+
+    for my $key ( keys %{ $self->{_selection} } ) {
+        next if $key >= $first_line && $key <= $last_line;
+        my $new = $key > $last_line ? $key - $count : $key;
+        $kept{$new} = 1;
+    }
+    $self->{_selection} = \%kept;
+    if ( defined( $self->{_active} ) ) {
+        if (   $self->{_active} >= $first_line
+            && $self->{_active} <= $last_line )
+        {
+            my $remaining = $self->size;
+            $self->{_active} = $first_line < $remaining ? $first_line : undef;
+        }
+        elsif ( $self->{_active} > $last_line ) {
+            $self->{_active} -= $count;
+        }
+    }
     return;
 }
 
@@ -179,6 +214,10 @@ sub markPreviousChar ( $self, @args ) { return $self->_text ( 'mark', 'previous'
 
 sub SetList ( $self, @items ) {
     $self->delete ( 0, 'end' );
+    $self->{_selection} = {};
+    $self->{_active}    = undef;
+    $self->_text ( 'tag', 'remove', 'active', '1.0', 'end' )
+        if $self->size;
     $self->insert ( 'end', @items );
     return;
 }
@@ -219,10 +258,11 @@ sub selection ( $self, $operation, @args ) {
         $self->{_selection} = { map { $_ => 1 } $first .. $last };
     }
     elsif ( $operation eq 'includes' ) {
-        return $self->{_selection}{ $args[0] } ? 1 : 0;
+        my $wanted = $args[0];
+        return scalar grep { $_ == $wanted } $self->curselection;
     }
     elsif ( $operation eq 'get' ) {
-        return sort { $a <=> $b } keys %{ $self->{_selection} };
+        return $self->curselection;
     }
     return;
 }
