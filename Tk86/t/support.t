@@ -55,6 +55,28 @@ my $mw = Tk86::MainWindow->new;
 }
 
 {
+    my $value          = 1;
+    my $reads          = 0;
+    my $writes         = 0;
+    my $read_callback  = sub { $reads++ };
+    my $write_callback = sub { $writes++ };
+    $mw->traceVariable ( \$value, 'r', $read_callback );
+    $mw->traceVariable ( \$value, 'w', $write_callback );
+    my $copy = $value;
+    is ( $reads, 1, 'read trace runs' );
+    $value = 2;
+    is ( $writes, 1, 'write trace runs' );
+    $mw->traceVdelete ( \$value, 'r', $read_callback );
+    $copy = $value;
+    is ( $reads, 1, 'deleted read trace no longer runs' );
+    $value = 3;
+    is ( $writes, 2, 'write trace remains after deleting the read trace' );
+    ok ( tied($value), 'variable remains tied while a trace remains' );
+    $mw->traceVdelete ( \$value, 'w', $write_callback );
+    ok ( !tied($value), 'deleting the last trace releases the variable' );
+}
+
+{
     require Tk86::Wm;
     $mw->wmTitle ('Tk86 support');
     is ( $mw->title, 'Tk86 support', 'wmTitle delegates to wm title' );

@@ -1,6 +1,7 @@
 package Tk86::Trace;
 use v5.44;
-use Carp               ();
+use Carp           ();
+use Scalar::Util   qw(refaddr);
 use Tk86::Variable ();
 
 my %TRACE;
@@ -26,13 +27,41 @@ sub traceVariable ( $parent, $vref, $operation, $callback ) {
     return $entry;
 }
 
+sub _same_callback ( $stored, $callback ) {
+    my $left  = ref($stored) eq 'ARRAY'   ? $stored->[0]   : $stored;
+    my $right = ref($callback) eq 'ARRAY' ? $callback->[0] : $callback;
+    return 0 unless ref($left) && ref($right);
+    return refaddr ($left) == refaddr ($right);
+}
+
 sub traceVdelete ( $parent, $vref, $operation = undef, $callback = undef ) {
-    my $key      = "$vref";
-    my $entry    = $TRACE{$key} or return;
-    my $variable = delete $entry->{variable};
-    $variable->RemoveTrace ( defined($operation) ? $operation : 'rwu' );
-    $variable->Release;
-    delete $TRACE{$key};
+    my $key        = "$vref";
+    my $entry      = $TRACE{$key} or return;
+    my $variable   = $entry->{variable};
+    my @operations = defined($operation) ? split( //, $operation ) : qw(r w u);
+    my $code =
+        defined($callback)
+        ? ( ref($callback) eq 'ARRAY' ? $callback->[0] : $callback )
+        : undef;
+    for my $op (@operations) {
+        if ( defined($callback) ) {
+            my $callbacks = $entry->{callbacks}{$op} or next;
+            $entry->{callbacks}{$op} =
+                [ grep { !_same_callback ( $_, $callback ) } @{$callbacks} ];
+            $variable->RemoveTrace ( $op, $code ) if ref($code);
+            delete $entry->{callbacks}{$op}
+                unless @{ $entry->{callbacks}{$op} };
+        }
+        else {
+            delete $entry->{callbacks}{$op};
+            $variable->RemoveTrace ($op);
+        }
+    }
+    if ( !keys %{ $entry->{callbacks} } ) {
+        delete $entry->{variable};
+        $variable->Release;
+        delete $TRACE{$key};
+    }
     return;
 }
 
