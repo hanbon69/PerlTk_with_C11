@@ -390,6 +390,46 @@ sub _entry ( $self, $name ) {
     return $self->{_index}{$name};
 }
 
+sub suspendDraw ($self) {
+    $self->{_suspend_draw} = ( $self->{_suspend_draw} // 0 ) + 1;
+    return $self;
+}
+
+sub resumeDraw ($self) {
+    return $self unless $self->{_suspend_draw};
+    $self->{_suspend_draw}--;
+    $self->{_suspend_draw} = 0 if $self->{_suspend_draw} < 0;
+    $self->_draw unless $self->{_suspend_draw};
+    return $self;
+}
+
+sub drawCount ($self) {
+    return $self->{_draw_count} // 0;
+}
+
+sub AddMany ( $self, @specs ) {
+    Carp::croak ('HList AddMany requires entry specifications') unless @specs;
+    $self->suspendDraw;
+    my @names;
+    my $ok = eval {
+        for my $spec (@specs) {
+            Carp::croak ('HList AddMany entry must be an array reference')
+                unless ref($spec) eq 'ARRAY' && @{$spec};
+            my ( $name, %args ) = @{$spec};
+            push @names, $self->add ( $name, %args );
+        }
+        1;
+    };
+    my $error = $@;
+    $self->resumeDraw;
+    Carp::croak ($error) unless $ok;
+    return wantarray ? @names : \@names;
+}
+
+sub add_many ( $self, @args ) {
+    return $self->AddMany (@args);
+}
+
 sub add ( $self, $name, %args ) {
     Carp::croak ('HList entry name is required') unless defined($name) && length($name);
     my $text  = delete $args{-text} // ( split /\./, $name )[-1];
@@ -846,6 +886,8 @@ sub _ancestor_hidden ( $self, $name ) {
 }
 
 sub _draw ($self) {
+    return if $self->{_suspend_draw};
+    $self->{_draw_count} = ( $self->{_draw_count} // 0 ) + 1;
     my $canvas   = $self->Subwidget ('canvas');
     my $indent   = $self->_option ('-indent');
     my $selectbg = $self->_option ('-selectbackground');

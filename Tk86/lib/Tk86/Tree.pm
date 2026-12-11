@@ -258,10 +258,17 @@ sub Command ( $self, $ent ) {
 sub OpenCmd ( $self, $ent ) {
     $self->_cancel_pending_open ($ent);
     my @children = $self->infoChildren ($ent);
-    $self->add_to_tree ( $_, $_ ) for grep { !$self->infoExists ($_) } @children;
-    $self->{_tree_mode}{$ent} = 'open';
-    $self->_set_indicator ( $ent, 'open' );
-    $self->show           ( 'entry', @children ) if @children;
+    $self->suspendDraw;
+    my $ok = eval {
+        $self->add_to_tree ( $_, $_ ) for grep { !$self->infoExists ($_) } @children;
+        $self->{_tree_mode}{$ent} = 'open';
+        $self->_set_indicator ( $ent, 'open' );
+        $self->show           ( 'entry', @children ) if @children;
+        1;
+    };
+    my $error = $@;
+    $self->resumeDraw;
+    Carp::croak ($error) unless $ok;
     return;
 }
 

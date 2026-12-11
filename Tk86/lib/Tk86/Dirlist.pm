@@ -45,7 +45,14 @@ sub _flush_pending ($self) {
     my @names   = @{ $pending->{names} };
     delete $self->{_pending};
     $self->_cancel_pending;
-    $self->_add_directory_entry ( $full, $_ ) for @names;
+    $self->suspendDraw;
+    my $ok = eval {
+        $self->_add_directory_entry ( $full, $_ ) for @names;
+        1;
+    };
+    my $error = $@;
+    $self->resumeDraw;
+    Carp::croak ($error) unless $ok;
     return $self;
 }
 
@@ -58,7 +65,14 @@ sub _load_next_batch ($self) {
     $size = 1 if $size < 1;
     my $count = @{$names} < $size ? scalar @{$names} : $size;
     my @chunk = splice @{$names}, 0, $count;
-    $self->_add_directory_entry ( $full, $_ ) for @chunk;
+    $self->suspendDraw;
+    my $ok = eval {
+        $self->_add_directory_entry ( $full, $_ ) for @chunk;
+        1;
+    };
+    my $error = $@;
+    $self->resumeDraw;
+    Carp::croak ($error) unless $ok;
 
     if ( @{$names} ) {
         $self->{_pending_after} =
@@ -197,16 +211,23 @@ sub directory ( $self, $value = undef ) {
             my @names = $self->_sorted_names ( $full, grep { $_ !~ /^\.+$/ } $handle->read );
             my $size  = $self->{_options}{-batchsize} // 200;
             $size = 1 if $size < 1;
-            if ( $self->{_options}{-lazyload} && @names > $size ) {
-                my @first = splice @names, 0, $size;
-                $self->_add_directory_entry ( $full, $_ ) for @first;
-                $self->{_pending} = { full => $full, names => \@names };
-                $self->{_pending_after} =
-                    Tk86::after ( 0, sub { $self->_load_next_batch; return } );
-            }
-            else {
-                $self->_add_directory_entry ( $full, $_ ) for @names;
-            }
+            $self->suspendDraw;
+            my $ok = eval {
+                if ( $self->{_options}{-lazyload} && @names > $size ) {
+                    my @first = splice @names, 0, $size;
+                    $self->_add_directory_entry ( $full, $_ ) for @first;
+                    $self->{_pending} = { full => $full, names => \@names };
+                    $self->{_pending_after} =
+                        Tk86::after ( 0, sub { $self->_load_next_batch; return } );
+                }
+                else {
+                    $self->_add_directory_entry ( $full, $_ ) for @names;
+                }
+                1;
+            };
+            my $error = $@;
+            $self->resumeDraw;
+            Carp::croak ($error) unless $ok;
         }
         if ( $self->infoExists ($full) ) {
             $self->itemConfigure ( $full, 0, -image => $self->getimage ('act_fold') );

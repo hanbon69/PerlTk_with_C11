@@ -140,5 +140,18 @@ is ( $close_hits, 1, 'closecmd runs when closing' );
     pass ('destroy cancels a pending asynchronous open');
 }
 
+{
+    my $batched = $mw->Tree;
+    $batched->add ('r');
+    for my $index ( 1 .. 5 ) {
+        $batched->add ( "r.c$index", -text => "child $index" );
+    }
+    $batched->setmode ( 'r', 'close' );
+    my $draw_before = $batched->drawCount;
+    $batched->OpenCmd ('r');
+    is ( $batched->drawCount - $draw_before, 1, 'OpenCmd redraws once for multiple children' );
+    is ( scalar( $batched->info ( 'children', 'r' ) ), 5, 'OpenCmd keeps every child entry' );
+}
+
 $mw->destroy;
 done_testing ();

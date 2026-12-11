@@ -148,5 +148,19 @@ $multi->_release1;
 $multi->header ( 'delete', 1 );
 ok ( !$multi->header ( 'exists', 1 ), 'header delete removes a header' );
 
+my $batch = $mw->HList;
+$batch->add ( 'a', -text => 'a' );
+my $draw_before = $batch->drawCount;
+$batch->suspendDraw;
+$batch->add ( 'b', -text => 'b' );
+$batch->add ( 'c', -text => 'c' );
+is ( $batch->drawCount, $draw_before, 'adds are suppressed while drawing is suspended' );
+$batch->resumeDraw;
+is ( $batch->drawCount, $draw_before + 1, 'resume draws once for all suspended adds' );
+my @batch_names = $batch->AddMany ( [ 'd', -text => 'd' ], [ 'e', -text => 'e' ], );
+is        ( $batch->drawCount, $draw_before + 2, 'AddMany draws once for the whole batch' );
+is_deeply ( \@batch_names, [ 'd', 'e' ], 'AddMany returns added entry names' );
+is        ( scalar @{ $batch->{_entries} }, 5, 'AddMany preserves all entries' );
+
 $mw->destroy;
 done_testing ();
