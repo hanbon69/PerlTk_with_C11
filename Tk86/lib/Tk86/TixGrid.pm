@@ -129,6 +129,20 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind ( '<Control-End>',  sub { $self->_move_active_to ( 'end', 'end' ) } );
     $canvas->bind ( '<space>',        sub { $self->_keyboard_select } );
     $canvas->bind ( '<Return>',       sub { $self->_keyboard_invoke } );
+    $canvas->bind (
+        '<<Drop>>',
+        sub {
+            my ( $cx, $cy ) = $self->_active_cell;
+            $self->PasteSelection ( $cx, $cy ) if defined($cx);
+        }
+    );
+    $canvas->bind (
+        '<<Drop>>',
+        sub {
+            my ( $cx, $cy ) = $self->_active_cell;
+            $self->PasteSelection ( $cx, $cy ) if defined($cx);
+        }
+    );
     $self->_draw;
     return $self;
 }
@@ -499,6 +513,21 @@ sub PasteCell ( $self, $x, $y ) {
     }
     $self->_draw;
     return $text;
+}
+
+sub PasteSelection ( $self, $x, $y ) {
+    my $text = eval { $self->SelectionGet ( '-selection', 'PRIMARY' ) };
+    return unless defined($text) && length($text);
+    $self->set ( $x, $y, -text => $text );
+    return $text;
+}
+
+sub DropSelection ( $self, $x, $y, $text = undef ) {
+    if ( defined($text) ) {
+        $self->set ( $x, $y, -text => $text );
+        return $text;
+    }
+    return $self->PasteSelection ( $x, $y );
 }
 
 sub bdtype ( $self, @args ) { $self->{_bdtype} = [@args]; return }

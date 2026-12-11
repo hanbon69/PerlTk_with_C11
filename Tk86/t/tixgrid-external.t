@@ -72,5 +72,17 @@ is (
     'SelectionClear releases PRIMARY ownership'
 );
 
+my $source = $mw->Label ( -text => 'external' );
+$source->SelectionHandle ( 'PRIMARY', 'STRING', sub { return 'external-drop' } );
+$source->SelectionOwn    ('PRIMARY');
+is ( $grid->PasteSelection ( 2, 2 ), 'external-drop',
+    'PasteSelection reads the PRIMARY selection' );
+is ( $grid->get ( 2, 2, '-text' ),
+    'external-drop', 'PasteSelection writes the PRIMARY text to the cell' );
+$source->SelectionClear ('PRIMARY');
+is ( $grid->DropSelection ( 3, 3, 'explicit-drop' ),
+    'explicit-drop', 'DropSelection accepts explicit text' );
+is ( $grid->get ( 3, 3, '-text' ), 'explicit-drop', 'DropSelection writes the dropped text' );
+
 $mw->destroy;
 done_testing ();
