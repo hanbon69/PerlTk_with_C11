@@ -670,8 +670,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - 위젯 옵션 전수 검증을 8개 위젯으로 확장하고 Dirlist/DirTree configure를 수정했다.
 - ttk 18개 위젯 전체 옵션 왕복과 파괴·재생성 수명을 검증했다.
 - MsgBox separator/justify/wraplength 옵션을 보강했다.
+- DialogBox 버튼 메타데이터 cget·Escape·회귀 검증을 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **95개 프로그램·4359건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **96개 프로그램·4379건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

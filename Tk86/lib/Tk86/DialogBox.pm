@@ -22,6 +22,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_dialog_focus}        = $focus;
     $self->{_selected_button}     = undef;
     $self->{_dialog_done}         = 0;
+    $self->{_buttons}             = [ @{$buttons} ];
     $self->{_default_button_name} = $defaultButton;
     $self->{_cancel_button_name}  = $cancelButton;
 
@@ -44,6 +45,7 @@ sub new ( $class, $parent, %args ) {
     }
     $self->bind ( '<Return>', sub { return $self->{_default_button}->invoke } )
         if $self->{_default_button};
+    $self->bind     ( '<Escape>', sub { return $self->Cancel } );
     $self->protocol ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
     $self->bind (
         '<Destroy>',
@@ -107,8 +109,8 @@ sub _invoke_dialog_callback ( $self, $key, @args ) {
 
 sub Wait ($self) {
     $self->_require_alive;
-    my $flags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS |
-        Tk86::IDLE_EVENTS | Tk86::DONT_WAIT;
+    my $flags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS | Tk86::IDLE_EVENTS |
+        Tk86::DONT_WAIT;
     while ( !$self->{_dialog_done} ) {
         my $events = Tk86::doOneEvent ($flags);
         sleep(0.005) unless $events;
@@ -145,9 +147,12 @@ sub configure ( $self, %args ) {
 }
 
 sub cget ( $self, $option ) {
-    return $self->{_dialog_command} if $option eq '-command';
-    return $self->{_show_command}   if $option eq '-showcommand';
-    return $self->{_dialog_focus}   if $option eq '-focus';
+    return [ @{ $self->{_buttons} } ]    if $option eq '-buttons';
+    return $self->{_default_button_name} if $option eq '-default_button';
+    return $self->{_cancel_button_name}  if $option eq '-cancel_button';
+    return $self->{_dialog_command}      if $option eq '-command';
+    return $self->{_show_command}        if $option eq '-showcommand';
+    return $self->{_dialog_focus}        if $option eq '-focus';
     return $self->SUPER::cget ($option);
 }
 
