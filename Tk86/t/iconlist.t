@@ -103,6 +103,26 @@ my @resized_box = Tk86::splitList ( $sized_canvas->bbox ( $sized->{_items}[0]{re
 is ( $resized_box[2] - $resized_box[0], 80, 'configured itemwidth is applied' );
 is ( $resized_box[3] - $resized_box[1], 24, 'configured itemheight is applied' );
 
+my $centered = $mw->IconList ( -itemwidth => 80, -itemheight => 24, -autocenter => 1 );
+$centered->Add ( undef, 'centered' );
+my $centered_canvas = $centered->Subwidget ('canvas');
+$centered_canvas->configure ( -width => 400 );
+$mw->updateIdletasks;
+$centered->Arrange;
+my @center_box =
+    Tk86::splitList ( $centered_canvas->bbox ( $centered->{_items}[0]{rect_id} ) );
+cmp_ok ( $center_box[0], '>', 10, 'autocenter offsets the item grid' );
+is     ( $centered->cget ('-autocenter'), 1, 'autocenter option' );
+
+my $left = $mw->IconList ( -itemwidth => 80, -itemheight => 24, -autocenter => 0 );
+$left->Add ( undef, 'left' );
+my $left_canvas = $left->Subwidget ('canvas');
+$left_canvas->configure ( -width => 400 );
+$mw->updateIdletasks;
+$left->Arrange;
+my @left_box = Tk86::splitList ( $left_canvas->bbox ( $left->{_items}[0]{rect_id} ) );
+cmp_ok ( $left_box[0], '<', $center_box[0], 'autocenter 0 keeps the grid left' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();

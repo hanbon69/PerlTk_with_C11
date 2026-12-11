@@ -8,7 +8,7 @@ use Tk86::Ev        ();
 use Tk86::Scrollbar ();
 
 my @CUSTOM_OPTIONS = qw( -browsecmd -command -font -foreground -fg -multiple -selectmode
-    -selectbackground -itemwidth -itemheight );
+    -selectbackground -itemwidth -itemheight -autocenter );
 
 sub new ( $class, $parent, %args ) {
     my %custom;
@@ -349,10 +349,25 @@ sub Arrange ($self) {
         ( defined($item_height) && $item_height =~ /\A\d+\z/ && $item_height > 0 )
         ? $item_height
         : $natural_dy;
-    my $shift = $self->{_max_iw} + 4;
-    my $x     = $pad;
-    my $y     = $pad;
-    my $used  = 0;
+    my $shift            = $self->{_max_iw} + 4;
+    my $items_per_column = int( $height / $dy );
+    $items_per_column = 1 if $items_per_column < 1;
+    my $columns =
+        int( ( scalar( @{ $self->{_items} } ) + $items_per_column - 1 ) / $items_per_column );
+    $columns = 1 if $columns < 1;
+    my $content_width = $columns * $dx;
+    my $start_x       = $pad;
+
+    if ( $self->_option ( '-autocenter', 0 ) ) {
+        my $canvas_width = $canvas->Width;
+        $canvas_width = $canvas->ReqWidth if $canvas_width <= 1;
+        my $visible = $canvas_width - 2 * $pad;
+        $start_x += int( ( $visible - $content_width ) / 2 )
+            if $visible > $content_width;
+    }
+    my $x    = $start_x;
+    my $y    = $pad;
+    my $used = 0;
 
     for my $index ( 0 .. $#{ $self->{_items} } ) {
         my $item    = $self->{_items}[$index];
@@ -370,7 +385,7 @@ sub Arrange ($self) {
             $used = 0;
         }
     }
-    my $scroll_width = $used ? $x + $dx : $x;
+    my $scroll_width = $start_x + $content_width;
     $scroll_width = $dx if $scroll_width < $dx;
     $canvas->configure ( -scrollregion => [ $pad, $pad, $scroll_width, $height ] );
     $self->{_items_per_column} = int( $height / $dy );
