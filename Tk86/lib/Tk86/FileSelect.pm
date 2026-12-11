@@ -40,6 +40,7 @@ sub new ( $class, $parent, %args ) {
     my $typevar     = delete $args{-typevariable};
     my $confirm     = delete $args{-confirmoverwrite} // 0;
     my $default_ext = delete $args{-defaultextension};
+    my $dir_only    = delete $args{-directoryonly} // 0;
     my $self        = $class->_create ( $parent, 'toplevel', 'fileselect', %args );
     $self->title ('File Selection');
     $self->{_directory}        = $directory;
@@ -55,6 +56,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_filetypes}        = $filetypes;
     $self->{_typevariable}     = $typevar;
     $self->{_confirmoverwrite} = $confirm;
+    $self->{_directory_only}   = $dir_only ? 1 : 0;
     $self->{_selected}         = undef;
     $self->{_done}             = 0;
     $self->{_dir_text}         = $directory;
@@ -326,6 +328,12 @@ sub Error ( $self, $message ) {
 
 sub Accept ($self) {
     $self->_require_alive;
+    if ( $self->{_directory_only} ) {
+        $self->{_selected} = [ $self->{_directory} ];
+        $self->{_done}     = 1;
+        $self->_invoke_command;
+        return;
+    }
     my $dir   = $self->{_directory};
     my @names = ( $self->{_initialfile} );
     if ( $self->{_multiple} ) {
@@ -521,6 +529,8 @@ sub configure ( $self, %args ) {
     $self->regexp ( delete $args{-regexp} ) if exists $args{-regexp};
     $self->defaultextension ( delete $args{-defaultextension} )
         if exists $args{-defaultextension};
+    $self->{_directory_only} = $args{-directoryonly} ? 1 : 0
+        if exists $args{-directoryonly};
     $self->{_create}    = $args{-create}    if exists $args{-create};
     $self->{_verify}    = $args{-verify}    if exists $args{-verify};
     $self->{_accept}    = $args{-accept}    if exists $args{-accept};
@@ -550,12 +560,13 @@ sub cget ( $self, $option ) {
     return $self->filetypes           if $option eq '-filetypes';
     return $self->{_typevariable}     if $option eq '-typevariable';
     return $self->{_confirmoverwrite} if $option eq '-confirmoverwrite';
+    return $self->{_directory_only}   if $option eq '-directoryonly';
     return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -accept -command -confirmoverwrite -create -defaultextension -directory -filter -filetypes -initialdir -initialfile -multiple -regexp -transient -typevariable -verify )
+    qw( -accept -command -confirmoverwrite -create -defaultextension -directory -directoryonly -filter -filetypes -initialdir -initialfile -multiple -regexp -transient -typevariable -verify )
 );
 
 # Tk86 option exposure wrapper

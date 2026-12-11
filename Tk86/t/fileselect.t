@@ -102,6 +102,33 @@ is_deeply (
 );
 $multi->destroy;
 
+my $dir_box = $mw->FBox (
+    -directory   => $dir,
+    -filter      => '*.txt',
+    -initialfile => 'a.txt',
+);
+$mw->after ( 1, sub { $dir_box->Accept } );
+is ( $dir_box->getOpenFile, "$dir/a.txt", 'FBox getOpenFile returns the file' );
+$dir_box->configure ( -initialfile => 'saved.txt' );
+$mw->after          ( 1, sub { $dir_box->Accept } );
+is ( $dir_box->getSaveFile, "$dir/saved.txt", 'FBox getSaveFile returns the created path' );
+$mw->after (
+    1,
+    sub {
+        $dir_box->Accept_dir ('sub');
+        $dir_box->Accept;
+        return;
+    }
+);
+is ( $dir_box->getExistingDirectory,
+    "$dir/sub", 'FBox getExistingDirectory returns the current directory' );
+is ( $dir_box->cget ('-directoryonly'),
+    1, 'directoryonly option is exposed after directory selection' );
+my $dialog_box = $mw->FDialog ( -directory => $dir );
+isa_ok ( $dialog_box, 'Tk86::FBox', 'FDialog creates an FBox' );
+$dialog_box->destroy;
+$dir_box->destroy;
+
 is ( callback_count (), 0, 'FileSelect releases widget and dialog callbacks' );
 $mw->destroy;
 done_testing;

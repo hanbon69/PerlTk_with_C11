@@ -11,17 +11,20 @@ sub new ( $class, $parent, %args ) {
 }
 
 sub getOpenFile ( $self, @args ) {
+    $self->{_directory_only} = 0;
     $self->configure (@args) if @args;
     my $selected = $self->Show;
     return $selected;
 }
 
 sub getSaveFile ( $self, @args ) {
-    $self->{_create} = 1;
+    $self->{_create}         = 1;
+    $self->{_directory_only} = 0;
     return $self->getOpenFile (@args);
 }
 
 sub getExistingDirectory ( $self, @args ) {
+    $self->{_directory_only} = 1;
     $self->configure (@args) if @args;
     my $selected = $self->Show;
     return $selected;
@@ -33,7 +36,7 @@ sub FDialog ( $class, $parent, @args ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -title -initialdir -initialfile -filetypes -multiple -defaultextension -confirmoverwrite -typevariable -create -filter -directory )
+    qw( -title -initialdir -initialfile -filetypes -multiple -defaultextension -confirmoverwrite -typevariable -create -filter -directory -directoryonly )
 );
 
 1;
