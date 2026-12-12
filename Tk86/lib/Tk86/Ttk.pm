@@ -1,5 +1,6 @@
 package Tk86::Ttk;
 use v5.44;
+use Carp ();
 use Tk86 ();
 
 sub require_ttk ($class) {
@@ -42,10 +43,15 @@ sub themeCreate ( $class, $name, $parent = undef ) {
     return $name;
 }
 
-sub themeSettings ( $class, $name ) {
+sub themeSettings ( $class, $name, $script = undef ) {
     $class->require_ttk;
-    Tk86::invoke ( 'ttk::style', 'theme', 'settings', $name, '' );
-    return $name;
+    if ( !defined($script) ) {
+        Tk86::invoke ( 'ttk::style', 'theme', 'settings', $name, '' );
+        return $name;
+    }
+    return $script-> ( $class, $name ) if ref($script) eq 'CODE';
+    return Tk86::invoke ( 'ttk::style', 'theme', 'settings', $name,
+        Tk86::Widget::_tcl_value ($script) );
 }
 
 sub elementNames ($class) {
@@ -62,8 +68,13 @@ sub elementCreate ( $class, $name, @args ) {
 
 sub elementConfigure ( $class, $name, @args ) {
     $class->require_ttk;
-    return Tk86::invoke ( 'ttk::style', 'element', 'configure', $name,
-        map { Tk86::Widget::_tcl_value ($_) } @args );
+    Carp::croak ('ttk element options does not accept option arguments')
+        if @args;
+    return Tk86::splitList ( Tk86::invoke ( 'ttk::style', 'element', 'options', $name ) );
+}
+
+sub elementOptions ( $class, $name, @args ) {
+    return $class->elementConfigure ( $name, @args );
 }
 
 sub layout ( $class, $style, @args ) {

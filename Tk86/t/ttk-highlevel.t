@@ -102,5 +102,45 @@ my $style = Tk86::Ttk->style ('Tk86.TButton');
 ok ( defined( $style->layout ),      'ttk style layout query' );
 ok ( scalar( $style->elementNames ), 'ttk style element names' );
 
+my $theme_value = Tk86::Ttk->themeSettings ( 'clam', 'set ::tk86_theme_probe 42' );
+is ( $theme_value,                          42, 'ttk theme settings evaluates a script' );
+is ( Tk86::eval ('set ::tk86_theme_probe'), 42, 'ttk theme settings runs in Tcl' );
+Tk86::eval ('unset ::tk86_theme_probe');
+my ( $callback_class, $callback_name );
+is (
+    Tk86::Ttk->themeSettings (
+        'clam',
+        sub {
+            ( $callback_class, $callback_name ) = @_;
+            return 'callback';
+        }
+    ),
+    'callback',
+    'ttk theme settings accepts a callback'
+);
+is ( $callback_class, 'Tk86::Ttk', 'ttk theme settings callback receives the class' );
+is ( $callback_name,  'clam',      'ttk theme settings callback receives the theme' );
+
+my @element_options = Tk86::Ttk->elementConfigure ('Button.border');
+ok ( ( grep { $_ eq '-background' } @element_options ), 'ttk element options query' );
+is_deeply ( [ Tk86::Ttk->elementOptions ('Button.border') ],
+    [@element_options], 'ttk elementOptions aliases elementConfigure' );
+my $bad_element_option = eval {
+    Tk86::Ttk->elementConfigure ( 'Button.border', '-background' );
+    1;
+};
+ok   ( !$bad_element_option, 'ttk element options rejects extra arguments' );
+like ( $@, qr/element options does not accept/, 'ttk element options reports an error' );
+
+my $layout_style = Tk86::Ttk->style ('Tk86Layout.TButton');
+$layout_style->layout ( [ 'Button.label', -sticky => 'nswe' ] );
+my @layout_tree = $layout_style->layoutTree;
+is ( scalar(@layout_tree), 1, 'ttk layout tree has one root' );
+is_deeply (
+    $layout_tree[0],
+    [ 'Button.label', '-sticky', 'nswe' ],
+    'ttk style layout set/query round-trip'
+);
+
 $mw->destroy;
 done_testing;

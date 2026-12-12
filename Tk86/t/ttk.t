@@ -49,9 +49,8 @@ is ( $spin->get, '7', 'ttk Spinbox set/get' );
 my $tree  = $mw->TtkTreeview ( -columns => ['value'], -show => 'tree' )->pack;
 my $root  = $tree->insert    ( '',    'end', -text => '루트', -values => ['한글'] );
 my $child = $tree->insert    ( $root, 'end', -text => '자식', -values => ['값'] );
-is_deeply ( [ $tree->children ($root) ], [$child], 'Treeview children' );
-is_deeply ( [ Tk86::splitList ( $tree->item ( $child, '-values' ) ) ],
-    ['값'], 'Treeview values' );
+is_deeply ( [ $tree->children ($root) ], [$child],                            'Treeview children' );
+is_deeply ( [ Tk86::splitList ( $tree->item ( $child, '-values' ) ) ], ['값'], 'Treeview values' );
 $tree->tagAdd ( 'marked', $child );
 is_deeply ( [ Tk86::splitList ( $tree->tag ('names') ) ],
     ['marked'], 'Treeview tag names added in Tk 8.6' );
@@ -91,6 +90,8 @@ $style->configure ( -padding => 7, -background => '#123456' );
 is ( $style->lookup ('-padding'), '7', 'ttk style configure/lookup' );
 $style->map ( '-background', [ 'disabled', '#654321', 'active', '#abcdef' ] );
 like ( $style->lookup ( '-background', 'disabled' ), qr/#654321/, 'ttk style state map' );
+like ( $style->lookup ( '-background', ['disabled'] ), qr/#654321/,
+    'ttk style array state lookup' );
 
 $mw->update;
 cmp_ok ( $button->Width, '>', 0, 'ttk button realized' );
