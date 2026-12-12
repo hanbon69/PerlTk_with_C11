@@ -727,6 +727,11 @@ sub tk ( $self, @args ) {
     return Tk86::invoke ( 'tk', map { _tcl_value ($_) } @args );
 }
 
+sub caret ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'tk', 'caret', $self->{_path}, map { _tcl_value ($_) } @args );
+}
+
 sub option ( $self, @args ) {
     $self->_require_alive;
     return Tk86::invoke ( 'option', map { _tcl_value ($_) } @args );

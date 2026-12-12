@@ -31,7 +31,7 @@ is ( $mw->optionGet ( 'background', 'Tk86HighLevel' ), '#123456', 'option add/ge
 $mw->optionClear ('*Tk86HighLevel.background');
 
 Tk86::invoke ( 'event', 'add', '<<Tk86HighLevel>>', '<Control-Key-h>' );
-like ( $mw->event ( 'info', '<<Tk86HighLevel>>' ), qr/Control-Key-h/, 'event add/info' );
+like         ( $mw->event ( 'info', '<<Tk86HighLevel>>' ), qr/Control-Key-h/, 'event add/info' );
 Tk86::invoke ( 'event', 'delete', '<<Tk86HighLevel>>' );
 
 my $frame = $mw->Frame ( -width => 40, -height => 30 )->pack;
@@ -52,6 +52,22 @@ $top->wmIconphoto ( $mw->Photo );
 $top->destroy;
 
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
+
+$frame->caret ( -x => 10, -y => 5, -height => 18 );
+my %caret;
+my @caret_options = Tk86::splitList ( $frame->caret );
+for ( my $index = 0 ; $index < @caret_options ; $index += 2 ) {
+    $caret{ $caret_options[$index] } = $caret_options[ $index + 1 ];
+}
+is ( $caret{-x},      10, 'widget caret sets x' );
+is ( $caret{-y},      5,  'widget caret sets y' );
+is ( $caret{-height}, 18, 'widget caret sets height' );
+my %raw_caret;
+my @raw_caret_options = Tk86::splitList ( Tk86::Tk->caret ( $frame->PathName ) );
+for ( my $index = 0 ; $index < @raw_caret_options ; $index += 2 ) {
+    $raw_caret{ $raw_caret_options[$index] } = $raw_caret_options[ $index + 1 ];
+}
+is ( $raw_caret{-x}, 10, 'Tk caret query sees the widget caret' );
 
 $mw->destroy;
 done_testing;
