@@ -4,10 +4,11 @@ use Carp ();
 use Tk86 ();
 
 my @SUBCOMMANDS = qw(
-    aspect attributes client colormapwindows command deiconify focusmodel frame
-    geometry group iconbitmap iconify iconimage iconmask iconname iconphoto
-    iconwindow maxsize minsize overrideredirect positionfrom protocol resizable
-    sizefrom stackorder state title transient withdraw wrapper
+    aspect attributes client colormapwindows command deiconify focusmodel forget
+    frame geometry grid group iconbitmap iconify iconimage iconmask iconname
+    iconphoto iconposition iconwindow manage maxsize minsize overrideredirect
+    positionfrom protocol resizable sizefrom stackorder state title transient
+    withdraw wrapper
 );
 
 for my $subcommand (@SUBCOMMANDS) {

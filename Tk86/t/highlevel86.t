@@ -110,5 +110,12 @@ ok     ( defined( $frame->vrootx ), 'winfo vrootx convenience' );
 ok     ( defined( $frame->vrooty ), 'winfo vrooty convenience' );
 like   ( $frame->colormapfull, qr/^[01]$/, 'winfo colormapfull convenience' );
 
+ok ( $mw->can ('wmGrid'),            'wmGrid convenience exists' );
+ok ( $mw->can ('wmIconposition'),    'wmIconposition convenience exists' );
+ok ( $mw->can ('wmManage'),          'wmManage convenience exists' );
+ok ( $mw->can ('wmForget'),          'wmForget convenience exists' );
+ok ( defined( $mw->wmGrid ),         'wmGrid query' );
+ok ( defined( $mw->wmIconposition ), 'wmIconposition query' );
+
 $mw->destroy;
 done_testing;

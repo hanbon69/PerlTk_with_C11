@@ -22,7 +22,7 @@
 | 공통 호환 계층 | 부분 구현 | `Configure`·`Submethods`·`winfo*` Widget 편의 메서드·`Derived` 확장. `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·다중 대상·해시 대상·`ConfigDefault`·`ConfigAlias`·`Configured`·파괴 시 정리 지원. 다중·ADVERTISED·중첩 DESCENDANTS·alias chain 회귀 보강 |
 | 위젯 옵션 노출 | 기본 완료 | 네이티브 옵션, Tk86 전용 옵션 registry, `configure`/`cget` 병합, `-bg`·`-bd` 별칭 5필드 정규화. Dirlist/DirTree 포함 27개 위젯의 옵션 왕복을 검증 |
 | 핵심 위젯 | 부분 구현 | native Tcl 기본 동작, Button·Checkbutton·Radiobutton `Invoke`, Entry `wordstart`/`wordend`/`deltainsert`/`Backspace`/`Transpose`/`Paste`/`getSelected`/`SeeInsert`, Listbox SetList/selectAll/unselectAll/getSelected/deleteSelected/clipboardPaste와 Cut/Paste/Clear 가상 이벤트 제공. Text·Entry·Listbox·Canvas의 CamelCase 별칭을 실제 메서드로 노출. bindClass/bindAll/unbindClass/unbindAll/unbind와 파괴 시 콜백 정리 지원 |
-| Toplevel·Wm | 부분 구현 | title/geometry/attributes, protocol, manage/forget/stackorder/iconphoto 포함 주요 wm 하위 명령·WmDeleteWindow/MoveResizeWindow/Post/FullScreen Widget 메서드 |
+| Toplevel·Wm | 부분 구현 | title/geometry/attributes/grid/iconposition, protocol, manage/forget/stackorder/iconphoto 포함 주요 wm 하위 명령·WmDeleteWindow/MoveResizeWindow/Post/FullScreen Widget 메서드 |
 | Tcl/Tk 8.6 고수준 | 부분 구현 | `tk` scaling/appname/windowingsystem/inactive/caret/scaling 등 Widget 편의 포함/useinputmethods, `event`, `grab`, `option`, focus 순회, tk 대화상자 래퍼 |
 | ttk 고수준 | 부분 구현 | theme names/create/settings script·callback, element names/create/options, style layout/layoutTree, state/instate/identify, Treeview exists/index/tag/xview/yview, Notebook tab/hide/show, Combobox popdown |
 | Canvas·Text 고수준 | 부분 구현 | 전체 주요 Tcl 하위 명령과 Perl/Tk식 별칭, tag/mark/edit/search/replace/peer/window/image |
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **97개 프로그램·4787건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **97개 프로그램·4787건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **97개 프로그램·4793건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **97개 프로그램·4793건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **97개 프로그램·4787건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **97개 프로그램·4787건 통과**
+- Tk86 ASan/UBSan: **97개 프로그램·4793건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **97개 프로그램·4793건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
