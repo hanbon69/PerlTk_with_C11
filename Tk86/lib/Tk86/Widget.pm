@@ -1471,6 +1471,26 @@ sub bindtags ( $self, $tags = undef ) {
     return wantarray ? @tags : \@tags;
 }
 
+sub Getimage ( $self, $name ) {
+    Carp::croak ("Usage \$widget->Getimage('name')") unless defined($name);
+    my $main  = $self->MainWindow;
+    my $cache = ( $main->{_getimage_cache} ||= {} );
+    return $cache->{$name} if $cache->{$name};
+
+    require Tk86::Resources;
+    my @types =
+        ( [ xpm => 'Pixmap' ], [ gif => 'Photo' ], [ ppm => 'Photo' ], [ xbm => 'Bitmap' ], );
+    for my $entry (@types) {
+        my ( $type, $method ) = @{$entry};
+        my $file = eval { Tk86::Resources::image_path ("$name.$type") };
+        next unless defined($file) && -f $file;
+        my $image = $self->$method ( -file => $file );
+        $cache->{$name} = $image;
+        return $image;
+    }
+    Carp::croak ("cannot find image resource $name");
+}
+
 sub imageNames ($self) {
     return Tk86::splitList ( Tk86::invoke ( 'image', 'names' ) );
 }

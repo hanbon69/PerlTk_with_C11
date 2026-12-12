@@ -93,6 +93,15 @@ ok     ( defined( $top->wmStackorder ), 'wm stackorder' );
 $top->wmIconphoto ( $mw->Photo );
 $top->destroy;
 
+my $folder_image = $mw->Getimage ('act_folder');
+isa_ok ( $folder_image, 'Tk86::Pixmap', 'Getimage loads an xpm resource' );
+is     ( $mw->Getimage ('act_folder'), $folder_image, 'Getimage caches images by name' );
+my $icon_image = $mw->Getimage ('tk86-icon');
+isa_ok ( $icon_image, 'Tk86::Photo', 'Getimage loads a gif resource' );
+my $missing_image = eval { $mw->Getimage ('tk86-missing-resource') };
+ok   ( !defined($missing_image), 'Getimage rejects missing resources' );
+like ( $@, qr/cannot find image resource/, 'missing Getimage reports an error' );
+
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
 
 $frame->caret ( -x => 10, -y => 5, -height => 18 );
