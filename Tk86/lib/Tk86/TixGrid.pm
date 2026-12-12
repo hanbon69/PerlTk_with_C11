@@ -21,23 +21,65 @@ sub new ( $class, $parent, %args ) {
             if $name =~ /\A-(?:background|borderwidth|relief|width|height|takefocus)\z/;
     }
     my $self   = $class->_create ( $parent, 'frame', 'tixGrid', %frame_args );
-    my $canvas = Tk86::Canvas->new    ( $self, -width  => 400, -height => 200 );
-    my $xsb    = Tk86::Scrollbar->new ( $self, -orient => 'horizontal' );
-    my $ysb    = Tk86::Scrollbar->new ( $self, -orient => 'vertical' );
+    my $canvas = Tk86::Canvas->new (
+        $self,
+        -width              => 400,
+        -height             => 200,
+        -highlightthickness => 0,
+    );
+    my $xsb                = Tk86::Scrollbar->new ( $self, -orient => 'horizontal' );
+    my $ysb                = Tk86::Scrollbar->new ( $self, -orient => 'vertical' );
+    my $margin_bg          = eval { $self->cget ('-background') } // '#d9d9d9';
+    my $left_margin_canvas = Tk86::Canvas->new (
+        $canvas,
+        -width              => 1,
+        -height             => 1,
+        -borderwidth        => 0,
+        -highlightthickness => 0,
+        -takefocus          => 0,
+        -xscrollincrement   => 1,
+        -yscrollincrement   => 1,
+        -background         => $margin_bg,
+    );
+    my $top_margin_canvas = Tk86::Canvas->new (
+        $canvas,
+        -width              => 1,
+        -height             => 1,
+        -borderwidth        => 0,
+        -highlightthickness => 0,
+        -takefocus          => 0,
+        -xscrollincrement   => 1,
+        -yscrollincrement   => 1,
+        -background         => $margin_bg,
+    );
     $canvas->pack      ( -side => 'top',    -expand => 1, -fill => 'both' );
     $ysb->pack         ( -side => 'right',  -fill   => 'y' );
     $xsb->pack         ( -side => 'bottom', -fill   => 'x' );
-    $canvas->configure ( -xscrollcommand => [ 'set',   $xsb ] );
-    $canvas->configure ( -yscrollcommand => [ 'set',   $ysb ] );
-    $xsb->configure    ( -command        => [ 'xview', $canvas ] );
-    $ysb->configure    ( -command        => [ 'yview', $canvas ] );
-    $self->Advertise   ( canvas => $canvas );
-    $self->Advertise   ( hsb    => $xsb );
-    $self->Advertise   ( vsb    => $ysb );
-    $self->{_grid_canvas} = $canvas;
-    $self->{_format}      = {};
-    $self->{_cells}       = {};
-    $self->{_sizes}       = {
+    $canvas->configure ( -xscrollcommand => [ 'set', $xsb ] );
+    $canvas->configure ( -yscrollcommand => [ 'set', $ysb ] );
+    $xsb->configure (
+        -command => sub {
+            $canvas->xview (@_);
+            $self->_sync_margin_views;
+        }
+    );
+    $ysb->configure (
+        -command => sub {
+            $canvas->yview (@_);
+            $self->_sync_margin_views;
+        }
+    );
+    $self->Advertise ( canvas => $canvas );
+    $self->Advertise ( hsb    => $xsb );
+    $self->Advertise ( vsb    => $ysb );
+    $self->{_grid_canvas}        = $canvas;
+    $self->{_left_margin_canvas} = $left_margin_canvas;
+    $self->{_top_margin_canvas}  = $top_margin_canvas;
+    $self->{_margin_left_active} = 0;
+    $self->{_margin_top_active}  = 0;
+    $self->{_format}             = {};
+    $self->{_cells}              = {};
+    $self->{_sizes}              = {
         column => { default => { -size => 'default', -pad0 => 2, -pad1 => 2 } },
         row    => { default => { -size => 'default', -pad0 => 2, -pad1 => 2 } },
     };
@@ -153,6 +195,8 @@ sub new ( $class, $parent, %args ) {
             $self->PasteSelection ( $cx, $cy ) if defined($cx);
         }
     );
+    $self->_bind_overlay_events ($left_margin_canvas);
+    $self->_bind_overlay_events ($top_margin_canvas);
     $self->_draw;
     return $self;
 }
@@ -726,12 +770,119 @@ sub info ( $self, $what, @args ) {
 
 sub xview ( $self, @args ) {
     my $result = $self->{_grid_canvas}->xview (@args);
+    $self->_sync_margin_views if @args;
     return wantarray ? Tk86::splitList ($result) : $result;
 }
 
 sub yview ( $self, @args ) {
     my $result = $self->{_grid_canvas}->yview (@args);
+    $self->_sync_margin_views if @args;
     return wantarray ? Tk86::splitList ($result) : $result;
+}
+
+sub _sync_margin_views ($self) {
+    my $main = $self->{_grid_canvas} or return;
+    my $left = $self->{_left_margin_canvas};
+    my $top  = $self->{_top_margin_canvas};
+    if ( $left && $self->{_margin_left_active} ) {
+        my $delta = $main->canvasy (0) - $left->canvasy (0);
+        $left->yview ( 'scroll', $delta, 'units' ) if $delta;
+    }
+    if ( $top && $self->{_margin_top_active} ) {
+        my $delta = $main->canvasx (0) - $top->canvasx (0);
+        $top->xview ( 'scroll', $delta, 'units' ) if $delta;
+    }
+    return;
+}
+
+sub _margin_counts ( $self, $columns, $rows ) {
+    my $left = $self->{_options}{-leftmargin} // 0;
+    my $top  = $self->{_options}{-topmargin}  // 0;
+    $left = 0 unless defined($left) && $left =~ /\A\d+\z/;
+    $top  = 0 unless defined($top)  && $top  =~ /\A\d+\z/;
+    $left = $columns if $left > $columns;
+    $top  = $rows    if $top > $rows;
+    return ( $left, $top );
+}
+
+sub _cell_canvas ( $self, $x, $y ) {
+    my $columns = $self->size ('column') || 1;
+    my $rows    = $self->size ('row')    || 1;
+    my ( $left, $top ) = $self->_margin_counts ( $columns, $rows );
+    return $self->{_top_margin_canvas}
+        if $top > 0 && $y < $top && $self->{_margin_top_active};
+    return $self->{_left_margin_canvas}
+        if $left > 0 && $x < $left && $self->{_margin_left_active};
+    return $self->{_grid_canvas};
+}
+
+sub _translate_event ( $self, $source, $x, $y ) {
+    my $main = $self->{_grid_canvas};
+    my $path = ref($source) ? $source->PathName : $source;
+    return ( $x - $main->canvasx (0), $y )
+        if $path eq $self->{_left_margin_canvas}->PathName;
+    return ( $x, $y - $main->canvasy (0) )
+        if $path eq $self->{_top_margin_canvas}->PathName;
+    return ( $x, $y );
+}
+
+sub _bind_overlay_events ( $self, $canvas ) {
+    my $source = $canvas;
+    $canvas->bind (
+        '<Double-Button-1>',
+        [
+            sub {
+                my ( undef, $x, $y ) = @_;
+                my ( $mx, $my ) = $self->_translate_event ( $source, $x, $y );
+                $self->_double_click ( $mx, $my );
+                return;
+            },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y'),
+        ]
+    );
+    $canvas->bind (
+        '<Button-1>',
+        [
+            sub {
+                my ( undef, $x, $y, $state ) = @_;
+                my ( $mx, $my ) = $self->_translate_event ( $source, $x, $y );
+                $self->{_grid_canvas}->focus;
+                $self->_button_press ( $mx, $my, $state );
+                return;
+            },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y'),
+            Tk86::Ev->new ('s'),
+        ]
+    );
+    $canvas->bind (
+        '<B1-Motion>',
+        [
+            sub {
+                my ( undef, $x, $y ) = @_;
+                my ( $mx, $my ) = $self->_translate_event ( $source, $x, $y );
+                $self->_drag_motion ( $mx, $my );
+                return;
+            },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y'),
+        ]
+    );
+    $canvas->bind (
+        '<ButtonRelease-1>',
+        [
+            sub {
+                my ( undef, $x, $y ) = @_;
+                my ( $mx, $my ) = $self->_translate_event ( $source, $x, $y );
+                $self->_drag_release ( $mx, $my );
+                return;
+            },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y'),
+        ]
+    );
+    return;
 }
 
 sub grid ($self) {
@@ -874,8 +1025,15 @@ sub see ( $self, $x, $y ) {
     my $canvas = $self->{_grid_canvas};
     my $width  = $self->_grid_width  || 1;
     my $height = $self->_grid_height || 1;
-    $canvas->xview ( 'moveto', $self->_column_origin ($x) / $width );
-    $canvas->yview ( 'moveto', $self->_row_origin ($y) / $height );
+    my ( $left_margin, $top_margin ) =
+        $self->_margin_counts ( $self->size ('column') || 1, $self->size ('row') || 1 );
+    my $x_position = $self->_column_origin ($x) - $self->_column_origin ($left_margin);
+    my $y_position = $self->_row_origin ($y) - $self->_row_origin ($top_margin);
+    $x_position = 0 if $x_position < 0;
+    $y_position = 0 if $y_position < 0;
+    $canvas->xview ( 'moveto', $x_position / $width );
+    $canvas->yview ( 'moveto', $y_position / $height );
+    $self->_sync_margin_views;
     return;
 }
 
@@ -1188,19 +1346,23 @@ sub _cell_span_rectangle ( $self, $x1, $y1, $x2, $y2 ) {
 }
 
 sub _draw_drag_feedback ($self) {
-    my $canvas = $self->{_grid_canvas} or return;
-    $canvas->delete ('dragfeedback');
+    my @canvases = ( $self->{_grid_canvas} );
+    push @canvases, $self->{_left_margin_canvas} if $self->{_margin_left_active};
+    push @canvases, $self->{_top_margin_canvas}  if $self->{_margin_top_active};
+    $_->delete ('dragfeedback') for @canvases;
     my $origin = $self->{_drag_origin} or return;
     my $target = $self->{_dropsite} // $origin;
     my ( $x1, $y1, $x2, $y2 ) =
         $self->_cell_span_rectangle ( $origin->[0], $origin->[1], $target->[0], $target->[1] );
-    $canvas->createRectangle (
-        $x1, $y1, $x2, $y2,
-        -outline => '#3070d0',
-        -width   => 2,
-        -dash    => [ 4, 2 ],
-        -tags    => 'dragfeedback',
-    );
+    for my $canvas (@canvases) {
+        $canvas->createRectangle (
+            $x1, $y1, $x2, $y2,
+            -outline => '#3070d0',
+            -width   => 2,
+            -dash    => [ 4, 2 ],
+            -tags    => 'dragfeedback',
+        );
+    }
     return;
 }
 
@@ -1390,7 +1552,7 @@ sub _drag_release ( $self, $x, $y ) {
 sub _close_editor ( $self, $apply ) {
     my $editor = $self->{_editor} or return;
     my $text   = $apply ? $editor->{entry}->get : undef;
-    my $canvas = $self->{_grid_canvas};
+    my $canvas = $editor->{canvas} // $self->{_grid_canvas};
     if ( defined( $editor->{window} ) ) {
         eval { $canvas->delete ( $editor->{window} ) };
     }
@@ -1406,7 +1568,7 @@ sub editSet ( $self, $x, $y ) {
     $self->_close_editor (0);
     my $cell   = $self->_cell ( $x, $y );
     my $text   = $cell ? ( $cell->{-text} // '' ) : '';
-    my $canvas = $self->{_grid_canvas};
+    my $canvas = $self->_cell_canvas ( $x, $y );
     my $class  = $self->{_options}{-editclass} // 'Entry';
     $class = "Tk86::$class" unless $class =~ /\ATk86::/;
     eval "require $class" or Carp::croak ("cannot load TixGrid editor $class: $@");
@@ -1430,7 +1592,13 @@ sub editSet ( $self, $x, $y ) {
         -height => $self->_row_height ($y),
     );
     $entry->focus;
-    $self->{_editor} = { x => $x, y => $y, entry => $entry, window => $window };
+    $self->{_editor} = {
+        x      => $x,
+        y      => $y,
+        entry  => $entry,
+        window => $window,
+        canvas => $canvas,
+    };
     $self->_call ( $self->{_options}{-editstartcmd}, $x, $y );
     return;
 }
@@ -1578,38 +1746,14 @@ sub cget ( $self, $option ) {
     return $self->SUPER::cget ($option);
 }
 
-sub _draw ($self) {
-    my $canvas = $self->{_grid_canvas};
-    $self->_close_editor (0);
-    $canvas->delete      ('all');
+sub _paint_canvas (
+    $self,       $canvas,      $select_cols, $select_rows,
+    $grid_width, $grid_height, $left_margin, $top_margin
+    )
+{
+    $canvas->delete ('all');
     my $selectbackground = $self->{_options}{-selectbackground} // '#a0a0ff';
     my $unit             = $self->{_options}{-selectunit}       // 'cell';
-    my $select_cols      = $self->size ('column') || 1;
-    my $select_rows      = $self->size ('row')    || 1;
-    my $grid_width       = $self->_grid_width     || $self->_column_width (0);
-    my $grid_height      = $self->_grid_height    || $self->_row_height (0);
-    $self->{_formats} = [];
-
-    my $left_margin = $self->{_options}{-leftmargin} // 0;
-    my $top_margin  = $self->{_options}{-topmargin}  // 0;
-    $left_margin = 0 unless defined($left_margin) && $left_margin =~ /\A\d+\z/;
-    $top_margin  = 0 unless defined($top_margin)  && $top_margin  =~ /\A\d+\z/;
-    $left_margin = $select_cols if $left_margin > $select_cols;
-    $top_margin  = $select_rows if $top_margin > $select_rows;
-    if ( my $format_cmd = $self->{_options}{-formatcmd} ) {
-        local $self->{_in_formatcmd} = 1;
-        $self->_call ( $format_cmd, 'x_margin', $left_margin, 0, $select_cols - 1, $top_margin - 1 )
-            if $top_margin > 0 && $select_cols > $left_margin;
-        $self->_call ( $format_cmd, 'y_margin', 0, $top_margin, $left_margin - 1, $select_rows - 1 )
-            if $left_margin > 0 && $select_rows > $top_margin;
-        $self->_call ( $format_cmd, 's_margin', 0, 0, $left_margin - 1, $top_margin - 1 )
-            if $left_margin > 0 && $top_margin > 0;
-        $self->_call (
-            $format_cmd, 'main', $left_margin, $top_margin,
-            $select_cols - 1,
-            $select_rows - 1
-        ) if $select_cols > $left_margin && $select_rows > $top_margin;
-    }
     $self->_draw_format_backgrounds ($canvas);
     $self->_draw_format_borders     ($canvas);
     $self->_draw_margins ( $canvas, $left_margin, $top_margin, $grid_width, $grid_height );
@@ -1682,9 +1826,82 @@ sub _draw ($self) {
         }
         $canvas->lower ('grid');
     }
-    $canvas->lower     ('formatbg');
-    $canvas->lower     ('selection') if keys %{ $self->{_selection} };
+    $canvas->lower ('formatbg');
+    $canvas->lower ('selection') if keys %{ $self->{_selection} };
+    return;
+}
+
+sub _update_margin_canvases ( $self, $left_margin, $top_margin,
+    $select_cols, $select_rows, $grid_width, $grid_height )
+{
+    my $left = $self->{_left_margin_canvas};
+    my $top  = $self->{_top_margin_canvas};
+    if ( $left_margin > 0 ) {
+        my $width = $self->_column_origin ($left_margin);
+        $left->place     ( -x => 0, -y => 0, -width => $width, -relheight => 1 );
+        $left->configure ( -scrollregion => [ 0, 0, $grid_width, $grid_height ] );
+        $self->_paint_canvas (
+            $left,        $select_cols, $select_rows, $grid_width,
+            $grid_height, $left_margin, $top_margin
+        );
+        $self->{_margin_left_active} = 1;
+    }
+    else {
+        eval { $left->placeForget };
+        $left->delete ('all');
+        $self->{_margin_left_active} = 0;
+    }
+    if ( $top_margin > 0 ) {
+        my $height = $self->_row_origin ($top_margin);
+        $top->place     ( -x => 0, -y => 0, -relwidth => 1, -height => $height );
+        $top->configure ( -scrollregion => [ 0, 0, $grid_width, $grid_height ] );
+        $self->_paint_canvas (
+            $top,         $select_cols, $select_rows, $grid_width,
+            $grid_height, $left_margin, $top_margin
+        );
+        $top->lift;
+        $self->{_margin_top_active} = 1;
+    }
+    else {
+        eval { $top->placeForget };
+        $top->delete ('all');
+        $self->{_margin_top_active} = 0;
+    }
+    return;
+}
+
+sub _draw ($self) {
+    my $canvas = $self->{_grid_canvas};
+    $self->_close_editor (0);
+    my $select_cols = $self->size ('column') || 1;
+    my $select_rows = $self->size ('row')    || 1;
+    my $grid_width  = $self->_grid_width     || $self->_column_width (0);
+    my $grid_height = $self->_grid_height    || $self->_row_height (0);
+    my ( $left_margin, $top_margin ) = $self->_margin_counts ( $select_cols, $select_rows );
+    $self->{_formats} = [];
+
+    if ( my $format_cmd = $self->{_options}{-formatcmd} ) {
+        local $self->{_in_formatcmd} = 1;
+        $self->_call ( $format_cmd, 'x_margin', $left_margin, 0, $select_cols - 1, $top_margin - 1 )
+            if $top_margin > 0 && $select_cols > $left_margin;
+        $self->_call ( $format_cmd, 'y_margin', 0, $top_margin, $left_margin - 1, $select_rows - 1 )
+            if $left_margin > 0 && $select_rows > $top_margin;
+        $self->_call ( $format_cmd, 's_margin', 0, 0, $left_margin - 1, $top_margin - 1 )
+            if $left_margin > 0 && $top_margin > 0;
+        $self->_call (
+            $format_cmd, 'main', $left_margin, $top_margin,
+            $select_cols - 1,
+            $select_rows - 1
+        ) if $select_cols > $left_margin && $select_rows > $top_margin;
+    }
+    $self->_paint_canvas (
+        $canvas,      $select_cols, $select_rows, $grid_width,
+        $grid_height, $left_margin, $top_margin
+    );
     $canvas->configure ( -scrollregion => [ 0, 0, $grid_width, $grid_height ] );
+    $self->_update_margin_canvases ( $left_margin, $top_margin,
+        $select_cols, $select_rows, $grid_width, $grid_height );
+    $self->_sync_margin_views;
     $self->_draw_drag_feedback;
     return;
 }
@@ -1845,7 +2062,8 @@ C<-gridded>와 C<-bordercolor>는 기본 격자선을 제어한다.
 
 마진으로 사용할 왼쪽 열과 위쪽 행의 수를 지정한다. C<0>이면 마진을
 사용하지 않는다. 마진 경계와 formatcmd의 C<x_margin>/C<y_margin>/C<s_margin>
-영역을 제공한다. 스크롤 시 마진을 고정하는 동작은 아직 지원하지 않는다.
+영역을 제공하며, 메인 영역이 스크롤될 때 왼쪽·위쪽 마진은 각각
+가로·세로로 고정된다.
 
 =back
 

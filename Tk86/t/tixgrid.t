@@ -589,5 +589,67 @@ is_deeply (
     'top margin calls x_margin and main only'
 );
 
+my $frozen = $mw->TixGrid ( -leftmargin => 1, -topmargin => 1, -width => 300, -height => 150 );
+$frozen->pack;
+$frozen->set ( $_, $_, -text => "z$_" ) for 0 .. 19;
+$mw->update;
+my $frozen_main = $frozen->Subwidget ('canvas');
+my $frozen_left = $frozen->{_left_margin_canvas};
+my $frozen_top  = $frozen->{_top_margin_canvas};
+is ( $frozen_left->manager, 'place', 'left margin overlay is placed' );
+is ( $frozen_top->manager,  'place', 'top margin overlay is placed' );
+is ( $frozen_left->Width,   80,      'left margin overlay width' );
+is ( $frozen_top->Height,   20,      'top margin overlay height' );
+ok ( scalar( Tk86::splitList ( $frozen_left->find ('all') ) ), 'left margin overlay has items' );
+ok ( scalar( Tk86::splitList ( $frozen_top->find ('all') ) ),  'top margin overlay has items' );
+$frozen->xview ( 'moveto', 0.5 );
+$frozen->yview ( 'moveto', 0.5 );
+$mw->update;
+my @frozen_main_x = Tk86::splitList ( $frozen_main->xview );
+my @frozen_main_y = Tk86::splitList ( $frozen_main->yview );
+my @frozen_left_x = Tk86::splitList ( $frozen_left->xview );
+my @frozen_top_y  = Tk86::splitList ( $frozen_top->yview );
+cmp_ok ( $frozen_main_x[0], '>',  0, 'main canvas scrolls horizontally' );
+cmp_ok ( $frozen_main_y[0], '>',  0, 'main canvas scrolls vertically' );
+cmp_ok ( $frozen_left_x[0], '==', 0, 'left margin does not scroll horizontally' );
+cmp_ok ( $frozen_top_y[0],  '==', 0, 'top margin does not scroll vertically' );
+cmp_ok (
+    $frozen_left->canvasy (0),
+    '==',
+    $frozen_main->canvasy (0),
+    'left margin aligns vertically with the main canvas'
+);
+cmp_ok (
+    $frozen_top->canvasx (0),
+    '==',
+    $frozen_main->canvasx (0),
+    'top margin aligns horizontally with the main canvas'
+);
+
+$frozen_left->eventGenerate ( '<Button-1>', -x => 10, -y => 10 );
+$mw->update;
+my @left_selection = $frozen->selection ('get');
+is ( $left_selection[0], 0, 'left margin click selects the margin column' );
+$frozen_top->eventGenerate ( '<Button-1>', -x => 100, -y => 5 );
+$mw->update;
+my @top_selection = $frozen->selection ('get');
+is ( $top_selection[1], 0, 'top margin click selects the margin row' );
+
+$frozen->editSet ( 0, 2 );
+is ( $frozen->{_editor}{canvas}->PathName,
+    $frozen_left->PathName, 'left margin editor uses the overlay canvas' );
+$frozen->editCancel;
+$frozen->editSet ( 2, 0 );
+is ( $frozen->{_editor}{canvas}->PathName,
+    $frozen_top->PathName, 'top margin editor uses the overlay canvas' );
+$frozen->editCancel;
+
+my $no_margin = $mw->TixGrid;
+$no_margin->pack;
+$no_margin->set ( 0, 0, -text => 'plain' );
+$mw->update;
+is ( $no_margin->{_left_margin_canvas}->manager, '', 'left overlay is hidden without margins' );
+is ( $no_margin->{_top_margin_canvas}->manager,  '', 'top overlay is hidden without margins' );
+
 $mw->destroy;
 done_testing ();
