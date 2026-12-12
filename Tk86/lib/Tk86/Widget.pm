@@ -1662,6 +1662,61 @@ sub Descendants ( $self, $class = undef ) {
     return @widgets;
 }
 
+sub ColorOptions ( $self, $args = undef ) {
+    $args = {} unless defined($args);
+    for my $option (
+        qw(-foreground -background -disabledforeground
+        -activebackground -activeforeground)
+        )
+    {
+        next if exists $args->{$option};
+        my $value = eval { $self->cget ($option) };
+        $args->{$option} = $value unless $@;
+    }
+    return wantarray ? %{$args} : $args;
+}
+
+sub BalloonInfo ( $self, $balloon, $x, $y, @options ) {
+    for my $option (@options) {
+        my $info = eval { $balloon->GetOption ( $option, $self ) };
+        return $info if defined($info) && !$@;
+    }
+    return;
+}
+
+sub FindAltKeyTarget ( $self, $char ) {
+    return unless defined($char) && length($char);
+    $char = lc $char;
+    if ( $self->isa ('Tk86::Button') || $self->isa ('Tk86::Label') ) {
+        my $text      = $self->cget ('-text');
+        my $underline = $self->cget ('-underline');
+        return unless defined($text) && defined($underline) && $underline =~ /\A\d+\z/;
+        return $self if $char eq lc substr( $text, $underline, 1 );
+        return;
+    }
+    for my $child ( $self->gridSlaves, $self->packSlaves, $self->placeSlaves ) {
+        my $target = $child->FindAltKeyTarget ($char);
+        return $target if $target;
+    }
+    return;
+}
+
+sub AltKeyInDialog ( $self, $key ) {
+    my $target = $self->FindAltKeyTarget ($key);
+    return unless $target;
+    $target->eventGenerate ('<<AltUnderlined>>');
+    return $target;
+}
+
+sub EventWidget ($self) {
+    return $self->{_EventWidget_};
+}
+
+sub Popwidget ( $self, $method, $widget, @args ) {
+    $widget->{_EventWidget_} = $self;
+    return $widget->$method (@args);
+}
+
 sub Getimage ( $self, $name ) {
     Carp::croak ("Usage \$widget->Getimage('name')") unless defined($name);
     my $main  = $self->MainWindow;

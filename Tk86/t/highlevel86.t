@@ -203,6 +203,47 @@ like (
     'YscrollBind binds Prior to a page scroll'
 );
 
+my $color_button = $mw->Button;
+my $color_values = $color_button->ColorOptions;
+is ( scalar( keys %{$color_values} ), 5, 'ColorOptions returns the standard colors' );
+my $overridden = $color_button->ColorOptions ( { -foreground => '#123456' } );
+is ( $overridden->{-foreground}, '#123456', 'ColorOptions keeps supplied values' );
+my %color_hash = $color_button->ColorOptions;
+is ( scalar( keys %color_hash ), 5, 'ColorOptions returns a hash in list context' );
+
+my $tip_label = $mw->Label;
+my $balloon   = $mw->Balloon;
+$balloon->attach ( $tip_label, -msg => 'tip text' );
+is ( $tip_label->BalloonInfo ( $balloon, 0, 0, '-balloonmsg' ),
+    'tip text', 'BalloonInfo reads the balloon message' );
+is ( $tip_label->BalloonInfo ( $balloon, 0, 0, '-statusmsg' ),
+    'tip text', 'BalloonInfo reads the status message' );
+ok ( !defined( $tip_label->BalloonInfo ( $balloon, 0, 0, '-missing' ) ),
+    'BalloonInfo ignores unknown options' );
+
+my $alt_frame  = $mw->Frame->pack;
+my $alt_button = $alt_frame->Button;
+$alt_button->SetAmpText ('&File');
+$alt_button->pack;
+$mw->update;
+is ( $alt_frame->FindAltKeyTarget ('f')->PathName,
+    $alt_button->PathName, 'FindAltKeyTarget locates an underlined button' );
+ok (
+    !defined( $alt_frame->FindAltKeyTarget ('z') ),
+    'FindAltKeyTarget ignores unmatched characters'
+);
+my $alt_hits = 0;
+$alt_button->bind          ( '<<AltUnderlined>>', sub { $alt_hits++ } );
+$alt_frame->AltKeyInDialog ('f');
+is ( $alt_hits, 1, 'AltKeyInDialog sends the virtual event' );
+
+my $pop_target = $mw->Label;
+my $pop_source = $mw->Button;
+$pop_source->Popwidget ( 'configure', $pop_target, -text => 'popped' );
+is ( $pop_target->cget ('-text'), 'popped', 'Popwidget forwards the method call' );
+is ( $pop_target->EventWidget->PathName,
+    $pop_source->PathName, 'Popwidget records the event widget' );
+
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
 
 $frame->caret ( -x => 10, -y => 5, -height => 18 );
