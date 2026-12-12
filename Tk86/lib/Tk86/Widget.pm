@@ -939,6 +939,75 @@ sub grabStatus ( $self, $window = undef ) {
         defined($window) ? _tcl_value ($window) : $self->{_path} );
 }
 
+sub focusCurrent ($self) {
+    $self->_require_alive;
+    my $path = Tk86::invoke ( 'focus', '-displayof', $self->{_path} );
+    return unless defined($path) && length($path);
+    return $self->MainWindow->_find_widget ($path) // $path;
+}
+
+sub focusSave ($self) {
+    my $focus = $self->focusCurrent;
+    return sub { return }
+        unless defined($focus);
+    if ( blessed ($focus) && $focus->isa ('Tk86::Widget') ) {
+        return sub {
+            eval { $focus->focus } if $focus->Exists;
+            return;
+        };
+    }
+    return sub {
+        eval { Tk86::invoke ( 'focus', $focus ) };
+        return;
+    };
+}
+
+sub grabSave ($self) {
+    $self->_require_alive;
+    my $grab = $self->grabCurrent;
+    return sub { return }
+        unless defined($grab) && length($grab);
+    my $global = eval { $self->grabStatus ($grab) } eq 'global';
+    return sub {
+        my @command = $global ? ( '-global', $grab ) : ($grab);
+        eval { Tk86::invoke ( 'grab', @command ) };
+        return;
+    };
+}
+
+sub tkwait ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'tkwait', map { _tcl_value ($_) } @args );
+}
+
+sub waitVisibility ( $self, $window = undef ) {
+    $self->_require_alive;
+    $window //= $self;
+    return $self->tkwait ( 'visibility', $window );
+}
+
+sub waitVariable ( $self, $variable ) {
+    $self->_require_alive;
+    Croak::croak ('waitVariable requires a variable') unless defined($variable);
+    my $name;
+    if ( blessed ($variable) && $variable->isa ('Tk86::Variable') ) {
+        $name = $variable->Name;
+    }
+    elsif ( ref($variable) ) {
+        $name = Tk86::variable ($variable)->Name;
+    }
+    else {
+        $name = $variable;
+    }
+    return $self->tkwait ( 'variable', $name );
+}
+
+sub waitWindow ( $self, $window = undef ) {
+    $self->_require_alive;
+    $window //= $self;
+    return $self->tkwait ( 'window', $window );
+}
+
 sub focusNext ( $self, $window = undef ) {
     $self->_require_alive;
     return Tk86::invoke ( 'tk_focusNext',

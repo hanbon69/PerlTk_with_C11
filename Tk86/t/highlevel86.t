@@ -84,6 +84,34 @@ $busy_frame->Busy (
 is ( $busy_calls,                   1,  'Busy invokes its callback once' );
 is ( $busy_frame->cget ('-cursor'), '', 'Busy callback restores the cursor' );
 
+my $wait_value = 'waiting';
+my $wait_var   = Tk86::variable ( \$wait_value );
+Tk86::after ( 20, sub { $wait_value = 'ready' } );
+my $wait_result = $mw->waitVariable ($wait_var);
+is ( $wait_result, '',      'waitVariable returns when the variable changes' );
+is ( $wait_value,  'ready', 'waitVariable sees the new value' );
+
+my $wait_ref = 'waiting-ref';
+Tk86::after ( 20, sub { $wait_ref = 'ready-ref' } );
+$mw->waitVariable ( \$wait_ref );
+is ( $wait_ref, 'ready-ref', 'waitVariable accepts a variable reference' );
+
+my $wait_window = $mw->Toplevel;
+$wait_window->update;
+Tk86::after ( 20, sub { $wait_window->destroy } );
+is          ( $wait_window->waitWindow, '', 'waitWindow returns when the window is destroyed' );
+
+my $grab_a = $mw->Frame->pack;
+my $grab_b = $mw->Frame->pack;
+$mw->update;
+$grab_a->grabSet;
+my $restore_grab = $grab_b->grabSave;
+$grab_b->grabSet;
+is ( $grab_b->grabCurrent, $grab_b->PathName, 'grabSave starts from a new grab' );
+$restore_grab-> ();
+is ( $grab_b->grabCurrent, $grab_a->PathName, 'grabSave restores the earlier grab' );
+$grab_a->grabRelease;
+
 ok ( defined( $frame->focusNext ), 'focusNext returns a widget path' );
 ok ( defined( $frame->focusPrev ), 'focusPrev returns a widget path' );
 
