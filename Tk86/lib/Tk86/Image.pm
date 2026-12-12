@@ -62,9 +62,15 @@ sub _dispatch ( $self, $method, @args ) {
     return Tk86::invoke ( $self->{_name}, $method, map { _image_value ($_) } @args );
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
     $self->_require_alive;
-    Tk86::invoke ( $self->{_name}, 'configure', Tk86::Widget::_options (%args) );
+    return Tk86::splitList ( Tk86::invoke ( $self->{_name}, 'configure' ) )
+        if !@args;
+    return Tk86::invoke ( $self->{_name}, 'configure', $args[0] )
+        if @args == 1;
+    Carp::croak ('Tk86 image configure requires option/value pairs')
+        if @args % 2;
+    Tk86::invoke ( $self->{_name}, 'configure', map { _image_value ($_) } @args );
     return $self;
 }
 

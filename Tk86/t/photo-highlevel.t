@@ -29,12 +29,25 @@ $photo->redither;
 pass 'Photo redither';
 
 my @names = $mw->imageNames;
-ok ( ( grep { $_ eq $photo->Name } @names ),                 'image names contains photo' );
-ok ( ( grep { $_ eq 'Photo' } $mw->imageTypes ),             'image types contains Photo' );
+ok ( ( grep { $_ eq $photo->Name } @names ),             'image names contains photo' );
+ok ( ( grep { $_ eq 'Photo' } $mw->imageTypes ),         'image types contains Photo' );
 ok ( ( grep { $_ eq $photo->Name } Tk86::Image->names ), 'Image class names' );
 
 my $ppm_data = $photo->data ( -format => 'ppm' );
 like ( $ppm_data, qr/^P6/, 'Photo data ppm' );
+
+my @photo_config = $photo->configure;
+ok ( ( grep { /^-width\b/ } @photo_config ),
+    'image configure without options returns the option list' );
+ok ( ( grep { /^-height\b/ } @photo_config ), 'image configuration includes height' );
+my $sized      = $mw->Photo ( -width => 2, -height => 2 );
+my @width_spec = Tk86::splitList ( $sized->configure ('-width') );
+is ( $width_spec[0], '-width', 'image configure single option returns its spec' );
+is ( $width_spec[4], 2,        'image configure spec contains the value' );
+ok ( ( grep { $_ eq 'Photo' } Tk86::Image->types ), 'Image class types contains Photo' );
+$sized->configure ( -width => 3, -height => 4 );
+is ( $sized->width,  3, 'image configure updates width' );
+is ( $sized->height, 4, 'image configure updates height' );
 
 $mw->destroy;
 done_testing;
