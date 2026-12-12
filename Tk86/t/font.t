@@ -49,5 +49,29 @@ my $old_point = $font->Point (120);
 is ( $old_point,            '*', 'Point reports unknown old point size for a pixel font' );
 is ( $font->cget ('-size'), 12,  'Point sets a positive point size' );
 
+my @font_config = $font->configure;
+ok (
+    ( grep { $_ eq '-family' } @font_config ),
+    'configure without options returns the option list'
+);
+ok ( ( grep { $_ eq '-size' } @font_config ), 'font configuration includes the size option' );
+my @font_metrics = $font->metrics;
+ok ( ( grep { $_ eq '-ascent' } @font_metrics ),
+    'metrics without options returns the metric list' );
+is ( scalar(@font_metrics) % 2, 0, 'metrics list has option/value pairs' );
+my @families = Tk86::Font->families;
+ok ( scalar(@families), 'families returns font family names' );
+my @font_names = Tk86::Font->names;
+ok ( ( grep { $_ eq 'TkDefaultFont' } @font_names ), 'names includes the default named font' );
+my $created_name = Tk86::Font->create (
+    'Tk86CreatedFont',
+    -family => 'Courier',
+    -size   => 12,
+);
+is ( $created_name, 'Tk86CreatedFont', 'create returns the explicit font name' );
+my $created = $mw->Font ('Tk86CreatedFont');
+is           ( $created->cget ('-family'), 'Courier', 'created font uses its family' );
+Tk86::invoke ( 'font', 'delete', 'Tk86CreatedFont' );
+
 $mw->destroy;
 done_testing ();

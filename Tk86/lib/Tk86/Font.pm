@@ -79,12 +79,28 @@ sub _require_alive ($self) {
 
 sub configure ( $self, @args ) {
     $self->_require_alive;
+    return Tk86::splitList ( Tk86::invoke ( 'font', 'configure', $self->{_name} ) )
+        if !@args;
     if ( @args == 1 ) {
         return Tk86::invoke ( 'font', 'configure', $self->{_name}, $args[0] );
     }
     croak        ('Tk86 font configure requires option/value pairs') if @args % 2;
     Tk86::invoke ( 'font', 'configure', $self->{_name}, @args );
     return $self;
+}
+
+sub families ($self) {
+    my $result = Tk86::invoke ( 'font', 'families' );
+    return wantarray ? Tk86::splitList ($result) : $result;
+}
+
+sub names ($self) {
+    my $result = Tk86::invoke ( 'font', 'names' );
+    return wantarray ? Tk86::splitList ($result) : $result;
+}
+
+sub create ( $class, @args ) {
+    return Tk86::invoke ( 'font', 'create', map { Tk86::Widget::_tcl_value ($_) } @args );
 }
 
 sub cget ( $self, $option ) {
@@ -99,7 +115,8 @@ sub actual ( $self, @args ) {
 
 sub metrics ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'font', 'metrics', $self->{_name}, @args );
+    my $result = Tk86::invoke ( 'font', 'metrics', $self->{_name}, @args );
+    return @args ? $result : ( wantarray ? Tk86::splitList ($result) : $result );
 }
 
 sub measure ( $self, $text ) {
