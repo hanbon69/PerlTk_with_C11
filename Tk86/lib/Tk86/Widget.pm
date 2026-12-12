@@ -1032,6 +1032,131 @@ sub afterInfo ( $self, $id = undef ) {
     return Tk86::afterInfo ($id);
 }
 
+sub _install_busy_bindings ($self) {
+    return if Tk86::invoke ( 'bind', 'Busy' );
+    Tk86::invoke ( 'bind', 'Busy', '<Any-KeyPress>',      'bell; break' );
+    Tk86::invoke ( 'bind', 'Busy', '<Any-KeyRelease>',    'break' );
+    Tk86::invoke ( 'bind', 'Busy', '<Any-ButtonPress>',   'bell; break' );
+    Tk86::invoke ( 'bind', 'Busy', '<Any-ButtonRelease>', 'break' );
+    Tk86::invoke ( 'bind', 'Busy', '<Any-Motion>',        'break' );
+    return;
+}
+
+sub _busy_recurse ( $self, $cursor, $recurse, $top, $restore ) {
+    my @tags       = $self->bindtags;
+    my $old_cursor = eval { $self->cget ('-cursor') };
+    my $change_cursor =
+           $top
+        || ( defined($old_cursor) && length($old_cursor) )
+        || $self->isa ('Tk86::Toplevel');
+    if ($change_cursor) {
+        push @{$restore}, sub {
+            return unless $self->Exists;
+            eval { $self->configure ( -cursor => $old_cursor ) };
+            eval { $self->bindtags ( \@tags ) };
+            return;
+        };
+        eval { $self->configure ( -cursor => $cursor ) };
+    }
+    else {
+        push @{$restore}, sub {
+            return unless $self->Exists;
+            eval { $self->bindtags ( \@tags ) };
+            return;
+        };
+    }
+    eval { $self->bindtags ( [ 'Busy', @tags ] ) };
+    if ($recurse) {
+        for my $child ( $self->children ) {
+            $child->_busy_recurse ( $cursor, $recurse, 0, $restore );
+        }
+    }
+    return;
+}
+
+sub Busy ( $self, @args ) {
+    $self->_require_alive;
+    my ( $callback, %options );
+    for ( my $index = 0 ; $index < @args ; $index++ ) {
+        if ( ref( $args[$index] ) eq 'CODE' ) {
+            Carp::croak ('multiple code definitions in Busy')
+                if defined($callback);
+            $callback = $args[$index];
+        }
+        else {
+            my $name = $args[$index];
+            $options{$name} = $args[ ++$index ];
+        }
+    }
+    my $cursor  = delete $options{-cursor};
+    my $recurse = delete $options{-recurse};
+    $cursor = 'watch' unless defined($cursor);
+    return unless $self->winfo ('viewable');
+
+    $self->_install_busy_bindings;
+    unless ( $self->{_busy_restore} ) {
+        my @restore;
+        my $old_grab = eval { $self->grabCurrent };
+        my $old_global =
+            defined($old_grab)
+            && length($old_grab)
+            ? ( eval { $self->grabStatus ($old_grab) } // '' ) eq 'global'
+            : 0;
+        push @restore, sub {
+            return unless defined($old_grab) && length($old_grab);
+            my @command = $old_global ? ( '-global', $old_grab ) : ($old_grab);
+            eval { Tk86::invoke ( 'grab', @command ) };
+            return;
+        };
+        my @saved_config;
+        for my $key ( keys %options ) {
+            my $value = eval { $self->cget ($key) };
+            push @saved_config, $key => $value unless $@;
+        }
+        if (%options) {
+            push @restore, sub {
+                return unless $self->Exists && @saved_config;
+                eval { $self->configure (@saved_config) };
+                return;
+            };
+            $self->configure (%options);
+        }
+        $self->_busy_recurse ( $cursor, $recurse, 1, \@restore );
+        $self->{_busy_restore} = \@restore;
+    }
+
+    my $current = eval { $self->grabCurrent };
+    if ( defined($current) && length($current) ) {
+        eval { Tk86::invoke ( 'grab', 'release', $current ) };
+    }
+    $self->update;
+    eval { $self->grab } if $self->Exists;
+    $self->update;
+
+    if ($callback) {
+        my $ok    = eval { $callback-> (); 1 };
+        my $error = $@;
+        $self->Unbusy;
+        die $error if !$ok;
+    }
+    return $self;
+}
+
+sub Unbusy ($self) {
+    $self->_require_alive;
+    $self->update;
+    eval { $self->grabRelease };
+    my $restore = delete $self->{_busy_restore};
+    if ($restore) {
+        while ( @{$restore} ) {
+            my $code = pop @{$restore};
+            eval { $code-> () };
+        }
+    }
+    $self->update if $self->Exists;
+    return $self;
+}
+
 sub clipEvents ($self) { return qw(Copy Cut Paste) }
 
 sub clipboardClear ($self) {

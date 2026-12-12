@@ -51,6 +51,39 @@ is ( $frame->grabStatus, 'local', 'grab set/status' );
 $frame->grabRelease;
 is ( $frame->grabStatus, 'none', 'grab release' );
 
+my $busy_frame = $mw->Frame         ( -width => 60, -height => 40, -background => '#111111' )->pack;
+my $busy_child = $busy_frame->Label ( -text => 'busy child' )->pack;
+$mw->update;
+$busy_frame->Busy (
+    -cursor     => 'watch',
+    -recurse    => 1,
+    -background => '#222222',
+);
+$mw->update;
+is ( $busy_frame->cget ('-cursor'),     'watch',   'Busy sets the cursor' );
+is ( $busy_frame->cget ('-background'), '#222222', 'Busy applies widget options' );
+ok ( grep { $_ eq 'Busy' } $busy_frame->bindtags, 'Busy adds the Busy bindtag' );
+ok ( grep { $_ eq 'Busy' } $busy_child->bindtags, 'Busy recurses into children' );
+is ( $busy_frame->grabCurrent, $busy_frame->{_path}, 'Busy holds a local grab' );
+$busy_frame->Unbusy;
+$mw->update;
+is ( $busy_frame->cget ('-cursor'),     '',        'Unbusy restores the cursor' );
+is ( $busy_frame->cget ('-background'), '#111111', 'Unbusy restores widget options' );
+ok ( !grep { $_ eq 'Busy' } $busy_frame->bindtags, 'Unbusy removes the Busy bindtag' );
+ok ( !grep { $_ eq 'Busy' } $busy_child->bindtags,
+    'Unbusy removes the Busy bindtag from children' );
+is ( $busy_frame->grabCurrent, '', 'Unbusy releases the grab' );
+my $busy_calls = 0;
+$busy_frame->Busy (
+    -cursor => 'watch',
+    sub {
+        $busy_calls++;
+        is ( $busy_frame->cget ('-cursor'), 'watch', 'Busy callback runs while busy' );
+    }
+);
+is ( $busy_calls,                   1,  'Busy invokes its callback once' );
+is ( $busy_frame->cget ('-cursor'), '', 'Busy callback restores the cursor' );
+
 ok ( defined( $frame->focusNext ), 'focusNext returns a widget path' );
 ok ( defined( $frame->focusPrev ), 'focusPrev returns a widget path' );
 
