@@ -73,5 +73,30 @@ my $created = $mw->Font ('Tk86CreatedFont');
 is           ( $created->cget ('-family'), 'Courier', 'created font uses its family' );
 Tk86::invoke ( 'font', 'delete', 'Tk86CreatedFont' );
 
+my %widget_actual = $mw->fontActual ($font);
+is (
+    $widget_actual{-family},
+    scalar $font->actual ('-family'),
+    'widget fontActual returns the resolved family'
+);
+my @widget_families = $mw->fontFamilies;
+ok ( scalar(@widget_families), 'widget fontFamilies returns names' );
+my @widget_names = $mw->fontNames;
+ok (
+    ( grep { $_ eq 'TkDefaultFont' } @widget_names ),
+    'widget fontNames includes the default font'
+);
+my $widget_font = $mw->fontCreate (
+    'Tk86WidgetFont',
+    -family => 'Courier',
+    -size   => 12,
+);
+is     ( $widget_font, 'Tk86WidgetFont',                   'widget fontCreate returns the name' );
+is     ( $mw->fontConfigure ( $widget_font, '-size' ), 12, 'widget fontConfigure queries a value' );
+cmp_ok ( $mw->fontMeasure ( $widget_font, 'abc' ), '>', 0, 'widget fontMeasure returns a width' );
+my %widget_metrics = $mw->fontMetrics ($widget_font);
+ok ( defined( $widget_metrics{-ascent} ), 'widget fontMetrics returns metrics' );
+$mw->fontDelete ($widget_font);
+
 $mw->destroy;
 done_testing ();

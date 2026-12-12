@@ -808,6 +808,54 @@ sub caret ( $self, @args ) {
     return Tk86::invoke ( 'tk', 'caret', $self->{_path}, map { _tcl_value ($_) } @args );
 }
 
+sub fontActual ( $self, $font, @args ) {
+    $self->_require_alive;
+    my $result =
+        Tk86::invoke ( 'font', 'actual', _tcl_value ($font), map { _tcl_value ($_) } @args );
+    return wantarray ? Tk86::splitList ($result) : $result;
+}
+
+sub fontConfigure ( $self, $font, @args ) {
+    $self->_require_alive;
+    my $result =
+        Tk86::invoke ( 'font', 'configure', _tcl_value ($font), map { _tcl_value ($_) } @args );
+    return @args ? $result : ( wantarray ? Tk86::splitList ($result) : $result );
+}
+
+sub fontCreate ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'font', 'create', map { _tcl_value ($_) } @args );
+}
+
+sub fontDelete ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'font', 'delete', map { _tcl_value ($_) } @args );
+}
+
+sub fontFamilies ($self) {
+    $self->_require_alive;
+    my $result = Tk86::invoke ( 'font', 'families' );
+    return wantarray ? Tk86::splitList ($result) : $result;
+}
+
+sub fontMeasure ( $self, $font, $text ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'font', 'measure', _tcl_value ($font), _tcl_value ($text) );
+}
+
+sub fontMetrics ( $self, $font, @args ) {
+    $self->_require_alive;
+    my $result =
+        Tk86::invoke ( 'font', 'metrics', _tcl_value ($font), map { _tcl_value ($_) } @args );
+    return @args ? $result : ( wantarray ? Tk86::splitList ($result) : $result );
+}
+
+sub fontNames ($self) {
+    $self->_require_alive;
+    my $result = Tk86::invoke ( 'font', 'names' );
+    return wantarray ? Tk86::splitList ($result) : $result;
+}
+
 sub scaling ( $self, $factor = undef ) {
     $self->_require_alive;
     require Tk86::Tk;
