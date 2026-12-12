@@ -718,8 +718,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TList 텍스트·이미지 모드 entryconfigure 전체/단일 옵션 조회를 보강했다.
 - Menu entryconfigure 전체/단일 옵션 조회와 원본 callback 보존을 보강했다.
 - TixGrid 셀 배경·전경·선택 전경 렌더링을 보강했다.
+- TixGrid 셀 anchor/justify/underline/pad 렌더링을 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4861건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4865건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

@@ -813,6 +813,34 @@ my ($selected_text_id) = grep {
 is ( $colors_canvas->itemcget ( $selected_text_id, '-fill' ),
     '#0000ff', 'selected cell text uses -selectforeground' );
 
+my $aligned = $mw->TixGrid;
+$aligned->pack;
+$aligned->set (
+    0, 0,
+    -text      => 'aligned',
+    -anchor    => 'center',
+    -justify   => 'right',
+    -underline => 1,
+    -padx      => 4,
+    -pady      => 2,
+);
+$mw->update;
+my $aligned_canvas = $aligned->Subwidget ('canvas');
+my ($aligned_text_id) = grep {
+           $aligned_canvas->type ($_) eq 'text'
+        && $aligned_canvas->itemcget ( $_, '-text' ) eq 'aligned'
+} Tk86::splitList ( $aligned_canvas->find ('all') );
+is ( $aligned_canvas->itemcget ( $aligned_text_id, '-anchor' ), 'center',
+    'cell text uses -anchor' );
+is ( $aligned_canvas->itemcget ( $aligned_text_id, '-justify' ),
+    'right', 'cell text uses -justify' );
+is ( $aligned_canvas->itemcget ( $aligned_text_id, '-underline' ), 1, 'cell text uses -underline' );
+is_deeply (
+    [ map { 0 + $_ } Tk86::splitList ( $aligned_canvas->coords ($aligned_text_id) ) ],
+    [ 40, 10 ],
+    'cell text coordinates honor anchor and padding'
+);
+
 my $drop_text;
 my ( $drop_x, $drop_y );
 my $drop_tl = $mw->Toplevel;

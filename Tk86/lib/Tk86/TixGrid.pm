@@ -1984,10 +1984,38 @@ sub _paint_canvas (
                   $selected && defined( $self->{_options}{-selectforeground} )
                 ? $self->{_options}{-selectforeground}
                 : ( $cell->{-foreground} // $cell->{-fg} );
-            my @options = ( -text => $text, -anchor => 'nw' );
-            push @options, ( -fill => $fill )          if defined($fill) && length($fill);
-            push @options, ( -font => $cell->{-font} ) if defined( $cell->{-font} );
-            $canvas->createText ( $x + 4, $y + 2, @options );
+            my $anchor          = $cell->{-anchor} // 'nw';
+            my $width           = $self->_column_width ( $cell->{x} );
+            my $height          = $self->_row_height ( $cell->{y} );
+            my $padx            = defined( $cell->{-padx} ) ? 0 + $cell->{-padx} : 4;
+            my $pady            = defined( $cell->{-pady} ) ? 0 + $cell->{-pady} : 2;
+            my %anchor_fraction = (
+                n      => [ 0.5, 0 ],
+                ne     => [ 1,   0 ],
+                e      => [ 1,   0.5 ],
+                se     => [ 1,   1 ],
+                s      => [ 0.5, 1 ],
+                sw     => [ 0,   1 ],
+                w      => [ 0,   0.5 ],
+                nw     => [ 0,   0 ],
+                center => [ 0.5, 0.5 ],
+            );
+            my ( $fx, $fy ) =
+                @{ $anchor_fraction{$anchor} // $anchor_fraction{nw} };
+            my $tx      = $x + $padx + $fx * ( $width - 2 * $padx );
+            my $ty      = $y + $pady + $fy * ( $height - 2 * $pady );
+            my @options = ( -text => $text, -anchor => $anchor );
+            push @options, ( -fill    => $fill )          if defined($fill) && length($fill);
+            push @options, ( -font    => $cell->{-font} ) if defined( $cell->{-font} );
+            push @options, ( -justify => $cell->{-justify} )
+                if defined( $cell->{-justify} );
+            push @options, ( -underline => $cell->{-underline} )
+                if defined( $cell->{-underline} );
+            push @options, ( -width => $cell->{-width} )
+                if defined( $cell->{-width} );
+            push @options, ( -wraplength => $cell->{-wraplength} )
+                if defined( $cell->{-wraplength} );
+            $canvas->createText ( $tx, $ty, @options );
         }
     }
     if ( $self->{_options}{-gridded} ) {
