@@ -858,6 +858,21 @@ for my $item ( Tk86::splitList ( $font_canvas->find ('all') ) ) {
 is ( $text_fonts{'base-font'},     'Courier 12', 'cell text inherits the widget font' );
 is ( $text_fonts{'override-font'}, 'Courier 18', 'cell font overrides the widget font' );
 
+my $fg_grid = $mw->TixGrid ( -foreground => '#112233' );
+$fg_grid->pack;
+$fg_grid->set ( 0, 0, -text => 'base-fg' );
+$fg_grid->set ( 1, 0, -text => 'override-fg', -foreground => '#445566' );
+$mw->update;
+my $fg_canvas = $fg_grid->Subwidget ('canvas');
+my %text_fills;
+for my $item ( Tk86::splitList ( $fg_canvas->find ('all') ) ) {
+    next unless $fg_canvas->type ($item) eq 'text';
+    $text_fills{ $fg_canvas->itemcget ( $item, '-text' ) } =
+        $fg_canvas->itemcget ( $item, '-fill' );
+}
+is ( $text_fills{'base-fg'},     '#112233', 'cell text inherits the widget foreground' );
+is ( $text_fills{'override-fg'}, '#445566', 'cell foreground overrides the widget foreground' );
+
 my $image_grid = $mw->TixGrid;
 $image_grid->pack;
 $image_grid->set (

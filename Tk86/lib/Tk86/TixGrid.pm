@@ -11,7 +11,7 @@ use Tk86::Scrollbar ();
 my %PASSIVE = map { $_ => 1 } qw(
     -bordercolor -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand
     -editdonecmd -editnotifycmd -formatcmd -format -gridded -selectmode -selectunit
-    -state -anchor -width -height -font -leftmargin -topmargin
+    -state -anchor -width -height -font -foreground -leftmargin -topmargin
 );
 
 sub new ( $class, $parent, %args ) {
@@ -92,6 +92,7 @@ sub new ( $class, $parent, %args ) {
         -gridded          => 1,
         -bordercolor      => 'black',
         -font             => undef,
+        -foreground       => undef,
         -formatcmd        => undef,
         -format           => undef,
         -leftmargin       => 0,
@@ -2008,7 +2009,7 @@ sub _paint_canvas (
             my $fill =
                   $selected && defined( $self->{_options}{-selectforeground} )
                 ? $self->{_options}{-selectforeground}
-                : ( $cell->{-foreground} // $cell->{-fg} );
+                : ( $cell->{-foreground} // $cell->{-fg} // $self->{_options}{-foreground} );
             my $anchor          = $cell->{-anchor} // 'nw';
             my $width           = $self->_column_width ( $cell->{x} );
             my $height          = $self->_row_height ( $cell->{y} );
@@ -2154,7 +2155,7 @@ use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
     qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded -editclass
-        -bordercolor -format -formatcmd -font -height -width -leftmargin -topmargin -browsecmd -command
+        -bordercolor -format -formatcmd -font -foreground -height -width -leftmargin -topmargin -browsecmd -command
         -dragcmd -dragcommand -dropcmd -dropcommand
         -editnotifycmd -editstartcmd -editdonecmd -xdndcommand -xdndexport )
 );
