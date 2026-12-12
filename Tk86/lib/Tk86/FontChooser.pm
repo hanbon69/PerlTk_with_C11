@@ -14,9 +14,15 @@ sub _require_alive ($self) {
     return;
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
     $self->_require_alive;
-    Tk86::invoke ( 'tk', 'fontchooser', 'configure', Tk86::Widget::_options (%args) );
+    return Tk86::splitList ( Tk86::invoke ( 'tk', 'fontchooser', 'configure' ) )
+        if !@args;
+    return Tk86::invoke ( 'tk', 'fontchooser', 'configure', $args[0] )
+        if @args == 1;
+    Carp::croak ('Tk86 font chooser configure requires option/value pairs')
+        if @args % 2;
+    Tk86::invoke ( 'tk', 'fontchooser', 'configure', map { Tk86::Widget::_tcl_value ($_) } @args );
     return $self;
 }
 

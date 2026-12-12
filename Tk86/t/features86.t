@@ -43,6 +43,9 @@ ok ( !$button->busyIsPresent, 'tk busy forget' );
 my $chooser = Tk86::fontChooser ( -font => 'TkDefaultFont' );
 isa_ok ( $chooser, 'Tk86::FontChooser' );
 is     ( $chooser->cget ('-font'), 'TkDefaultFont', 'tk fontchooser configure' );
+my @chooser_config = $chooser->configure;
+ok ( ( grep { /^-font\b/ } @chooser_config ), 'font chooser configure returns the option list' );
+is ( $chooser->configure ('-font'), 'TkDefaultFont', 'font chooser configure queries one option' );
 $chooser->hide;
 $chooser->destroy;
 
@@ -51,11 +54,10 @@ is ( $mw->wmAttributes ('-type'), 'normal', 'wm attributes -type introduced in T
 
 my $hits = 0;
 Tk86::invoke ( 'event', 'add', '<<Perl86Test>>', '<Control-Key-p>' );
-is ( Tk86::eval ('event info <<Perl86Test>>'), '<Control-Key-p>',
-    'virtual event registration' );
+is ( Tk86::eval ('event info <<Perl86Test>>'), '<Control-Key-p>', 'virtual event registration' );
 $button->bind          ( '<<Perl86Test>>', sub { $hits++ } );
 $button->eventGenerate ('<<Perl86Test>>');
-is               ( $hits, 1, 'Perl callback through virtual event' );
+is           ( $hits, 1, 'Perl callback through virtual event' );
 Tk86::invoke ( 'event', 'delete', '<<Perl86Test>>' );
 
 my $timerFired = 0;
@@ -66,7 +68,7 @@ is ( $timerFired, 1, 'Tcl after invokes Perl callback' );
 
 my $cancelled = Tk86::after ( 60000, sub { } );
 Tk86::afterCancel ($cancelled);
-is                    ( Tk86::afterInfo ($cancelled), '', 'Tcl after cancellation' );
+is                ( Tk86::afterInfo ($cancelled), '', 'Tcl after cancellation' );
 
 my $ok = eval {
     Tk86::call ( sub { die "callback boom\n" }, 'arg' );
