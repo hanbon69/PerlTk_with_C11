@@ -305,6 +305,19 @@ is ( $context->menu,                     $custom_menu, 'menu returns the custom 
 is ( $context->PostPopupMenu ( 20, 20 ), $custom_menu, 'PostPopupMenu posts the associated menu' );
 $custom_menu->Unpost;
 
+my $simple_menu = $mw->Menu ( -tearoff => 0 );
+$simple_menu->Command ( -label => 'one' );
+$simple_menu->Command ( -label => 'two' );
+$mw->update;
+ok ( defined( $simple_menu->xposition (0) ), 'menu xposition returns an offset' );
+ok ( defined( $simple_menu->yposition (0) ), 'menu yposition returns an offset' );
+my $menu_select_hits = 0;
+$simple_menu->bind ( '<<MenuSelect>>', sub { $menu_select_hits++ } );
+$simple_menu->GenerateMenuSelect;
+$mw->update;
+cmp_ok ( $menu_select_hits, '>', 0, 'GenerateMenuSelect fires <<MenuSelect>>' );
+ok     ( $simple_menu->can ('PostOverPoint'), 'PostOverPoint is available' );
+
 my @red = $mw->rgb ('red');
 is_deeply ( [ map { 0 + $_ } @red ], [ 65535, 0, 0 ], 'rgb returns 16-bit components' );
 is        ( $mw->Darken ( '#ffffff', 50 ), '#7f7f7f', 'Darken scales color components' );

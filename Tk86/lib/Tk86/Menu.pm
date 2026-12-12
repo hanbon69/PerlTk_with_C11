@@ -228,6 +228,53 @@ sub unpost ($self) {
 sub Post   ( $self, @args ) { return $self->post (@args) }
 sub Unpost ($self)          { return $self->unpost }
 
+sub xposition ( $self, $index ) {
+    $self->_require_alive;
+    return Tk86::invoke ( $self->{_path}, 'xposition', $self->index ($index) );
+}
+
+sub yposition ( $self, $index ) {
+    $self->_require_alive;
+    return Tk86::invoke ( $self->{_path}, 'yposition', $self->index ($index) );
+}
+
+sub GenerateMenuSelect ($self) {
+    $self->_require_alive;
+    $self->eventGenerate ('<<MenuSelect>>');
+    return $self;
+}
+
+sub SetFocus ($self) {
+    $self->_require_alive;
+    $self->focus;
+    return $self;
+}
+
+sub PostOverPoint ( $self, $x, $y, $entry = undef ) {
+    $self->_require_alive;
+    Carp::croak ('PostOverPoint requires x and y')
+        unless defined($x) && defined($y);
+    if ( defined($entry) ) {
+        my $last = $self->index ('last');
+        if ( $entry == $last ) {
+            $y -= ( $self->yposition ($entry) + $self->height ) / 2;
+        }
+        else {
+            $y -= ( $self->yposition ($entry) + $self->yposition ( $entry + 1 ) ) / 2;
+        }
+        $x -= $self->ReqWidth / 2;
+    }
+    $self->post ( $x, $y );
+    if ( defined($entry) ) {
+        my $state = eval { $self->entrycget ( $entry, '-state' ) } // '';
+        if ( $state ne 'disabled' ) {
+            $self->activate ($entry);
+            $self->GenerateMenuSelect;
+        }
+    }
+    return $self;
+}
+
 sub activate ( $self, $index ) {
     $self->_require_alive;
     return Tk86::invoke ( $self->{_path}, 'activate', $self->index ($index) );
