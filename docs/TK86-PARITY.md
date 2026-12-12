@@ -47,7 +47,7 @@
 | TList | 부분 구현 | Listbox 기반 text 모드·HList 기반 image 모드·XDND 옵션 전달, 계층 entry·indent/+/− indicator·open/close/toggle·addchild·entry insert/delete/entrycget/entryconfigure 전체·단일 옵션/get/selection/anchor/nearest/see·command/browsecmd·selectAll/unselectAll/getSelected/deleteSelected/clipboardCopy/Cut/Paste·dragsite/dropsite·실제 drag/drop 콜백과 가상 이벤트·Up/Down/Control-Home/End 키 탐색·native selection anchor/Shift/Ctrl 동기화 |
 | HList | 부분 구현 | Canvas 기반 add/info/entrycget/get/hide/show/selection/anchor/selectAll/getSelected/deleteSelected, multi-column itemCreate/Configure(전체·단일 옵션)/Cget/Delete, header 렌더링·dragsite/dropsite·clipboard Copy/Cut/Paste·실제 drag/drop 콜백과 가상 이벤트·Up/Down/Control-Home/End/space/Return 키 탐색·Shift/Ctrl 클릭 |
 | FloatEntry | 부분 구현 | Entry 기반 value·invoke·post/unpost·FocusIn·configure value/command·CODE/ARRAY/문자열 callback·Escape/Return·highlightthickness 기본 0·TixGrid -editclass 편집기 |
-| TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size·-state disabled 상호작용 차단·widget/cell font·widget/cell foreground·cell text/image -background/-foreground/-selectforeground/-anchor/-justify/-underline/-padx/-pady(-size/-pad0/-pad1, auto/chars)·가변 행/열 렌더링·-formatcmd와 format grid/border 배경/테두리/선택색·leftmargin/topmargin 고정 마진 영역·sort(-type/-order/-key/-command)·마진 XDND export/drop·selection(set/adjust/toggle/includes)/nearest·index/info/exists/bbox·xview/yview/geometryinfo(뷰포트 크기)·범위 move·selection 그리기·row/column selectunit·Entry 셀 편집기·Tab/Shift-Tab 이동·editnotify/editstart/editdone·클릭 browse·dragsite/dropsite·dragsiteSet/Clear·dropsiteSet/Clear·-dragcmd/-dragcommand·-dropcmd/-dropcommand·가상 이벤트·이미지 셀 드래그·CopyCell/CutCell/PasteCell 클립보드·SelectionOwnCell/drag-start PRIMARY 연동·방향키/Home/End/space/Return 탐색·Shift/Ctrl 클릭·Shift+방향키 범위 선택·PasteSelection/DropSelection PRIMARY drop·-xdndcommand X11 XDND drop |
+| TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size·-state disabled 상호작용 차단·widget background·widget/cell font·widget/cell foreground·cell text/image -background/-foreground/-selectforeground/-anchor/-justify/-underline/-padx/-pady(-size/-pad0/-pad1, auto/chars)·가변 행/열 렌더링·-formatcmd와 format grid/border 배경/테두리/선택색·leftmargin/topmargin 고정 마진 영역·sort(-type/-order/-key/-command)·마진 XDND export/drop·selection(set/adjust/toggle/includes)/nearest·index/info/exists/bbox·xview/yview/geometryinfo(뷰포트 크기)·범위 move·selection 그리기·row/column selectunit·Entry 셀 편집기·Tab/Shift-Tab 이동·editnotify/editstart/editdone·클릭 browse·dragsite/dropsite·dragsiteSet/Clear·dropsiteSet/Clear·-dragcmd/-dragcommand·-dropcmd/-dropcommand·가상 이벤트·이미지 셀 드래그·CopyCell/CutCell/PasteCell 클립보드·SelectionOwnCell/drag-start PRIMARY 연동·방향키/Home/End/space/Return 탐색·Shift/Ctrl 클릭·Shift+방향키 범위 선택·PasteSelection/DropSelection PRIMARY drop·-xdndcommand X11 XDND drop |
 | Pixmap·TixPixmap | 부분 구현 | XPM 파서와 Photo 기반 Pixmap 이미지 |
 | Tree·DirTree·Dirlist | 부분 구현 | HList 기반 계층 트리·이미지 indicator·경로 regex·-openwait 비동기 opencmd·디렉터리 탐색·Photo 아이콘·Dirlist/DirTree name/size/date/type 정렬·showsymlinks marker·Dirlist 배치 지연 로딩·DirTreeDialog |
 | Balloon·NBFrame·Pane | 부분 구현 | 풍선 도움말(화면 경계 보정 포함)·탭 프레임(-dynamiclayout 탭 폭 축소·move)·스크롤 가능한 Pane |
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **97개 프로그램·4890건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **97개 프로그램·4890건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **97개 프로그램·4895건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **97개 프로그램·4895건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **97개 프로그램·4890건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **97개 프로그램·4890건 통과**
+- Tk86 ASan/UBSan: **97개 프로그램·4895건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **97개 프로그램·4895건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

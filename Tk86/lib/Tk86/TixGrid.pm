@@ -20,16 +20,17 @@ sub new ( $class, $parent, %args ) {
         $frame_args{$name} = delete $args{$name}
             if $name =~ /\A-(?:background|borderwidth|relief|width|height|takefocus)\z/;
     }
-    my $self   = $class->_create ( $parent, 'frame', 'tixGrid', %frame_args );
-    my $canvas = Tk86::Canvas->new (
+    my $self      = $class->_create ( $parent, 'frame', 'tixGrid', %frame_args );
+    my $margin_bg = eval { $self->cget ('-background') } // '#d9d9d9';
+    my $canvas    = Tk86::Canvas->new (
         $self,
         -width              => 400,
         -height             => 200,
+        -background         => $margin_bg,
         -highlightthickness => 0,
     );
     my $xsb                = Tk86::Scrollbar->new ( $self, -orient => 'horizontal' );
     my $ysb                = Tk86::Scrollbar->new ( $self, -orient => 'vertical' );
-    my $margin_bg          = eval { $self->cget ('-background') } // '#d9d9d9';
     my $left_margin_canvas = Tk86::Canvas->new (
         $canvas,
         -width              => 1,
@@ -1930,6 +1931,12 @@ sub configure ( $self, @args ) {
     if ( exists $args{-height} ) {
         $self->{_grid_canvas}->configure ( -height => $args{-height} );
         delete $args{-height};
+    }
+    if ( exists $args{-background} ) {
+        my $background = $args{-background};
+        $self->{_grid_canvas}->configure        ( -background => $background );
+        $self->{_left_margin_canvas}->configure ( -background => $background );
+        $self->{_top_margin_canvas}->configure  ( -background => $background );
     }
     $self->SUPER::configure (%args) if %args;
     $self->_draw;

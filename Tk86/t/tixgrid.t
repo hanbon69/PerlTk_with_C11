@@ -820,6 +820,21 @@ my ($selected_text_id) = grep {
 is ( $colors_canvas->itemcget ( $selected_text_id, '-fill' ),
     '#0000ff', 'selected cell text uses -selectforeground' );
 
+my $background_grid = $mw->TixGrid ( -background => '#abcdef' );
+$background_grid->pack;
+$mw->update;
+my $background_canvas = $background_grid->Subwidget ('canvas');
+is ( $background_canvas->cget ('-background'), '#abcdef', 'grid background applies to the canvas' );
+is ( $background_grid->{_left_margin_canvas}->cget ('-background'),
+    '#abcdef', 'grid background applies to the left margin canvas' );
+is ( $background_grid->{_top_margin_canvas}->cget ('-background'),
+    '#abcdef', 'grid background applies to the top margin canvas' );
+$background_grid->configure ( -background => '#fedcba' );
+$mw->update;
+is ( $background_canvas->cget ('-background'), '#fedcba', 'grid background can be reconfigured' );
+is ( $background_grid->{_left_margin_canvas}->cget ('-background'),
+    '#fedcba', 'left margin background follows reconfiguration' );
+
 my $aligned = $mw->TixGrid;
 $aligned->pack;
 $aligned->set (
