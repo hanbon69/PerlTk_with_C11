@@ -732,5 +732,44 @@ my $bad_sort_dimension = eval { $sort_grid->sort ( 'diagonal', 0, 2 ); 1 };
 ok   ( !$bad_sort_dimension, 'invalid sort dimension is rejected' );
 like ( $@, qr/sort dimension must be/, 'invalid sort dimension reports an error' );
 
+my $export_tl = $mw->Toplevel;
+$export_tl->overrideredirect (1);
+$export_tl->geometry         ('320x140+50+50');
+my $export_grid = $export_tl->TixGrid (
+    -leftmargin => 1,
+    -topmargin  => 0,
+    -xdndexport => 1,
+);
+$export_grid->pack;
+$export_grid->set ( 0, 0, -text => 'margin payload' );
+$export_tl->update;
+my $sink_tl = $mw->Toplevel;
+$sink_tl->overrideredirect (1);
+$sink_tl->geometry         ('200x80+700+200');
+my $sink = $sink_tl->Frame ( -width => 160, -height => 60 );
+$sink->pack;
+$sink_tl->update;
+my $exported;
+Tk86::xdnd_register ( $sink->PathName, sub { $exported = $_[0] } );
+my $export_margin = $export_grid->{_left_margin_canvas};
+$export_margin->eventGenerate ( '<Button-1>', -x => 10, -y => 10 );
+my $export_x = $sink->rootx + 10 - $export_margin->rootx;
+my $export_y = $sink->rooty + 10 - $export_margin->rooty;
+$export_margin->eventGenerate ( '<B1-Motion>', -x => $export_x, -y => $export_y, -state => 256 );
+ok ( $export_grid->{_xdnd_active}, 'margin drag starts an XDND export' );
+$export_margin->eventGenerate (
+    '<ButtonRelease-1>',
+    -x     => $export_x,
+    -y     => $export_y,
+    -state => 256
+);
+
+for ( 1 .. 200 ) {
+    last if defined $exported;
+    Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT );
+    select undef, undef, undef, 0.005;
+}
+is ( $exported, 'margin payload', 'margin XDND export uses the correct root coordinates' );
+
 $mw->destroy;
 done_testing ();

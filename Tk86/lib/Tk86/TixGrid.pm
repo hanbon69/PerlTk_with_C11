@@ -135,7 +135,12 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind (
         '<B1-Motion>',
         [
-            sub { my ( $widget, $x, $y ) = @_; $self->_drag_motion ( $x, $y ) },
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                my $main = $self->{_grid_canvas};
+                $self->_drag_motion ( $x, $y, $main->rootx + $x, $main->rooty + $y );
+                return;
+            },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y')
         ]
@@ -143,7 +148,12 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind (
         '<ButtonRelease-1>',
         [
-            sub { my ( $widget, $x, $y ) = @_; $self->_drag_release ( $x, $y ) },
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                my $main = $self->{_grid_canvas};
+                $self->_drag_release ( $x, $y, $main->rootx + $x, $main->rooty + $y );
+                return;
+            },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y')
         ]
@@ -862,7 +872,7 @@ sub _bind_overlay_events ( $self, $canvas ) {
             sub {
                 my ( undef, $x, $y ) = @_;
                 my ( $mx, $my ) = $self->_translate_event ( $source, $x, $y );
-                $self->_drag_motion ( $mx, $my );
+                $self->_drag_motion ( $mx, $my, $source->rootx + $x, $source->rooty + $y );
                 return;
             },
             Tk86::Ev->new ('x'),
@@ -875,7 +885,7 @@ sub _bind_overlay_events ( $self, $canvas ) {
             sub {
                 my ( undef, $x, $y ) = @_;
                 my ( $mx, $my ) = $self->_translate_event ( $source, $x, $y );
-                $self->_drag_release ( $mx, $my );
+                $self->_drag_release ( $mx, $my, $source->rootx + $x, $source->rooty + $y );
                 return;
             },
             Tk86::Ev->new ('x'),
@@ -1593,10 +1603,11 @@ sub _xdnd_root ( $self, $x, $y ) {
     return ( $canvas->rootx + $x, $canvas->rooty + $y );
 }
 
-sub _xdnd_motion ( $self, $x, $y, $origin ) {
+sub _xdnd_motion ( $self, $x, $y, $origin, $event_x = undef, $event_y = undef ) {
     return unless $self->{_options}{-xdndexport};
     my $canvas = $self->{_grid_canvas} or return;
-    my ( $root_x, $root_y ) = $self->_xdnd_root ( $x, $y );
+    my ( $root_x, $root_y ) =
+        defined($event_x) ? ( $event_x, $event_y ) : $self->_xdnd_root ( $x, $y );
     if ( !$self->{_xdnd_tried} ) {
         $self->{_xdnd_tried} = 1;
         my $text = $self->get ( $origin->[0], $origin->[1], '-text' );
@@ -1615,10 +1626,10 @@ sub _xdnd_motion ( $self, $x, $y, $origin ) {
     return;
 }
 
-sub _drag_motion ( $self, $x, $y ) {
+sub _drag_motion ( $self, $x, $y, $event_x = undef, $event_y = undef ) {
     return if $self->_disabled;
     my $origin = $self->{_drag_origin} or return;
-    $self->_xdnd_motion ( $x, $y, $origin );
+    $self->_xdnd_motion ( $x, $y, $origin, $event_x, $event_y );
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     return unless defined($cx);
     my $old = $self->{_dropsite} // [];
@@ -1631,12 +1642,13 @@ sub _drag_motion ( $self, $x, $y ) {
     return;
 }
 
-sub _drag_release ( $self, $x, $y ) {
+sub _drag_release ( $self, $x, $y, $event_x = undef, $event_y = undef ) {
     return if $self->_disabled;
     my $origin = $self->{_drag_origin} or return;
     if ( $self->{_xdnd_active} ) {
         my $canvas = $self->{_grid_canvas};
-        my ( $root_x, $root_y ) = $self->_xdnd_root ( $x, $y );
+        my ( $root_x, $root_y ) =
+            defined($event_x) ? ( $event_x, $event_y ) : $self->_xdnd_root ( $x, $y );
         $canvas->XDNDMotion ( $root_x, $root_y );
         $canvas->XDNDDrop;
         eval { $canvas->grabRelease };
