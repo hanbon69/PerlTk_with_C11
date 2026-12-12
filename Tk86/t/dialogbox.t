@@ -20,10 +20,19 @@ isa_ok    ( $dialog, 'Tk86::DialogBox' );
 is        ( $dialog->cget ('-default_button'), 'Yes', 'default button option' );
 is        ( $dialog->cget ('-cancel_button'),  'No',  'cancel button option' );
 is_deeply ( $dialog->cget ('-buttons'), [ 'Yes', 'No' ], 'buttons option is exposed' );
-isa_ok    ( $dialog->Subwidget ('B_Yes'), 'Tk86::Button', 'Yes button subwidget' );
-isa_ok    ( $dialog->Subwidget ('B_No'),  'Tk86::Button', 'No button subwidget' );
-ok        ( length( Tk86::invoke ( 'bind', $dialog->PathName, '<Return>' ) ), 'Return is bound' );
-ok        ( length( Tk86::invoke ( 'bind', $dialog->PathName, '<Escape>' ) ), 'Escape is bound' );
+my $button_row = $dialog->configure ('-buttons');
+is        ( $button_row->[0], '-buttons', 'configure queries the buttons option' );
+is_deeply ( $button_row->[4], [ 'Yes', 'No' ], 'buttons option query returns its value' );
+my $command_row = $dialog->configure ('-command');
+is ( $command_row->[0],        '-command', 'configure queries the command option' );
+is ( ref( $command_row->[4] ), 'CODE',     'command option query returns its callback' );
+my $all_rows = $dialog->configure;
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-default_button' } @{$all_rows} ),
+    'configure lists custom dialog options' );
+isa_ok ( $dialog->Subwidget ('B_Yes'), 'Tk86::Button', 'Yes button subwidget' );
+isa_ok ( $dialog->Subwidget ('B_No'),  'Tk86::Button', 'No button subwidget' );
+ok     ( length( Tk86::invoke ( 'bind', $dialog->PathName, '<Return>' ) ), 'Return is bound' );
+ok     ( length( Tk86::invoke ( 'bind', $dialog->PathName, '<Escape>' ) ), 'Escape is bound' );
 
 my $label = $dialog->add ( 'Label', -text => 'body' );
 isa_ok ( $label, 'Tk86::Label', 'add creates a widget' );

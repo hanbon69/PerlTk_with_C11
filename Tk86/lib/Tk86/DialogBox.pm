@@ -138,8 +138,31 @@ sub Show ( $self, @args ) {
     return $self->Wait;
 }
 
+my @CUSTOM_OPTIONS = qw(
+    -buttons -default_button -cancel_button -command -showcommand -focus
+);
+
+sub _custom_option_row ( $self, $option ) {
+    return unless defined($option);
+    my %known = map { $_ => 1 } @CUSTOM_OPTIONS;
+    return unless $known{$option};
+    my $name  = $option =~ s/\A-//r;
+    my $value = $self->cget ($option);
+    return [ $option, $name, ucfirst($name), undef, $value ];
+}
+
 sub configure ( $self, @args ) {
-    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    if ( !@args ) {
+        my $native = $self->SUPER::configure ();
+        my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ();
+        push @rows, map { $self->_custom_option_row ($_) } @CUSTOM_OPTIONS;
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        my $row = $self->_custom_option_row ( $args[0] );
+        return $row if $row;
+        return $self->SUPER::configure ( $args[0] );
+    }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
     $self->{_dialog_command} = $args{-command}     if exists $args{-command};
