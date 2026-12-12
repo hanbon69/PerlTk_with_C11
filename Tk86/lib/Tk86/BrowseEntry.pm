@@ -196,12 +196,18 @@ sub PopupChoices ($self) {
     $top->geometry ( sprintf( '%dx%d+%d+%d', $width, $height, $x, $y ) );
     $top->deiconify;
     $top->lift;
+    $self->{_grab_save} = $self->grabSave;
+    eval { $self->grabGlobal };
     $self->{_popped} = 1;
     return;
 }
 
 sub Popdown ($self) {
     return unless $self->{_popped};
+    eval { $self->grabRelease };
+    if ( my $restore = delete $self->{_grab_save} ) {
+        $restore-> ();
+    }
     $self->{_top}->withdraw;
     $self->{_popped} = 0;
     return;

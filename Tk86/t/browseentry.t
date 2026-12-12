@@ -15,6 +15,8 @@ my $be   = $mw->BrowseEntry (
     -listcmd      => sub { $listcmdHits++ },
     -browsecmd    => sub { $browseHits++; $browseValue = $_[1] },
 );
+$be->pack;
+$mw->update;
 isa_ok ( $be,                         'Tk86::BrowseEntry' );
 isa_ok ( $be->Subwidget ('entry'),    'Tk86::LabEntry', 'entry subwidget' );
 isa_ok ( $be->Subwidget ('arrow'),    'Tk86::Button',   'arrow subwidget' );
@@ -28,11 +30,13 @@ is ( $first[0], 'alpha', 'listbox get delegates' );
 $be->insert ( 'end', 'delta' );
 is ( $be->size, 4, 'insert adds a choice' );
 $be->BtnDown;
-is ( $listcmdHits,      1,      'listcmd runs when the popup opens' );
-is ( $be->LbChoose (1), 'beta', 'LbChoose returns the selected value' );
-is ( $text,             'beta', 'selection updates the textvariable' );
-is ( $browseHits,       1,      'browsecmd runs on selection' );
-is ( $browseValue,      'beta', 'browsecmd receives the selected value' );
+is ( $listcmdHits,      1,             'listcmd runs when the popup opens' );
+is ( $be->grabCurrent,  $be->PathName, 'popup takes a global grab' );
+is ( $be->LbChoose (1), 'beta',        'LbChoose returns the selected value' );
+is ( $be->grabCurrent,  '',            'choosing releases the popup grab' );
+is ( $text,             'beta',        'selection updates the textvariable' );
+is ( $browseHits,       1,             'browsecmd runs on selection' );
+is ( $browseValue,      'beta',        'browsecmd receives the selected value' );
 
 $be->configure ( -state => 'disabled' );
 is ( $be->state, 'disabled', 'state can be configured' );
