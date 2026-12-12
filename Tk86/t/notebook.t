@@ -12,11 +12,16 @@ $nb->pack ( -fill => 'both', -expand => 1 );
 my $page1 = $nb->add ( 'page1', -label => 'page(1)' );
 isa_ok    ( $page1, 'Tk86::Frame' );
 is_deeply ( [ $nb->pages ], ['page1'], 'pages returns page names' );
-is ( $nb->page_widget ('page1'),          $page1,    'page_widget returns the page frame' );
-is ( $nb->pagecget ( 'page1', '-label' ), 'page(1)', 'pagecget returns metadata' );
-is ( $nb->FindMenu ('x'),                 undef,     'FindMenu returns undef for no match' );
-is ( $nb->FindMenu ('p'),                 $nb,       'FindMenu returns the notebook for a match' );
-is ( $page1->manager,                     'pack',    'first page is raised' );
+is        ( $nb->page_widget ('page1'),          $page1,    'page_widget returns the page frame' );
+is        ( $nb->pagecget ( 'page1', '-label' ), 'page(1)', 'pagecget returns metadata' );
+my @page_rows = $nb->pageconfigure ('page1');
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-label' } @page_rows ),
+    'pageconfigure returns page option rows' );
+my $page_label_row = $nb->pageconfigure ( 'page1', '-label' );
+is ( $page_label_row->[4], 'page(1)', 'pageconfigure queries one page option' );
+is ( $nb->FindMenu ('x'),  undef,     'FindMenu returns undef for no match' );
+is ( $nb->FindMenu ('p'),  $nb,       'FindMenu returns the notebook for a match' );
+is ( $page1->manager,      'pack',    'first page is raised' );
 
 my $page2 = $nb->add ( 'page2', -label => 'page(2)', -underline => 4 );
 $nb->raise ('page2');

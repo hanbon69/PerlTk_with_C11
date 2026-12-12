@@ -110,8 +110,29 @@ sub pagecget ( $self, $name, $option ) {
     return $entry->{$option};
 }
 
-sub pageconfigure ( $self, $name, %args ) {
+sub _page_option_row ( $self, $name, $option ) {
+    my $entry = $self->{_pages}{$name} or return;
+    my $key   = $option =~ s/\A-//r;
+    my $value;
+    if ( $key eq 'label' || $key eq 'state' ) {
+        $value = $entry->{$key};
+    }
+    elsif ( $key eq 'underline' ) {
+        $value = $entry->{tab}->cget ('-underline');
+    }
+    else {
+        $value = $entry->{args}{$option};
+    }
+    return [ $option, $key, ucfirst($key), undef, $value ];
+}
+
+sub pageconfigure ( $self, $name, @args ) {
     my $entry = $self->{_pages}{$name} or return $self;
+    return map { $self->_page_option_row ( $name, $_ ) } qw(-label -underline -state)
+        if !@args;
+    return $self->_page_option_row ( $name, $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to pageconfigure') if @args % 2;
+    my %args = @args;
     if ( exists $args{-label} ) {
         $entry->{label} = $args{-label};
         $entry->{tab}->configure ( -text => $args{-label} );

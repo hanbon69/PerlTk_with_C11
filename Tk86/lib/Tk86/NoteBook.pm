@@ -325,8 +325,22 @@ sub pagecget ( $self, $name, $option ) {
     return $meta->{$key};
 }
 
-sub pageconfigure ( $self, $name, %args ) {
+sub _page_option_row ( $self, $name, $option ) {
     my $meta = $self->{_meta}{$name} or return;
+    my $key  = $option =~ s/\A-//r;
+    return unless exists $meta->{$key};
+    return [ $option, $key, ucfirst($key), undef, $meta->{$key} ];
+}
+
+sub pageconfigure ( $self, $name, @args ) {
+    my $meta = $self->{_meta}{$name} or return;
+    return
+        map { $self->_page_option_row ( $name, $_ ) }
+        qw(-label -underline -state -createcmd -raisecmd)
+        if !@args;
+    return $self->_page_option_row ( $name, $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to pageconfigure') if @args % 2;
+    my %args = @args;
     if ( exists $args{-label} ) {
         $meta->{label} = $args{-label};
         $meta->{tab}->configure ( -text => $args{-label} );

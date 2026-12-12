@@ -17,6 +17,15 @@ for my $index ( 1 .. 4 ) {
 $mw->update;
 my @pages = $nb->pages;
 is_deeply ( [@pages], [ 'p1', 'p2', 'p3', 'p4' ], 'pages keeps tab order' );
+my @page_rows = $nb->pageconfigure ('p1');
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-label' } @page_rows ),
+    'NBFrame pageconfigure returns page option rows' );
+my $page_label_row = $nb->pageconfigure ( 'p1', '-label' );
+like (
+    $page_label_row->[4],
+    qr/Very long NBFrame label 1/,
+    'NBFrame pageconfigure queries one page option'
+);
 my $tabs = $nb->{_tabs};
 my $sum  = 0;
 $sum += $nb->{_pages}{$_}{tab}->Width for @pages;
