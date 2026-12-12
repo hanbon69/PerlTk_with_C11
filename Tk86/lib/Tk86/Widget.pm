@@ -1676,6 +1676,54 @@ sub ColorOptions ( $self, $args = undef ) {
     return wantarray ? %{$args} : $args;
 }
 
+sub Darken ( $self, $color, $percent ) {
+    my @rgb = $self->rgb ($color);
+    my @dark;
+    for my $component (@rgb) {
+        my $value = int( $component / 256 * $percent / 100 );
+        $value = 0   if $value < 0;
+        $value = 255 if $value > 255;
+        push @dark, $value;
+    }
+    return sprintf( '#%02x%02x%02x', @dark );
+}
+
+sub Palette ($self) {
+    my $main = $self->MainWindow;
+    return $main->{_Palette_} if exists $main->{_Palette_};
+    my $check   = $main->Checkbutton;
+    my $entry   = $main->Entry;
+    my $bar     = $main->Scrollbar;
+    my %palette = (
+        activeBackground    => $check->configure ('-activebackground')->[3],
+        activeForeground    => $check->configure ('-activeforeground')->[3],
+        background          => $check->configure ('-background')->[3],
+        disabledForeground  => $check->configure ('-disabledforeground')->[3],
+        foreground          => $check->configure ('-foreground')->[3],
+        highlightBackground => $check->configure ('-highlightbackground')->[3],
+        highlightColor      => $check->configure ('-highlightcolor')->[3],
+        insertBackground    => $entry->configure ('-insertbackground')->[3],
+        selectColor         => $check->configure ('-selectcolor')->[3],
+        selectBackground    => $entry->configure ('-selectbackground')->[3],
+        selectForeground    => $entry->configure ('-selectforeground')->[3],
+        troughColor         => $bar->configure ('-troughcolor')->[3],
+    );
+    $check->destroy;
+    $entry->destroy;
+    $bar->destroy;
+    $main->{_Palette_} = \%palette;
+    return $main->{_Palette_};
+}
+
+sub setPalette ( $self, @args ) {
+    return $self->MainWindow->setPalette (@args);
+}
+
+sub bisque ($self) {
+    require Tk86::Tk;
+    return Tk86::Tk->bisque;
+}
+
 sub BalloonInfo ( $self, $balloon, $x, $y, @options ) {
     for my $option (@options) {
         my $info = eval { $balloon->GetOption ( $option, $self ) };

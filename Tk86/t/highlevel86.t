@@ -305,6 +305,15 @@ is ( $context->menu,                     $custom_menu, 'menu returns the custom 
 is ( $context->PostPopupMenu ( 20, 20 ), $custom_menu, 'PostPopupMenu posts the associated menu' );
 $custom_menu->Unpost;
 
+my @red = $mw->rgb ('red');
+is_deeply ( [ map { 0 + $_ } @red ], [ 65535, 0, 0 ], 'rgb returns 16-bit components' );
+is        ( $mw->Darken ( '#ffffff', 50 ), '#7f7f7f', 'Darken scales color components' );
+my $palette = $mw->Palette;
+is ( scalar( keys %{$palette} ), 12, 'Palette returns the standard palette keys' );
+ok ( defined( $palette->{background} ), 'Palette provides a background color' );
+ok ( defined( $palette->{foreground} ), 'Palette provides a foreground color' );
+is ( $mw->Palette, $palette, 'Palette is cached per main window' );
+
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
 
 $frame->caret ( -x => 10, -y => 5, -height => 18 );
