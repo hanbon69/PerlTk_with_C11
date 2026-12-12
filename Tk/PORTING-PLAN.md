@@ -696,8 +696,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TixGrid -formatcmd와 format grid/border 배경·테두리·선택색을 캔버스에 반영했다.
 - TixGrid -leftmargin/-topmargin과 마진 영역 formatcmd 호출을 추가했다.
 - TixGrid 고정 마진 캔버스와 메인 스크롤 동기화를 추가했다.
+- TixGrid sort(-type/-order/-key/-command)와 행/열 크기 동반 이동을 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4681건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4704건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

@@ -651,5 +651,86 @@ $mw->update;
 is ( $no_margin->{_left_margin_canvas}->manager, '', 'left overlay is hidden without margins' );
 is ( $no_margin->{_top_margin_canvas}->manager,  '', 'top overlay is hidden without margins' );
 
+my $sort_grid = $mw->TixGrid;
+$sort_grid->pack;
+my @sort_rows = ( [ 'c', '3' ], [ 'a', '1' ], [ 'b', '2' ] );
+for my $row ( 0 .. 2 ) {
+    $sort_grid->set ( 0, $row, -text => $sort_rows[$row][0] );
+    $sort_grid->set ( 1, $row, -text => $sort_rows[$row][1] );
+}
+$sort_grid->sort ( 'rows', 0, 2, -key => 1, -type => 'ascii' );
+is ( $sort_grid->get ( 0, 0 ), 'a', 'row sort orders the first row' );
+is ( $sort_grid->get ( 1, 0 ), '1', 'row sort moves the key column' );
+is ( $sort_grid->get ( 0, 2 ), 'c', 'row sort orders the last row' );
+$sort_grid->sort ( 'rows', 0, 2, -key => 1, -type => 'integer', -order => 'decreasing' );
+is ( $sort_grid->get ( 0, 0 ), 'c', 'integer row sort uses decreasing order' );
+is ( $sort_grid->get ( 0, 2 ), 'a', 'integer row sort reverses the range' );
+$sort_grid->sort ( 'rows', 0, 2, -key => 'max', -type => 'ascii' );
+is ( $sort_grid->get ( 0, 0 ), 'a', 'sort key resolves max' );
+
+my $command_grid = $mw->TixGrid;
+$command_grid->pack;
+for my $row ( 0 .. 2 ) {
+    $command_grid->set ( 0, $row, -text => $sort_rows[$row][0] );
+    $command_grid->set ( 1, $row, -text => $sort_rows[$row][1] );
+}
+$command_grid->sort (
+    'rows', 0, 2,
+    -key     => 1,
+    -command => sub {
+        my ( $grid, $a, $b ) = @_;
+        return $b cmp $a;
+    }
+);
+is ( $command_grid->get ( 0, 0 ), 'c', 'sort command can reverse the order' );
+
+my $margin_sort = $mw->TixGrid ( -leftmargin => 1 );
+$margin_sort->pack;
+$margin_sort->set  ( 0, 0, -text => 'k' );
+$margin_sort->set  ( 1, 0, -text => 'b' );
+$margin_sort->set  ( 0, 1, -text => 'k' );
+$margin_sort->set  ( 1, 1, -text => 'a' );
+$margin_sort->sort ( 'rows', 0, 1 );
+is ( $margin_sort->get ( 1, 0 ), 'a', 'row sort defaults to the first scrollable column' );
+
+my $column_sort = $mw->TixGrid;
+$column_sort->pack;
+$column_sort->set  ( 0, 0, -text => 'c0' );
+$column_sort->set  ( 1, 0, -text => 'c1' );
+$column_sort->set  ( 0, 1, -text => 'z' );
+$column_sort->set  ( 1, 1, -text => 'a' );
+$column_sort->sort ( 'column', 0, 1, -key => 1 );
+is ( $column_sort->get ( 0, 0 ), 'c1', 'column sort moves whole columns' );
+is ( $column_sort->get ( 1, 0 ), 'c0', 'column sort keeps column contents together' );
+is ( $column_sort->get ( 0, 1 ), 'a', 'column sort orders by the key row' );
+
+my $size_sort = $mw->TixGrid;
+$size_sort->pack;
+$size_sort->set  ( 0, 0, -text => 's0' );
+$size_sort->set  ( 1, 0, -text => 's1' );
+$size_sort->set  ( 0, 1, -text => 'z' );
+$size_sort->set  ( 1, 1, -text => 'a' );
+$size_sort->size ( 'column', 0, -size => 100 );
+$size_sort->size ( 'column', 1, -size => 50 );
+$size_sort->sort ( 'column', 0, 1, -key => 1 );
+is ( ( $size_sort->size ( 'column', 0 ) )[1], 50, 'column sort moves the first size setting' );
+is ( ( $size_sort->size ( 'column', 1 ) )[1], 100, 'column sort moves the second size setting' );
+
+my $bad_sort_type = eval { $sort_grid->sort ( 'rows', 0, 2, -type => 'broken' ); 1 };
+ok   ( !$bad_sort_type, 'invalid sort type is rejected' );
+like ( $@, qr/sort type must be/, 'invalid sort type reports an error' );
+my $bad_sort_order = eval { $sort_grid->sort ( 'rows', 0, 2, -order => 'broken' ); 1 };
+ok   ( !$bad_sort_order, 'invalid sort order is rejected' );
+like ( $@, qr/sort order must be/, 'invalid sort order reports an error' );
+my $bad_sort_option = eval { $sort_grid->sort ( 'rows', 0, 2, -bogus => 1 ); 1 };
+ok   ( !$bad_sort_option, 'unknown sort option is rejected' );
+like ( $@, qr/unknown TixGrid sort option/, 'unknown sort option reports an error' );
+my $bad_sort_args = eval { $sort_grid->sort ( 'rows', 0, 2, -key => 1, -type ); 1 };
+ok   ( !$bad_sort_args, 'odd sort options are rejected' );
+like ( $@, qr/option pairs/, 'odd sort options report an error' );
+my $bad_sort_dimension = eval { $sort_grid->sort ( 'diagonal', 0, 2 ); 1 };
+ok   ( !$bad_sort_dimension, 'invalid sort dimension is rejected' );
+like ( $@, qr/sort dimension must be/, 'invalid sort dimension reports an error' );
+
 $mw->destroy;
 done_testing ();

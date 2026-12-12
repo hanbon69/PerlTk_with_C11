@@ -1118,7 +1118,117 @@ sub move ( $self, $what, $from, $to, $by = undef ) {
     return;
 }
 
-sub sort ($self) { return $self }
+sub sort ( $self, $dimension, $start, $end, @args ) {
+    my $axis =
+          defined($dimension) && $dimension =~ /\Arows?\z/i    ? 'row'
+        : defined($dimension) && $dimension =~ /\Acolumns?\z/i ? 'column'
+        :                                                        undef;
+    Carp::croak ("TixGrid sort dimension must be row or column")
+        unless defined($axis);
+    my $other_axis = $axis eq 'row' ? 'column' : 'row';
+    Carp::croak ('TixGrid sort requires start and end')
+        if !defined($start) || !defined($end);
+    my $first = $self->_normalize_index ( $axis, $start );
+    my $last  = $self->_normalize_index ( $axis, $end );
+    ( $first, $last ) = ( $last, $first ) if $last < $first;
+    my $count = $self->size ($axis);
+    return $self                                       if $count < 1 || $first >= $count;
+    $last = $count - 1                                 if $last >= $count;
+    return $self                                       if $last <= $first;
+    Carp::croak ('TixGrid sort requires option pairs') if @args % 2;
+    my %options = @args;
+    my $type    = $options{-type}  // 'ascii';
+    my $order   = $options{-order} // 'increasing';
+    Carp::croak ("TixGrid sort type must be ascii, integer or real")
+        unless $type =~ /\A(?:ascii|integer|real)\z/;
+    Carp::croak ("TixGrid sort order must be increasing or decreasing")
+        unless $order =~ /\A(?:increasing|decreasing)\z/;
+
+    for my $option ( keys %options ) {
+        Carp::croak ("unknown TixGrid sort option: $option")
+            unless $option =~ /\A-(?:type|order|key|command)\z/;
+    }
+    my ( $left_margin, $top_margin ) =
+        $self->_margin_counts ( $self->size ('column') || 1, $self->size ('row') || 1 );
+    my $key =
+        defined( $options{-key} )
+        ? $self->_normalize_index ( $other_axis, $options{-key} )
+        : ( $axis eq 'row' ? $left_margin : $top_margin );
+    my $command = $options{-command};
+    my @indices = ( $first .. $last );
+    my %text;
+    for my $index (@indices) {
+        my ( $x, $y ) =
+            $axis eq 'row' ? ( $key, $index ) : ( $index, $key );
+        my $cell = $self->_cell ( $x, $y );
+        $text{$index} = $cell ? $cell->{-text} : undef;
+    }
+    my $compare = sub {
+        my ( $a,      $b )      = @_;
+        my ( $text_a, $text_b ) = ( $text{$a}, $text{$b} );
+        my $result;
+        if    ( !defined($text_a) && !defined($text_b) ) { $result = 0 }
+        elsif ( !defined($text_a) )                      { $result = -1 }
+        elsif ( !defined($text_b) )                      { $result = 1 }
+        elsif ( defined($command) ) {
+            $result = $self->_call ( $command, $text_a, $text_b );
+            Carp::croak ("TixGrid sort command returned non-numeric result")
+                unless defined($result)
+                && !ref($result)
+                && $result =~ /\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)\z/;
+            $result = $result <=> 0;
+        }
+        elsif ( $type eq 'integer' ) {
+            Carp::croak ("invalid integer sort key: $text_a")
+                unless $text_a =~ /\A[+-]?\d+\z/;
+            Carp::croak ("invalid integer sort key: $text_b")
+                unless $text_b =~ /\A[+-]?\d+\z/;
+            $result = $text_a <=> $text_b;
+        }
+        elsif ( $type eq 'real' ) {
+            for my $value ( $text_a, $text_b ) {
+                Carp::croak ("invalid real sort key: $value")
+                    unless $value =~ /\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\z/;
+            }
+            $result = $text_a <=> $text_b;
+        }
+        else {
+            $result = $text_a cmp $text_b;
+        }
+        return $order eq 'decreasing' ? -$result : $result;
+    };
+    my @sorted = CORE::sort { $compare-> ( $a, $b ) } @indices;
+    my %new_index;
+    $new_index{ $sorted[$_] } = $first + $_ for 0 .. $#sorted;
+    my %cells;
+    for my $key_name ( keys %{ $self->{_cells} } ) {
+        my @parts = split /,/, $key_name;
+        my $index = $axis eq 'row' ? $parts[1] : $parts[0];
+        next unless $index >= $first && $index <= $last;
+        $cells{$key_name} = delete $self->{_cells}{$key_name};
+    }
+    for my $key_name ( keys %cells ) {
+        my $cell = $cells{$key_name};
+        my $old  = $axis eq 'row' ? $cell->{y} : $cell->{x};
+        my $new  = $new_index{$old};
+        next unless defined($new);
+        if   ( $axis eq 'row' ) { $cell->{y} = $new }
+        else                    { $cell->{x} = $new }
+        $self->{_cells}{ _key ( $cell->{x}, $cell->{y} ) } = $cell;
+    }
+    my $sizes = $self->{_sizes}{$axis} //= {};
+    my %size_snapshot;
+    for my $index ( $first .. $last ) {
+        $size_snapshot{$index} = delete $sizes->{$index}
+            if exists $sizes->{$index};
+    }
+    for my $old ( keys %size_snapshot ) {
+        my $new = $new_index{$old};
+        $sizes->{$new} = $size_snapshot{$old} if defined($new);
+    }
+    $self->_draw;
+    return $self;
+}
 
 sub _site ( $self, $name, @args ) {
     my $label = $name =~ s/\A_//r;
@@ -2102,6 +2212,13 @@ C<-gridded>와 C<-bordercolor>는 기본 격자선을 제어한다.
 셀 편집기를 열고 적용·취소한다.
 
 =item C<< $grid->formatGrid($x1, $y1, $x2, $y2, %options) >>
+
+=item C<< $grid->sort('row'|'column', $start, $end, %options) >>
+
+지정한 범위의 행 또는 열을 정렬한다. C<-key>는 반대 축의 인덱스이며
+기본값은 마진을 제외한 첫 행/열이다. C<-type>은 C<ascii>·C<integer>·C<real>,
+C<-order>는 C<increasing>·C<decreasing>, C<-command>는 두 키 문자열을 받아
+비교 결과를 반환하는 콜백이다. 셀과 행/열 크기 설정이 함께 이동한다.
 
 =item C<< $grid->formatBorder($x1, $y1, $x2, $y2, %options) >>
 
