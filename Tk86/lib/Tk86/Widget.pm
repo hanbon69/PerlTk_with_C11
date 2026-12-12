@@ -732,6 +732,36 @@ sub caret ( $self, @args ) {
     return Tk86::invoke ( 'tk', 'caret', $self->{_path}, map { _tcl_value ($_) } @args );
 }
 
+sub scaling ( $self, $factor = undef ) {
+    $self->_require_alive;
+    require Tk86::Tk;
+    return Tk86::Tk->scaling ($factor);
+}
+
+sub appname ( $self, $name = undef ) {
+    $self->_require_alive;
+    require Tk86::Tk;
+    return Tk86::Tk->appname ($name);
+}
+
+sub windowingsystem ($self) {
+    $self->_require_alive;
+    require Tk86::Tk;
+    return Tk86::Tk->windowingsystem;
+}
+
+sub inactive ( $self, $milliseconds = undef ) {
+    $self->_require_alive;
+    require Tk86::Tk;
+    return Tk86::Tk->inactive ($milliseconds);
+}
+
+sub useinputmethods ( $self, $value = undef ) {
+    $self->_require_alive;
+    require Tk86::Tk;
+    return Tk86::Tk->useinputmethods ($value);
+}
+
 sub option ( $self, @args ) {
     $self->_require_alive;
     return Tk86::invoke ( 'option', map { _tcl_value ($_) } @args );

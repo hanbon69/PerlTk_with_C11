@@ -69,5 +69,13 @@ for ( my $index = 0 ; $index < @raw_caret_options ; $index += 2 ) {
 }
 is ( $raw_caret{-x}, 10, 'Tk caret query sees the widget caret' );
 
+is ( $frame->windowingsystem, $mw->windowingsystem,
+    'widget windowingsystem matches the main window' );
+is ( $frame->appname, $mw->appname, 'widget appname matches the main window' );
+cmp_ok ( abs( $frame->scaling - $mw->scaling ),
+    '<', 0.001, 'widget scaling matches the main window' );
+ok ( defined( $frame->useinputmethods ), 'widget useinputmethods query' );
+is ( $frame->inactive, $mw->inactive, 'widget inactive matches the main window' );
+
 $mw->destroy;
 done_testing;
