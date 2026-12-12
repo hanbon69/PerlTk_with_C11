@@ -323,6 +323,7 @@ t/floatentry.t
 t/font.t
 t/guard.t
 t/highlevel86.t
+t/highlevel86-grid.t
 t/hlist-clipboard.t
 t/hlist.t
 t/iconlist.t

@@ -86,6 +86,25 @@ is ( $multi->itemCget ( 'file', 1, '-text' ), '13K', 'itemConfigure updates a co
 $multi->itemDelete ( 'file', 2 );
 ok ( !$multi->itemExists ( 'file', 2 ), 'itemDelete removes a column item' );
 
+my $indicator_image = $mw->Photo ( -width => 8, -height => 6 );
+$multi->indicator ( 'create', 'file', -image => $indicator_image );
+ok ( $multi->indicator ( 'exists', 'file' ), 'indicator create makes an indicator' );
+is ( $multi->indicator ( 'cget', 'file', '-image' )->Name,
+    $indicator_image->Name, 'indicator cget reads an option' );
+my @indicator_size = $multi->indicator ( 'size', 'file' );
+is_deeply ( [@indicator_size], [ 8, 6 ], 'indicator size reports image dimensions' );
+my $indicator_rows = $multi->indicator ( 'configure', 'file' );
+is ( ref($indicator_rows), 'ARRAY', 'indicator configure returns option rows' );
+my ($indicator_image_row) = grep { $_->[0] eq '-image' } @{$indicator_rows};
+is ( $indicator_image_row->[4]->Name,
+    $indicator_image->Name, 'indicator configure lists the image value' );
+my $indicator_image_query = $multi->indicator ( 'configure', 'file', '-image' );
+is ( $indicator_image_query->[0], '-image', 'indicator configure queries one option' );
+$multi->indicator ( 'configure', 'file', -text => '+' );
+is ( $multi->indicator ( 'cget', 'file', '-text' ), '+', 'indicator configure updates an option' );
+$multi->indicator ( 'delete', 'file' );
+ok ( !$multi->indicator ( 'exists', 'file' ), 'indicator delete removes the indicator' );
+
 $multi->dragsiteSet ('file');
 is ( $multi->info ('dragsite'), 'file', 'dragsite is stored' );
 $multi->dropsiteSet ('file');
@@ -113,7 +132,7 @@ $mw->update;
 my $key_canvas = $keyboard->Subwidget ('canvas');
 $keyboard->anchor    ( 'set', 'first' );
 $keyboard->selection ( 'set', 'first' );
-$key_canvas->focus;
+$key_canvas->focusForce;
 $mw->update;
 $key_canvas->eventGenerate ('<Down>');
 is        ( $keyboard->anchor ('set'), 'second', 'Down moves the active HList entry' );

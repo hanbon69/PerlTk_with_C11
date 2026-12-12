@@ -909,6 +909,54 @@ sub indicatorExists ( $self, $name ) {
     return $entry->{indicator} ? 1 : 0;
 }
 
+sub indicatorCget ( $self, $name, $option ) {
+    my $entry = $self->_entry ($name) or return;
+    return unless $entry->{indicator};
+    return $entry->{indicator}{$option};
+}
+
+sub indicatorSize ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return;
+    Carp::croak ("Indicator for \"$name\" does not exist")
+        unless $entry->{indicator};
+    my $image = $entry->{indicator}{-image};
+    if ( blessed ($image) && $image->can ('width') && $image->can ('height') ) {
+        return ( $image->width, $image->height );
+    }
+    return ( 0, 0 );
+}
+
+sub _indicator_row ( $self, $name, $option ) {
+    my $entry = $self->_entry ($name) or return;
+    my $clean = $option =~ s/\A-//r;
+    return [ $option, $clean, ucfirst($clean), undef, $entry->{indicator}{$option} ];
+}
+
+sub indicator ( $self, $operation, @args ) {
+    return $self->indicatorCreate (@args) if $operation eq 'create';
+    return $self->indicatorDelete (@args) if $operation eq 'delete';
+    return $self->indicatorExists (@args) if $operation eq 'exists';
+    return $self->indicatorSize   (@args) if $operation eq 'size';
+    if ( $operation eq 'cget' ) {
+        return $self->indicatorCget (@args);
+    }
+    if ( $operation eq 'configure' ) {
+        my ( $name, @options ) = @args;
+        my $entry = $self->_entry ($name) or return;
+        return unless $entry->{indicator};
+        if ( !@options ) {
+            my @rows = map { $self->_indicator_row ( $name, $_ ) }
+                sort keys %{ $entry->{indicator} };
+            return \@rows;
+        }
+        if ( @options == 1 && !ref( $options[0] ) ) {
+            return $self->_indicator_row ( $name, $options[0] );
+        }
+        return $self->indicatorConfigure ( $name, @options );
+    }
+    return;
+}
+
 sub privateData ($self) {
     $self->{_private_data} //= {};
     return $self->{_private_data};
