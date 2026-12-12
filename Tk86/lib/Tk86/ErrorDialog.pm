@@ -92,7 +92,10 @@ sub ShowError ( $self, $error, @messages ) {
     return $answer;
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
+    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
     $self->{_cleanupcode}     = $args{-cleanupcode}     if exists $args{-cleanupcode};
     $self->{_appendtraceback} = $args{-appendtraceback} if exists $args{-appendtraceback};
     delete @args{qw(-cleanupcode -appendtraceback)};

@@ -61,6 +61,12 @@ is ( $cleanup_count,                     1,    'configured cleanup callback runs
 $trace = $append_dialog->Subwidget ('text')->Get ( '1.0', 'end-1c' );
 my $single_count = () = $trace =~ /boom/g;
 is ( $single_count, 1, 'appendtraceback 0 replaces earlier errors' );
+my @error_config = $append_dialog->configure;
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-background' } @error_config ),
+    'ErrorDialog configure returns native options' );
+my $background_row = $append_dialog->configure ('-background');
+is ( ref($background_row), 'ARRAY',       'ErrorDialog single option configure returns a row' );
+is ( $background_row->[0], '-background', 'ErrorDialog option row names the option' );
 $append_dialog->destroy;
 
 is ( callback_count (), 0, 'ErrorDialog releases dialog and binding callbacks' );

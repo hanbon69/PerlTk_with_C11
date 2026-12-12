@@ -138,7 +138,10 @@ sub Show ( $self, @args ) {
     return $self->Wait;
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
+    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
     $self->{_dialog_command} = $args{-command}     if exists $args{-command};
     $self->{_show_command}   = $args{-showcommand} if exists $args{-showcommand};
     $self->{_dialog_focus}   = $args{-focus}       if exists $args{-focus};

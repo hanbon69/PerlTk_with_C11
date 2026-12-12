@@ -1,6 +1,7 @@
 package Tk86::Dialog;
 use v5.44;
 use utf8;
+use Carp ();
 use parent 'Tk86::DialogBox';
 use Tk86 ();
 
@@ -29,7 +30,10 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
+    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args    = @args;
     my $message = $self->Subwidget ('message');
     my $icon    = $self->Subwidget ('bitmap');
     $message->configure ( -text   => $args{-text} )   if exists $args{-text};
