@@ -1921,6 +1921,47 @@ sub PostPopupMenu ( $self, $x = undef, $y = undef ) {
     return $menu;
 }
 
+sub clipboardKeysyms ( $self, @keys ) {
+    $self->_require_alive;
+    require Tk86::Ev;
+    my $class   = ref($self) ? $self->class : $self;
+    my @methods = qw(clipboardCopy clipboardCut clipboardPaste);
+    for my $index ( 0 .. 2 ) {
+        my $key = $keys[$index];
+        next unless defined($key) && length($key);
+        my $method = $methods[$index];
+        $self->bindClass (
+            $class, "<$key>",
+            [
+                sub {
+                    my ( $command, $path ) = @_;
+                    my $widget = $self->MainWindow->_find_widget ($path);
+                    return unless $widget && $widget->can ($method);
+                    $widget->$method ();
+                    return;
+                },
+                Tk86::Ev->new ('W'),
+            ]
+        );
+    }
+    return $self;
+}
+
+sub pathname ( $self, $id ) {
+    $self->_require_alive;
+    my $path = Tk86::invoke ( 'winfo', 'pathname', '-displayof', $self->{_path}, $id );
+    return $self->MainWindow->_find_widget ($path) // $path;
+}
+
+sub ScrlListbox ( $self, @args ) {
+    return $self->Scrolled ( 'Listbox', -scrollbars => 'w', @args );
+}
+
+sub EventType ( $self, $type = undef ) {
+    $self->{_EventType_} = $type if defined($type);
+    return $self->{_EventType_};
+}
+
 sub EventWidget ($self) {
     return $self->{_EventWidget_};
 }

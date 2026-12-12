@@ -314,6 +314,39 @@ ok ( defined( $palette->{background} ), 'Palette provides a background color' );
 ok ( defined( $palette->{foreground} ), 'Palette provides a foreground color' );
 is ( $mw->Palette, $palette, 'Palette is cached per main window' );
 
+my $clip_entry = $mw->Entry->pack;
+$clip_entry->insert           ( 0, 'clipboard text' );
+$clip_entry->selection        ( 'from', 0 );
+$clip_entry->selection        ( 'to',   'end' );
+$clip_entry->clipboardKeysyms ( 'Control-c', 'Control-x', 'Control-v' );
+my $run_clip_binding = sub {
+    my ($sequence) = @_;
+    my $script     = Tk86::invoke ( 'bind', 'Entry', $sequence );
+    my $path       = $clip_entry->PathName;
+    $script =~ s/%W/$path/g;
+    Tk86::eval ($script);
+    return;
+};
+$run_clip_binding-> ('<Control-c>');
+is ( $clip_entry->clipboardGet, 'clipboard text', 'clipboardKeysyms binds Control-c to copy' );
+$clip_entry->selection ( 'from', 0 );
+$clip_entry->selection ( 'to',   'end' );
+$run_clip_binding-> ('<Control-x>');
+is ( $clip_entry->get,          '',               'clipboardKeysyms cuts the selection' );
+is ( $clip_entry->clipboardGet, 'clipboard text', 'clipboardKeysyms keeps cut text' );
+$run_clip_binding-> ('<Control-v>');
+is ( $clip_entry->get, 'clipboard text', 'clipboardKeysyms pastes the clipboard' );
+
+my $path_frame = $mw->Frame->pack;
+$mw->update;
+my $path_widget = $mw->pathname ( $path_frame->id );
+is ( $path_widget->PathName, $path_frame->PathName, 'pathname resolves an X window id' );
+my $scrolled_list = $mw->ScrlListbox;
+isa_ok ( $scrolled_list, 'Tk86::Scrolled', 'ScrlListbox builds a Scrolled widget' );
+isa_ok ( $scrolled_list->Subwidget ('scrolled'), 'Tk86::Listbox', 'ScrlListbox wraps a Listbox' );
+$path_frame->EventType ('motion');
+is ( $path_frame->EventType, 'motion', 'EventType stores and returns a type' );
+
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
 
 $frame->caret ( -x => 10, -y => 5, -height => 18 );
