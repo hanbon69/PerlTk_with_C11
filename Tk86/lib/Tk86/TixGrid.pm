@@ -11,7 +11,7 @@ use Tk86::Scrollbar ();
 my %PASSIVE = map { $_ => 1 } qw(
     -bordercolor -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand
     -editdonecmd -editnotifycmd -formatcmd -format -gridded -selectmode -selectunit
-    -state -anchor -width -height
+    -state -anchor -width -height -leftmargin -topmargin
 );
 
 sub new ( $class, $parent, %args ) {
@@ -51,6 +51,8 @@ sub new ( $class, $parent, %args ) {
         -bordercolor      => 'black',
         -formatcmd        => undef,
         -format           => undef,
+        -leftmargin       => 0,
+        -topmargin        => 0,
         -selectbackground => '#a0a0ff',
         -selectforeground => undef,
         -browsecmd        => undef,
@@ -470,6 +472,29 @@ sub _cell_selected ( $self, $x, $y ) {
     return 1 if $unit eq 'column' && $self->{_selection}{$x};
     return 1 if $unit eq 'row'    && $self->{_selection}{$y};
     return $self->{_selection}{ _key ( $x, $y ) } ? 1 : 0;
+}
+
+sub _draw_margins ( $self, $canvas, $left_margin, $top_margin, $width, $height ) {
+    my $color = $self->{_options}{-bordercolor} // '#d0d0d0';
+    if ( $left_margin > 0 ) {
+        my $x = $self->_column_origin ($left_margin);
+        $canvas->createLine (
+            $x, 0, $x, $height,
+            -fill  => $color,
+            -width => 2,
+            -tags  => 'margin',
+        );
+    }
+    if ( $top_margin > 0 ) {
+        my $y = $self->_row_origin ($top_margin);
+        $canvas->createLine (
+            0, $y, $width, $y,
+            -fill  => $color,
+            -width => 2,
+            -tags  => 'margin',
+        );
+    }
+    return;
 }
 
 sub _draw_format_backgrounds ( $self, $canvas ) {
@@ -1565,12 +1590,29 @@ sub _draw ($self) {
     my $grid_height      = $self->_grid_height    || $self->_row_height (0);
     $self->{_formats} = [];
 
+    my $left_margin = $self->{_options}{-leftmargin} // 0;
+    my $top_margin  = $self->{_options}{-topmargin}  // 0;
+    $left_margin = 0 unless defined($left_margin) && $left_margin =~ /\A\d+\z/;
+    $top_margin  = 0 unless defined($top_margin)  && $top_margin  =~ /\A\d+\z/;
+    $left_margin = $select_cols if $left_margin > $select_cols;
+    $top_margin  = $select_rows if $top_margin > $select_rows;
     if ( my $format_cmd = $self->{_options}{-formatcmd} ) {
         local $self->{_in_formatcmd} = 1;
-        $self->_call ( $format_cmd, 'main', 0, 0, $select_cols - 1, $select_rows - 1 );
+        $self->_call ( $format_cmd, 'x_margin', $left_margin, 0, $select_cols - 1, $top_margin - 1 )
+            if $top_margin > 0 && $select_cols > $left_margin;
+        $self->_call ( $format_cmd, 'y_margin', 0, $top_margin, $left_margin - 1, $select_rows - 1 )
+            if $left_margin > 0 && $select_rows > $top_margin;
+        $self->_call ( $format_cmd, 's_margin', 0, 0, $left_margin - 1, $top_margin - 1 )
+            if $left_margin > 0 && $top_margin > 0;
+        $self->_call (
+            $format_cmd, 'main', $left_margin, $top_margin,
+            $select_cols - 1,
+            $select_rows - 1
+        ) if $select_cols > $left_margin && $select_rows > $top_margin;
     }
     $self->_draw_format_backgrounds ($canvas);
     $self->_draw_format_borders     ($canvas);
+    $self->_draw_margins ( $canvas, $left_margin, $top_margin, $grid_width, $grid_height );
 
     for my $key ( keys %{ $self->{_selection} } ) {
         my ( $x1, $y1, $x2, $y2 );
@@ -1651,7 +1693,7 @@ use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
     qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded -editclass
-        -bordercolor -format -formatcmd -height -width -browsecmd -command
+        -bordercolor -format -formatcmd -height -width -leftmargin -topmargin -browsecmd -command
         -dragcmd -dragcommand -dropcmd -dropcommand
         -editnotifycmd -editstartcmd -editdonecmd -xdndcommand -xdndexport )
 );
@@ -1793,9 +1835,17 @@ Tk86 확장 옵션이다.
 
 =item C<-formatcmd>, C<-format>, C<-gridded>, C<-bordercolor>
 
-C<-formatcmd>는 그리기 전에 C<($grid, 'main', $x1, $y1, $x2, $y2)>로
-호출되며, 콜백 안에서 C<formatGrid>·C<formatBorder>로 영역 서식을
-지정할 수 있다. C<-gridded>와 C<-bordercolor>는 기본 격자선을 제어한다.
+C<-formatcmd>는 그리기 전에 영역별로 호출되며, 콜백 안에서
+C<formatGrid>·C<formatBorder>로 영역 서식을 지정할 수 있다. 마진이
+없으면 C<main>만, 마진이 있으면 C<x_margin>, C<y_margin>, C<s_margin>,
+C<main> 순서로 C<($grid, $area, $x1, $y1, $x2, $y2)>를 받는다.
+C<-gridded>와 C<-bordercolor>는 기본 격자선을 제어한다.
+
+=item C<-leftmargin>, C<-topmargin>
+
+마진으로 사용할 왼쪽 열과 위쪽 행의 수를 지정한다. C<0>이면 마진을
+사용하지 않는다. 마진 경계와 formatcmd의 C<x_margin>/C<y_margin>/C<s_margin>
+영역을 제공한다. 스크롤 시 마진을 고정하는 동작은 아직 지원하지 않는다.
 
 =back
 

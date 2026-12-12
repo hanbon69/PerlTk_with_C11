@@ -507,5 +507,87 @@ my @format_grid_lines = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'grid' 
 is ( $fmt_canvas->itemcget ( $format_grid_lines[0], '-fill' ),
     '#ff00ff', 'legacy format grid color controls grid lines' );
 
+my $margins = $mw->TixGrid ( -leftmargin => 1, -topmargin => 1 );
+$margins->pack;
+$margins->set ( $_, $_, -text => "m$_" ) for 0 .. 2;
+$mw->update;
+is ( $margins->cget ('-leftmargin'), 1, 'left margin option' );
+is ( $margins->cget ('-topmargin'),  1, 'top margin option' );
+my @margin_calls;
+$margins->configure (
+    -formatcmd => sub {
+        my ( $widget, $type, $x1, $y1, $x2, $y2 ) = @_;
+        push @margin_calls, [ $type, $x1, $y1, $x2, $y2 ];
+        $widget->formatGrid (
+            $x1, $y1, $x2, $y2,
+            -background  => '#ff0000',
+            -filled      => 1,
+            -borderwidth => 0
+        ) if $type eq 's_margin';
+        $widget->formatGrid (
+            $x1, $y1, $x2, $y2,
+            -background  => '#00ff00',
+            -filled      => 1,
+            -borderwidth => 0
+        ) if $type eq 'main';
+        return;
+    }
+);
+$mw->update;
+is_deeply (
+    \@margin_calls,
+    [
+        [ 'x_margin', 1, 0, 2, 0 ],
+        [ 'y_margin', 0, 1, 0, 2 ],
+        [ 's_margin', 0, 0, 0, 0 ],
+        [ 'main',     1, 1, 2, 2 ],
+    ],
+    'formatcmd receives margin regions in order'
+);
+my $margin_canvas = $margins->Subwidget ('canvas');
+my @margin_bg     = Tk86::splitList ( $margin_canvas->find ( 'withtag', 'formatbg' ) );
+my %margin_fill;
+$margin_fill{ $margin_canvas->itemcget ( $_, '-fill' ) }++ for @margin_bg;
+is ( $margin_fill{'#ff0000'} // 0, 1, 's_margin formats the corner cell' );
+is ( $margin_fill{'#00ff00'} // 0, 4, 'main excludes the margin cells' );
+my @margin_lines = Tk86::splitList ( $margin_canvas->find ( 'withtag', 'margin' ) );
+is ( scalar(@margin_lines), 2, 'margin boundary lines are drawn' );
+
+my $left_margin_only = $mw->TixGrid ( -leftmargin => 1, -topmargin => 0 );
+$left_margin_only->set ( 0, 0, -text => 'l0' );
+$left_margin_only->set ( 1, 1, -text => 'l1' );
+my @left_calls;
+$left_margin_only->configure (
+    -formatcmd => sub {
+        my ( $widget, $type, $x1, $y1, $x2, $y2 ) = @_;
+        push @left_calls, [ $type, $x1, $y1, $x2, $y2 ];
+        return;
+    }
+);
+$left_margin_only->update;
+is_deeply (
+    \@left_calls,
+    [ [ 'y_margin', 0, 0, 0, 1 ], [ 'main', 1, 0, 1, 1 ] ],
+    'left margin calls y_margin and main only'
+);
+
+my $top_margin_only = $mw->TixGrid ( -leftmargin => 0, -topmargin => 1 );
+$top_margin_only->set ( 0, 0, -text => 't0' );
+$top_margin_only->set ( 1, 1, -text => 't1' );
+my @top_calls;
+$top_margin_only->configure (
+    -formatcmd => sub {
+        my ( $widget, $type, $x1, $y1, $x2, $y2 ) = @_;
+        push @top_calls, [ $type, $x1, $y1, $x2, $y2 ];
+        return;
+    }
+);
+$top_margin_only->update;
+is_deeply (
+    \@top_calls,
+    [ [ 'x_margin', 0, 0, 1, 0 ], [ 'main', 0, 1, 1, 1 ] ],
+    'top margin calls x_margin and main only'
+);
+
 $mw->destroy;
 done_testing ();
