@@ -626,6 +626,82 @@ sub place ( $self, @args ) {
     return $self;
 }
 
+sub packConfigure ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'pack', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+}
+
+sub placeConfigure ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'place', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+}
+
+sub gridBbox ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::splitList (
+        Tk86::invoke ( 'grid', 'bbox', $self->{_path}, map { _tcl_value ($_) } @args ) );
+}
+
+sub gridColumnconfigure ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path},
+        map { _tcl_value ($_) } @args );
+}
+
+sub gridConfigure ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'grid', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+}
+
+sub gridLocation ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::splitList (
+        Tk86::invoke ( 'grid', 'location', $self->{_path}, map { _tcl_value ($_) } @args ) );
+}
+
+sub gridRemove ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'grid', 'remove', $self->{_path}, map { _tcl_value ($_) } @args );
+}
+
+sub gridRowconfigure ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, map { _tcl_value ($_) } @args );
+}
+
+sub gridSize ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::splitList (
+        Tk86::invoke ( 'grid', 'size', $self->{_path}, map { _tcl_value ($_) } @args ) );
+}
+
+sub eventAdd ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'event', 'add', map { _tcl_value ($_) } @args );
+}
+
+sub eventDelete ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'event', 'delete', map { _tcl_value ($_) } @args );
+}
+
+sub eventInfo ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'event', 'info', map { _tcl_value ($_) } @args );
+}
+
+sub grabGlobal ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'grab', '-global',
+        @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+}
+
+sub focusLastfor ( $self, $window = undef ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'focus', '-lastfor',
+        defined($window) ? _tcl_value ($window) : $self->{_path} );
+}
+
 sub bind {
     my ( $self, $sequence, @args ) = @_;
     $self->_require_alive;

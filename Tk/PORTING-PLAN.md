@@ -708,8 +708,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - wm grid/iconposition/manage/forget Widget 편의 메서드를 추가했다.
 - Image configure 전체/단일 옵션 조회를 보강했다.
 - TixGrid geometryinfo가 뷰포트 크기를 반영하도록 보강했다.
+- pack/grid/place/event/grab/focus Widget 서브메서드를 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4805건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **97개 프로그램·4820건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

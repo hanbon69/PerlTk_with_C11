@@ -117,5 +117,52 @@ ok ( $mw->can ('wmForget'),          'wmForget convenience exists' );
 ok ( defined( $mw->wmGrid ),         'wmGrid query' );
 ok ( defined( $mw->wmIconposition ), 'wmIconposition query' );
 
+my $grid_master = $mw->Frame;
+$grid_master->pack;
+my $grid_child = $grid_master->Frame ( -width => 20, -height => 20 );
+$grid_child->grid ( -row => 0, -column => 0 );
+$grid_master->update;
+is ( $grid_child->manager, 'grid', 'grid child is managed' );
+my @grid_size = $grid_master->gridSize;
+is ( scalar(@grid_size), 2, 'gridSize returns row/column counts' );
+my @grid_bbox = $grid_master->gridBbox;
+is ( scalar(@grid_bbox), 4, 'gridBbox returns four coordinates' );
+my @grid_location = $grid_master->gridLocation ( 10, 10 );
+is ( scalar(@grid_location), 2, 'gridLocation returns row/column' );
+$grid_master->gridRowconfigure    ( 0, -weight => 1 );
+$grid_master->gridColumnconfigure ( 0, -weight => 1 );
+is ( Tk86::invoke ( 'grid', 'rowconfigure', $grid_master->PathName, 0, '-weight' ),
+    1, 'gridRowconfigure sets row weight' );
+is ( Tk86::invoke ( 'grid', 'columnconfigure', $grid_master->PathName, 0, '-weight' ),
+    1, 'gridColumnconfigure sets column weight' );
+$grid_child->gridConfigure ( -row => 1, -column => 1 );
+my %grid_info = $grid_child->gridInfo;
+is ( $grid_info{-row},    1, 'gridConfigure updates row' );
+is ( $grid_info{-column}, 1, 'gridConfigure updates column' );
+$grid_child->gridRemove;
+is ( $grid_child->manager, '', 'gridRemove removes the child' );
+$grid_child->grid;
+is ( $grid_child->manager, 'grid', 'grid restores the child' );
+
+my $pack_child = $mw->Frame;
+$pack_child->pack;
+$pack_child->packConfigure ( -side => 'left' );
+my %pack_info = $pack_child->packInfo;
+is ( $pack_info{-side}, 'left', 'packConfigure updates pack options' );
+
+my $place_master = $mw->Frame;
+$place_master->pack;
+my $place_child = $place_master->Frame;
+$place_child->place          ( -x => 10, -y => 10 );
+$place_child->placeConfigure ( -x => 20 );
+my %place_info = $place_child->placeInfo;
+is ( $place_info{-x}, 20, 'placeConfigure updates place options' );
+
+$mw->eventAdd ( '<<Tk86Submethod>>', '<Control-Key-j>' );
+like ( $mw->eventInfo ('<<Tk86Submethod>>'), qr/Control-Key-j/, 'eventAdd and eventInfo' );
+$mw->eventDelete ('<<Tk86Submethod>>');
+ok ( $mw->can ('grabGlobal'),      'grabGlobal convenience exists' );
+ok ( defined( $mw->focusLastfor ), 'focusLastfor convenience' );
+
 $mw->destroy;
 done_testing;
