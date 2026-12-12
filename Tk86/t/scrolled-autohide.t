@@ -129,6 +129,12 @@ is ( $fcorner->manager, '', 'AddScrollbars corner hides with one bar' );
 $frame->_scrollbar_set ( 'x', 0, 0.5 );
 is ( $fcorner->manager, 'place', 'AddScrollbars corner appears with both bars' );
 
+my $config_scrolled = $mw->Scrolled ( 'Text', -scrollbars => 'se' );
+my $scrolled_bg     = $config_scrolled->configure ('-background');
+is ( ref($scrolled_bg), 'ARRAY',       'Scrolled configure single native option' );
+is ( $scrolled_bg->[0], '-background', 'Scrolled option row name' );
+$config_scrolled->destroy;
+
 $frame->destroy;
 $mw->destroy;
 done_testing;

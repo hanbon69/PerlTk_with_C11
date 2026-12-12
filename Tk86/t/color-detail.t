@@ -98,6 +98,12 @@ ok ( length( Tk86::invoke ( 'bind', $editor->PathName, '<Return>' ) ), 'ColorEdi
 ok ( length( Tk86::invoke ( 'bind', $editor->PathName, '<Escape>' ) ), 'ColorEditor binds Escape' );
 $editor->destroy;
 
+my $config_select = $mw->ColorSelect;
+my $select_bg     = $config_select->configure ('-background');
+is ( ref($select_bg), 'ARRAY',       'ColorSelect configure single native option' );
+is ( $select_bg->[0], '-background', 'ColorSelect option row name' );
+$config_select->destroy;
+
 $dialog->destroy;
 $mw->destroy;
 done_testing;

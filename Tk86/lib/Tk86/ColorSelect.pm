@@ -378,7 +378,10 @@ sub color ( $self, $name = undef ) {
     return $self->{_color};
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
+    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args    = @args;
     my $palette = delete $args{-palette};
     $self->color       ( $args{-color} )        if exists $args{-color};
     $self->color       ( $args{-initialcolor} ) if exists $args{-initialcolor};

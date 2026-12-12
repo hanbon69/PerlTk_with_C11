@@ -68,8 +68,8 @@ sub Show ( $self, @args ) {
     $self->deiconify;
     $self->safeGrab;
     $self->{_accept}->focus;
-    my $flags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS |
-        Tk86::IDLE_EVENTS | Tk86::DONT_WAIT;
+    my $flags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS | Tk86::IDLE_EVENTS |
+        Tk86::DONT_WAIT;
     while ( !$self->{_done} ) {
         my $events = Tk86::doOneEvent ($flags);
         sleep(0.005) unless $events;
@@ -79,7 +79,10 @@ sub Show ( $self, @args ) {
     return $self->{_result};
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
+    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
     if ( exists $args{-color} || exists $args{-initialcolor} ) {
         my $color = exists $args{-color} ? delete $args{-color} : delete $args{-initialcolor};
         $self->{_select}->configure ( -color => $color );

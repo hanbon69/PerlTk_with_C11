@@ -521,7 +521,10 @@ sub Show ( $self, @args ) {
     return $self->Selected;
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
+    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
     $self->directory ( delete $args{-directory} )  if exists $args{-directory};
     $self->directory ( delete $args{-initialdir} ) if exists $args{-initialdir};
     $self->{_initialfile} = $args{-initialfile} if exists $args{-initialfile};

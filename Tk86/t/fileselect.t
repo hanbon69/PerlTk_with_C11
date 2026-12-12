@@ -127,6 +127,9 @@ is ( $dir_box->cget ('-directoryonly'),
 my $dialog_box = $mw->FDialog ( -directory => $dir );
 isa_ok ( $dialog_box, 'Tk86::FBox', 'FDialog creates an FBox' );
 $dialog_box->destroy;
+my $file_bg = $dir_box->configure ('-background');
+is ( ref($file_bg), 'ARRAY',       'FileSelect configure single native option' );
+is ( $file_bg->[0], '-background', 'FileSelect option row name' );
 $dir_box->destroy;
 
 is ( callback_count (), 0, 'FileSelect releases widget and dialog callbacks' );

@@ -257,7 +257,10 @@ sub sync_corner_color ($self) {
     return $self->{_corner_color};
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
+    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
     $self->_require_alive;
     my $scrollbars   = delete $args{-scrollbars};
     my $autohidetime = delete $args{-autohidetime};
