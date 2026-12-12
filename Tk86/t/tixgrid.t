@@ -785,6 +785,34 @@ for ( 1 .. 200 ) {
 }
 is ( $exported, 'margin payload', 'margin XDND export uses the correct root coordinates' );
 
+my $colors = $mw->TixGrid ( -selectforeground => '#0000ff' );
+$colors->pack;
+$colors->set (
+    0, 0,
+    -text       => 'styled',
+    -background => '#ff0000',
+    -foreground => '#00ff00',
+);
+$mw->update;
+my $colors_canvas = $colors->Subwidget ('canvas');
+my @cell_bg       = Tk86::splitList ( $colors_canvas->find ( 'withtag', 'cellbackground' ) );
+is ( scalar(@cell_bg), 1, 'cell background rectangle is drawn' );
+is ( $colors_canvas->itemcget ( $cell_bg[0], '-fill' ),
+    '#ff0000', 'cell background uses -background' );
+my ($cell_text_id) = grep {
+           $colors_canvas->type ($_) eq 'text'
+        && $colors_canvas->itemcget ( $_, '-text' ) eq 'styled'
+} Tk86::splitList ( $colors_canvas->find ('all') );
+is ( $colors_canvas->itemcget ( $cell_text_id, '-fill' ), '#00ff00', 'cell text uses -foreground' );
+$colors->selection ( 'set', 0, 0 );
+$mw->update;
+my ($selected_text_id) = grep {
+           $colors_canvas->type ($_) eq 'text'
+        && $colors_canvas->itemcget ( $_, '-text' ) eq 'styled'
+} Tk86::splitList ( $colors_canvas->find ('all') );
+is ( $colors_canvas->itemcget ( $selected_text_id, '-fill' ),
+    '#0000ff', 'selected cell text uses -selectforeground' );
+
 my $drop_text;
 my ( $drop_x, $drop_y );
 my $drop_tl = $mw->Toplevel;

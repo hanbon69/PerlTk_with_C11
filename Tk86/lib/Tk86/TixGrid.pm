@@ -1923,6 +1923,21 @@ sub _paint_canvas (
     $canvas->delete ('all');
     my $selectbackground = $self->{_options}{-selectbackground} // '#a0a0ff';
     my $unit             = $self->{_options}{-selectunit}       // 'cell';
+    for my $key ( sort keys %{ $self->{_cells} } ) {
+        my $cell = $self->{_cells}{$key};
+        my $fill = $cell->{-background} // $cell->{-bg};
+        next unless defined($fill) && length($fill);
+        my $x1 = $self->_column_origin ( $cell->{x} );
+        my $y1 = $self->_row_origin ( $cell->{y} );
+        my $x2 = $x1 + $self->_column_width ( $cell->{x} );
+        my $y2 = $y1 + $self->_row_height ( $cell->{y} );
+        $canvas->createRectangle (
+            $x1, $y1, $x2, $y2,
+            -fill    => $fill,
+            -outline => $fill,
+            -tags    => 'cellbackground',
+        );
+    }
     $self->_draw_format_backgrounds ($canvas);
     $self->_draw_format_borders     ($canvas);
     $self->_draw_margins ( $canvas, $left_margin, $top_margin, $grid_width, $grid_height );
@@ -1963,8 +1978,12 @@ sub _paint_canvas (
             $canvas->createImage ( $x + 2, $y + 2, -image => $cell->{-image}, -anchor => 'nw' );
         }
         else {
-            my $text    = $cell->{-text} // '';
-            my $fill    = $cell->{-background} // $cell->{-bg} // '';
+            my $text     = $cell->{-text} // '';
+            my $selected = $self->_cell_selected ( $cell->{x}, $cell->{y} );
+            my $fill =
+                  $selected && defined( $self->{_options}{-selectforeground} )
+                ? $self->{_options}{-selectforeground}
+                : ( $cell->{-foreground} // $cell->{-fg} );
             my @options = ( -text => $text, -anchor => 'nw' );
             push @options, ( -fill => $fill )          if defined($fill) && length($fill);
             push @options, ( -font => $cell->{-font} ) if defined( $cell->{-font} );
@@ -1997,6 +2016,7 @@ sub _paint_canvas (
     }
     $canvas->lower ('formatbg');
     $canvas->lower ('selection') if keys %{ $self->{_selection} };
+    $canvas->lower ('cellbackground');
     return;
 }
 
