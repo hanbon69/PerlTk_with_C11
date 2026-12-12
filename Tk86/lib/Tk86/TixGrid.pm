@@ -989,6 +989,20 @@ sub selection ( $self, $operation, @args ) {
         $y2 = $y1 unless defined($y2);
         $self->_selection_add ( $self->_range_keys ( $x1, $y1, $x2, $y2 ) );
     }
+    elsif ( $operation eq 'toggle' ) {
+        my ( $x1, $y1, $x2, $y2 ) = @args;
+        Carp::croak ('TixGrid selection toggle requires x and y') unless @args >= 2;
+        $x2 = $x1 unless defined($x2);
+        $y2 = $y1 unless defined($y2);
+        for my $key ( $self->_range_keys ( $x1, $y1, $x2, $y2 ) ) {
+            if ( exists $self->{_selection}{$key} ) {
+                delete $self->{_selection}{$key};
+            }
+            else {
+                $self->{_selection}{$key} = 1;
+            }
+        }
+    }
     elsif ( $operation eq 'includes' ) {
         my ( $x1, $y1, $x2, $y2 ) = @args;
         return 0 unless @args >= 2;
@@ -1042,6 +1056,10 @@ sub selectionClear ( $self, @args ) {
 }
 
 sub selectionIncludes ( $self, @args ) { return $self->selection ( 'includes', @args ) }
+
+sub selectionToggle ( $self, @args ) { return $self->selection ( 'toggle', @args ) }
+
+sub selectionAdjust ( $self, @args ) { return $self->selection ( 'adjust', @args ) }
 
 sub see ( $self, $x, $y ) {
     my $canvas = $self->{_grid_canvas};

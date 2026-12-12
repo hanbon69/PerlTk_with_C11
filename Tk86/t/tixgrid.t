@@ -38,7 +38,6 @@ $grid->configure ( -selectunit => 'cell' );
 $grid->selection ( 'set', 0, 0 );
 ok ( $grid->selection ( 'includes', 0, 0 ), 'cell selection includes' );
 ok ( !$grid->selection ( 'includes', 1, 1 ), 'cell selection excludes other cell' );
-
 my @nearest = $grid->nearest ( 4, 2 );
 is_deeply ( \@nearest, [ 0, 0 ], 'nearest finds populated cell' );
 my @none = $grid->nearest ( 4, 200 );
@@ -46,6 +45,14 @@ is ( scalar(@none), 0, 'nearest empty outside populated cells' );
 
 my @got = $grid->selection ('get');
 is ( scalar(@got), 2, 'selection get returns cell coordinates' );
+$grid->selectionToggle ( 1, 1 );
+ok ( $grid->selection ( 'includes', 1, 1 ), 'selectionToggle adds a cell' );
+$grid->selectionToggle ( 1, 1 );
+ok ( !$grid->selection ( 'includes', 1, 1 ), 'selectionToggle removes a cell' );
+$grid->selectionAdjust ( 0, 0, 1, 0 );
+ok ( $grid->selection ( 'includes', 0, 0 ), 'selectionAdjust adds a range' );
+ok ( $grid->selection ( 'includes', 1, 0 ), 'selectionAdjust covers the range end' );
+$grid->selection ('clear');
 
 $grid->delete ( 'row', 0 );
 is ( $grid->size ('row'), 2, 'delete row keeps remaining row index' );
