@@ -77,5 +77,38 @@ cmp_ok ( abs( $frame->scaling - $mw->scaling ),
 ok ( defined( $frame->useinputmethods ), 'widget useinputmethods query' );
 is ( $frame->inactive, $mw->inactive, 'widget inactive matches the main window' );
 
+is     ( $frame->class,     'Frame',           'winfo class convenience' );
+is     ( $frame->width,     $frame->Width,     'winfo width convenience' );
+is     ( $frame->height,    $frame->Height,    'winfo height convenience' );
+is     ( $frame->reqwidth,  $frame->ReqWidth,  'winfo reqwidth convenience' );
+is     ( $frame->reqheight, $frame->ReqHeight, 'winfo reqheight convenience' );
+is     ( $frame->ismapped,  1,                 'winfo ismapped convenience' );
+is     ( $frame->viewable,  1,                 'winfo viewable convenience' );
+like   ( $frame->geometry, qr/^\d+x\d+[+-]\d+[+-]\d+$/, 'winfo geometry convenience' );
+like   ( $frame->id,       qr/^0x[0-9a-f]+$/i,          'winfo id convenience' );
+like   ( $frame->name,     qr/frame/,                   'winfo name convenience' );
+cmp_ok ( $frame->depth,          '>', 0, 'winfo depth convenience' );
+cmp_ok ( $frame->pixels ('2m'),  '>', 0, 'winfo pixels convenience' );
+cmp_ok ( $frame->fpixels ('2m'), '>', 0, 'winfo fpixels convenience' );
+my @pointerxy = $frame->pointerxy;
+is ( scalar(@pointerxy), 2, 'winfo pointerxy returns two values' );
+my @rgb = $frame->rgb ('red');
+is     ( scalar(@rgb), 3, 'winfo rgb returns three values' );
+ok     ( defined( $frame->pointerx ), 'winfo pointerx convenience' );
+ok     ( defined( $frame->pointery ), 'winfo pointery convenience' );
+ok     ( defined( $frame->server ),   'winfo server convenience' );
+cmp_ok ( $frame->screenmmwidth,  '>', 0, 'winfo screenmmwidth convenience' );
+cmp_ok ( $frame->screenmmheight, '>', 0, 'winfo screenmmheight convenience' );
+cmp_ok ( $frame->screencells,    '>', 0, 'winfo screencells convenience' );
+cmp_ok ( $frame->screendepth,    '>', 0, 'winfo screendepth convenience' );
+ok     ( defined( $frame->screenvisual ), 'winfo screenvisual convenience' );
+is     ( $frame->visual, $frame->screenvisual, 'winfo visual convenience' );
+ok     ( scalar( $frame->visualsavailable ), 'winfo visualsavailable convenience' );
+cmp_ok ( $frame->vrootheight, '>', 0, 'winfo vrootheight convenience' );
+cmp_ok ( $frame->vrootwidth,  '>', 0, 'winfo vrootwidth convenience' );
+ok     ( defined( $frame->vrootx ), 'winfo vrootx convenience' );
+ok     ( defined( $frame->vrooty ), 'winfo vrooty convenience' );
+like   ( $frame->colormapfull, qr/^[01]$/, 'winfo colormapfull convenience' );
+
 $mw->destroy;
 done_testing;

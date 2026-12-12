@@ -1095,6 +1095,37 @@ sub winfo ( $self, $subcommand, @args ) {
     return Tk86::invoke ( 'winfo', $subcommand, $self->{_path}, map { _tcl_value ($_) } @args );
 }
 
+my %WINFO_LIST = map { $_ => 1 } qw(cells pointerxy rgb visualsavailable);
+
+sub _winfo_value ( $self, $subcommand, @args ) {
+    $self->_require_alive;
+    my $result =
+        Tk86::invoke ( 'winfo', $subcommand, $self->{_path}, map { _tcl_value ($_) } @args );
+    return $WINFO_LIST{$subcommand}
+        ? ( wantarray ? Tk86::splitList ($result) : $result )
+        : $result;
+}
+
+BEGIN {
+    no strict 'refs';
+    for my $name (
+        qw(
+        cells class colormapfull depth fpixels geometry height id ismapped
+        name pixels pointerx pointery pointerxy reqheight reqwidth rgb
+        screenmmheight screenmmwidth screencells screendepth screenvisual
+        server viewable visual visualsavailable vrootheight vrootwidth
+        vrootx vrooty width
+        )
+        )
+    {
+        next if defined &{$name};
+        *{$name} = sub {
+            my $self = shift;
+            return $self->_winfo_value ( $name, @_ );
+        };
+    }
+}
+
 sub manager ($self) {
     $self->_require_alive;
     return Tk86::invoke ( 'winfo', 'manager', $self->{_path} );
