@@ -89,6 +89,20 @@ sub _delegate_for ( $self, $method ) {
     return $delegates->{$method} // $delegates->{DEFAULT};
 }
 
+sub DelegateFor ( $self, $method ) {
+    my $widget = $self->_delegate_for ($method);
+    return defined($widget) ? $widget : $self;
+}
+
+sub Delegate ( $self, $method, @args ) {
+    Carp::croak ('Delegate requires a method name')
+        unless defined($method) && length($method);
+    my $widget = $self->DelegateFor ($method);
+    return wantarray
+        ? $widget->$method (@args)
+        : scalar $widget->$method (@args);
+}
+
 sub _config_spec ( $self, $option ) {
     my $specs = $self->ConfigSpecs;
     my $name  = $option =~ /\A-/ ? $option : "-$option";

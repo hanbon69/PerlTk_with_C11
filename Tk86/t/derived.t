@@ -68,6 +68,11 @@ $box->configure ( -width => 40 );
 is ( $box->cget ('-width'), 40, 'DEFAULT ConfigSpecs configure delegates' );
 $box->Insert ( 'end', 'derived' );
 is ( $box->Get, 'derived', 'Delegates forwards unknown methods' );
+my $delegate = $box->DelegateFor ('Insert');
+isa_ok ( $delegate, 'Tk86::Entry', 'DelegateFor returns the delegated widget' );
+is     ( $box->DelegateFor ('missing'), $delegate, 'DelegateFor uses the DEFAULT delegate' );
+$box->Delegate ( 'Insert', 'end', '-delegated' );
+is ( $box->Get, 'derived-delegated', 'Delegate invokes the delegated method' );
 my $row = $box->configure ('-width');
 is ( $row->[0], '-width', 'configure query is delegated' );
 
