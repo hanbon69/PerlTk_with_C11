@@ -1708,6 +1708,80 @@ sub AltKeyInDialog ( $self, $key ) {
     return $target;
 }
 
+sub SaveGrabInfo ($self) {
+    $self->_require_alive;
+    my $grab = $self->grabCurrent;
+    my $main = $self->MainWindow;
+    $main->{_saved_grab} = $grab;
+    $main->{_saved_grab_status} =
+        defined($grab) && length($grab)
+        ? ( eval { $self->grabStatus ($grab) } // '' )
+        : undef;
+    return $grab;
+}
+
+sub _resolve_widget ( $self, $window ) {
+    return $window
+        if blessed ($window) && $window->isa ('Tk86::Widget');
+    return unless defined($window) && length($window);
+    return $self->MainWindow->_find_widget ($window);
+}
+
+sub SetFocusGrab ( $self, $grab, $focus ) {
+    $self->_require_alive;
+    my $grab_widget  = $self->_resolve_widget ($grab);
+    my $focus_widget = $self->_resolve_widget ($focus);
+    return unless $grab_widget && $focus_widget;
+    my $main       = $self->MainWindow;
+    my $key        = $grab_widget->PathName . ',' . $focus_widget->PathName;
+    my $stack      = ( $main->{_focus_grab_stack}{$key} ||= [] );
+    my $old_focus  = eval { $grab_widget->focusCurrent };
+    my $old_path   = eval { $grab_widget->grabCurrent };
+    my $old_grab   = $self->_resolve_widget ($old_path);
+    my $old_status = $old_grab ? ( eval { $old_grab->grabStatus } // '' ) : undef;
+    push @{$stack}, [ $old_focus, $old_grab, $old_status ];
+    eval { $grab_widget->grab };
+    eval { $focus_widget->focus } if $focus_widget->Exists;
+    return;
+}
+
+sub RestoreFocusGrab ( $self, $grab, $focus, $destroy = undef ) {
+    $self->_require_alive;
+    my $grab_widget  = $self->_resolve_widget ($grab);
+    my $focus_widget = $self->_resolve_widget ($focus);
+    return unless $grab_widget && $focus_widget;
+    $destroy = 'destroy' unless defined($destroy) && length($destroy);
+    my $main  = $self->MainWindow;
+    my $key   = $grab_widget->PathName . ',' . $focus_widget->PathName;
+    my $stack = $main->{_focus_grab_stack}{$key};
+    my $data  = $stack && @{$stack} ? pop @{$stack} : undef;
+    delete $main->{_focus_grab_stack}{$key}
+        if $stack && !@{$stack};
+    my ( $old_focus, $old_grab, $old_status ) = $data ? @{$data} : ();
+
+    if ($old_focus) {
+        eval { $old_focus->focus } if $old_focus->Exists;
+    }
+    if ( $grab_widget->Exists ) {
+        eval { $grab_widget->grabRelease };
+        if ( $destroy eq 'withdraw' ) {
+            eval { $grab_widget->withdraw };
+        }
+        else {
+            eval { $grab_widget->destroy };
+        }
+    }
+    if ( $old_grab && $old_grab->Exists && $old_grab->ismapped ) {
+        if ( defined($old_status) && $old_status eq 'global' ) {
+            eval { $old_grab->grabGlobal };
+        }
+        else {
+            eval { $old_grab->grab };
+        }
+    }
+    return;
+}
+
 sub EventWidget ($self) {
     return $self->{_EventWidget_};
 }

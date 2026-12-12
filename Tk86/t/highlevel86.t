@@ -244,6 +244,32 @@ is ( $pop_target->cget ('-text'), 'popped', 'Popwidget forwards the method call'
 is ( $pop_target->EventWidget->PathName,
     $pop_source->PathName, 'Popwidget records the event widget' );
 
+my $info_owner = $mw->Frame ( -width => 20, -height => 10 )->pack;
+my $info_other = $mw->Frame ( -width => 20, -height => 10 )->pack;
+$mw->update;
+$info_owner->grabSet;
+is ( $info_other->SaveGrabInfo, $info_owner->PathName, 'SaveGrabInfo records the current grab' );
+is ( $mw->{_saved_grab_status}, 'local',               'SaveGrabInfo records the grab status' );
+$info_owner->grabRelease;
+
+my $focus_dialog = $mw->Toplevel;
+my $focus_entry  = $focus_dialog->Entry->pack;
+$focus_dialog->update;
+$info_owner->grabSet;
+$focus_dialog->SetFocusGrab ( $focus_dialog, $focus_entry );
+is ( $focus_dialog->grabCurrent, $focus_dialog->PathName, 'SetFocusGrab grabs the dialog' );
+$focus_dialog->RestoreFocusGrab ( $focus_dialog, $focus_entry, 'withdraw' );
+is ( $focus_dialog->state, 'withdrawn', 'RestoreFocusGrab can withdraw the dialog' );
+is ( $info_other->grabCurrent, $info_owner->PathName,
+    'RestoreFocusGrab restores the previous grab' );
+$info_owner->grabRelease;
+
+my $destroy_dialog = $mw->Toplevel;
+$destroy_dialog->update;
+$destroy_dialog->SetFocusGrab     ( $destroy_dialog, $destroy_dialog );
+$destroy_dialog->RestoreFocusGrab ( $destroy_dialog, $destroy_dialog );
+ok ( !$destroy_dialog->Exists, 'RestoreFocusGrab destroys the dialog by default' );
+
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
 
 $frame->caret ( -x => 10, -y => 5, -height => 18 );
