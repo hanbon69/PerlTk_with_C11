@@ -738,6 +738,11 @@ sub headerSize ( $self, $index = 0 ) {
     return ( $width, 20 );
 }
 
+sub _header_row ( $self, $index, $option ) {
+    my $name = $option =~ s/\A-//r;
+    return [ $option, $name, ucfirst($name), undef, $self->{_headers}{$index}{$option} ];
+}
+
 sub header ( $self, $operation, @args ) {
     return $self->headerSize   (@args) if $operation eq 'size';
     return $self->headerCreate (@args) if $operation eq 'create';
@@ -747,9 +752,18 @@ sub header ( $self, $operation, @args ) {
         return $self->{_headers}{$index}{$option};
     }
     if ( $operation eq 'configure' ) {
-        my ( $index, %args ) = @args;
-        $self->_validate_style ( $args{-style} ) if exists $args{-style};
+        my ( $index, @options ) = @args;
         return unless exists $self->{_headers}{$index};
+        if ( !@options ) {
+            my @rows = map { $self->_header_row ( $index, $_ ) }
+                sort keys %{ $self->{_headers}{$index} };
+            return \@rows;
+        }
+        if ( @options == 1 && !ref( $options[0] ) ) {
+            return $self->_header_row ( $index, $options[0] );
+        }
+        my %args = @options;
+        $self->_validate_style ( $args{-style} ) if exists $args{-style};
         @{ $self->{_headers}{$index} }{ keys %args } = values %args;
         $self->_draw;
         return $self;
