@@ -11,7 +11,7 @@ use Tk86::Scrollbar ();
 my %PASSIVE = map { $_ => 1 } qw(
     -bordercolor -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand
     -editdonecmd -editnotifycmd -formatcmd -format -gridded -selectmode -selectunit
-    -state -anchor -width -height -leftmargin -topmargin
+    -state -anchor -width -height -font -leftmargin -topmargin
 );
 
 sub new ( $class, $parent, %args ) {
@@ -91,6 +91,7 @@ sub new ( $class, $parent, %args ) {
         -state            => 'normal',
         -gridded          => 1,
         -bordercolor      => 'black',
+        -font             => undef,
         -formatcmd        => undef,
         -format           => undef,
         -leftmargin       => 0,
@@ -2029,8 +2030,9 @@ sub _paint_canvas (
             my $tx      = $x + $padx + $fx * ( $width - 2 * $padx );
             my $ty      = $y + $pady + $fy * ( $height - 2 * $pady );
             my @options = ( -text => $text, -anchor => $anchor );
-            push @options, ( -fill    => $fill )          if defined($fill) && length($fill);
-            push @options, ( -font    => $cell->{-font} ) if defined( $cell->{-font} );
+            push @options, ( -fill => $fill ) if defined($fill) && length($fill);
+            my $font = $cell->{-font} // $self->{_options}{-font};
+            push @options, ( -font    => $font ) if defined($font);
             push @options, ( -justify => $cell->{-justify} )
                 if defined( $cell->{-justify} );
             push @options, ( -underline => $cell->{-underline} )
@@ -2152,7 +2154,7 @@ use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
     qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded -editclass
-        -bordercolor -format -formatcmd -height -width -leftmargin -topmargin -browsecmd -command
+        -bordercolor -format -formatcmd -font -height -width -leftmargin -topmargin -browsecmd -command
         -dragcmd -dragcommand -dropcmd -dropcommand
         -editnotifycmd -editstartcmd -editdonecmd -xdndcommand -xdndexport )
 );

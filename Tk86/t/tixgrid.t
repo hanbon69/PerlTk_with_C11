@@ -841,8 +841,24 @@ is_deeply (
     'cell text coordinates honor anchor and padding'
 );
 
-my $anchored_image = $mw->Photo ( -width => 4, -height => 4 );
-my $image_grid     = $mw->TixGrid;
+my $anchored_image = $mw->Photo   ( -width => 4, -height => 4 );
+my $font_grid      = $mw->TixGrid ( -font => 'Courier 12' );
+$font_grid->pack;
+$font_grid->set ( 0, 0, -text => 'base-font' );
+$font_grid->set ( 1, 0, -text => 'override-font', -font => 'Courier 18' );
+$mw->update;
+my $font_canvas = $font_grid->Subwidget ('canvas');
+my %text_fonts;
+
+for my $item ( Tk86::splitList ( $font_canvas->find ('all') ) ) {
+    next unless $font_canvas->type ($item) eq 'text';
+    $text_fonts{ $font_canvas->itemcget ( $item, '-text' ) } =
+        $font_canvas->itemcget ( $item, '-font' );
+}
+is ( $text_fonts{'base-font'},     'Courier 12', 'cell text inherits the widget font' );
+is ( $text_fonts{'override-font'}, 'Courier 18', 'cell font overrides the widget font' );
+
+my $image_grid = $mw->TixGrid;
 $image_grid->pack;
 $image_grid->set (
     0, 0,
