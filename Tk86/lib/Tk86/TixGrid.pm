@@ -1324,6 +1324,7 @@ sub _current_cell ($self) {
 }
 
 sub _clipboard_action ( $self, $method ) {
+    return if $self->_disabled;
     my ( $x, $y ) = $self->_current_cell;
     return unless defined($x);
     return $self->$method ( $x, $y );
@@ -1363,6 +1364,7 @@ sub PasteCell ( $self, $x, $y ) {
 }
 
 sub PasteSelection ( $self, $x, $y ) {
+    return if $self->_disabled;
     my $text = eval { $self->SelectionGet ( '-selection', 'PRIMARY' ) };
     return unless defined($text) && length($text);
     $self->set ( $x, $y, -text => $text );
@@ -1370,6 +1372,7 @@ sub PasteSelection ( $self, $x, $y ) {
 }
 
 sub DropSelection ( $self, $x, $y, $text = undef ) {
+    return if $self->_disabled;
     if ( defined($text) ) {
         $self->set ( $x, $y, -text => $text );
         return $text;
@@ -1474,6 +1477,7 @@ sub _shift_click ( $self, $x, $y ) {
 }
 
 sub _double_click ( $self, $x, $y ) {
+    return if $self->_disabled;
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     return unless defined($cx);
     $self->editSet ( $cx, $cy );
@@ -1597,6 +1601,7 @@ sub _move_active ( $self, $dx, $dy ) {
 }
 
 sub _keyboard_select ($self) {
+    return if $self->_disabled;
     my ( $x, $y ) = $self->_active_cell or return;
     $self->{_anchor} = [ $x, $y ];
     $self->{_cursor} = [ $x, $y ];
@@ -1606,6 +1611,7 @@ sub _keyboard_select ($self) {
 }
 
 sub _keyboard_invoke ($self) {
+    return if $self->_disabled;
     my ( $x, $y ) = $self->_active_cell or return;
     $self->{_anchor} = [ $x, $y ];
     $self->{_cursor} = [ $x, $y ];

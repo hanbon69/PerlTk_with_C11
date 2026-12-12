@@ -873,6 +873,27 @@ for my $item ( Tk86::splitList ( $fg_canvas->find ('all') ) ) {
 is ( $text_fills{'base-fg'},     '#112233', 'cell text inherits the widget foreground' );
 is ( $text_fills{'override-fg'}, '#445566', 'cell foreground overrides the widget foreground' );
 
+my ( $disabled_browse, $disabled_command ) = ( 0, 0 );
+my $disabled = $mw->TixGrid (
+    -state     => 'disabled',
+    -browsecmd => sub { $disabled_browse++ },
+    -command   => sub { $disabled_command++ },
+);
+$disabled->pack;
+$disabled->set ( 0, 0, -text => 'disabled-cell' );
+$mw->update;
+$disabled->{_anchor} = [ 0, 0 ];
+$disabled->{_cursor} = [ 0, 0 ];
+$disabled->_keyboard_select;
+$disabled->_keyboard_invoke;
+$disabled->_double_click ( 10, 10 );
+is ( join( '|', $disabled->selection ('get') ), '', 'disabled grid ignores keyboard selection' );
+is ( $disabled_browse,                          0,  'disabled grid ignores browse callbacks' );
+is ( $disabled_command,                         0,  'disabled grid ignores command callbacks' );
+ok ( !$disabled->{_editor}, 'disabled grid does not open an editor' );
+is ( $disabled->DropSelection ( 0, 0, 'ignored' ), undef, 'disabled grid ignores external drops' );
+is ( $disabled->get ( 0, 0, '-text' ), 'disabled-cell',   'disabled grid keeps its cell text' );
+
 my $image_grid = $mw->TixGrid;
 $image_grid->pack;
 $image_grid->set (
