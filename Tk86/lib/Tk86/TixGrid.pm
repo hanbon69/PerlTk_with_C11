@@ -1790,27 +1790,38 @@ sub edit ( $self, @args ) {
     return;
 }
 
-sub _xdnd_handler ($self) {
+sub _xdnd_handler ( $self, $canvas = undef ) {
+    $canvas //= $self->{_grid_canvas};
+    my $source = $canvas;
     return sub {
         my ( $text, $root_x, $root_y ) = @_;
         return unless defined($text) && length($text);
-        my $canvas = $self->{_grid_canvas};
-        return unless $canvas;
-        my ( $cx, $cy ) =
-            $self->_cell_coordinates ( $root_x - $canvas->rootx, $root_y - $canvas->rooty, );
+        return unless $source;
+        my ( $mx, $my ) =
+            $self->_translate_event ( $source, $root_x - $source->rootx, $root_y - $source->rooty );
+        my ( $cx, $cy ) = $self->_cell_coordinates ( $mx, $my );
         $self->_call ( $self->{_options}{-xdndcommand}, $text, $cx, $cy );
         return;
     };
 }
 
 sub _sync_xdnd ($self) {
-    my $canvas = $self->{_grid_canvas} or return;
+    my $canvas  = $self->{_grid_canvas} or return;
+    my $left    = $self->{_left_margin_canvas};
+    my $top     = $self->{_top_margin_canvas};
+    my @targets = ($canvas);
+    push @targets, $left if $left && $self->{_margin_left_active};
+    push @targets, $top  if $top  && $self->{_margin_top_active};
     if ( defined( $self->{_options}{-xdndcommand} ) ) {
-        $canvas->XDNDRegister ( $self->_xdnd_handler );
+        $_->XDNDRegister ( $self->_xdnd_handler ($_) ) for @targets;
     }
     else {
-        $canvas->XDNDUnregister;
+        $_->XDNDUnregister for @targets;
     }
+    $left->XDNDUnregister
+        if $left && !$self->{_margin_left_active};
+    $top->XDNDUnregister
+        if $top && !$self->{_margin_top_active};
     return;
 }
 
@@ -1821,6 +1832,10 @@ sub destroy ($self) {
             eval { $self->{_grid_canvas}->grabRelease };
         }
         $self->{_grid_canvas}->XDNDUnregister;
+    }
+    for my $canvas ( $self->{_left_margin_canvas}, $self->{_top_margin_canvas} ) {
+        $canvas->XDNDUnregister
+            if $canvas && eval { $canvas->Exists };
     }
     return $self->SUPER::destroy;
 }
@@ -2023,6 +2038,7 @@ sub _draw ($self) {
     $canvas->configure ( -scrollregion => [ 0, 0, $grid_width, $grid_height ] );
     $self->_update_margin_canvases ( $left_margin, $top_margin,
         $select_cols, $select_rows, $grid_width, $grid_height );
+    $self->_sync_xdnd;
     $self->_sync_margin_views;
     $self->_draw_drag_feedback;
     return;

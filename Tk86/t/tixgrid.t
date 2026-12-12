@@ -771,5 +771,79 @@ for ( 1 .. 200 ) {
 }
 is ( $exported, 'margin payload', 'margin XDND export uses the correct root coordinates' );
 
+my $drop_text;
+my ( $drop_x, $drop_y );
+my $drop_tl = $mw->Toplevel;
+$drop_tl->overrideredirect (1);
+$drop_tl->geometry         ('320x140+50+50');
+my $drop_grid = $drop_tl->TixGrid (
+    -leftmargin  => 1,
+    -topmargin   => 1,
+    -xdndcommand => sub {
+        my ( $widget, $text, $x, $y ) = @_;
+        $drop_text = $text;
+        ( $drop_x, $drop_y ) = ( $x, $y );
+        return;
+    },
+);
+$drop_grid->pack;
+$drop_grid->set ( $_, $_, -text => "d$_" ) for 0 .. 19;
+$drop_tl->update;
+$mw->update;
+my $drop_main = $drop_grid->Subwidget ('canvas');
+my $drop_left = $drop_grid->{_left_margin_canvas};
+my $drop_top  = $drop_grid->{_top_margin_canvas};
+$drop_grid->xview ( 'moveto', 0.5 );
+$drop_grid->yview ( 'moveto', 0.5 );
+$drop_tl->update;
+$mw->update;
+my ( $left_mx, $left_my ) = $drop_grid->_translate_event  ( $drop_left, 10, 25 );
+my ( $left_cx, $left_cy ) = $drop_grid->_cell_coordinates ( $left_mx, $left_my );
+$drop_left->SelectionOwn    ('XdndSelection');
+$drop_left->SelectionHandle ( 'XdndSelection', 'UTF8_STRING', sub { return 'left drop' } );
+my $left_root_x = $drop_left->rootx + 10;
+my $left_root_y = $drop_left->rooty + 25;
+
+for my $message (qw(XdndEnter XdndPosition XdndDrop)) {
+    Tk86::xdnd_send_test ( $drop_left->PathName, $message,
+        $drop_left->PathName, 0, $left_root_x, $left_root_y );
+}
+for ( 1 .. 200 ) {
+    last if defined $drop_text;
+    Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT );
+    select undef, undef, undef, 0.005;
+}
+is ( $drop_text, 'left drop', 'left margin accepts an XDND drop' );
+is_deeply (
+    [ $drop_x,  $drop_y ],
+    [ $left_cx, $left_cy ],
+    'left margin XDND drop maps to the margin cell'
+);
+
+$drop_text = undef;
+$drop_x    = $drop_y = undef;
+my ( $top_mx, $top_my ) = $drop_grid->_translate_event  ( $drop_top, 100, 5 );
+my ( $top_cx, $top_cy ) = $drop_grid->_cell_coordinates ( $top_mx, $top_my );
+$drop_top->SelectionOwn    ('XdndSelection');
+$drop_top->SelectionHandle ( 'XdndSelection', 'UTF8_STRING', sub { return 'top drop' } );
+my $top_root_x = $drop_top->rootx + 100;
+my $top_root_y = $drop_top->rooty + 5;
+
+for my $message (qw(XdndEnter XdndPosition XdndDrop)) {
+    Tk86::xdnd_send_test ( $drop_top->PathName, $message,
+        $drop_top->PathName, 0, $top_root_x, $top_root_y );
+}
+for ( 1 .. 200 ) {
+    last if defined $drop_text;
+    Tk86::doOneEvent ( Tk86::ALL_EVENTS | Tk86::DONT_WAIT );
+    select undef, undef, undef, 0.005;
+}
+is ( $drop_text, 'top drop', 'top margin accepts an XDND drop' );
+is_deeply (
+    [ $drop_x, $drop_y ],
+    [ $top_cx, $top_cy ],
+    'top margin XDND drop maps to the margin cell'
+);
+
 $mw->destroy;
 done_testing ();
