@@ -841,6 +841,27 @@ is_deeply (
     'cell text coordinates honor anchor and padding'
 );
 
+my $anchored_image = $mw->Photo ( -width => 4, -height => 4 );
+my $image_grid     = $mw->TixGrid;
+$image_grid->pack;
+$image_grid->set (
+    0, 0,
+    -image  => $anchored_image,
+    -anchor => 'center',
+    -padx   => 0,
+    -pady   => 0,
+);
+$mw->update;
+my $image_canvas = $image_grid->Subwidget ('canvas');
+my ($image_item) =
+    grep { $image_canvas->type ($_) eq 'image' } Tk86::splitList ( $image_canvas->find ('all') );
+is ( $image_canvas->itemcget ( $image_item, '-anchor' ), 'center', 'image cell uses -anchor' );
+is_deeply (
+    [ map { 0 + $_ } Tk86::splitList ( $image_canvas->coords ($image_item) ) ],
+    [ 40, 10 ],
+    'image cell coordinates honor anchor and padding'
+);
+
 my $drop_text;
 my ( $drop_x, $drop_y );
 my $drop_tl = $mw->Toplevel;

@@ -1975,7 +1975,31 @@ sub _paint_canvas (
         my $x    = $self->_column_origin ( $cell->{x} );
         my $y    = $self->_row_origin ( $cell->{y} );
         if ( defined( $cell->{-image} ) ) {
-            $canvas->createImage ( $x + 2, $y + 2, -image => $cell->{-image}, -anchor => 'nw' );
+            my $anchor          = $cell->{-anchor} // 'nw';
+            my $width           = $self->_column_width ( $cell->{x} );
+            my $height          = $self->_row_height ( $cell->{y} );
+            my $padx            = defined( $cell->{-padx} ) ? 0 + $cell->{-padx} : 2;
+            my $pady            = defined( $cell->{-pady} ) ? 0 + $cell->{-pady} : 2;
+            my %anchor_fraction = (
+                n      => [ 0.5, 0 ],
+                ne     => [ 1,   0 ],
+                e      => [ 1,   0.5 ],
+                se     => [ 1,   1 ],
+                s      => [ 0.5, 1 ],
+                sw     => [ 0,   1 ],
+                w      => [ 0,   0.5 ],
+                nw     => [ 0,   0 ],
+                center => [ 0.5, 0.5 ],
+            );
+            my ( $fx, $fy ) =
+                @{ $anchor_fraction{$anchor} // $anchor_fraction{nw} };
+            my $tx = $x + $padx + $fx * ( $width - 2 * $padx );
+            my $ty = $y + $pady + $fy * ( $height - 2 * $pady );
+            $canvas->createImage (
+                $tx, $ty,
+                -image  => $cell->{-image},
+                -anchor => $anchor
+            );
         }
         else {
             my $text     = $cell->{-text} // '';
