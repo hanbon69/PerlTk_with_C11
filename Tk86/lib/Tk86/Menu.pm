@@ -104,9 +104,37 @@ sub insert ( $self, $index, $type, %args ) {
     return;
 }
 
-sub entryconfigure ( $self, $index, %args ) {
+sub entryconfigure ( $self, $index, @args ) {
     $self->_require_alive;
     $index = $self->index ($index);
+    if ( !@args ) {
+        my $raw   = Tk86::invoke ( $self->{_path}, 'entryconfigure', $index );
+        my $count = Tk86::invoke ( 'llength', $raw );
+        my @rows;
+        for my $position ( 0 .. $count - 1 ) {
+            my $spec = Tk86::invoke ( 'lindex', $raw, $position );
+            my @row  = Tk86::splitList ($spec);
+            if ( @row && $row[0] eq '-command' ) {
+                $row[4] = $self->entrycget ( $index, '-command' );
+            }
+            elsif ( @row && $row[0] =~ /variable\z/ ) {
+                $row[4] = $self->entrycget ( $index, $row[0] );
+            }
+            push @rows, \@row;
+        }
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        my $option = $args[0];
+        return [
+            $option,
+            $option =~ s/\A-//r,
+            ucfirst( $option =~ s/\A-//r ),
+            undef, $self->entrycget ( $index, $option )
+        ];
+    }
+    Carp::croak ('Menu entryconfigure requires option pairs') if @args % 2;
+    my %args = @args;
     my ( $options, $callbacks, $variables ) = $self->_entry_options ( \%args );
     my $ok = eval { Tk86::invoke ( $self->{_path}, 'entryconfigure', $index, @{$options} ); 1 };
     if ( !$ok ) {

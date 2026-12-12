@@ -37,6 +37,14 @@ my $firstIndex        = $menu->command ( -label => 'First', -command => $firstMe
 like ( $firstIndex, qr/^\d+\z/, 'Menu add returns a numeric entry index' );
 is ( $menu->entrycget ( $firstIndex, '-command' ),
     $firstMenuCallback, 'Menu entrycget returns the original callback' );
+my @menu_rows = $menu->entryconfigure ($firstIndex);
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-label' } @menu_rows ),
+    'Menu entryconfigure returns option rows' );
+my $menu_label_row = $menu->entryconfigure ( $firstIndex, '-label' );
+is ( $menu_label_row->[4], 'First', 'Menu entryconfigure queries the label' );
+my $menu_command_row = $menu->entryconfigure ( $firstIndex, '-command' );
+is ( $menu_command_row->[4],
+    $firstMenuCallback, 'Menu entryconfigure preserves the original command' );
 $menu->invoke ($firstIndex);
 is ( $menuHits, 1, 'Menu invoke calls its Perl command' );
 

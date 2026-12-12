@@ -27,7 +27,7 @@
 | ttk 고수준 | 부분 구현 | theme names/create/settings script·callback, element names/create/options, style layout/layoutTree, state/instate/identify, Treeview exists/index/tag/xview/yview, Notebook tab/hide/show, Combobox popdown |
 | Canvas·Text 고수준 | 부분 구현 | 전체 주요 Tcl 하위 명령과 Perl/Tk식 별칭, tag/mark/edit/search/replace/peer/window/image |
 | Photo 고수준 | 부분 구현 | get/put/copy/transparency/blank/redither/read/write/data, configure 전체/옵션 spec, image names/types |
-| Menu | 부분 구현 | `Menu::Item` wrapper invoke/configure/cget/delete/type, 항목 추가·삽입(index 반환)·삭제·콜백·variable·invoke·post/unpost/activate, image/compound/menu clone |
+| Menu | 부분 구현 | `Menu::Item` wrapper invoke/configure/cget/delete/type, entryconfigure 전체/단일 옵션, 항목 추가·삽입(index 반환)·삭제·콜백·variable·invoke·post/unpost/activate, image/compound/menu clone |
 | Menubutton·Optionmenu | 부분 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체. Optionmenu는 단일 옵션·전체 configure 조회와 native 옵션 위임 지원. Menubutton은 Post·Unpost·PostFirst·ButtonDown·ButtonUp·Motion·Enter·Leave·FindMenu와 Enter/Leave/Button/B1-Motion 인스턴스 바인딩, menu command/cascade/checkbutton/radiobutton/entryconfigure/entrycget 편의 API 지원. 파괴 시 전역 추적 menubutton 정리 |
 | Scrolled | 부분 구현 | 파생 프레임, configure 전체/단일 옵션, 가로·세로 스크롤바, `o` 자동 숨김·`-autohidetime` 지연, 코너 위젯·corner 배경 상속/raised relief/sync_corner_color, 배치 변경, 내부 위젯 메서드 위임 |
 | DialogBox·Dialog | 부분 구현 | 버튼·메시지·bitmap/image/font·grab·선택 대기·명령 콜백·buttons/default/cancel cget·configure 전체/단일 옵션·Escape |
@@ -145,11 +145,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **97개 프로그램·4854건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **97개 프로그램·4854건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **97개 프로그램·4857건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **97개 프로그램·4857건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **97개 프로그램·4854건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **97개 프로그램·4854건 통과**
+- Tk86 ASan/UBSan: **97개 프로그램·4857건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **97개 프로그램·4857건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
