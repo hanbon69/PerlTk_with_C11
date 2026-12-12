@@ -1782,6 +1782,97 @@ sub RestoreFocusGrab ( $self, $grab, $focus, $destroy = undef ) {
     return;
 }
 
+sub AmpWidget ( $self, $class, %args ) {
+    $self->_require_alive;
+    my @options;
+    for my $name ( sort keys %args ) {
+        if ( $name eq '-text' ) {
+            my ( $text, $underline ) = $self->UnderlineAmpersand ( $args{$name} );
+            push @options, -text => $text, -underline => $underline;
+        }
+        else {
+            push @options, $name => $args{$name};
+        }
+    }
+    my $widget = $self->$class (@options);
+    $widget->AmpWidgetPostHook
+        if $widget->can ('AmpWidgetPostHook');
+    return $widget;
+}
+
+sub MenuLabels ($self) {
+    return qw(~File ~Help);
+}
+
+sub FileMenuItems ($self) {
+    return [ [ 'command', 'E~xit', -command => [ $self, 'WmDeleteWindow' ] ] ];
+}
+
+sub _tilde_item ( $self, $item ) {
+    return $item unless ref($item) eq 'ARRAY';
+    my @copy  = @{$item};
+    my $label = $copy[1];
+    return \@copy unless defined($label);
+    my %args;
+    for ( my $index = 2 ; $index < $#copy ; $index += 2 ) {
+        $args{ $copy[$index] } = $copy[ $index + 1 ];
+    }
+    return \@copy if defined( $args{-underline} );
+    my $clean = $label;
+    if ( $clean =~ s/^(.*)~/$1/ ) {
+        $copy[1] = $clean;
+        push @copy, -underline => length($1);
+    }
+    return \@copy;
+}
+
+sub FillMenu ( $self, $menu, @labels ) {
+    $self->_require_alive;
+    for my $label (@labels) {
+        my $method = $label;
+        $method =~ s/~//g;
+        $method =~ s/[\s-]+/_/g;
+        $method .= 'MenuItems';
+        next unless $self->can ($method);
+        my $items = $self->$method ();
+        next unless ref($items) eq 'ARRAY';
+        my @converted = map { $self->_tilde_item ($_) } @{$items};
+        my $submenu   = $menu->Menu ( -tearoff => 0 );
+        $submenu->AddItems (@converted);
+        my %cascade = ( -label => $label, -tearoff => 0, -menu => $submenu );
+
+        if ( $label =~ s/^(.*)~/$1/ ) {
+            $cascade{-label}     = $label;
+            $cascade{-underline} = length($1);
+        }
+        $menu->Cascade (%cascade);
+    }
+    return $menu;
+}
+
+sub menu ( $self, @args ) {
+    $self->_require_alive;
+    if (@args) {
+        $self->{_menu_object} = $args[0];
+        return $args[0];
+    }
+    unless ( $self->{_menu_object} ) {
+        my $object = $self->Menu ( -tearoff => 0 );
+        $self->FillMenu ( $object, $self->MenuLabels );
+        $self->{_menu_object} = $object;
+    }
+    return $self->{_menu_object};
+}
+
+sub PostPopupMenu ( $self, $x = undef, $y = undef ) {
+    $self->_require_alive;
+    return unless defined($x) && defined($y);
+    my $menu = $self->menu;
+    return unless $menu;
+    $menu->Post ( $x, $y );
+    return $menu;
+}
+
 sub EventWidget ($self) {
     return $self->{_EventWidget_};
 }

@@ -225,6 +225,9 @@ sub unpost ($self) {
     return Tk86::invoke ( $self->{_path}, 'unpost' );
 }
 
+sub Post   ( $self, @args ) { return $self->post (@args) }
+sub Unpost ($self)          { return $self->unpost }
+
 sub activate ( $self, $index ) {
     $self->_require_alive;
     return Tk86::invoke ( $self->{_path}, 'activate', $self->index ($index) );

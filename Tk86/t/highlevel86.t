@@ -270,6 +270,41 @@ $destroy_dialog->SetFocusGrab     ( $destroy_dialog, $destroy_dialog );
 $destroy_dialog->RestoreFocusGrab ( $destroy_dialog, $destroy_dialog );
 ok ( !$destroy_dialog->Exists, 'RestoreFocusGrab destroys the dialog by default' );
 
+my $amp_widget = $mw->AmpWidget ( 'Button', -text => '&Click', -command => sub { } );
+is ( $amp_widget->cget ('-text'),      'Click', 'AmpWidget strips the mnemonic' );
+is ( $amp_widget->cget ('-underline'), 0,       'AmpWidget sets the underline index' );
+
+is_deeply ( [ $mw->MenuLabels ], [ '~File', '~Help' ], 'MenuLabels returns the default labels' );
+my $file_items = $mw->FileMenuItems;
+is ( $file_items->[0][0],    'command',        'FileMenuItems starts with a command' );
+is ( $file_items->[0][1],    'E~xit',          'FileMenuItems keeps the mnemonic label' );
+is ( $file_items->[0][2],    '-command',       'FileMenuItems sets the command option' );
+is ( $file_items->[0][3][1], 'WmDeleteWindow', 'FileMenuItems exits through WmDeleteWindow' );
+
+my $context = $mw->Frame->pack;
+$mw->update;
+my $context_menu = $context->menu;
+isa_ok ( $context_menu, 'Tk86::Menu', 'menu creates a context menu' );
+is     ( $context_menu->type (0), 'cascade', 'menu adds a File cascade' );
+is     ( $context_menu->entrycget ( 0, '-label' ),     'File', 'menu cascade label is clean' );
+is     ( $context_menu->entrycget ( 0, '-underline' ), 0,      'menu cascade underline is set' );
+my $file_submenu = $context_menu->entrycget ( 0, '-menu' );
+is (
+    Tk86::invoke ( $file_submenu, 'entrycget', 0, '-label' ),
+    'Exit',
+    'menu submenu cleans the item label'
+);
+is ( Tk86::invoke ( $file_submenu, 'entrycget', 0, '-underline' ),
+    1, 'menu submenu sets the item underline' );
+$context_menu->Post ( 20, 20 );
+$context_menu->Unpost;
+pass ('menu Post/Unpost aliases are callable');
+my $custom_menu = $mw->Menu ( -tearoff => 0 );
+is ( $context->menu ($custom_menu),      $custom_menu, 'menu accepts a custom menu' );
+is ( $context->menu,                     $custom_menu, 'menu returns the custom menu' );
+is ( $context->PostPopupMenu ( 20, 20 ), $custom_menu, 'PostPopupMenu posts the associated menu' );
+$custom_menu->Unpost;
+
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
 
 $frame->caret ( -x => 10, -y => 5, -height => 18 );
