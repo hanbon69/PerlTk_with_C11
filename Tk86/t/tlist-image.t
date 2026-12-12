@@ -21,9 +21,14 @@ $blue->put ( 'blue', -to => 0, 0, 16, 16 );
 
 $list->insert ( 'end', [ 'alpha', 'Alpha', $red ], [ 'beta', 'Beta', $blue ], );
 $mw->update;
-is ( $list->size,                            2,           'image TList inserts entries' );
-is ( $list->get (0),                         'Alpha',     'image TList keeps entry text' );
-is ( $list->entrycget ( 0, '-image' )->Name, $red->Name,  'image entry stores the first image' );
+is ( $list->size,                            2,          'image TList inserts entries' );
+is ( $list->get (0),                         'Alpha',    'image TList keeps entry text' );
+is ( $list->entrycget ( 0, '-image' )->Name, $red->Name, 'image entry stores the first image' );
+my @entry_option_rows = $list->entryconfigure (0);
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-text' } @entry_option_rows ),
+    'image TList entryconfigure returns option rows' );
+my $entry_text_row = $list->entryconfigure ( 0, '-text' );
+is ( $entry_text_row->[4],                   'Alpha', 'image TList entryconfigure queries text' );
 is ( $list->entrycget ( 1, '-image' )->Name, $blue->Name, 'image entry stores the second image' );
 
 my $canvas = $list->Subwidget ('hlist')->Subwidget ('canvas');

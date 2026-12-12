@@ -13,6 +13,11 @@ $list->pack ( -fill => 'both', -expand => 1 );
 $list->insert ( 'end', 'one', 'two', 'three' );
 is ( $list->size,                     3,     'insert adds entries' );
 is ( $list->entrycget ( 0, '-text' ), 'one', 'entrycget text' );
+my @entry_option_rows = $list->entryconfigure (0);
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-text' } @entry_option_rows ),
+    'TList entryconfigure returns option rows' );
+my $entry_text_row = $list->entryconfigure ( 0, '-text' );
+is ( $entry_text_row->[4], 'one', 'TList entryconfigure queries one option' );
 $list->selection ( 'set', 0 );
 is ( ( $list->info ('selection') )[0], 0, 'selection info' );
 $list->anchor ( 'set', 1 );

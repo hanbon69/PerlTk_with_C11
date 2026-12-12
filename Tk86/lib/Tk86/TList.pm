@@ -377,8 +377,8 @@ sub itemcget ( $self, $index, $option ) {
     return $self->entrycget ( $index, $option );
 }
 
-sub itemconfigure ( $self, $index, %args ) {
-    return $self->entryconfigure ( $index, %args );
+sub itemconfigure ( $self, @args ) {
+    return $self->entryconfigure (@args);
 }
 
 sub entrycget ( $self, $index, $option ) {
@@ -392,8 +392,26 @@ sub entrycget ( $self, $index, $option ) {
     return $entry->{item_options}{$option};
 }
 
-sub entryconfigure ( $self, $index, %args ) {
+sub _entry_option_row ( $self, $index, $entry, $option ) {
+    return [
+        $option,
+        $option =~ s/\A-//r,
+        ucfirst( $option =~ s/\A-//r ),
+        undef, $self->entrycget ( $index, $option )
+    ];
+}
+
+sub entryconfigure ( $self, $index, @args ) {
     my $entry = $self->_entry ($index) or return;
+    if ( !@args ) {
+        return
+            map { $self->_entry_option_row ( $index, $entry, $_ ) }
+            ( '-text', sort keys %{ $entry->{item_options} } );
+    }
+    return $self->_entry_option_row ( $index, $entry, $args[0] )
+        if @args == 1;
+    Carp::croak ('TList entryconfigure requires option pairs') if @args % 2;
+    my %args = @args;
     if ( exists $args{-text} ) {
         $entry->{text} = delete $args{-text};
     }
@@ -936,10 +954,9 @@ sub itemcget ( $self, $row, $option ) {
     return $self->{hlist}->itemCget ( $name, 0, $option );
 }
 
-sub itemconfigure ( $self, $row, %args ) {
+sub itemconfigure ( $self, $row, @args ) {
     my $name = $self->_name ($row) or return $self;
-    $self->{hlist}->itemConfigure ( $name, 0, %args );
-    return $self;
+    return $self->{hlist}->itemConfigure ( $name, 0, @args );
 }
 
 sub configure ( $self, %args ) {
