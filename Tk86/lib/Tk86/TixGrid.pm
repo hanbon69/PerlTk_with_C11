@@ -270,9 +270,19 @@ sub entrycget ( $self, $x, $y, $option ) {
     return $self->get ( $x, $y, $option );
 }
 
+sub _cell_option_row ( $self, $cell, $option ) {
+    return [ $option, $option =~ s/\A-//r, ucfirst( $option =~ s/\A-//r ),
+        undef, $cell->{$option} ];
+}
+
 sub entryconfigure ( $self, $x, $y, @args ) {
+    my $cell = $self->_cell ( $x, $y ) or return;
+    if ( !@args ) {
+        return map { $self->_cell_option_row ( $cell, $_ ) }
+            sort grep { /\A-/ } keys %{$cell};
+    }
+    return $self->_cell_option_row ( $cell, $args[0] ) if @args == 1;
     Carp::croak ('TixGrid entryconfigure requires option pairs') if @args % 2;
-    my $cell = $self->_cell ( $x, $y ) or return $self;
     my %args = @args;
     @{$cell}{ keys %args } = values %args;
     $self->_draw;

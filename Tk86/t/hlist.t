@@ -16,6 +16,11 @@ my @bbox = $list->info ( 'bbox', 'top.item1' );
 is ( scalar(@bbox),                                4,           'info bbox returns four values' );
 is ( ( $list->info ( 'item', @bbox[ 0, 1 ] ) )[0], 'top.item1', 'info item finds entry' );
 is ( $list->entrycget ( 'top.item1', '-text' ),    'item1',     'entrycget text' );
+my @entry_option_rows = $list->entryconfigure ('top.item1');
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-text' } @entry_option_rows ),
+    'entryconfigure returns entry option rows' );
+my $entry_text_row = $list->entryconfigure ( 'top.item1', '-text' );
+is ( $entry_text_row->[4], 'item1', 'entryconfigure queries one entry option' );
 
 $list->hide ( 'entry', 'top.item1' );
 is ( $list->info ( 'hidden', 'top.item1' ), 1, 'hide entry' );
@@ -57,8 +62,13 @@ is ( $multi->header ( 'cget', 1, '-text' ), 'Bytes', 'header configure' );
 $multi->add        ( 'file', -text => 'file.txt' );
 $multi->itemCreate ( 'file', 1, -text => '12K' );
 $multi->itemCreate ( 'file', 2, -text => 'text' );
-ok        ( $multi->itemExists ( 'file', 2 ), 'itemExists sees a column item' );
-is        ( $multi->itemCget ( 'file', 1, '-text' ), '12K', 'itemCget text' );
+ok ( $multi->itemExists ( 'file', 2 ), 'itemExists sees a column item' );
+is ( $multi->itemCget ( 'file', 1, '-text' ), '12K', 'itemCget text' );
+my @item_option_rows = $multi->itemConfigure ( 'file', 1 );
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-text' } @item_option_rows ),
+    'itemConfigure returns item option rows' );
+my $item_text_row = $multi->itemConfigure ( 'file', 1, '-text' );
+is        ( $item_text_row->[4], '12K', 'itemConfigure queries one item option' );
 is_deeply ( [ $multi->itemNames ('file') ], [ 0, 1, 2 ], 'itemNames lists columns' );
 my @multi_bbox = $multi->info ( 'bbox', 'file' );
 cmp_ok ( $multi_bbox[1], '>=', 20, 'header offsets the first row' );

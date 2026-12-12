@@ -563,8 +563,34 @@ sub entrycget ( $self, $name, $option ) {
     return $entry->{args}{$option};
 }
 
-sub entryconfigure ( $self, $name, %args ) {
-    my $entry = $self->_entry ($name) or return $self;
+sub _entry_option_row ( $self, $entry, $option ) {
+    my $value;
+    if ( $option eq '-text' ) {
+        $value = $entry->{text};
+    }
+    elsif ( $entry->{items}{0} && exists $entry->{items}{0}{$option} ) {
+        $value = $entry->{items}{0}{$option};
+    }
+    else {
+        $value = $entry->{args}{$option};
+    }
+    return [ $option, $option =~ s/\A-//r, ucfirst( $option =~ s/\A-//r ), undef, $value ];
+}
+
+sub entryconfigure ( $self, $name, @args ) {
+    my $entry = $self->_entry ($name) or return;
+    if ( !@args ) {
+        my %seen;
+        my @options = grep { !$seen{$_}++ } (
+            '-text',
+            sort keys %{ $entry->{args} },
+            $entry->{items}{0} ? sort keys %{ $entry->{items}{0} } : ()
+        );
+        return map { $self->_entry_option_row ( $entry, $_ ) } @options;
+    }
+    return $self->_entry_option_row ( $entry, $args[0] ) if @args == 1;
+    Carp::croak ('HList entryconfigure requires option pairs') if @args % 2;
+    my %args = @args;
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
     if ( exists $args{-text} ) {
         $entry->{text} = delete $args{-text};
@@ -603,10 +629,21 @@ sub itemCget ( $self, $name, $column, $option ) {
     return $entry->{items}{$column}{$option};
 }
 
-sub itemConfigure ( $self, $name, $column, %args ) {
-    my $entry = $self->_entry ($name) or return $self;
+sub _item_option_row ( $self, $item, $option ) {
+    return [ $option, $option =~ s/\A-//r, ucfirst( $option =~ s/\A-//r ),
+        undef, $item->{$option} ];
+}
+
+sub itemConfigure ( $self, $name, $column, @args ) {
+    my $entry = $self->_entry ($name)    or return $self;
+    my $item  = $entry->{items}{$column} or return $self;
+    if ( !@args ) {
+        return map { $self->_item_option_row ( $item, $_ ) } sort keys %{$item};
+    }
+    return $self->_item_option_row ( $item, $args[0] ) if @args == 1;
+    Carp::croak ('HList itemConfigure requires option pairs') if @args % 2;
+    my %args = @args;
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
-    return $self unless $entry->{items}{$column};
     @{ $entry->{items}{$column} }{ keys %args } = values %args;
     if ( $column == 0 && exists $args{-text} ) {
         $entry->{text} = $args{-text};

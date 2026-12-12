@@ -15,8 +15,13 @@ $grid->set ( 1, 0, -itemtype => 'text', -text => '(1,0)' );
 $grid->set ( 0, 1, -itemtype => 'text', -text => '(0,1)' );
 is ( $grid->get ( 1, 0, '-text' ),       '(1,0)', 'get text' );
 is ( $grid->entrycget ( 0, 1, '-text' ), '(0,1)', 'entrycget text' );
-is ( $grid->size ('column'),             2,       'column size' );
-is ( $grid->size ('row'),                2,       'row size' );
+my @cell_option_rows = $grid->entryconfigure ( 0, 0 );
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-text' } @cell_option_rows ),
+    'entryconfigure returns cell option rows' );
+my $cell_text_row = $grid->entryconfigure ( 0, 0, '-text' );
+is ( $cell_text_row->[4],    '(0,0)', 'entryconfigure queries one cell option' );
+is ( $grid->size ('column'), 2,       'column size' );
+is ( $grid->size ('row'),    2,       'row size' );
 
 $grid->configure ( -selectunit => 'column' );
 $grid->selection ( 'set', 1, 0 );
