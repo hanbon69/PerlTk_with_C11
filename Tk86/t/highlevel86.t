@@ -178,6 +178,31 @@ is ( scalar(@walked), 3,                      'Walk visits every descendant' );
 is ( $walked[0],      $inner_label->PathName, 'Walk visits children before their parent' );
 is ( $walked[-1],     $outer_label->PathName, 'Walk keeps sibling order' );
 
+my $scroll_list = $mw->Listbox ( -height => 5 )->pack;
+$scroll_list->insert ( 'end', map { "item $_" } 1 .. 100 );
+$mw->update;
+$scroll_list->MouseWheelBind ( $scroll_list->class );
+my ($scroll_before) = $scroll_list->yview;
+$scroll_list->eventGenerate ( '<Button-5>', -x => 5, -y => 5 );
+$mw->update;
+my ($scroll_after) = $scroll_list->yview;
+cmp_ok ( $scroll_after, '>', $scroll_before, 'MouseWheelBind scrolls down on Button-5' );
+$scroll_list->eventGenerate ( '<Button-4>', -x => 5, -y => 5 );
+$mw->update;
+cmp_ok ( ( $scroll_list->yview )[0],
+    '<=', $scroll_before, 'MouseWheelBind scrolls back on Button-4' );
+$scroll_list->YscrollBind ( $scroll_list->class );
+like (
+    Tk86::invoke ( 'bind', $scroll_list->class, '<Next>' ),
+    qr/yview scroll\s+1 pages/,
+    'YscrollBind binds Next to a page scroll'
+);
+like (
+    Tk86::invoke ( 'bind', $scroll_list->class, '<Prior>' ),
+    qr/yview scroll\s+-1 pages/,
+    'YscrollBind binds Prior to a page scroll'
+);
+
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
 
 $frame->caret ( -x => 10, -y => 5, -height => 18 );

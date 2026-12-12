@@ -98,10 +98,10 @@ sub _bind_command ( $self, $callback, $cleanup ) {
 }
 
 sub _callback_cleanup ($entry) {
-    return unless ref($entry) eq 'ARRAY';
+    return undef unless ref($entry) eq 'ARRAY';
     return $entry->[2] if defined( $entry->[2] );
     return $entry->[0] if ref( $entry->[1] ) eq 'CODE';
-    return;
+    return undef;
 }
 
 sub _clear_callbacks ($self) {
@@ -1555,6 +1555,69 @@ sub SetAmpText ( $self, $text ) {
     my ( $mapped, $underline ) = $self->UnderlineAmpersand ($text);
     $self->configure ( -text => $mapped, -underline => $underline );
     return $mapped;
+}
+
+sub PriorNextBind ( $self, $class ) {
+    $self->_require_alive;
+    $self->bindClass ( $class, '<Next>',  '%W yview scroll  1 pages' );
+    $self->bindClass ( $class, '<Prior>', '%W yview scroll -1 pages' );
+    return $self;
+}
+
+sub XMouseWheelBind ( $self, $class ) {
+    $self->_require_alive;
+    $self->bindClass ( $class, '<Shift-4>',  '%W xview scroll -1 units' );
+    $self->bindClass ( $class, '<Shift-5>',  '%W xview scroll  1 units' );
+    $self->bindClass ( $class, '<Button-6>', '%W xview scroll -1 units' );
+    $self->bindClass ( $class, '<Button-7>', '%W xview scroll  1 units' );
+    return $self;
+}
+
+sub YMouseWheelBind ( $self, $class ) {
+    $self->_require_alive;
+    $self->bindClass ( $class, '<4>', '%W yview scroll -1 units' );
+    $self->bindClass ( $class, '<5>', '%W yview scroll  1 units' );
+    return $self;
+}
+
+sub MouseWheelBind ( $self, $class ) {
+    $self->_require_alive;
+    $self->bindClass ( $class, '<MouseWheel>', '%W yview scroll [expr {-(%D / 40)}] units' );
+    if ( $self->windowingsystem eq 'x11' ) {
+        $self->bindClass ( $class, '<4>', '%W yview scroll -3 units' );
+        $self->bindClass ( $class, '<5>', '%W yview scroll  3 units' );
+    }
+    return $self;
+}
+
+sub XscrollBind ( $self, $class ) {
+    $self->_require_alive;
+    $self->bindClass ( $class, '<Left>',          '%W xview scroll -1 units' );
+    $self->bindClass ( $class, '<Control-Left>',  '%W xview scroll -1 pages' );
+    $self->bindClass ( $class, '<Control-Prior>', '%W xview scroll -1 pages' );
+    $self->bindClass ( $class, '<Right>',         '%W xview scroll  1 units' );
+    $self->bindClass ( $class, '<Control-Right>', '%W xview scroll  1 pages' );
+    $self->bindClass ( $class, '<Control-Next>',  '%W xview scroll  1 pages' );
+    $self->bindClass ( $class, '<Home>',          '%W xview moveto 0' );
+    $self->bindClass ( $class, '<End>',           '%W xview moveto 1' );
+    $self->XMouseWheelBind ($class);
+    return $self;
+}
+
+sub YscrollBind ( $self, $class ) {
+    $self->_require_alive;
+    $self->PriorNextBind   ($class);
+    $self->bindClass       ( $class, '<Up>',   '%W yview scroll -1 units' );
+    $self->bindClass       ( $class, '<Down>', '%W yview scroll  1 units' );
+    $self->YMouseWheelBind ($class);
+    return $self;
+}
+
+sub XYscrollBind ( $self, $class ) {
+    $self->_require_alive;
+    $self->YscrollBind ($class);
+    $self->XscrollBind ($class);
+    return $self;
 }
 
 sub AddBindTag ( $self, $tag ) {
