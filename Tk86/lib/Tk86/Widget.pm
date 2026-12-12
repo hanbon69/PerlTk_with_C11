@@ -907,6 +907,11 @@ sub optionClear ( $self, @args ) {
     return Tk86::invoke ( 'option', 'clear' );
 }
 
+sub optionReadfile ( $self, $file, $priority = 'interactive' ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'option', 'readfile', _tcl_value ($file), _tcl_value ($priority) );
+}
+
 sub grab ( $self, @args ) {
     $self->_require_alive;
     return Tk86::invoke ( 'grab', @args ? map { _tcl_value ($_) } @args : $self->{_path} );

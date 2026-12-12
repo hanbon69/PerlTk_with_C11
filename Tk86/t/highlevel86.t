@@ -1,5 +1,6 @@
 use v5.44;
 use Test::More;
+use File::Temp qw(tempfile);
 use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
@@ -25,6 +26,14 @@ is ( $mw->appname ('PerlTk86HighLevel'), 'PerlTk86HighLevel', 'tk appname can be
 $mw->appname ($oldApp);
 
 ok ( defined( $mw->useinputmethods ), 'tk useinputmethods query' );
+
+my ( $option_fh, $option_file ) = tempfile ( SUFFIX => '.tk', UNLINK => 1 );
+print {$option_fh} "*background: #123456\n";
+close($option_fh);
+$mw->optionReadfile ( $option_file, 60 );
+is ( $mw->optionGet ( 'background', 'Tk86OptionProbe' ),
+    '#123456', 'option readfile loads resource settings' );
+$mw->optionClear;
 
 $mw->optionAdd ( '*background', '#123456', 60 );
 is ( $mw->optionGet ( 'background', 'Tk86HighLevel' ), '#123456', 'option add/get' );

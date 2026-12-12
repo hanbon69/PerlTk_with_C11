@@ -35,7 +35,7 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
   - `setPalette`
 - Widget/MainWindow 편의 메서드
   - `tk`, `event`, `grab`, `selection`, `focusNext`, `focusPrev`
-  - `option add/get/clear`
+  - `option add/get/clear/readfile`
 - `wm` 고수준 메서드 보강
   - `wmManage`, `wmForget`, `wmStackorder`, `wmIconphoto`
   - `wm` 인자 순서와 반환값 정리
@@ -102,4 +102,4 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Canvas·Text 전체 주요 명령과 Photo get/copy/transparency/blank/redither
 - `tk_messageBox`·`tk_getOpenFile`·`tk_getSaveFile`·`tk_chooseDirectory`·
   `tk_chooseColor`·`tk_dialog` 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **97개 프로그램·4889건 통과**
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **97개 프로그램·4890건 통과**
