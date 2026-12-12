@@ -74,7 +74,7 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 - `Tk86::Tk` — scaling, appname, windowingsystem, inactive, caret,
   useinputmethods, setPalette, tk 대화상자 래퍼
-- MainWindow/Widget — `tk`, `event`, `option`, `grab`, `Busy`/`Unbusy`, `Getimage`, `tkwait`·`waitVariable`·`focusSave`·`grabSave`, focus 순회,
+- MainWindow/Widget — `tk`, `event`, `option`, `grab`, `Busy`/`Unbusy`, `Getimage`, `tkwait`·`waitVariable`·`focusSave`·`grabSave`, `UnderlineAmpersand`·`SetAmpText`·`AddBindTag`·`SetBindtags`·`Walk`·`Descendants`, focus 순회,
   wm manage/forget/stackorder/iconphoto
 - ttk — theme/style/element/layout와 위젯별 고수준 하위 명령
 - Canvas·Text — 전체 주요 Tcl 하위 명령과 Perl/Tk식 별칭
@@ -100,6 +100,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **97개 프로그램·4919건 통과**
-- 시스템 Tcl/Tk 8.6.17: **97개 프로그램·4919건 통과**
+- Tcl/Tk 8.6.18: **97개 프로그램·4931건 통과**
+- 시스템 Tcl/Tk 8.6.17: **97개 프로그램·4931건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

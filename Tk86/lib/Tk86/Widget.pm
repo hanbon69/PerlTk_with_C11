@@ -1540,6 +1540,65 @@ sub bindtags ( $self, $tags = undef ) {
     return wantarray ? @tags : \@tags;
 }
 
+sub UnderlineAmpersand ( $self, $text ) {
+    $text = '' unless defined($text);
+    my $mapped = $text;
+    $mapped =~ s/&&/\x00/g;
+    $mapped =~ s/&/\x{FEFF}/g;
+    my $underline = index( $mapped, "\x{FEFF}" );
+    $mapped =~ s/\x{FEFF}//g;
+    $mapped =~ s/\x00/&/g;
+    return ( $mapped, $underline );
+}
+
+sub SetAmpText ( $self, $text ) {
+    my ( $mapped, $underline ) = $self->UnderlineAmpersand ($text);
+    $self->configure ( -text => $mapped, -underline => $underline );
+    return $mapped;
+}
+
+sub AddBindTag ( $self, $tag ) {
+    $self->_require_alive;
+    $tag = _tcl_value ($tag) unless ref($tag);
+    my @tags = $self->bindtags;
+    return $self if grep { $_ eq $tag } @tags;
+    push @tags, $tag;
+    $self->bindtags ( \@tags );
+    return $self;
+}
+
+sub SetBindtags ($self) {
+    $self->_require_alive;
+    my @tags = ( ref($self), $self->class, $self->PathName, $self->toplevel->PathName, 'all' );
+    $self->bindtags ( \@tags );
+    return $self;
+}
+
+sub Walk ( $self, $callback, @args ) {
+    Carp::croak ('Walk requires a code reference')
+        unless defined($callback) && ref($callback) eq 'CODE';
+    for my $child ( $self->children ) {
+        $child->Walk ( $callback, @args );
+        $callback-> ( $child, @args );
+    }
+    return;
+}
+
+sub Descendants ( $self, $class = undef ) {
+    my @widgets;
+    $self->Walk (
+        sub {
+            my ( $widget, $wanted, $found ) = @_;
+            push @{$found}, $widget
+                if !defined($wanted) || $widget->class eq $wanted;
+            return;
+        },
+        $class,
+        \@widgets,
+    );
+    return @widgets;
+}
+
 sub Getimage ( $self, $name ) {
     Carp::croak ("Usage \$widget->Getimage('name')") unless defined($name);
     my $main  = $self->MainWindow;

@@ -130,6 +130,54 @@ my $missing_image = eval { $mw->Getimage ('tk86-missing-resource') };
 ok   ( !defined($missing_image), 'Getimage rejects missing resources' );
 like ( $@, qr/cannot find image resource/, 'missing Getimage reports an error' );
 
+is_deeply (
+    [ $mw->UnderlineAmpersand ('&File') ],
+    [ 'File', 0 ],
+    'UnderlineAmpersand finds a leading mnemonic'
+);
+is_deeply (
+    [ $mw->UnderlineAmpersand ('Save && Exit') ],
+    [ 'Save & Exit', -1 ],
+    'UnderlineAmpersand keeps escaped ampersands'
+);
+is_deeply (
+    [ $mw->UnderlineAmpersand ('&&&') ],
+    [ '&', 1 ],
+    'UnderlineAmpersand handles a literal ampersand mnemonic'
+);
+my $amp_label = $mw->Label;
+$amp_label->SetAmpText ('E&xit');
+is ( $amp_label->cget ('-text'),      'Exit', 'SetAmpText strips the mnemonic' );
+is ( $amp_label->cget ('-underline'), 1,      'SetAmpText sets the underline index' );
+
+my $tag_frame = $mw->Frame;
+$tag_frame->AddBindTag ('Tk86ExtraTag');
+$tag_frame->AddBindTag ('Tk86ExtraTag');
+is ( scalar( grep { $_ eq 'Tk86ExtraTag' } $tag_frame->bindtags ),
+    1, 'AddBindTag adds a tag only once' );
+$tag_frame->SetBindtags;
+is (
+    join( ',', $tag_frame->bindtags ),
+    join(
+        ',', 'Tk86::Frame', 'Frame', $tag_frame->PathName, $tag_frame->toplevel->PathName, 'all'
+    ),
+    'SetBindtags restores the standard tag list'
+);
+
+my $hierarchy   = $mw->Frame;
+my $inner       = $hierarchy->Frame;
+my $inner_label = $inner->Label;
+my $outer_label = $hierarchy->Label;
+my @descendants = $hierarchy->Descendants;
+is ( scalar(@descendants), 3, 'Descendants returns the full hierarchy' );
+my @labels = $hierarchy->Descendants ('Label');
+is ( scalar(@labels), 2, 'Descendants filters by widget class' );
+my @walked;
+$hierarchy->Walk ( sub { push @walked, $_[0]->PathName } );
+is ( scalar(@walked), 3,                      'Walk visits every descendant' );
+is ( $walked[0],      $inner_label->PathName, 'Walk visits children before their parent' );
+is ( $walked[-1],     $outer_label->PathName, 'Walk keeps sibling order' );
+
 is ( $mw->tk ( 'busy', 'current' ), '', 'tk busy current' );
 
 $frame->caret ( -x => 10, -y => 5, -height => 18 );
