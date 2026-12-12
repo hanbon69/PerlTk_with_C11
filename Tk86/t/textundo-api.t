@@ -233,5 +233,108 @@ $undo->eventGenerate ('<<Redo>>');
 $mw->update;
 is ( $undo->_text, 'base one two!', '<<Redo>> invokes redo' );
 
+my $popup = $mw->TextUndo;
+my ( $load_fh, $load_name ) = tempfile ( SUFFIX => '.txt', UNLINK => 1 );
+print {$load_fh} 'popup load';
+close($load_fh);
+{
+    no warnings 'redefine';
+    local *Tk86::TextUndo::CreateFileSelect = sub { return $load_name };
+    is ( $popup->FileLoadPopup, 1, 'FileLoadPopup loads a selected file' );
+}
+is ( $popup->Get ( '1.0', 'end-1c' ), 'popup load', 'FileLoadPopup loads the text' );
+is ( $popup->FileName,                $load_name,   'FileLoadPopup records the file name' );
+
+my ( $save_fh, $save_name ) = tempfile ( SUFFIX => '.txt', UNLINK => 1 );
+close($save_fh);
+$popup->Insert ( 'end', '!' );
+{
+    no warnings 'redefine';
+    local *Tk86::TextUndo::CreateFileSelect = sub { return $save_name };
+    is ( $popup->FileSaveAsPopup, 1, 'FileSaveAsPopup saves a selected file' );
+}
+is ( $popup->FileName, $save_name, 'FileSaveAsPopup records the file name' );
+open( my $saved_popup, '<', $save_name ) or die "open $save_name: $!";
+local $/;
+my $saved_popup_text = <$saved_popup>;
+close($saved_popup);
+is ( $saved_popup_text, 'popup load!', 'FileSaveAsPopup writes the text' );
+
+my ( $include_fh, $include_name ) = tempfile ( SUFFIX => '.txt', UNLINK => 1 );
+print {$include_fh} ' included';
+close($include_fh);
+{
+    no warnings 'redefine';
+    local *Tk86::TextUndo::CreateFileSelect = sub { return $include_name };
+    is ( $popup->IncludeFilePopup, 1, 'IncludeFilePopup includes a selected file' );
+}
+like ( $popup->Get ( '1.0', 'end' ), qr/popup load! included/,
+    'IncludeFilePopup appends the file' );
+
+$popup->FileName (undef);
+$popup->Insert   ( 'end', '?' );
+{
+    no warnings 'redefine';
+    local *Tk86::TextUndo::CreateFileSelect = sub { return undef };
+    is ( $popup->Save, 0, 'Save cancels when the SaveAs dialog is cancelled' );
+}
+my ( $fallback_fh, $fallback_name ) = tempfile ( SUFFIX => '.txt', UNLINK => 1 );
+close($fallback_fh);
+{
+    no warnings 'redefine';
+    local *Tk86::TextUndo::CreateFileSelect = sub { return $fallback_name };
+    is ( $popup->Save, 1, 'Save falls back to SaveAs without a file name' );
+}
+open( my $fallback_read, '<', $fallback_name ) or die "open $fallback_name: $!";
+local $/;
+my $fallback_text = <$fallback_read>;
+close($fallback_read);
+like ( $fallback_text, qr/popup load! included\?/, 'Save fallback writes the current text' );
+
+$popup->FileName (undef);
+$popup->Insert   ( 'end', '#' );
+{
+    no warnings 'redefine';
+    local *Tk86::MainWindow::messageBox = sub { return 'Cancel' };
+    is ( $popup->ConfirmDiscard, 0, 'ConfirmDiscard honors Cancel' );
+}
+{
+    no warnings 'redefine';
+    local *Tk86::MainWindow::messageBox = sub { return 'No' };
+    is ( $popup->ConfirmDiscard, 1, 'ConfirmDiscard honors No' );
+}
+my ( $confirm_fh, $confirm_name ) = tempfile ( SUFFIX => '.txt', UNLINK => 1 );
+close($confirm_fh);
+{
+    no warnings 'redefine';
+    local *Tk86::MainWindow::messageBox     = sub { return 'Yes' };
+    local *Tk86::TextUndo::CreateFileSelect = sub { return $confirm_name };
+    is ( $popup->ConfirmDiscard, 1, 'ConfirmDiscard saves through SaveAs' );
+}
+open( my $confirm_read, '<', $confirm_name ) or die "open $confirm_name: $!";
+local $/;
+my $confirm_text = <$confirm_read>;
+close($confirm_read);
+like ( $confirm_text, qr/popup load! included\?#/, 'ConfirmDiscard SaveAs writes the text' );
+{
+    no warnings 'redefine';
+    local *Tk86::MainWindow::messageBox     = sub { return 'Yes' };
+    local *Tk86::TextUndo::CreateFileSelect = sub { return undef };
+    $popup->FileName (undef);
+    $popup->Insert   ( 'end', '$' );
+    is ( $popup->ConfirmDiscard, 0, 'ConfirmDiscard stops when SaveAs is cancelled' );
+}
+{
+    no warnings 'redefine';
+    local *Tk86::MainWindow::messageBox = sub { return 'No' };
+    $popup->ConfirmEmptyDocument;
+    is ( $popup->Get ( '1.0', 'end-1c' ), '', 'ConfirmEmptyDocument clears after confirmation' );
+}
+
+my $exit_top  = $mw->Toplevel;
+my $exit_edit = $exit_top->TextUndo;
+$exit_edit->ConfirmExit;
+ok ( !$exit_top->Exists, 'ConfirmExit destroys an unchanged toplevel' );
+
 $mw->destroy;
 done_testing ();

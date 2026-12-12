@@ -564,7 +564,7 @@ sub Load ( $self, $filename = undef ) {
 
 sub Save ( $self, $filename = undef ) {
     $filename //= $self->FileName;
-    return 0 unless defined($filename);
+    return $self->FileSaveAsPopup unless defined($filename);
     my $layers = $self->PerlIO_layers;
     open( my $file, ">$layers", $filename ) or return 0;
     print {$file} $self->_text;
