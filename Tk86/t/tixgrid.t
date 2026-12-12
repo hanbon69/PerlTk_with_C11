@@ -317,6 +317,15 @@ cmp_ok ( $geometry[0], '>=', 0, 'geometryinfo x first fraction' );
 cmp_ok ( $geometry[1], '<=', 1, 'geometryinfo x last fraction' );
 cmp_ok ( $geometry[2], '>=', 0, 'geometryinfo y first fraction' );
 cmp_ok ( $geometry[3], '<=', 1, 'geometryinfo y last fraction' );
+my @viewport_geometry = $meta->geometryinfo ( 80, 20 );
+is ( scalar(@viewport_geometry), 4, 'geometryinfo accepts a viewport size' );
+cmp_ok ( abs( $viewport_geometry[1] - 80 / 240 ),
+    '<', 0.01, 'geometryinfo x last fraction uses the requested width' );
+cmp_ok ( abs( $viewport_geometry[3] - 20 / 40 ),
+    '<', 0.01, 'geometryinfo y last fraction uses the requested height' );
+my $bad_geometryinfo = eval { $meta->geometryinfo ('wide'); 1 };
+ok   ( !$bad_geometryinfo, 'geometryinfo rejects an invalid size' );
+like ( $@, qr/geometryinfo requires width and height/, 'geometryinfo size error' );
 
 my $mover = $mw->TixGrid;
 $mover->set  ( 0, $_, -text => "r$_" ) for 0 .. 3;

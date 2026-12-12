@@ -1369,9 +1369,31 @@ sub bdtype ( $self, @args ) { $self->{_bdtype} = [@args]; return }
 
 sub geometryinfo ( $self, @args ) {
     my $canvas = $self->{_grid_canvas};
-    my @xview  = Tk86::splitList ( $canvas->xview );
-    my @yview  = Tk86::splitList ( $canvas->yview );
-    my @values = ( $xview[0] // 0, $xview[1] // 1, $yview[0] // 0, $yview[1] // 1 );
+    my @values;
+    if (@args) {
+        Carp::croak ('TixGrid geometryinfo requires width and height')
+            unless @args == 2;
+        Carp::croak ('TixGrid geometryinfo size must be numeric')
+            unless $args[0] =~ /\A\d+(?:\.\d+)?\z/
+            && $args[1] =~ /\A\d+(?:\.\d+)?\z/;
+        my $width     = $self->_grid_width  || 1;
+        my $height    = $self->_grid_height || 1;
+        my $left      = $canvas->canvasx (0);
+        my $top       = $canvas->canvasy (0);
+        my @fractions = (
+            $left / $width,
+            ( $left + $args[0] ) / $width,
+            $top / $height,
+            ( $top + $args[1] ) / $height,
+        );
+        @fractions = map { $_ < 0 ? 0 : $_ > 1 ? 1 : $_ } @fractions;
+        @values    = @fractions;
+    }
+    else {
+        my @xview = Tk86::splitList ( $canvas->xview );
+        my @yview = Tk86::splitList ( $canvas->yview );
+        @values = ( $xview[0] // 0, $xview[1] // 1, $yview[0] // 0, $yview[1] // 1 );
+    }
     return wantarray ? @values : \@values;
 }
 
