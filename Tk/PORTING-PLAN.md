@@ -762,8 +762,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Menu Post/Unpost의 global grab과 focus 복원을 추가했다.
 - 게시되지 않은 메뉴 Unpost가 다른 grab을 건드리지 않도록 보강했다.
 - ImageMethod 커스텀 확장자의 실제 이미지 로딩을 검증했다.
+- BrowseEntry MSWin32 style 팝업 위치를 지원했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·5956건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·5958건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

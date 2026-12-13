@@ -107,6 +107,18 @@ is ( $label_widget->cget ('-foreground'), 'blue',    'label foreground reconfigu
 is ( $label_widget->cget ('-background'), '#dddddd', 'label background reconfigures' );
 is ( $labeled->cget ('-labelBackground'), '#dddddd', 'labelBackground cget follows configure' );
 
+my $styled = $mw->BrowseEntry (
+    -choices => [ 'left', 'right' ],
+    -style   => 'MSWin32',
+);
+$styled->pack;
+$mw->update;
+is ( $styled->cget ('-style'), 'MSWin32', 'MSWin32 style is exposed' );
+$styled->BtnDown;
+$mw->update;
+ok ( $styled->{_popped}, 'MSWin32 style opens the popup' );
+$styled->Popdown;
+
 $mw->update;
 $mw->destroy;
 done_testing ();

@@ -165,10 +165,16 @@ sub size ($self) {
 sub PopupChoices ($self) {
     return if $self->{_popped};
     $self->_callback ( $self->{_listcmd} );
-    my $list = $self->{_listbox};
-    my $top  = $self->{_top};
-    my $x    = $self->winfoRootx;
-    my $y    = $self->winfoRooty + $self->Height + 2;
+    my $list  = $self->{_listbox};
+    my $top   = $self->{_top};
+    my $x     = $self->winfoRootx;
+    my $y     = $self->winfoRooty + $self->Height + 2;
+    my $style = $self->{_style} // 'unix';
+    if ( $style eq 'MSWin32' ) {
+        my $inner = eval { $self->{_entry}->Subwidget ('entry') } // $self->{_entry};
+        $x = $inner->winfoRootx;
+        $y = $self->{_arrow}->winfoRooty + $self->{_arrow}->Height;
+    }
     $self->_limit_height if $self->{_autolimit};
     my $width        = $self->{_listwidth}  // $self->Width;
     my $height       = $self->{_listheight} // $list->ReqHeight + 4;
