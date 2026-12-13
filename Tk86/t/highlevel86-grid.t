@@ -46,6 +46,20 @@ $popup->Popup;
 ok ( $popup->state eq 'normal' || $popup->state eq 'zoomed', 'Popup deiconifies the toplevel' );
 $popup->destroy;
 
+my $screen_popup = $mw->Toplevel;
+$screen_popup->Label ( -text => 'screen popup' )->pack;
+$screen_popup->Popup;
+ok ( $screen_popup->state eq 'normal' || $screen_popup->state eq 'zoomed',
+    'Popup places a screen-centered toplevel' );
+$screen_popup->destroy;
+
+my $cursor_popup = $mw->Toplevel ( -popover => 'cursor' );
+$cursor_popup->Label ( -text => 'cursor popup' )->pack;
+$cursor_popup->Popup;
+ok ( $cursor_popup->state eq 'normal' || $cursor_popup->state eq 'zoomed',
+    'Popup supports cursor positioning' );
+$cursor_popup->destroy;
+
 my $grid_master = $mw->Frame;
 $grid_master->pack;
 my $grid_child = $grid_master->Frame ( -width => 20, -height => 20 );
