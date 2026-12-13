@@ -40,6 +40,12 @@ sub cfgName ( $class, $key ) {
 sub cfgClass ( $class, $key ) { return ucfirst( $class->cfgName ($key) ) }
 
 sub configure ( $self, @args ) {
+    if ( !@args ) {
+        my @rows =
+            map { [ $_, $self->cfgName ($_), $self->cfgClass ($_), undef, $self->cget ($_) ] }
+            sort keys %INDEX;
+        return wantarray ? @rows : \@rows;
+    }
     if ( @args == 1 && !ref( $args[0] ) ) {
         my $key = $args[0];
         return [ $key, $self->cfgName ($key), $self->cfgClass ($key), undef, $self->cget ($key) ];

@@ -124,6 +124,23 @@ my $mw = Tk86::MainWindow->new;
 }
 
 {
+    require Tk86::Region;
+    my $region_frame = $mw->Frame ( -width => 40, -height => 30 )->pack;
+    my $region       = Tk86::Region->new (
+        $region_frame,
+        -x      => 2,
+        -y      => 3,
+        -width  => 10,
+        -height => 5,
+    );
+    my $rows = $region->configure;
+    is ( ref($rows), 'ARRAY', 'Region configure returns option rows' );
+    is ( scalar( grep { $_->[0] eq '-width' } @{$rows} ),
+        1, 'Region configure lists each option once' );
+    is ( $region->configure ('-width')->[4], 10, 'Region configure queries one option' );
+}
+
+{
     require Tk86::Wm;
     $mw->wmTitle ('Tk86 support');
     is ( $mw->title, 'Tk86 support', 'wmTitle delegates to wm title' );
