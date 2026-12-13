@@ -117,6 +117,10 @@ $recolor_root->RecolorTree ( { background => '#123456' } );
 is ( $recolor_root->cget ('-background'),  '#123456', 'RecolorTree recolors the root' );
 is ( $recolor_child->cget ('-background'), '#123456', 'RecolorTree recolors descendants' );
 
+my %specs = $other_button->ConfigSpecs;
+is ( ref( $specs{-background} ), 'ARRAY',   'ConfigSpecs returns option specs' );
+is ( $specs{-background}[0], $other_button, 'ConfigSpecs stores the widget as the first target' );
+
 my $delete_atom = $mw->atom ('WM_DELETE_WINDOW');
 cmp_ok ( $delete_atom, '>', 0, 'atom returns an X atom id' );
 is     ( $mw->atomname ($delete_atom), 'WM_DELETE_WINDOW', 'atomname returns the atom name' );

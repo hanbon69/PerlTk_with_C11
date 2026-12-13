@@ -2034,6 +2034,17 @@ sub Callback ( $self, $name, @args ) {
     return Tk86::invoke ( $value, @args );
 }
 
+sub ConfigSpecs ($self) {
+    $self->_require_alive;
+    my $rows = $self->configure;
+    my %specs;
+    for my $row ( ref($rows) eq 'ARRAY' ? @{$rows} : () ) {
+        next unless ref($row) eq 'ARRAY' && @{$row} >= 5;
+        $specs{ $row->[0] } = [ $self, @{$row}[ 1 .. 4 ] ];
+    }
+    return wantarray ? %specs : \%specs;
+}
+
 sub PrintConfig ($self) {
     $self->_require_alive;
     my $rows = $self->configure;
