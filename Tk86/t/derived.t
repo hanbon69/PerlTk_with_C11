@@ -32,8 +32,9 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
             '-set_late'           => [ 'SETMETHOD', undef, undef, undef ],
             '-highlightthickness' =>
                 [ [ 'SELF', 'CHILDREN' ], 'highlightThickness', 'HighlightThickness', 1 ],
-            '-advfg'        => [ 'ADVERTISED',  'foreground', 'Foreground', 'black' ],
-            '-descendantbg' => [ 'DESCENDANTS', 'background', 'Background', 'white' ],
+            '-advfg'        => [ 'ADVERTISED',       'foreground', 'Foreground', 'black' ],
+            '-descendantbg' => [ 'DESCENDANTS',      'background', 'Background', 'white' ],
+            '-twofg'        => [ [ $label, $grand ], 'foreground', 'Foreground', 'black' ],
         );
         $self->ConfigAlias ( '-fg' => '-foreground' );
         $self->ConfigAlias ( '-f1' => '-fg' );
@@ -100,6 +101,11 @@ is ( $box->Subwidget ('label')->cget ('-foreground'),
 $box->configure ( -descendantbg => '#abcdef' );
 is ( $box->Subwidget ('grand')->cget ('-background'),
     '#abcdef', 'DESCENDANTS target reaches a nested widget' );
+$box->configure ( -twofg => 'purple' );
+is ( $box->Subwidget ('label')->cget ('-foreground'),
+    'purple', 'nested array target configures the first widget' );
+is ( $box->Subwidget ('grand')->cget ('-foreground'),
+    'purple', 'nested array target configures the second widget' );
 
 is ( $box->cget ('-caption'), 'caption', 'hash-target ConfigSpecs cget delegates' );
 $box->configure ( -caption => 'changed caption' );
