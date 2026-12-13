@@ -225,8 +225,39 @@ sub unpost ($self) {
     return Tk86::invoke ( $self->{_path}, 'unpost' );
 }
 
-sub Post   ( $self, @args ) { return $self->post (@args) }
-sub Unpost ($self)          { return $self->unpost }
+sub Post ( $self, @args ) {
+    $self->_require_alive;
+    my $main = $self->MainWindow;
+    if ( my $old = $main->{_posted_menu} ) {
+        eval { $old->Unpost } if $old != $self && $old->Exists;
+    }
+    my $focus = eval { $self->focusCurrent };
+    my $save  = eval { $self->grabSave };
+    $self->PostOverPoint (@args);
+    if ( $self->windowingsystem eq 'x11' ) {
+        $self->{_post_focus_save} = $focus if $focus;
+        $self->{_post_grab_save}  = $save  if $save;
+        eval { $self->grabGlobal };
+        eval { $self->focus };
+        $main->{_posted_menu} = $self;
+    }
+    return $self;
+}
+
+sub Unpost ($self) {
+    $self->_require_alive;
+    my $main = $self->MainWindow;
+    eval { $self->grabRelease };
+    my $focus = delete $self->{_post_focus_save};
+    if ( $focus && ref($focus) && $focus->can ('Exists') && $focus->Exists ) {
+        eval { $focus->focus };
+    }
+    my $save = delete $self->{_post_grab_save};
+    $save-> () if ref($save) eq 'CODE';
+    delete $main->{_posted_menu}
+        if $main->{_posted_menu} && $main->{_posted_menu} == $self;
+    return $self->unpost;
+}
 
 sub xposition ( $self, $index ) {
     $self->_require_alive;

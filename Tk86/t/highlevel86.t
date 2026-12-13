@@ -300,8 +300,9 @@ is (
 is ( Tk86::invoke ( $file_submenu, 'entrycget', 0, '-underline' ),
     1, 'menu submenu sets the item underline' );
 $context_menu->Post ( 20, 20 );
+is ( $context_menu->grabCurrent, $context_menu->PathName, 'menu Post takes a global grab' );
 $context_menu->Unpost;
-pass ('menu Post/Unpost aliases are callable');
+is ( $context_menu->grabCurrent, '', 'menu Unpost releases the grab' );
 my $custom_menu = $mw->Menu ( -tearoff => 0 );
 is ( $context->menu ($custom_menu),      $custom_menu, 'menu accepts a custom menu' );
 is ( $context->menu,                     $custom_menu, 'menu returns the custom menu' );
