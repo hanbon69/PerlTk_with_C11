@@ -85,6 +85,28 @@ $busy_frame->Busy (
 is ( $busy_calls,                   1,  'Busy invokes its callback once' );
 is ( $busy_frame->cget ('-cursor'), '', 'Busy callback restores the cursor' );
 
+my $busy_error_frame = $mw->Frame ( -width => 20, -height => 10 )->pack;
+$mw->update;
+my $busy_ok = eval {
+    $busy_error_frame->Busy ( -cursor => 'watch', sub { die "busy failure\n" } );
+    1;
+};
+ok   ( !$busy_ok, 'Busy propagates callback errors' );
+like ( $@, qr/busy failure/, 'Busy reports the callback error' );
+is   ( $busy_error_frame->cget ('-cursor'), '', 'Busy restores state after a callback error' );
+ok (
+    !grep { $_ eq 'Busy' } $busy_error_frame->bindtags,
+    'Busy removes its bindtag after a callback error'
+);
+
+my $nested_busy = $mw->Frame ( -width => 20, -height => 10 )->pack;
+$mw->update;
+$nested_busy->Busy ( -cursor => 'watch' );
+$nested_busy->Busy;
+$nested_busy->Unbusy;
+is ( $nested_busy->cget ('-cursor'), '', 'nested Busy restores on Unbusy' );
+ok ( !grep { $_ eq 'Busy' } $nested_busy->bindtags, 'nested Busy removes its bindtag on Unbusy' );
+
 my $wait_value = 'waiting';
 my $wait_var   = Tk86::variable ( \$wait_value );
 Tk86::after ( 20, sub { $wait_value = 'ready' } );
