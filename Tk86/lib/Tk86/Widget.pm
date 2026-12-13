@@ -1973,6 +1973,31 @@ sub Popwidget ( $self, $method, $widget, @args ) {
     return $widget->$method (@args);
 }
 
+sub True  ( $self = undef ) { return 1 }
+sub False ( $self = undef ) { return 0 }
+
+sub FindMenu   ($self) { return undef }
+sub MasterMenu ($self) { return }
+
+sub XEvent ($self) {
+    return $self->{_XEvent_};
+}
+
+sub bindDump ($self) {
+    $self->_require_alive;
+    my @out = ( "Binding information for " . $self->PathName );
+    for my $tag ( $self->bindtags ) {
+        my @bindings = Tk86::splitList ( Tk86::invoke ( 'bind', $tag ) );
+        if ( !@bindings ) {
+            push @out, "Binding tag '$tag' has no bindings.";
+            next;
+        }
+        push @out, "Binding tag '$tag':";
+        push @out, map { "  $_" } @bindings;
+    }
+    return @out;
+}
+
 sub Getimage ( $self, $name ) {
     Carp::croak ("Usage \$widget->Getimage('name')") unless defined($name);
     my $main  = $self->MainWindow;

@@ -110,5 +110,16 @@ my $destroy_ok = eval {
 ok ( $destroy_ok, 'class binding survives owner destroy without callback errors' );
 is ( $destroy_hits, 0, 'destroy clears class binding callbacks' );
 
+ok ( $other_button->True,                   'True returns true' );
+ok ( !$other_button->False,                 'False returns false' );
+ok ( !defined( $other_button->FindMenu ),   'FindMenu defaults to undef' );
+ok ( !defined( $other_button->MasterMenu ), 'MasterMenu defaults to empty' );
+my $event_value = { x => 1, y => 2 };
+$other_button->{_XEvent_} = $event_value;
+is ( $other_button->XEvent, $event_value, 'XEvent returns stored event data' );
+my @dump = $other_button->bindDump;
+ok ( ( grep { /Binding information for/ } @dump ), 'bindDump reports the widget' );
+ok ( ( grep { /Binding tag/ } @dump ),             'bindDump reports binding tags' );
+
 $mw->destroy;
 done_testing ();
