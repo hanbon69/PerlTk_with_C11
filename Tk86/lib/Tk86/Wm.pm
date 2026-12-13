@@ -57,6 +57,47 @@ sub iconposition ( $self, @args ) {
     return $self->wm ( 'iconposition', @args );
 }
 
+sub Popup ( $self, @args ) {
+    $self->configure (@args) if @args;
+    $self->updateIdletasks;
+    my ( $mw, $mh ) = ( $self->ReqWidth, $self->ReqHeight );
+    my ( $rx, $ry, $rw, $rh ) = ( 0, 0, 0, 0 );
+    my $base = $self->cget ('-popover');
+    if ( defined($base) && length("$base") ) {
+        if ( !ref($base) && $base eq 'cursor' ) {
+            my @pointer = Tk86::splitList ( $self->winfo ('pointerxy') );
+            ( $rx, $ry ) = @pointer;
+        }
+        else {
+            my $widget =
+                ref($base)
+                ? $base
+                : $self->MainWindow->_find_widget ("$base");
+            if ($widget) {
+                $rx = $widget->rootx;
+                $ry = $widget->rooty;
+                $rw = $widget->winfo ('width');
+                $rh = $widget->winfo ('height');
+            }
+        }
+    }
+    else {
+        $rx = -$self->winfo ('vrootx');
+        $ry = -$self->winfo ('vrooty');
+        $rw = $self->winfo ('screenwidth');
+        $rh = $self->winfo ('screenheight');
+    }
+    my ( $x, $y ) = AnchorAdjust ( $self->cget ('-overanchor'), $rx, $ry, $rw, $rh );
+    ( $x, $y ) = AnchorAdjust ( $self->cget ('-popanchor'), $x, $y, -$mw, -$mh );
+    $x = 0 if $x < 0;
+    $y = 0 if $y < 0;
+    $x = 0 if $mw > $self->winfo ('screenwidth');
+    $y = 0 if $mh > $self->winfo ('screenheight');
+    $self->Post ( $x, $y );
+    $self->update;
+    return $self;
+}
+
 sub WmDeleteWindow ($self) {
     my $top      = $self->toplevel;
     my $callback = $top->protocol ('WM_DELETE_WINDOW');
@@ -94,6 +135,7 @@ sub FullScreen ( $self, $over = 0 ) {
 }
 
 *Tk86::Widget::iconposition     = \&iconposition;
+*Tk86::Widget::Popup            = \&Popup;
 *Tk86::Widget::WmDeleteWindow   = \&WmDeleteWindow;
 *Tk86::Widget::MoveResizeWindow = \&MoveResizeWindow;
 *Tk86::Widget::Post             = \&Post;

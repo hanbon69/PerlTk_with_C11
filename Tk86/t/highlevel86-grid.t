@@ -18,6 +18,25 @@ is_deeply (
     'AnchorAdjust aligns the north-west anchor'
 );
 
+my $popup_base = $mw->Frame ( -width => 20, -height => 10 )->pack;
+$mw->update;
+my $popup = $mw->Toplevel (
+    -popover    => $popup_base,
+    -popanchor  => 'nw',
+    -overanchor => 'se',
+);
+is (
+    $popup->cget ('-popover')->PathName,
+    $popup_base->PathName,
+    'Toplevel stores a popup base widget'
+);
+is ( $popup->cget ('-popanchor'),  'nw', 'Toplevel popanchor option' );
+is ( $popup->cget ('-overanchor'), 'se', 'Toplevel overanchor option' );
+$popup->Label ( -text => 'popup' )->pack;
+$popup->Popup;
+ok ( $popup->state eq 'normal' || $popup->state eq 'zoomed', 'Popup deiconifies the toplevel' );
+$popup->destroy;
+
 my $grid_master = $mw->Frame;
 $grid_master->pack;
 my $grid_child = $grid_master->Frame ( -width => 20, -height => 20 );

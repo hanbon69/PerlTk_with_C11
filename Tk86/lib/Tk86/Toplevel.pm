@@ -14,7 +14,12 @@ my %WM_METHODS = map { $_ => $_ } qw(
 sub new ( $class, $parent, %args ) {
     my $title    = delete $args{-title};
     my $geometry = delete $args{-geometry};
-    my $self     = $class->_create ( $parent, 'toplevel', 'toplevel', %args );
+    my %popup;
+    for my $option (qw(-popover -popanchor -overanchor)) {
+        $popup{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $self = $class->_create ( $parent, 'toplevel', 'toplevel', %args );
+    $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
     $self->title    ($title)    if defined($title);
     $self->geometry ($geometry) if defined($geometry);
     return $self;
@@ -139,3 +144,6 @@ sub updateIdletasks ($self) {
 }
 
 1;
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -popover -popanchor -overanchor ) );
