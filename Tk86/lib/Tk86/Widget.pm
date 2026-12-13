@@ -531,6 +531,8 @@ sub configure ( $self, @args ) {
             };
             @{$row} = @{$full} if ref($full) eq 'ARRAY' && @{$full} >= 5;
         }
+        my %seen;
+        @items = grep { ref($_) eq 'ARRAY' ? !$seen{ $_->[0] // '' }++ : 1 } @items;
         @items = $self->_merge_custom_option_rows (@items);
         return wantarray ? @items : \@items;
     }

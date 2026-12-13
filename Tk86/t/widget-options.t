@@ -54,6 +54,11 @@ for my $spec (@widgets) {
 
     my $rows = $widget->configure;
     is ( ref($rows), 'ARRAY', "$name configure returns an option list" );
+    my %seen;
+    for my $row ( @{$rows} ) {
+        next unless ref($row) eq 'ARRAY';
+        is ( $seen{ $row->[0] }++, 0, "$name option " . $row->[0] . " appears once" );
+    }
     my %options = map { ref($_) eq 'ARRAY' ? ( $_->[0] => $_ ) : () } @{$rows};
     for my $option (@registered) {
         ok ( exists $options{$option}, "$name exposes $option in configure" );
