@@ -35,6 +35,28 @@ sub SetBindtags ($self) {
     return $self;
 }
 
+sub AnchorAdjust ( $anchor, $x, $y, $width, $height ) {
+    $anchor = 'c' unless defined($anchor) && length($anchor);
+    $y += $anchor =~ /s/ ? $height : $anchor =~ /n/ ? 0 : $height / 2;
+    $x += $anchor =~ /e/ ? $width  : $anchor =~ /w/ ? 0 : $width / 2;
+    return ( $x, $y );
+}
+
+sub iconposition ( $self, @args ) {
+    if ( @args == 1 ) {
+        my $value = $args[0];
+        if ( defined($value) && $value =~ /\A(\d+),(\d+)\z/ ) {
+            return $self->wm ( 'iconposition', $1, $2 );
+        }
+        if ( defined($value) && $value =~ /\A([+-])(\d+)([+-])(\d+)\z/ ) {
+            my $x = $1 eq '-' ? $self->winfo ('screenwidth') - $2  : $2;
+            my $y = $3 eq '-' ? $self->winfo ('screenheight') - $4 : $4;
+            return $self->wm ( 'iconposition', $x, $y );
+        }
+    }
+    return $self->wm ( 'iconposition', @args );
+}
+
 sub WmDeleteWindow ($self) {
     my $top      = $self->toplevel;
     my $callback = $top->protocol ('WM_DELETE_WINDOW');
@@ -71,6 +93,7 @@ sub FullScreen ( $self, $over = 0 ) {
     return $self;
 }
 
+*Tk86::Widget::iconposition     = \&iconposition;
 *Tk86::Widget::WmDeleteWindow   = \&WmDeleteWindow;
 *Tk86::Widget::MoveResizeWindow = \&MoveResizeWindow;
 *Tk86::Widget::Post             = \&Post;

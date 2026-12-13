@@ -6,6 +6,18 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 my $mw = Tk86::MainWindow->new ( -title => 'Tk86 high level grid' );
 
+require Tk86::Wm;
+is_deeply (
+    [ Tk86::Wm::AnchorAdjust ( 'se', 10, 20, 100, 50 ) ],
+    [ 110, 70 ],
+    'AnchorAdjust aligns the south-east anchor'
+);
+is_deeply (
+    [ Tk86::Wm::AnchorAdjust ( 'nw', 10, 20, 100, 50 ) ],
+    [ 10, 20 ],
+    'AnchorAdjust aligns the north-west anchor'
+);
+
 my $grid_master = $mw->Frame;
 $grid_master->pack;
 my $grid_child = $grid_master->Frame ( -width => 20, -height => 20 );
