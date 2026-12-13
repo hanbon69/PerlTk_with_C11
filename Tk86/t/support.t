@@ -144,7 +144,14 @@ my $mw = Tk86::MainWindow->new;
     like ( $top->geometry, qr/\+40\+50\z/, 'Post moves the toplevel' );
     $top->FullScreen;
     $top->update;
+    my $screen_width  = $mw->winfo ('screenwidth');
+    my $screen_height = $mw->winfo ('screenheight');
     like ( $top->geometry, qr/\+0\+0\z/, 'FullScreen moves to the origin' );
+    like (
+        $top->geometry,
+        qr/^\Q${screen_width}x${screen_height}\E\+0\+0\z/,
+        'FullScreen uses the screen size'
+    );
 
     my $delete_hits = 0;
     $top->protocol ( 'WM_DELETE_WINDOW', sub { $delete_hits++ } );

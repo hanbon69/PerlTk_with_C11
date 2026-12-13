@@ -126,11 +126,14 @@ sub Post ( $self, $x, $y ) {
     return $self;
 }
 
-sub FullScreen ( $self, $over = 0 ) {
-    my $top = $self->toplevel;
-    $top->overrideredirect ($over) if $over;
-    $top->geometry         ( '+' . 0 . '+' . 0 );
+sub FullScreen ( $self, $over = undef ) {
+    my $top    = $self->toplevel;
+    my $width  = $self->winfo ('screenwidth');
+    my $height = $self->winfo ('screenheight');
+    $top->overrideredirect ( $over & 1 ) if defined($over);
+    $top->geometry         ("${width}x${height}+0+0");
     $top->deiconify;
+    Tk86::invoke ( 'raise', $top->PathName );
     return $self;
 }
 
