@@ -18,6 +18,15 @@ is_deeply (
     'AnchorAdjust aligns the north-west anchor'
 );
 
+my $icon_top = $mw->Toplevel;
+$icon_top->iconposition ('10,20');
+is ( join( ' ', Tk86::splitList ( $icon_top->iconposition ) ),
+    '10 20', 'iconposition accepts x,y form' );
+$icon_top->iconposition ('+30+40');
+is ( join( ' ', Tk86::splitList ( $icon_top->iconposition ) ),
+    '30 40', 'iconposition accepts +x+y form' );
+$icon_top->destroy;
+
 my $popup_base = $mw->Frame ( -width => 20, -height => 10 )->pack;
 $mw->update;
 my $popup = $mw->Toplevel (
