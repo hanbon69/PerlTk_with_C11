@@ -769,8 +769,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - 위젯 트리 파괴 시 자식 OnDestroy 콜백도 실행하도록 보강했다.
 - MainWindow 파괴 경로에서도 자식 OnDestroy 콜백을 실행하도록 보강했다.
 - Wm iconposition 좌표 형식 회귀를 보강했다.
+- Menu PostOverPoint 좌표를 정수화하고 entry 인자를 검증했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·5974건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·5975건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

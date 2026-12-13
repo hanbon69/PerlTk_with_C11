@@ -338,6 +338,9 @@ $simple_menu->GenerateMenuSelect;
 $mw->update;
 cmp_ok ( $menu_select_hits, '>', 0, 'GenerateMenuSelect fires <<MenuSelect>>' );
 ok     ( $simple_menu->can ('PostOverPoint'), 'PostOverPoint is available' );
+ok     ( eval { $simple_menu->PostOverPoint ( 20, 31, 0 ); 1 },
+    'PostOverPoint accepts an entry index' );
+$simple_menu->Unpost;
 
 my @red = $mw->rgb ('red');
 is_deeply ( [ map { 0 + $_ } @red ], [ 65535, 0, 0 ], 'rgb returns 16-bit components' );

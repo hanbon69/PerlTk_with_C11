@@ -300,6 +300,8 @@ sub PostOverPoint ( $self, $x, $y, $entry = undef ) {
         }
         $x -= $self->ReqWidth / 2;
     }
+    $x = int($x);
+    $y = int($y);
     $self->post ( $x, $y );
     if ( defined($entry) ) {
         my $state = eval { $self->entrycget ( $entry, '-state' ) } // '';
