@@ -160,6 +160,7 @@ sub destroy ($self) {
         $self->{_destroying} = 0;
         croak ($error);
     }
+    $self->_run_on_destroy_tree;
     $self->_clear_callbacks;
     $self->_clear_variables;
     Tk86::destroy ();

@@ -84,5 +84,9 @@ $mw->eventDelete ('<<Tk86Submethod>>');
 ok ( $mw->can ('grabGlobal'),      'grabGlobal convenience exists' );
 ok ( defined( $mw->focusLastfor ), 'focusLastfor convenience' );
 
+my $main_destroy_hits = 0;
+my $last_child        = $mw->Frame;
+$last_child->OnDestroy ( sub { $main_destroy_hits++ } );
 $mw->destroy;
+is ( $main_destroy_hits, 1, 'MainWindow destroy runs child OnDestroy callbacks' );
 done_testing;
