@@ -2034,8 +2034,18 @@ sub Callback ( $self, $name, @args ) {
     return Tk86::invoke ( $value, @args );
 }
 
-sub privateData ($self) {
-    return $self->{_private_data} //= {};
+sub IS ( $self, $other ) {
+    return 0 unless blessed ($other);
+    return $self == $other ? 1 : 0;
+}
+
+sub TkHash ( $self, $key ) {
+    return $self->{_tk_hashes}{$key} //= {};
+}
+
+sub privateData ( $self, $key = undef ) {
+    $key //= caller;
+    return $self->{_private_data}{$key} //= {};
 }
 
 sub True  ( $self = undef ) { return 1 }
