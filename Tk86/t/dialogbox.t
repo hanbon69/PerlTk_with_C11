@@ -27,8 +27,10 @@ my $command_row = $dialog->configure ('-command');
 is ( $command_row->[0],        '-command', 'configure queries the command option' );
 is ( ref( $command_row->[4] ), 'CODE',     'command option query returns its callback' );
 my $all_rows = $dialog->configure;
-ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-default_button' } @{$all_rows} ),
-    'configure lists custom dialog options' );
+is ( scalar( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-default_button' } @{$all_rows} ),
+    1, 'configure lists a custom dialog option once' );
+is ( scalar( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-buttons' } @{$all_rows} ),
+    1, 'configure does not duplicate custom option rows' );
 isa_ok ( $dialog->Subwidget ('B_Yes'), 'Tk86::Button', 'Yes button subwidget' );
 isa_ok ( $dialog->Subwidget ('B_No'),  'Tk86::Button', 'No button subwidget' );
 ok     ( length( Tk86::invoke ( 'bind', $dialog->PathName, '<Return>' ) ), 'Return is bound' );
