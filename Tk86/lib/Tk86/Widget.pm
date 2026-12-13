@@ -601,6 +601,34 @@ sub pack ( $self, @args ) {
     return $self;
 }
 
+sub gridAdjust ( $self, %args ) {
+    $self->_require_alive;
+    require Tk86::Adjuster;
+    my $delay = delete $args{-delay};
+    $delay = 1 unless defined($delay);
+    my $side = delete $args{-side} // 'top';
+    $self->grid (%args) unless $self->manager;
+    my %info     = $self->gridInfo;
+    my $master   = $info{-in}     // $self->Parent;
+    my $row      = $info{-row}    // 0;
+    my $column   = $info{-column} // 0;
+    my $adjuster = Tk86::Adjuster->new (
+        $master,
+        -widget => $self,
+        -side   => $side,
+        -delay  => $delay,
+    );
+
+    if ( $side eq 'top' || $side eq 'bottom' ) {
+        $adjuster->grid ( -row => $row + 1, -column => $column, -sticky => 'ew' );
+    }
+    else {
+        $adjuster->grid ( -row => $row, -column => $column + 1, -sticky => 'ns' );
+    }
+    $self->{_adjuster} = $adjuster;
+    return $self;
+}
+
 sub packAdjust ( $self, %args ) {
     $self->_require_alive;
     require Tk86::Adjuster;

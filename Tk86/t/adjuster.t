@@ -89,6 +89,17 @@ is ( $adj->vert, 1,      'left side is vertical' );
 is ( $adj->{_sep}->cget ('-cursor'),
     'sb_h_double_arrow', 'vertical adjuster uses a horizontal resize cursor' );
 
+my $grid_master = $mw->Frame;
+$grid_master->pack;
+my $grid_slave = $grid_master->Label ( -text => 'grid slave' );
+$grid_slave->grid       ( -row => 0, -column => 0, -sticky => 'nsew' );
+$grid_slave->gridAdjust ( -side => 'top' );
+$mw->update;
+is ( $grid_slave->manager,           'grid', 'gridAdjust keeps the slave in grid' );
+is ( $grid_slave->adjuster->manager, 'grid', 'gridAdjust grids the adjuster' );
+my %adjuster_grid = $grid_slave->adjuster->gridInfo;
+is ( $adjuster_grid{-row}, 1, 'gridAdjust places the adjuster below the slave' );
+
 my $expand_slave = $frame->Label ( -text => 'expand' );
 $expand_slave->pack ( -expand => 1 );
 my $expand_adj = $frame->Adjuster ( -widget => $expand_slave );
