@@ -96,6 +96,18 @@ my @resolved_items = Tk86::splitList ( $resolved_bar->find ('all') );
 is ( scalar @resolved_items,              3,  'resolution rounds the drawn value' );
 is ( $resolved_bar->cget ('-resolution'), 10, 'resolution option' );
 
+cmp_ok ( $mw->pixels ('1i'), '>', 0, 'pixels converts screen units' );
+my $unit_bar = $mw->ProgressBar ( -length => '1i', -width => 0 )->pack;
+$mw->update;
+cmp_ok ( $unit_bar->ReqWidth,  '>=', 90, 'length screen units size the bar' );
+cmp_ok ( $unit_bar->ReqHeight, '>=', 10, 'zero width falls back to a usable thickness' );
+my $auto_bar = $mw->ProgressBar ( -length => 0, -width => 0, -from => 0, -to => 50 )->pack;
+$mw->update;
+cmp_ok ( $auto_bar->ReqWidth,  '>',  50, 'zero length falls back to the value range' );
+cmp_ok ( $auto_bar->ReqHeight, '>=', 10, 'zero width auto-sizes the thickness' );
+$unit_bar->destroy;
+$auto_bar->destroy;
+
 $blocks_bar->destroy;
 $reverse_bar->destroy;
 $resolved_bar->destroy;

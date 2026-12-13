@@ -746,8 +746,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - 전체 configure에서 정규화된 별칭 옵션명 중복을 제거하고 위젯별 옵션 고유성 회귀를 추가했다.
 - Widget True/False·FindMenu·MasterMenu·XEvent·bindDump 유틸리티를 추가했다.
 - Widget Callback·privateData를 추가했다.
+- ProgressBar 화면 단위 길이와 0 크기 자동 계산을 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·5819건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·5824건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

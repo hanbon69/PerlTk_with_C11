@@ -49,6 +49,7 @@ sub new ( $class, $parent, %args ) {
         $self->{_variable}->AddTrace ( 'w', $self->{_trace} );
     }
     $self->value ( $self->{_value} ) if exists $custom{-value};
+    $self->_apply_geometry;
     $self->_draw;
     $self->bind ( '<Configure>', sub { $self->_draw } );
     return $self;
@@ -94,10 +95,10 @@ sub _draw ($self) {
     my $y       = abs( $self->{_pady} ) + $border;
     my $length  = $horz ? $self->Width - 2 * $x  : $self->Height - 2 * $y;
     my $thick   = $horz ? $self->Height - 2 * $y : $self->Width - 2 * $x;
-    $length = $self->{_length} if $length <= 1;
-    $thick  = $self->{_width}  if $thick <= 1;
-    $length = 1                if $length < 1;
-    $thick  = 1                if $thick < 1;
+    $length = $self->_dimension_pixels ( $self->{_length}, $length ) if $length <= 1;
+    $thick  = $self->_dimension_pixels ( $self->{_width},  $thick )  if $thick <= 1;
+    $length = 1 if $length < 1;
+    $thick  = 1 if $thick < 1;
 
     my $value = $self->_current_value;
     my $from  = $self->{_from};
@@ -186,12 +187,31 @@ sub _draw ($self) {
     return;
 }
 
+sub _dimension_pixels ( $self, $value, $fallback = 0 ) {
+    return $fallback unless defined($value) && length($value);
+    my $pixels = eval { $self->pixels ($value) };
+    return $pixels if defined($pixels) && $pixels > 0;
+    return $fallback;
+}
+
+sub _geometry_dimensions ($self) {
+    my $border = $self->cget ('-borderwidth') + $self->cget ('-highlightthickness');
+    my $length = $self->_dimension_pixels ( $self->{_length}, 0 );
+    $length = abs( $self->{_to} - $self->{_from} ) + 2 * abs( $self->{_padx} ) + 2 * $border
+        if $length <= 0;
+    my $width = $self->_dimension_pixels ( $self->{_width}, 0 );
+    $width = 10 + 2 * abs( $self->{_pady} ) + 2 * $border
+        if $width <= 0;
+    return ( $length, $width );
+}
+
 sub _apply_geometry ($self) {
     my $horz = $self->{_anchor} =~ /[ew]/;
+    my ( $length, $width ) = $self->_geometry_dimensions;
     Tk86::Widget::configure (
         $self,
-        -width  => $horz ? $self->{_length} : $self->{_width},
-        -height => $horz ? $self->{_width}  : $self->{_length}
+        -width  => $horz ? $length : $width,
+        -height => $horz ? $width  : $length
     );
     return;
 }
