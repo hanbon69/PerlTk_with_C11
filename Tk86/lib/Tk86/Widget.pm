@@ -1678,6 +1678,33 @@ sub ColorOptions ( $self, $args = undef ) {
     return wantarray ? %{$args} : $args;
 }
 
+sub RecolorTree ( $self, $colors ) {
+    Carp::croak ('RecolorTree requires a hash reference')
+        unless ref($colors) eq 'HASH';
+    my @add_option_db;
+    for my $name ( keys %{$colors} ) {
+        my $option = '-' . lc($name);
+        my $row    = eval { $self->configure ($option) };
+        next unless ref($row) eq 'ARRAY' && @{$row} >= 5;
+        my $default = $row->[3];
+        my $current = $row->[4];
+        next unless defined($default) && length($default);
+        next unless defined($current) && length($current);
+        my $default_rgb = join ',', $self->rgb ($default);
+        my $current_rgb = join ',', $self->rgb ($current);
+        next unless $default_rgb eq $current_rgb;
+        push @add_option_db, [ '*' . $self->class . ".$name", $colors->{$name}, 60 ];
+        my $ok = eval { $self->configure ( $option => $colors->{$name} ); 1 };
+        next unless $ok;
+    }
+    for my $child ( $self->children ) {
+        my $result = $child->RecolorTree ($colors);
+        push @add_option_db, @{ $result->{addOptionDB} }
+            if $result->{addOptionDB};
+    }
+    return { addOptionDB => \@add_option_db };
+}
+
 sub Darken ( $self, $color, $percent ) {
     my @rgb = $self->rgb ($color);
     my @dark;

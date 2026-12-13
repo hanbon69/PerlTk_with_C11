@@ -110,6 +110,13 @@ my $destroy_ok = eval {
 ok ( $destroy_ok, 'class binding survives owner destroy without callback errors' );
 is ( $destroy_hits, 0, 'destroy clears class binding callbacks' );
 
+my $recolor_root  = $mw->Frame->pack;
+my $recolor_child = $recolor_root->Label ( -text => 'color' );
+$recolor_child->pack;
+$recolor_root->RecolorTree ( { background => '#123456' } );
+is ( $recolor_root->cget ('-background'),  '#123456', 'RecolorTree recolors the root' );
+is ( $recolor_child->cget ('-background'), '#123456', 'RecolorTree recolors descendants' );
+
 my $delete_atom = $mw->atom ('WM_DELETE_WINDOW');
 cmp_ok ( $delete_atom, '>', 0, 'atom returns an X atom id' );
 is     ( $mw->atomname ($delete_atom), 'WM_DELETE_WINDOW', 'atomname returns the atom name' );
