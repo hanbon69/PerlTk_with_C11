@@ -1986,6 +1986,16 @@ sub ScrlListbox ( $self, @args ) {
     return $self->Scrolled ( 'Listbox', -scrollbars => 'w', @args );
 }
 
+sub ScrlHList ( $self, @args ) {
+    require Tk86::HList;
+    return $self->Scrolled ( 'HList', @args );
+}
+
+sub ScrlTree ( $self, @args ) {
+    require Tk86::Tree;
+    return $self->Scrolled ( 'Tree', @args );
+}
+
 sub EventType ( $self, $type = undef ) {
     $self->{_EventType_} = $type if defined($type);
     return $self->{_EventType_};

@@ -125,6 +125,13 @@ is ( $destroy_hook_hits, 1, 'OnDestroy callback runs once' );
 $destroy_hook_widget->destroy;
 is ( $destroy_hook_hits, 1, 'OnDestroy callback is cleared after destroy' );
 
+my $scrolled_hlist = $mw->ScrlHList;
+isa_ok ( $scrolled_hlist, 'Tk86::Scrolled', 'ScrlHList creates a Scrolled widget' );
+isa_ok ( $scrolled_hlist->Subwidget ('scrolled'), 'Tk86::HList', 'ScrlHList wraps an HList' );
+my $scrolled_tree = $mw->ScrlTree;
+isa_ok ( $scrolled_tree, 'Tk86::Scrolled', 'ScrlTree creates a Scrolled widget' );
+isa_ok ( $scrolled_tree->Subwidget ('scrolled'), 'Tk86::Tree', 'ScrlTree wraps a Tree' );
+
 my %specs = $other_button->ConfigSpecs;
 is ( ref( $specs{-background} ), 'ARRAY',   'ConfigSpecs returns option specs' );
 is ( $specs{-background}[0], $other_button, 'ConfigSpecs stores the widget as the first target' );

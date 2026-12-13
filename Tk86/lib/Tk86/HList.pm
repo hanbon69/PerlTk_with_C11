@@ -34,6 +34,8 @@ my %DEFAULT = (
     -xdndcommand      => undef,
     -xdndexport       => 0,
     -foreground       => undef,
+    -xscrollcommand   => undef,
+    -yscrollcommand   => undef,
 );
 
 sub _options_from_args ($args) {
@@ -59,12 +61,14 @@ sub new ( $class, $parent, %args ) {
     $sbar->configure   ( -command        => [ 'yview', $canvas ] );
     $self->Advertise   ( canvas => $canvas );
     $self->Advertise   ( sbar   => $sbar );
+    $self->{_sbar}      = $sbar;
     $self->{_entries}   = [];
     $self->{_index}     = {};
     $self->{_selection} = [];
     $self->{_anchor}    = undef;
     $self->{_headers}   = {};
     $self->{_options}   = $options;
+    $self->_apply_scroll_commands;
     $self->{_header}    = $options->{-header};
     $self->{_child_seq} = 0;
     $canvas->bind (
@@ -1211,6 +1215,25 @@ sub _draw ($self) {
     return;
 }
 
+sub _apply_scroll_commands ($self) {
+    my $canvas = $self->{_canvas} // $self->Subwidget ('canvas') or return;
+    my $sbar   = $self->{_sbar}   // $self->Subwidget ('sbar');
+    my $xcmd   = $self->{_options}{-xscrollcommand};
+    my $ycmd   = $self->{_options}{-yscrollcommand};
+    if ( defined($xcmd) && length("$xcmd") ) {
+        $canvas->configure ( -xscrollcommand => $xcmd );
+    }
+    if ( defined($ycmd) && length("$ycmd") ) {
+        $sbar->packForget if $sbar->manager;
+        $canvas->configure ( -yscrollcommand => $ycmd );
+    }
+    elsif ( $canvas && $sbar ) {
+        $sbar->pack        ( -side => 'right', -fill => 'y' ) unless $sbar->manager;
+        $canvas->configure ( -yscrollcommand => [ 'set', $sbar ] );
+    }
+    return;
+}
+
 sub configure ( $self, @args ) {
     if ( !@args ) {
         my $native = Tk86::Widget::configure ($self);
@@ -1241,7 +1264,9 @@ sub configure ( $self, @args ) {
     if ( exists $custom{-height} ) {
         $self->Subwidget ('canvas')->configure ( -height => $custom{-height} );
     }
-    $self->{_header} = $custom{-header}      if exists $custom{-header};
+    $self->{_header} = $custom{-header} if exists $custom{-header};
+    $self->_apply_scroll_commands
+        if exists $custom{-xscrollcommand} || exists $custom{-yscrollcommand};
     $self->_draw                             if %custom;
     $self->_sync_xdnd                        if exists $custom{-xdndcommand};
     Tk86::Widget::configure ( $self, %args ) if %args;
@@ -1255,7 +1280,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -dragcommand -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -xdndcommand -xdndexport )
+    qw( -browsecmd -command -dragcommand -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
 );
 
 1;
