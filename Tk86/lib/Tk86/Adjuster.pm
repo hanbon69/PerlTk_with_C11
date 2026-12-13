@@ -269,6 +269,30 @@ sub packed ( $self, $widget = undef, %args ) {
     return;
 }
 
+sub packAfter ( $self, $slave, %args ) {
+    return $self unless $slave;
+    my $side = $args{-side} // 'top';
+    $self->side ($side);
+    $self->{_slave} = $slave;
+    $self->_exposed_option_set ( -widget => $slave );
+    $self->packed              ( $slave, %args );
+    return $self;
+}
+
+sub packForget ( $self, $forget_slave = undef ) {
+    Tk86::Widget::packForget ($self);
+    my $slave = $self->{_slave};
+    $slave->packForget if $forget_slave && $slave && $slave->manager eq 'pack';
+    return $self;
+}
+
+sub Restore ($self) {
+    return $self unless $self->{_slave};
+    return $self unless $self->cget ('-restore');
+    $self->_restore_size;
+    return $self;
+}
+
 sub packAdjust ( $self, %args ) {
     my $widget = $self->{_slave} or return;
     $widget->pack ( -side => 'top', -expand => 1, -fill => 'both' )

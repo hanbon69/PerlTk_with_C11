@@ -67,9 +67,9 @@ $adj->_drag_motion ( $drag_x, $adj->rooty - 30 );
 $adj->_drag_end    ( $drag_x, $adj->rooty - 30 );
 $tl->update;
 cmp_ok ( $slave->Height, '!=', $restore_height, 'drag changes the height before restore' );
-$adj->_restore_size;
+$adj->Restore;
 $tl->update;
-is ( $slave->Height, $restore_height, 'restore returns the slave to its original size' );
+is ( $slave->Height, $restore_height, 'Restore returns the slave to its original size' );
 
 $adj->configure ( -restore => 0 );
 my $no_restore_height = $slave->Height;
@@ -78,7 +78,7 @@ $adj->_drag_motion ( $drag_x, $adj->rooty - 25 );
 $adj->_drag_end    ( $drag_x, $adj->rooty - 25 );
 $tl->update;
 my $changed_height = $slave->Height;
-$adj->_restore_size;
+$adj->Restore;
 $tl->update;
 is ( $slave->Height, $changed_height, 'restore option disables the size restoration' );
 $adj->configure ( -restore => 1 );
@@ -88,6 +88,18 @@ is ( $adj->side, 'left', 'side setter stores the side' );
 is ( $adj->vert, 1,      'left side is vertical' );
 is ( $adj->{_sep}->cget ('-cursor'),
     'sb_h_double_arrow', 'vertical adjuster uses a horizontal resize cursor' );
+
+my $after_slave = $frame->Label ( -text => 'after' );
+$after_slave->pack;
+my $after_adj = $frame->Adjuster;
+$after_adj->packAfter ( $after_slave, -side => 'left' );
+$mw->update;
+is ( $after_adj->cget ('-widget'), $after_slave, 'packAfter stores the slave' );
+is ( $after_adj->side,             'left',       'packAfter stores the side' );
+is ( $after_slave->manager,        'pack',       'packAfter packs the slave' );
+$after_adj->packForget (1);
+is ( $after_adj->manager,   '', 'packForget removes the adjuster' );
+is ( $after_slave->manager, '', 'packForget removes the slave' );
 
 $mw->destroy;
 done_testing ();
