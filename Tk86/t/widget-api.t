@@ -124,6 +124,15 @@ $destroy_hook_widget->destroy;
 is ( $destroy_hook_hits, 1, 'OnDestroy callback runs once' );
 $destroy_hook_widget->destroy;
 is ( $destroy_hook_hits, 1, 'OnDestroy callback is cleared after destroy' );
+my $parent_hook_hits = 0;
+my $child_hook_hits  = 0;
+my $hook_parent      = $mw->Frame;
+my $hook_child       = $hook_parent->Frame;
+$hook_parent->OnDestroy ( sub { $parent_hook_hits++ } );
+$hook_child->OnDestroy  ( sub { $child_hook_hits++ } );
+$hook_parent->destroy;
+is ( $parent_hook_hits, 1, 'parent OnDestroy callback runs' );
+is ( $child_hook_hits,  1, 'child OnDestroy callback runs with its parent' );
 
 my $scrolled_hlist = $mw->ScrlHList;
 isa_ok ( $scrolled_hlist, 'Tk86::Scrolled', 'ScrlHList creates a Scrolled widget' );

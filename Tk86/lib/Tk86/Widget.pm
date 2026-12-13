@@ -2259,6 +2259,14 @@ sub _run_on_destroy ($self) {
     return;
 }
 
+sub _run_on_destroy_tree ($self) {
+    for my $child ( values %{ $self->{_children} // {} } ) {
+        $child->_run_on_destroy_tree;
+    }
+    $self->_run_on_destroy;
+    return;
+}
+
 sub destroy ($self) {
     return if $self->{_destroyed} || $self->{_destroying};
     $self->{_destroying} = 1;
@@ -2268,7 +2276,7 @@ sub destroy ($self) {
         $self->{_destroying} = 0;
         croak ($error);
     }
-    $self->_run_on_destroy;
+    $self->_run_on_destroy_tree;
     $self->_clear_callbacks;
     $self->_clear_variables;
     $self->{_destroying} = 0;
