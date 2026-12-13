@@ -206,6 +206,22 @@ sub _notify ($self) {
     return;
 }
 
+sub browsecmd ( $self, $callback = undef ) {
+    if ( @_ > 1 ) {
+        $self->configure ( -browsecmd => $callback );
+    }
+    return $self->cget ('-browsecmd');
+}
+
+sub ReturnKey ($self) {
+    return $self->Invoke;
+}
+
+sub Reset ($self) {
+    $self->{_accel} = '';
+    return $self;
+}
+
 sub Selection ( $self, $operation, @args ) {
     if ( $operation eq 'set' ) {
         my ( $first, $last ) = @args;

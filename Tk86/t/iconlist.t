@@ -18,6 +18,18 @@ is_deeply ( [ $list->Curselection ], [1], 'Selection sets the current item' );
 is ( $list->Selection ( 'includes', 1 ), 1, 'Selection includes checks index' );
 is ( $list->Index ('end'),               3, 'end index is supported' );
 
+my $browse_value;
+$list->browsecmd ( sub { $browse_value = $_[1] } );
+is ( ref( $list->browsecmd ), 'CODE', 'browsecmd stores and returns its callback' );
+my $invoke_hits = 0;
+$list->configure ( -command => sub { $invoke_hits++ } );
+$list->Selection ( 'set', 0 );
+$list->ReturnKey;
+is ( $invoke_hits, 1, 'ReturnKey invokes the selected item' );
+$list->{_accel} = 'ab';
+$list->Reset;
+is ( $list->{_accel}, '', 'Reset clears the prefix accelerator' );
+
 $list->Delete (0);
 is ( $list->Size,    1 + 1, 'Delete removes one item' );
 is ( $list->Get (0), 'two', 'remaining item shifts' );
