@@ -820,6 +820,17 @@ my ($selected_text_id) = grep {
 is ( $colors_canvas->itemcget ( $selected_text_id, '-fill' ),
     '#0000ff', 'selected cell text uses -selectforeground' );
 
+my $select_background_grid = $mw->TixGrid ( -selectbackground => '#102030' );
+$select_background_grid->pack;
+$select_background_grid->set       ( 0, 0, -text => 'selected' );
+$select_background_grid->selection ( 'set', 0, 0 );
+$mw->update;
+my $select_canvas   = $select_background_grid->Subwidget ('canvas');
+my @selection_items = Tk86::splitList ( $select_canvas->find ( 'withtag', 'selection' ) );
+is ( scalar(@selection_items), 1, 'selected cell rectangle is drawn' );
+is ( $select_canvas->itemcget ( $selection_items[0], '-fill' ),
+    '#102030', 'selection rectangle uses -selectbackground' );
+
 my $background_grid = $mw->TixGrid ( -background => '#abcdef' );
 $background_grid->pack;
 $mw->update;
