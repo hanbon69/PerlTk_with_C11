@@ -1,6 +1,7 @@
 use v5.44;
 use Test::More;
 use File::Temp qw(tempfile);
+use File::Copy qw(copy);
 use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
@@ -129,6 +130,15 @@ isa_ok ( $icon_image, 'Tk86::Photo', 'Getimage loads a gif resource' );
 ok     ( $mw->can ('ImageMethod'), 'ImageMethod is available' );
 $mw->ImageMethod ( 'gif' => 'Photo' );
 is ( $mw->Getimage ('tk86-icon'), $icon_image, 'ImageMethod registration keeps cached resources' );
+require Tk86::Resources;
+my $custom_name = 'tk86-image-method-test';
+my $custom_path = Tk86::Resources::image_path ("$custom_name.tmt");
+my $source_path = Tk86::Resources::image_path ('tk86-icon.gif');
+copy ( $source_path, $custom_path ) or die "cannot create test image: $!";
+END { unlink $custom_path if defined($custom_path); }
+$mw->ImageMethod ( 'tmt' => 'Photo' );
+isa_ok ( $mw->Getimage ($custom_name), 'Tk86::Photo', 'ImageMethod loads a custom extension' );
+unlink $custom_path;
 my $missing_image = eval { $mw->Getimage ('tk86-missing-resource') };
 ok   ( !defined($missing_image), 'Getimage rejects missing resources' );
 like ( $@, qr/cannot find image resource/, 'missing Getimage reports an error' );
