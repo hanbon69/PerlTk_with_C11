@@ -590,6 +590,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Popup 화면 중앙·커서 위치 분기 회귀를 추가했다.
 - Widget ClassInit/Install/CreateOptions/CreateArgs 호환 회귀를 추가했다.
 - Busy callback 예외·중첩 상태 복원 회귀를 추가했다.
+- Widget PrintConfig가 Tk86::Pretty 포매터를 사용하도록 정리했다.
 - 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·5998건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 

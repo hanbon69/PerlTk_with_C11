@@ -2057,10 +2057,12 @@ sub ConfigSpecs ($self) {
 
 sub PrintConfig ($self) {
     $self->_require_alive;
+    require Tk86::Pretty;
     my $rows = $self->configure;
     for my $row ( ref($rows) eq 'ARRAY' ? @{$rows} : () ) {
         next unless ref($row) eq 'ARRAY';
-        print join( "\t", map { !defined($_) ? 'undef' : ref($_) ? "$_" : $_ } @{$row} ), "\n";
+        my $pretty = Tk86::Pretty::Pretty ( @{$row} );
+        print $pretty, "\n";
     }
     return $self;
 }
