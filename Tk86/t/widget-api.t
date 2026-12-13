@@ -110,6 +110,15 @@ my $destroy_ok = eval {
 ok ( $destroy_ok, 'class binding survives owner destroy without callback errors' );
 is ( $destroy_hits, 0, 'destroy clears class binding callbacks' );
 
+my $callback_hits   = 0;
+my $callback_button = $mw->Button ( -command => sub { $callback_hits++ } );
+$callback_button->Callback ('-command');
+is ( $callback_hits, 1, 'Callback invokes a stored command option' );
+ok ( !defined( $callback_button->Callback ('-missing') ), 'Callback ignores missing options' );
+my $private = $callback_button->privateData;
+$private->{value} = 42;
+is ( $callback_button->privateData->{value}, 42, 'privateData returns a stable hash' );
+
 ok ( $other_button->True,                   'True returns true' );
 ok ( !$other_button->False,                 'False returns false' );
 ok ( !defined( $other_button->FindMenu ),   'FindMenu defaults to undef' );

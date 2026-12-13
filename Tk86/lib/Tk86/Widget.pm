@@ -1973,6 +1973,25 @@ sub Popwidget ( $self, $method, $widget, @args ) {
     return $widget->$method (@args);
 }
 
+sub Callback ( $self, $name, @args ) {
+    $self->_require_alive;
+    return unless defined($name) && length($name);
+    if ( my $stored = $self->{_option_callbacks}{$name} ) {
+        return Tk86::invoke ( $stored, @args );
+    }
+    my $value = eval { $self->cget ($name) };
+    return if $@ || !defined($value);
+    return $value-> ( $self, @args ) if ref($value) eq 'CODE';
+    return $value->Call (@args) if ref($value) && $value->can ('Call');
+    return $self->$value (@args)
+        if !ref($value) && length($value) && $self->can ($value);
+    return Tk86::invoke ( $value, @args );
+}
+
+sub privateData ($self) {
+    return $self->{_private_data} //= {};
+}
+
 sub True  ( $self = undef ) { return 1 }
 sub False ( $self = undef ) { return 0 }
 
