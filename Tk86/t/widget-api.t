@@ -110,6 +110,14 @@ my $destroy_ok = eval {
 ok ( $destroy_ok, 'class binding survives owner destroy without callback errors' );
 is ( $destroy_hits, 0, 'destroy clears class binding callbacks' );
 
+my $delete_atom = $mw->atom ('WM_DELETE_WINDOW');
+cmp_ok ( $delete_atom, '>', 0, 'atom returns an X atom id' );
+is     ( $mw->atomname ($delete_atom), 'WM_DELETE_WINDOW', 'atomname returns the atom name' );
+my $contain_frame = $mw->Frame ( -width => 20, -height => 20 )->pack;
+$mw->update;
+is ( $mw->containing ( $contain_frame->rootx + 2, $contain_frame->rooty + 2 ),
+    $contain_frame->PathName, 'containing resolves root coordinates to a widget' );
+
 my $callback_hits   = 0;
 my $callback_button = $mw->Button ( -command => sub { $callback_hits++ } );
 $callback_button->Callback ('-command');

@@ -1973,6 +1973,25 @@ sub Popwidget ( $self, $method, $widget, @args ) {
     return $widget->$method (@args);
 }
 
+sub atom ( $self, $name ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'winfo', 'atom', '-displayof', $self->{_path}, _tcl_value ($name) );
+}
+
+sub atomname ( $self, $id ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'winfo', 'atomname', '-displayof', $self->{_path}, _tcl_value ($id) );
+}
+
+sub containing ( $self, $x, $y ) {
+    $self->_require_alive;
+    return Tk86::invoke (
+        'winfo', 'containing', '-displayof', $self->{_path},
+        _tcl_value ($x),
+        _tcl_value ($y)
+    );
+}
+
 sub Callback ( $self, $name, @args ) {
     $self->_require_alive;
     return unless defined($name) && length($name);
