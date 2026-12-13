@@ -15,8 +15,14 @@ my $editor  = $mw->ColorEditor (
 );
 isa_ok ( $editor, 'Tk86::ColorEditor' );
 isa_ok ( $editor->Subwidget ('colorselect'), 'Tk86::ColorSelect', 'embedded ColorSelect' );
-is     ( $editor->cget ('-color'), 'red',        'initial color' );
-is     ( $editor->highlight,       'background', 'highlight attribute' );
+is     ( $editor->cget ('-color'), 'red',          'initial color' );
+is     ( $editor->highlight,       'background',   'highlight attribute' );
+is     ( $editor->title,           'Color Editor', 'base title is preserved' );
+like (
+    Tk86::invoke ( 'wm', 'title', $editor->PathName ),
+    qr/background/,
+    'set_title includes the highlight attribute'
+);
 
 $editor->color ('blue');
 is ( $editor->color, 'blue', 'color can be changed' );
@@ -26,6 +32,18 @@ is ( $applied,                      1,      'Apply invokes the command callback'
 
 $editor->configure ( -highlight => 'foreground' );
 is ( $editor->cget ('-highlight'), 'foreground', 'configure updates highlight' );
+like (
+    Tk86::invoke ( 'wm', 'title', $editor->PathName ),
+    qr/foreground/,
+    'set_title follows highlight changes'
+);
+$editor->title ('Picker');
+is ( $editor->title, 'Picker', 'title setter preserves the base title' );
+like (
+    Tk86::invoke ( 'wm', 'title', $editor->PathName ),
+    qr/Picker - foreground/,
+    'set_title combines title and highlight'
+);
 $editor->Show;
 is ( $editor->state, 'normal', 'Show deiconifies the editor' );
 $editor->Close;

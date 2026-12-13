@@ -81,6 +81,7 @@ sub new ( $class, $parent, %args ) {
     $self->bind ( '<Escape>', sub { $self->Close } );
     $self->_update_status;
     $self->withdraw;
+    $self->set_title;
     return $self;
 }
 
@@ -240,15 +241,26 @@ sub color ( $self, $value = undef ) {
     return $self->Subwidget ('colorselect')->color;
 }
 
+sub set_title ($self) {
+    my $title     = $self->{_title}     // 'Color Editor';
+    my $highlight = $self->{_highlight} // '';
+    my $suffix    = length($highlight) ? " - $highlight" : '';
+    $self->SUPER::title ("$title$suffix");
+    return $self;
+}
+
 sub highlight ( $self, $value = undef ) {
-    $self->{_highlight} = $value if defined($value);
+    if ( defined($value) ) {
+        $self->{_highlight} = $value;
+        $self->set_title;
+    }
     return $self->{_highlight};
 }
 
 sub title ( $self, $value = undef ) {
     if ( defined($value) ) {
         $self->{_title} = $value;
-        $self->SUPER::title ($value);
+        $self->set_title;
     }
     return $self->{_title};
 }
