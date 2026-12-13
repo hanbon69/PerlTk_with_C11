@@ -247,6 +247,11 @@ sub Post ( $self, @args ) {
 sub Unpost ($self) {
     $self->_require_alive;
     my $main = $self->MainWindow;
+    my $posted =
+           $self->{_post_grab_save}
+        || $self->{_post_focus_save}
+        || ( $main->{_posted_menu} && $main->{_posted_menu} == $self );
+    return $self->unpost unless $posted;
     eval { $self->grabRelease };
     my $focus = delete $self->{_post_focus_save};
     if ( $focus && ref($focus) && $focus->can ('Exists') && $focus->Exists ) {
