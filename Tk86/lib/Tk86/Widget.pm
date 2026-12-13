@@ -2079,6 +2079,33 @@ sub privateData ( $self, $key = undef ) {
     return $self->{_private_data}{$key} //= {};
 }
 
+sub ClassInit ( $class, $mw = undef ) {
+    return $class;
+}
+
+sub Install ( $class, $mw = undef ) {
+    return $class;
+}
+
+sub CreateOptions ($class) {
+    return ();
+}
+
+sub CreateArgs ( $class, $parent, $args ) {
+    Carp::croak ('CreateArgs requires an option hash reference')
+        unless ref($args) eq 'HASH';
+    my @result;
+    my $class_name = delete $args->{-class};
+    ($class_name) = $class =~ /([A-Za-z0-9_]+)\z/ unless defined($class_name);
+    $class_name = ucfirst($class_name) if defined($class_name);
+    push @result, ( -class => $class_name ) if defined($class_name);
+    for my $option ( $class->CreateOptions ) {
+        push @result, $option => delete $args->{$option}
+            if exists $args->{$option};
+    }
+    return @result;
+}
+
 sub True  ( $self = undef ) { return 1 }
 sub False ( $self = undef ) { return 0 }
 

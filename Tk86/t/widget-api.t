@@ -145,6 +145,15 @@ my %specs = $other_button->ConfigSpecs;
 is ( ref( $specs{-background} ), 'ARRAY',   'ConfigSpecs returns option specs' );
 is ( $specs{-background}[0], $other_button, 'ConfigSpecs stores the widget as the first target' );
 
+is ( Tk86::Widget->ClassInit ($mw), 'Tk86::Widget', 'ClassInit returns the class' );
+is ( Tk86::Widget->Install ($mw),   'Tk86::Widget', 'Install returns the class' );
+is_deeply ( [ Tk86::Widget->CreateOptions ], [], 'CreateOptions defaults to empty' );
+my %create_args   = ( -class => 'Probe', -background => 'red' );
+my @create_result = Tk86::Widget->CreateArgs ( $mw, \%create_args );
+is ( $create_result[0], '-class', 'CreateArgs extracts the class option' );
+is ( $create_result[1], 'Probe',  'CreateArgs keeps the requested class' );
+ok ( !exists $create_args{-class}, 'CreateArgs removes the class option' );
+
 my $delete_atom = $mw->atom ('WM_DELETE_WINDOW');
 cmp_ok ( $delete_atom, '>', 0, 'atom returns an X atom id' );
 is     ( $mw->atomname ($delete_atom), 'WM_DELETE_WINDOW', 'atomname returns the atom name' );
