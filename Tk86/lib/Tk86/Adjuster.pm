@@ -286,6 +286,11 @@ sub packForget ( $self, $forget_slave = undef ) {
     return $self;
 }
 
+sub slave_expand_off ($self) {
+    $self->_prepare_resize;
+    return $self;
+}
+
 sub Restore ($self) {
     return $self unless $self->{_slave};
     return $self unless $self->cget ('-restore');

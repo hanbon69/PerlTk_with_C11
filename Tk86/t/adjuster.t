@@ -89,6 +89,14 @@ is ( $adj->vert, 1,      'left side is vertical' );
 is ( $adj->{_sep}->cget ('-cursor'),
     'sb_h_double_arrow', 'vertical adjuster uses a horizontal resize cursor' );
 
+my $expand_slave = $frame->Label ( -text => 'expand' );
+$expand_slave->pack ( -expand => 1 );
+my $expand_adj = $frame->Adjuster ( -widget => $expand_slave );
+$expand_adj->slave_expand_off;
+my %expand_info = $expand_slave->packInfo;
+is ( $expand_info{-expand}, 0, 'slave_expand_off disables pack expansion' );
+$expand_adj->packForget (1);
+
 my $after_slave = $frame->Label ( -text => 'after' );
 $after_slave->pack;
 my $after_adj = $frame->Adjuster;
