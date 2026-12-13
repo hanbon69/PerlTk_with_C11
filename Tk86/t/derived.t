@@ -35,6 +35,10 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
             '-advfg'        => [ 'ADVERTISED',       'foreground', 'Foreground', 'black' ],
             '-descendantbg' => [ 'DESCENDANTS',      'background', 'Background', 'white' ],
             '-twofg'        => [ [ $label, $grand ], 'foreground', 'Foreground', 'black' ],
+            '-pair'         => [
+                { -foreground => $label, -background => $grand }, 'foreground',
+                'Foreground',                                     'black'
+            ],
         );
         $self->ConfigAlias ( '-fg' => '-foreground' );
         $self->ConfigAlias ( '-f1' => '-fg' );
@@ -106,6 +110,11 @@ is ( $box->Subwidget ('label')->cget ('-foreground'),
     'purple', 'nested array target configures the first widget' );
 is ( $box->Subwidget ('grand')->cget ('-foreground'),
     'purple', 'nested array target configures the second widget' );
+$box->configure ( -pair => 'purple' );
+is ( $box->Subwidget ('label')->cget ('-foreground'),
+    'purple', 'hash target configures the first option' );
+is ( $box->Subwidget ('grand')->cget ('-background'),
+    'purple', 'hash target configures the second option' );
 
 is ( $box->cget ('-caption'), 'caption', 'hash-target ConfigSpecs cget delegates' );
 $box->configure ( -caption => 'changed caption' );
