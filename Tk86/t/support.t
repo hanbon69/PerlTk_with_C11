@@ -206,6 +206,10 @@ my $mw = Tk86::MainWindow->new;
     cmp_ok ( scalar(@names), '<=', 128, 'X11Font Name returns a bounded list in list context' );
     my @few = $font->Name (2);
     cmp_ok ( scalar(@few), '<=', 2, 'X11Font Name honors the maximum count' );
+    my $clone = $font->Clone ( family => 'courier' );
+    is ( $clone->family, 'courier', 'X11Font Clone overrides fields' );
+    $font->elem ( 'family', 'mono' );
+    is ( $font->family, 'mono', 'X11Font elem sets fields' );
 }
 
 {
