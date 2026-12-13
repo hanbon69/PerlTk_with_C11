@@ -2034,6 +2034,16 @@ sub Callback ( $self, $name, @args ) {
     return Tk86::invoke ( $value, @args );
 }
 
+sub PrintConfig ($self) {
+    $self->_require_alive;
+    my $rows = $self->configure;
+    for my $row ( ref($rows) eq 'ARRAY' ? @{$rows} : () ) {
+        next unless ref($row) eq 'ARRAY';
+        print join( "\t", map { !defined($_) ? 'undef' : ref($_) ? "$_" : $_ } @{$row} ), "\n";
+    }
+    return $self;
+}
+
 sub IS ( $self, $other ) {
     return 0 unless blessed ($other);
     return $self == $other ? 1 : 0;

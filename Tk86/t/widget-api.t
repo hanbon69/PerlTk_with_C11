@@ -130,7 +130,15 @@ my $callback_button = $mw->Button ( -command => sub { $callback_hits++ } );
 $callback_button->Callback ('-command');
 is ( $callback_hits, 1, 'Callback invokes a stored command option' );
 ok ( !defined( $callback_button->Callback ('-missing') ), 'Callback ignores missing options' );
-ok ( $callback_button->IS ($callback_button),             'IS matches the same widget' );
+my $config_output = '';
+{
+    local *STDOUT;
+    open STDOUT, '>', \$config_output or die "cannot capture STDOUT: $!";
+    $callback_button->PrintConfig;
+}
+like ( $config_output, qr/-background/, 'PrintConfig prints configure rows' );
+
+ok ( $callback_button->IS ($callback_button), 'IS matches the same widget' );
 my $other_callback_button = $mw->Button;
 ok ( !$callback_button->IS ($other_callback_button), 'IS rejects another widget' );
 my $tk_hash = $callback_button->TkHash ('sample');
