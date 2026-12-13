@@ -2094,6 +2094,25 @@ sub bindDump ($self) {
     return @out;
 }
 
+my @IMAGE_TYPES  = qw(xpm gif ppm xbm);
+my %IMAGE_METHOD = (
+    xpm => 'Pixmap',
+    gif => 'Photo',
+    ppm => 'Photo',
+    xbm => 'Bitmap',
+);
+
+sub ImageMethod {
+    shift @_ if @_ % 2;
+    while (@_) {
+        my ( $extension, $method ) = splice( @_, 0, 2 );
+        next unless defined($extension) && defined($method);
+        push @IMAGE_TYPES, $extension unless exists $IMAGE_METHOD{$extension};
+        $IMAGE_METHOD{$extension} = $method;
+    }
+    return;
+}
+
 sub Getimage ( $self, $name ) {
     Carp::croak ("Usage \$widget->Getimage('name')") unless defined($name);
     my $main  = $self->MainWindow;
@@ -2101,11 +2120,10 @@ sub Getimage ( $self, $name ) {
     return $cache->{$name} if $cache->{$name};
 
     require Tk86::Resources;
-    my @types =
-        ( [ xpm => 'Pixmap' ], [ gif => 'Photo' ], [ ppm => 'Photo' ], [ xbm => 'Bitmap' ], );
-    for my $entry (@types) {
-        my ( $type, $method ) = @{$entry};
-        my $file = eval { Tk86::Resources::image_path ("$name.$type") };
+    for my $extension (@IMAGE_TYPES) {
+        my $method = $IMAGE_METHOD{$extension};
+        next unless defined($method) && length($method);
+        my $file = eval { Tk86::Resources::image_path ("$name.$extension") };
         next unless defined($file) && -f $file;
         my $image = $self->$method ( -file => $file );
         $cache->{$name} = $image;
