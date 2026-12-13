@@ -213,8 +213,23 @@ sub browsecmd ( $self, $callback = undef ) {
     return $self->cget ('-browsecmd');
 }
 
+sub Double1 ( $self, @args ) {
+    return $self->Invoke if @{ $self->{_selection} };
+    return;
+}
+
 sub ReturnKey ($self) {
     return $self->Invoke;
+}
+
+sub FocusIn ($self) {
+    $self->DrawSelection if @{ $self->{_items} };
+    return $self;
+}
+
+sub FocusOut ($self) {
+    $self->Selection ( 'clear', 0, 'end' );
+    return $self;
 }
 
 sub Reset ($self) {

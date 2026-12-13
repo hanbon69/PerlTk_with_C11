@@ -18,6 +18,16 @@ is_deeply ( [ $list->Curselection ], [1], 'Selection sets the current item' );
 is ( $list->Selection ( 'includes', 1 ), 1, 'Selection includes checks index' );
 is ( $list->Index ('end'),               3, 'end index is supported' );
 
+my $double_hits = 0;
+$list->configure ( -command => sub { $double_hits++ } );
+$list->Selection ( 'set', 1 );
+$list->Double1;
+is ( $double_hits, 1, 'Double1 invokes a selected item' );
+$list->FocusIn;
+is ( $list->Selection ( 'includes', 1 ), 1, 'FocusIn keeps the selection' );
+$list->FocusOut;
+is ( $list->Selection ( 'includes', 1 ), 0, 'FocusOut clears the selection' );
+
 my $browse_value;
 $list->browsecmd ( sub { $browse_value = $_[1] } );
 is ( ref( $list->browsecmd ), 'CODE', 'browsecmd stores and returns its callback' );
