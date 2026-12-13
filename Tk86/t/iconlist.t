@@ -28,6 +28,14 @@ is ( $list->Selection ( 'includes', 1 ), 1, 'FocusIn keeps the selection' );
 $list->FocusOut;
 is ( $list->Selection ( 'includes', 1 ), 0, 'FocusOut clears the selection' );
 
+my $scan_list = $mw->IconList ( -width => 80, -height => 50 );
+$scan_list->pack;
+$scan_list->Add ( undef, 'scan1', 'scan2' );
+$mw->update;
+$scan_list->Leave1 ( 120, 30 );
+is_deeply ( $scan_list->{_last_pointer}, [ 120, 30 ], 'Leave1 stores the pointer position' );
+is        ( $scan_list->AutoScan, $scan_list, 'AutoScan returns the widget' );
+
 my $browse_value;
 $list->browsecmd ( sub { $browse_value = $_[1] } );
 is ( ref( $list->browsecmd ), 'CODE', 'browsecmd stores and returns its callback' );

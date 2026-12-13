@@ -206,11 +206,28 @@ sub _notify ($self) {
     return;
 }
 
-sub browsecmd ( $self, $callback = undef ) {
-    if ( @_ > 1 ) {
-        $self->configure ( -browsecmd => $callback );
+sub browsecmd ( $self, @args ) {
+    if (@args) {
+        $self->configure ( -browsecmd => $args[0] );
     }
     return $self->cget ('-browsecmd');
+}
+
+sub AutoScan ( $self, $x = undef, $y = undef ) {
+    if ( defined($x) && defined($y) ) {
+        $self->{_last_pointer} = [ $x, $y ];
+    }
+    elsif ( $self->{_last_pointer} ) {
+        ( $x, $y ) = @{ $self->{_last_pointer} };
+    }
+    return $self unless defined($x) && defined($y);
+    $self->_autoscan ( $x, $y );
+    return $self;
+}
+
+sub Leave1 ( $self, $x, $y ) {
+    $self->{_last_pointer} = [ $x, $y ];
+    return $self->AutoScan;
 }
 
 sub Double1 ( $self, @args ) {
