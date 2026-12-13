@@ -2204,6 +2204,33 @@ sub _mark_destroyed ($self) {
     return;
 }
 
+sub OnDestroy ( $self, $callback ) {
+    push @{ $self->{_on_destroy} }, $callback;
+    return $self;
+}
+
+sub _run_on_destroy ($self) {
+    my $callbacks = delete $self->{_on_destroy} // [];
+    for my $callback ( @{$callbacks} ) {
+        eval {
+            if ( ref($callback) eq 'CODE' ) {
+                $callback-> ();
+            }
+            elsif ( ref($callback) eq 'ARRAY' ) {
+                my ( $target, $method, @args ) = @{$callback};
+                $target->$method (@args);
+            }
+            elsif ( ref($callback) && $callback->can ('Call') ) {
+                $callback->Call;
+            }
+            elsif ( !ref($callback) && length($callback) ) {
+                $self->$callback;
+            }
+        };
+    }
+    return;
+}
+
 sub destroy ($self) {
     return if $self->{_destroyed} || $self->{_destroying};
     $self->{_destroying} = 1;
@@ -2213,6 +2240,7 @@ sub destroy ($self) {
         $self->{_destroying} = 0;
         croak ($error);
     }
+    $self->_run_on_destroy;
     $self->_clear_callbacks;
     $self->_clear_variables;
     $self->{_destroying} = 0;

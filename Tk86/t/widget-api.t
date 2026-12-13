@@ -117,6 +117,14 @@ $recolor_root->RecolorTree ( { background => '#123456' } );
 is ( $recolor_root->cget ('-background'),  '#123456', 'RecolorTree recolors the root' );
 is ( $recolor_child->cget ('-background'), '#123456', 'RecolorTree recolors descendants' );
 
+my $destroy_hook_hits   = 0;
+my $destroy_hook_widget = $mw->Frame;
+$destroy_hook_widget->OnDestroy ( sub { $destroy_hook_hits++ } );
+$destroy_hook_widget->destroy;
+is ( $destroy_hook_hits, 1, 'OnDestroy callback runs once' );
+$destroy_hook_widget->destroy;
+is ( $destroy_hook_hits, 1, 'OnDestroy callback is cleared after destroy' );
+
 my %specs = $other_button->ConfigSpecs;
 is ( ref( $specs{-background} ), 'ARRAY',   'ConfigSpecs returns option specs' );
 is ( $specs{-background}[0], $other_button, 'ConfigSpecs stores the widget as the first target' );
