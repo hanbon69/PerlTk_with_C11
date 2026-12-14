@@ -397,6 +397,105 @@ sub InsertKeypress ( $self, $char ) {
     return;
 }
 
+sub Contents ( $self, @text ) {
+    if (@text) {
+        $self->delete ( '1.0', 'end' );
+        $self->insert ( 'end', $_ ) for @text;
+        return $self;
+    }
+    return $self->get ( '1.0', 'end -1c' );
+}
+
+sub SelectTo ( $self, $index, $mode = undef ) {
+    $self->{_select_mode} = $mode if defined($mode);
+    my $current = $self->index ($index);
+    my $anchor  = eval { $self->index ('anchor') };
+    if ( !defined($anchor) ) {
+        $self->markSet ( 'anchor', $anchor = $current );
+        $self->{_mouse_moved} = 0;
+    }
+    elsif ( $self->compare ( $current, '!=', $anchor ) ) {
+        $self->{_mouse_moved} = 1;
+    }
+    $self->{_select_mode} //= 'char';
+    my $selection_mode = $self->{_select_mode};
+    my ( $first, $last );
+    if ( $selection_mode eq 'word' ) {
+        if ( $self->compare ( $current, '<', $anchor ) ) {
+            $first = $self->index ("$current wordstart");
+            $last  = $self->index ('anchor - 1c wordend');
+        }
+        else {
+            $first = $self->index ('anchor wordstart');
+            $last  = $self->index ("$current wordend");
+        }
+    }
+    elsif ( $selection_mode eq 'line' ) {
+        if ( $self->compare ( $current, '<', $anchor ) ) {
+            $first = $self->index ("$current linestart");
+            $last  = $self->index ('anchor - 1c lineend + 1c');
+        }
+        else {
+            $first = $self->index ('anchor linestart');
+            $last  = $self->index ("$current lineend + 1c");
+        }
+    }
+    else {
+        if ( $self->compare ( $current, '<', $anchor ) ) {
+            ( $first, $last ) = ( $current, $anchor );
+        }
+        else {
+            ( $first, $last ) = ( $anchor, $current );
+        }
+    }
+    if ( $self->{_mouse_moved} || $selection_mode ne 'char' ) {
+        $self->tagRemove ( 'sel', '1.0', $first );
+        $self->tagAdd    ( 'sel', $first, $last );
+        $self->tagRemove ( 'sel', $last, 'end' );
+    }
+    return $self;
+}
+
+sub ResetAnchor ( $self, $index ) {
+    my @ranges = Tk86::splitList ( $self->tag ( 'ranges', 'sel' ) );
+    if ( !@ranges ) {
+        $self->markSet ( 'anchor', $index );
+        return $self;
+    }
+    my $a = $self->index ($index);
+    my $b = $self->index ('sel.first');
+    my $c = $self->index ('sel.last');
+    if ( $self->compare ( $a, '<', $b ) ) {
+        $self->markSet ( 'anchor', 'sel.last' );
+        return $self;
+    }
+    if ( $self->compare ( $a, '>', $c ) ) {
+        $self->markSet ( 'anchor', 'sel.first' );
+        return $self;
+    }
+    my ($line_a) = split /\./, $a;
+    my ($line_b) = split /\./, $b;
+    my ($line_c) = split /\./, $c;
+    if ( $line_b < $line_c + 2 ) {
+        my $total = length( $self->get ( $b, $c ) );
+        return $self if $total <= 2;
+        if ( length( $self->get ( $b, $a ) ) < $total / 2 ) {
+            $self->markSet ( 'anchor', 'sel.last' );
+        }
+        else {
+            $self->markSet ( 'anchor', 'sel.first' );
+        }
+        return $self;
+    }
+    if ( $line_a - $line_b < $line_c - $line_a ) {
+        $self->markSet ( 'anchor', 'sel.last' );
+    }
+    else {
+        $self->markSet ( 'anchor', 'sel.first' );
+    }
+    return $self;
+}
+
 sub markExists ( $self, $name ) {
     return unless defined($name) && length($name);
     return scalar grep { $_ eq $name } Tk86::splitList ( $self->mark ('names') );

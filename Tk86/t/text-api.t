@@ -95,5 +95,31 @@ is ( $text->PrevPara, '1.0', 'PrevPara jumps to the previous paragraph' );
 ok ( defined( $text->ScrollPages (1) ),  'ScrollPages returns the new pointer index' );
 ok ( defined( $text->ScrollPages (-1) ), 'ScrollPages scrolls backwards' );
 
+$text->Contents ("one two\nthree");
+is ( $text->Contents, "one two\nthree", 'Contents replaces and returns all text' );
+$text->markSet   ( 'anchor', '1.0' );
+$text->tagRemove ( 'sel', '1.0', 'end' );
+$text->SelectTo  ( '1.3', 'char' );
+is ( $text->getSelected, 'one', 'SelectTo char selects between anchor and index' );
+$text->tagRemove ( 'sel', '1.0', 'end' );
+$text->markSet   ( 'anchor', '1.0' );
+$text->SelectTo  ( '1.5', 'word' );
+is ( $text->getSelected, 'one two', 'SelectTo word expands to word boundaries' );
+$text->tagRemove ( 'sel', '1.0', 'end' );
+$text->markSet   ( 'anchor', '1.0' );
+$text->SelectTo  ( '2.2', 'line' );
+is ( $text->getSelected, "one two\nthree\n", 'SelectTo line expands to full lines' );
+
+$text->tagRemove   ( 'sel', '1.0', 'end' );
+$text->ResetAnchor ('1.2');
+is ( $text->Index ('anchor'), '1.2', 'ResetAnchor sets the anchor without a selection' );
+$text->tagAdd      ( 'sel', '1.0', '1.3' );
+$text->ResetAnchor ('1.7');
+is ( $text->Index ('anchor'), '1.0', 'ResetAnchor uses the selection start after it' );
+$text->tagRemove   ( 'sel', '1.0', 'end' );
+$text->tagAdd      ( 'sel', '1.9', '2.4' );
+$text->ResetAnchor ('1.0');
+is ( $text->Index ('anchor'), '2.4', 'ResetAnchor uses the selection end before it' );
+
 $mw->destroy;
 done_testing ();
