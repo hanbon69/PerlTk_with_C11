@@ -16,7 +16,7 @@ $client->update;
 my $message = 'A wide balloon hint message that must be kept on screen';
 $balloon->attach ( $client, -msg => $message );
 $balloon->{_client} = $client;
-$balloon->show;
+$balloon->Popup;
 $mw->updateIdletasks;
 
 my $geometry = $balloon->geometry;
@@ -28,6 +28,9 @@ cmp_ok ( $y + $height, '<=', $screen_height, 'balloon stays inside the screen he
 
 $balloon->hide;
 is ( $balloon->state, 'withdrawn', 'hide withdraws the balloon' );
+$balloon->Subclient ('sample');
+is ( $balloon->Subclient, 'sample', 'Subclient stores auxiliary data' );
+$balloon->Subclient (undef);
 
 {
     my $statusbar     = $mw->Label ( -text => '', -anchor => 'w' );
@@ -38,6 +41,10 @@ is ( $balloon->state, 'withdrawn', 'hide withdraws the balloon' );
     $balloon->_enter ($status_client);
     is ( $statusbar->cget ('-text'), 'status hint', 'Balloon writes the status message on enter' );
     ok ( $balloon->{_after}, 'Balloon schedules the popup on enter' );
+    $balloon->ClearStatus;
+    is ( $statusbar->cget ('-text'), '', 'ClearStatus empties the statusbar' );
+    $balloon->SetStatus;
+    is ( $statusbar->cget ('-text'), 'status hint', 'SetStatus restores the status message' );
     $balloon->_leave ($status_client);
     is ( $statusbar->cget ('-text'), '',          'Balloon clears the status message on leave' );
     is ( $balloon->state,            'withdrawn', 'Balloon hides on leave' );

@@ -224,6 +224,32 @@ sub hide ($self) {
     return;
 }
 
+sub Popup ($self) {
+    return $self->show;
+}
+
+sub SetStatus ($self) {
+    my $client = $self->{_client} or return;
+    $self->_set_status ( $client, $self->GetOption ( '-statusmsg', $client ) );
+    return;
+}
+
+sub ClearStatus ($self) {
+    my $client = $self->{_client} or return;
+    $self->_set_status ( $client, '' );
+    return;
+}
+
+sub Subclient ( $self, $value = undef ) {
+    if ( @_ > 1 ) {
+        $self->Deactivate
+            if defined( $self->{_subclient} )
+            && ( !defined($value) || $self->{_subclient} ne $value );
+        $self->{_subclient} = $value;
+    }
+    return $self->{_subclient};
+}
+
 sub Deactivate ($self) {
     $self->hide;
     $self->{_client} = undef;
