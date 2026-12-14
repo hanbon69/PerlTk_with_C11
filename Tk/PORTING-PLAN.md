@@ -789,8 +789,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TList Double1을 추가했다.
 - HList info anchor/next/prev/data와 info* 래퍼를 추가했다.
 - TList info size/up/down/left/right와 DirKey를 추가했다.
+- HList nearest/GetNearest에 헤더 보정과 disabled 필터를 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6035건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6042건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

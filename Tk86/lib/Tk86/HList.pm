@@ -1042,9 +1042,29 @@ sub _entry_index ( $self, $entry ) {
 }
 
 sub nearest ( $self, $y ) {
-    my $index = int( $y / 20 );
-    return unless $index >= 0 && $index < @{ $self->{_entries} };
-    return $self->{_entries}[$index]{name};
+    my @visible = $self->_visible_entries;
+    return unless @visible;
+    my $header = $self->{_header} && %{ $self->{_headers} } ? 20 : 0;
+    my $index  = int( ( $y - $header ) / 20 );
+    $index = 0         if $index < 0;
+    $index = $#visible if $index > $#visible;
+    return $visible[$index]{name};
+}
+
+sub GetNearest ( $self, $y, $undefafterend = 0 ) {
+    my $ent = $self->nearest ($y);
+    return unless defined($ent);
+    if ($undefafterend) {
+        my $borderwidth        = $self->_option ('-borderwidth')        // 0;
+        my $highlightthickness = $self->_option ('-highlightthickness') // 0;
+        my $bottomy            = ( $self->infoBbox ($ent) )[3];
+        $bottomy += $borderwidth + $highlightthickness;
+        $bottomy += 20 if $self->{_header} && %{ $self->{_headers} };
+        return if $y > $bottomy;
+    }
+    my $state = eval { $self->entrycget ( $ent, '-state' ) };
+    return $ent if !defined($state) || $state ne 'disabled';
+    return;
 }
 
 sub selection ( $self, $operation, @args ) {

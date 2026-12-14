@@ -39,6 +39,16 @@ is ( scalar(@header_size), 2, 'headerSize returns two values' );
 my $header_error = eval { $list->header ( 'size', 1 ); 1 };
 ok ( !$header_error, 'missing header is rejected' );
 
+is ( $list->nearest (5),            'top',       'nearest clamps above the list' );
+is ( $list->nearest (25),           'top',       'nearest accounts for the header' );
+is ( $list->nearest (45),           'top.item1', 'nearest maps a row below the header' );
+is ( $list->nearest (1000),         'top.item2', 'nearest clamps past the end' );
+is ( $list->GetNearest (45),        'top.item1', 'GetNearest returns the entry under y' );
+is ( $list->GetNearest ( 1000, 1 ), undef,       'GetNearest rejects y past the end' );
+$list->entryconfigure ( 'top.item1', -state => 'disabled' );
+is ( $list->GetNearest (45), undef, 'GetNearest skips disabled entries' );
+$list->entryconfigure ( 'top.item1', -state => 'normal' );
+
 is ( $list->info ('anchor'),        'top.item1', 'info anchor reports the anchor' );
 is ( $list->infoNext ('top'),       'top.item1', 'info next descends into the first child' );
 is ( $list->infoNext ('top.item1'), 'top.item2', 'info next moves to the next sibling' );
