@@ -823,6 +823,40 @@ sub _children_names ( $self, $name ) {
     return @children;
 }
 
+sub _next_entry_name ( $self, $name ) {
+    return unless defined($name) && length($name);
+    my @children = $self->_children_names ($name);
+    return $children[0] if @children;
+    my $current = $name;
+    while ( defined($current) && length($current) ) {
+        my $parent     = $self->_parent_name ($current);
+        my @siblings   = $self->_children_names ($parent);
+        my ($position) = grep { $siblings[$_] eq $current } 0 .. $#siblings;
+        if ( defined($position) && $position + 1 < @siblings ) {
+            return $siblings[ $position + 1 ];
+        }
+        $current = $parent;
+    }
+    return;
+}
+
+sub _prev_entry_name ( $self, $name ) {
+    return unless defined($name) && length($name);
+    my $parent     = $self->_parent_name ($name);
+    my @siblings   = $self->_children_names ($parent);
+    my ($position) = grep { $siblings[$_] eq $name } 0 .. $#siblings;
+    if ( defined($position) && $position > 0 ) {
+        my $candidate = $siblings[ $position - 1 ];
+        while (1) {
+            my @children = $self->_children_names ($candidate);
+            last unless @children;
+            $candidate = $children[-1];
+        }
+        return $candidate;
+    }
+    return length($parent) ? $parent : undef;
+}
+
 sub info ( $self, $what, @args ) {
     if ( $what eq 'bbox' ) {
         my $entry  = $self->_entry ( $args[0] ) or return;
@@ -848,6 +882,20 @@ sub info ( $self, $what, @args ) {
         return unless $index >= 0 && $index < @visible;
         return $visible[$index]{name};
     }
+    if ( $what eq 'anchor' ) {
+        return $self->{_anchor} ? $self->{_anchor}{name} : '';
+    }
+    if ( $what eq 'data' ) {
+        my $entry = $self->_entry ( $args[0] ) or return;
+        return $entry->{data} if exists $entry->{data};
+        return $entry->{args}{-data};
+    }
+    if ( $what eq 'next' ) {
+        return $self->_next_entry_name ( $args[0] );
+    }
+    if ( $what eq 'prev' ) {
+        return $self->_prev_entry_name ( $args[0] );
+    }
     if ( $what eq 'hidden' ) {
         my $entry = $self->_entry ( $args[0] ) or return 0;
         return $entry->{hidden};
@@ -872,6 +920,22 @@ sub info ( $self, $what, @args ) {
         return $self->{_dropsite} ? $self->{_dropsite}{name} : '';
     }
     return;
+}
+
+sub infoAnchor ($self) {
+    return $self->info ('anchor');
+}
+
+sub infoData ( $self, $name ) {
+    return $self->info ( 'data', $name );
+}
+
+sub infoNext ( $self, $name ) {
+    return $self->info ( 'next', $name );
+}
+
+sub infoPrev ( $self, $name ) {
+    return $self->info ( 'prev', $name );
 }
 
 sub infoChildren ( $self, $name = undef ) {

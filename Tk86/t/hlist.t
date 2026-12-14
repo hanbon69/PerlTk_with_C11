@@ -39,6 +39,16 @@ is ( scalar(@header_size), 2, 'headerSize returns two values' );
 my $header_error = eval { $list->header ( 'size', 1 ); 1 };
 ok ( !$header_error, 'missing header is rejected' );
 
+is ( $list->info ('anchor'),        'top.item1', 'info anchor reports the anchor' );
+is ( $list->infoNext ('top'),       'top.item1', 'info next descends into the first child' );
+is ( $list->infoNext ('top.item1'), 'top.item2', 'info next moves to the next sibling' );
+is ( $list->infoNext ('top.item2'), undef,       'info next stops at the last entry' );
+is ( $list->infoPrev ('top.item2'), 'top.item1', 'info prev moves to the previous sibling' );
+is ( $list->infoPrev ('top.item1'), 'top',       'info prev returns the parent' );
+is ( $list->infoPrev ('top'),       undef,       'info prev stops at the first entry' );
+$list->entryconfigure ( 'top.item1', -data => 'payload' );
+is ( $list->infoData ('top.item1'), 'payload', 'info data returns the stored value' );
+
 $list->delete ( 'entry', 'top.item2' );
 my @selection = $list->info ('selection');
 is ( scalar(@selection), 0, 'delete clears selection' );
