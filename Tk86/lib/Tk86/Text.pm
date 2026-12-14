@@ -397,6 +397,80 @@ sub InsertKeypress ( $self, $char ) {
     return;
 }
 
+sub markExists ( $self, $name ) {
+    return unless defined($name) && length($name);
+    return scalar grep { $_ eq $name } Tk86::splitList ( $self->mark ('names') );
+}
+
+sub insertTab ($self) {
+    $self->Insert ("\t");
+    $self->focus;
+    return 'break';
+}
+
+sub deleteToEndofLine ($self) {
+    if ( $self->compare ( 'insert', '==', 'insert lineend' ) ) {
+        $self->Delete ('insert');
+    }
+    else {
+        $self->Delete ( 'insert', 'insert lineend' );
+    }
+    return $self;
+}
+
+sub openLine ($self) {
+    $self->Insert  ("\n");
+    $self->markSet ( 'insert', 'insert-1c' );
+    return $self;
+}
+
+sub NextPara ( $self, $start = undef ) {
+    $start = 'insert' unless defined($start);
+    my $pos = $self->index ("$start linestart + 1 line");
+    while ( $self->get ($pos) ne "\n" ) {
+        return $self->index ('end - 1c') if $self->compare ( $pos, '==', 'end' );
+        $pos = $self->index ("$pos + 1 line");
+    }
+    while ( $self->get ($pos) eq "\n" ) {
+        $pos = $self->index ("$pos + 1 line");
+        return $self->index ('end - 1c') if $self->compare ( $pos, '==', 'end' );
+    }
+    my $string = $self->get ( $pos, "$pos lineend" );
+    if ( $string =~ /^(\s+)/ ) {
+        return $self->index ( "$pos + " . length($1) . ' chars' );
+    }
+    return $pos;
+}
+
+sub PrevPara ( $self, $pos = undef ) {
+    $pos = $self->index ( defined($pos) ? "$pos linestart" : 'insert linestart' );
+    while (1) {
+        my $previous      = $self->index ("$pos - 1 line");
+        my $previous_char = $self->get ($previous);
+        if ( ( $previous_char eq "\n" && $self->get ($pos) ne "\n" ) || $pos eq '1.0' ) {
+            my $string = $self->get ( $pos, "$pos lineend" );
+            if ( $string =~ /^(\s+)/ ) {
+                $pos = $self->index ( "$pos + " . length($1) . ' chars' );
+            }
+            return $pos if $self->compare ( $pos, '!=', 'insert' ) || $pos eq '1.0';
+        }
+        last if $pos eq '1.0';
+        $pos = $previous;
+    }
+    return $pos;
+}
+
+sub ScrollPages ( $self, $count ) {
+    my @bbox = Tk86::splitList ( eval { $self->bbox ('insert') } // '' );
+    $self->yview ( 'scroll', $count, 'pages' );
+    if ( !@bbox ) {
+        return $self->index ( '@' . int( $self->Height / 2 ) . ',0' );
+    }
+    my $x = int( $bbox[0] + $bbox[2] / 2 );
+    my $y = int( $bbox[1] + $bbox[3] / 2 );
+    return $self->index ( '@' . $x . ',' . $y );
+}
+
 sub GotoLineNumber ( $self, $line_number ) {
     return unless defined($line_number);
     $line_number =~ s/\A\s+|\s+\z//g;

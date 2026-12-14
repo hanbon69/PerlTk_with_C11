@@ -57,5 +57,43 @@ $text->DeleteTextTaggedWith ('multi');
 is ( $text->Get ( '1.0', 'end-1c' ),
     "e\ntwo\nree", 'DeleteTextTaggedWith removes all tagged ranges' );
 
+ok ( $text->markExists ('insert'),   'markExists sees the insert mark' );
+ok ( !$text->markExists ('missing'), 'markExists rejects a missing mark' );
+
+$text->delete  ( '1.0', 'end' );
+$text->Insert  ('ab');
+$text->markSet ( 'insert', '1.1' );
+$text->insertTab;
+is ( $text->Get ( '1.0', 'end-1c' ), "a\tb", 'insertTab inserts a tab at the cursor' );
+
+$text->delete  ( '1.0', 'end' );
+$text->Insert  ("one\ntwo");
+$text->markSet ( 'insert', '1.1' );
+$text->deleteToEndofLine;
+is ( $text->Get ( '1.0', 'end-1c' ), "o\ntwo", 'deleteToEndofLine removes to the line end' );
+
+$text->delete  ( '1.0', 'end' );
+$text->Insert  ("one\ntwo\nthree");
+$text->markSet ( 'insert', '2.3' );
+$text->deleteToEndofLine;
+is ( $text->Get ( '1.0', '1.3' ), 'one',      'deleteToEndofLine keeps the first line' );
+is ( $text->Get ( '2.0', '2.8' ), 'twothree', 'deleteToEndofLine joins the following line' );
+
+$text->delete  ( '1.0', 'end' );
+$text->Insert  ('ab');
+$text->markSet ( 'insert', '1.1' );
+$text->openLine;
+is ( $text->Get ( '1.0', 'end-1c' ), "a\nb", 'openLine inserts a newline at the cursor' );
+is ( $text->Index ('insert'),        '1.1',  'openLine leaves the cursor at the newline' );
+
+$text->delete ( '1.0', 'end' );
+$text->Insert ("one\n\ntwo\n\nthree");
+is ( $text->NextPara ('1.0'), '3.0', 'NextPara jumps to the next paragraph' );
+$text->markSet ( 'insert', '3.0' );
+is ( $text->PrevPara, '1.0', 'PrevPara jumps to the previous paragraph' );
+
+ok ( defined( $text->ScrollPages (1) ),  'ScrollPages returns the new pointer index' );
+ok ( defined( $text->ScrollPages (-1) ), 'ScrollPages scrolls backwards' );
+
 $mw->destroy;
 done_testing ();

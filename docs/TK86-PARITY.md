@@ -60,7 +60,7 @@
 | ttk | 부분 구현 | 18개 위젯 생성·주요 동작, 전체 옵션 configure/cget 왕복과 파괴·재생성 수명 검증 |
 | Photo·Bitmap | 부분 구현 | 공통 Image 기반, PNG/GIF/PPM, libjpeg JPEG 읽기·쓰기, XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower, `group`/`grid` 호환 계층·AutoScrollRegion/updateScrollRegion |
-| Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo undo/redo. Text selectAll/selectLine/selectWord/Backspace/InsertKeypress/GotoLineNumber/태그 텍스트 조회·삭제·FindAll/FindNext/FindAndReplaceAll/ReplaceSelectionsWith·FindPopUp/FindAndReplacePopUp, Text column clipboard와 SetCursor, Entry word/backspace/transpose/paste API 지원. 표준 Cut/Copy/Paste 가상 이벤트 검증 |
+| Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo undo/redo. Text selectAll/selectLine/selectWord/Backspace/InsertKeypress/GotoLineNumber/태그 텍스트 조회·삭제·FindAll/FindNext/FindAndReplaceAll/ReplaceSelectionsWith·FindPopUp/FindAndReplacePopUp·markExists/insertTab/deleteToEndofLine/openLine/NextPara/PrevPara/ScrollPages, Text column clipboard와 SetCursor, Entry word/backspace/transpose/paste·ClosestGap/SetCursor/InsertSelection API 지원. 표준 Cut/Copy/Paste 가상 이벤트 검증 |
 | 이벤트·타이머 | 부분 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트. Canvas·Text tagBind와 배열 bind, 외부 callback rename/delete·after 취소 정리, trace operation/callback 단위 삭제 |
 | 변수 | 부분 구현 | 스칼라·배열·해시, 중첩 리스트·딕셔너리, `REF` 스칼라. 배열·해시 연산 실패 롤백과 Tcl trace 오류 시 refcount 안전성 완료. 중첩 직접 수정은 `Sync`로 명시 반영 |
 | IO | 부분 구현 | Tcl 채널 기반 자식 출력, 줄 버퍼, 종료 상태, 반복 wait, Event::IO PerlIO read/readline/getc 혼합 보존 |
@@ -97,6 +97,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `IconList`는 이미지·텍스트 셀 레이아웃, 다중 선택, anchor·range clear, 마우스·Shift/Ctrl 클릭, 방향키·Home/End·Return, prefix 검색(`Goto`), 실제 `See` 스크롤, command/browsecmd callback, anchor 기준 drag 범위 선택과 가장자리 자동 스캔을 제공한다.
 - `ColorEditor`는 ColorSelect 내장·File/Colors/Help 메뉴·색상 attribute 메뉴·상태 label·Apply Default/Set Palette·`add_menu_item`/`delete_menu_item`·`-display_status`를 제공한다. `-display_status`가 켜지면 별도 상태 Toplevel에 적용 attribute와 대상 widget을 표시한다. 내장 ColorSelect의 palette/add_color/delete_color/set_palette를 위임한다. Set Palette는 `Tk86::Tk->setPalette`로 전체 Tk palette 엔진을 적용한다.
 - Listbox `BalloonInfo`는 `@x,y` 위치의 항목 인덱스로 배열 메시지를 선택하고, 알 수 없는 옵션은 `undef`로 무시한다.
+- `Text`는 `markExists`·`insertTab`·`deleteToEndofLine`·`openLine`·`NextPara`/`PrevPara`·`ScrollPages`로 줄·문단 편집과 페이지 이동을 처리한다.
 - `Entry`는 `ClosestGap`·`SetCursor`·`InsertSelection`으로 클릭 위치·커서 이동·선택 삽입을 처리한다.
 - `TList`는 Listbox 기반 계층 entry·indent/indicator·open/close/toggle·addchild·entry index와 표시 row 매핑·selection/anchor/nearest/see·command/browsecmd·font/height/width/select 색상 옵션을 제공한다. `dragsite`/`dropsite`의 set/clear·info, `-dragcommand`/`-dropcommand`, 실제 마우스 드래그·드롭과 `<<TListDrag>>`/`<<TListDrop>>` 가상 이벤트를 지원한다. image 모드는 HList backend를 사용해 `[path, text, image]` entry, 이미지 그리기, selection·nearest·itemconfigure/itemcget와 browsecmd/command/dragcommand/dropcommand, `<<TListDrag>>`/`<<TListDrop>>` 가상 이벤트 매핑을 지원한다.
 - `HList`는 Canvas 기반 행 목록, separator·indent·indicator·selection·browse/command·addchild·계층 삭제, 다중 column item API, header 렌더링·header divider drag column resize·dragsite/dropsite를 제공한다. 실제 마우스 드래그·드롭, `-dragcommand`/`-dropcommand`, `<<HListDrag>>`/`<<HListDrop>>` 가상 이벤트, Up/Down·Control-Home/End·space·Return 키 탐색, Shift-click 범위 선택·Control-click 토글을 지원한다. ItemStyle의 anchor/foreground/font/justify를 entry·header 렌더링에 적용하고 항목 옵션이 style을 덮어쓴다. `suspendDraw`/`resumeDraw`와 `AddMany`로 대량 entry를 한 번에 그린다. `-xdndcommand`로 X11 XDND drop target을 등록해 텍스트와 대상 entry를 받고, `-xdndexport`로 드래그한 entry 텍스트를 외부에 export한다. `BalloonInfo`는 y 좌표의 entry를 찾아 해시 키별 메시지를 돌려준다.
@@ -148,11 +149,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **98개 프로그램·6334건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **98개 프로그램·6334건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **98개 프로그램·6346건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **98개 프로그램·6346건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **98개 프로그램·6334건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **98개 프로그램·6334건 통과**
+- Tk86 ASan/UBSan: **98개 프로그램·6346건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **98개 프로그램·6346건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
