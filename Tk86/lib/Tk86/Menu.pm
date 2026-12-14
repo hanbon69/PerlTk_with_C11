@@ -323,6 +323,64 @@ sub type ( $self, $index ) {
     return Tk86::invoke ( $self->{_path}, 'type', $self->index ($index) );
 }
 
+sub typeIS ( $self, $index, $type ) {
+    my $actual = eval { $self->type ($index) };
+    return defined($actual) && defined($type) && $actual eq $type;
+}
+
+sub FindName ( $self, $name ) {
+    return unless defined($name);
+    if ( $name !~ /\A(?:active|last|none|\d|@)/ ) {
+        my $index = eval { $self->index ($name) };
+        return $index if defined($index) && !$@;
+    }
+    my $last = $self->index ('last');
+    return if !defined($last) || $last eq 'none';
+    for my $index ( 0 .. $last ) {
+        my $label = eval { $self->entrycget ( $index, '-label' ) };
+        return $index if defined($label) && $label eq $name;
+    }
+    return;
+}
+
+sub FirstEntry ($self) {
+    $self->SetFocus;
+    return $self if $self->index ('active') ne 'none';
+    my $last = $self->index ('last');
+    return $self if !defined($last) || $last eq 'none';
+    for my $index ( 0 .. $last ) {
+        my $state = eval { $self->entrycget ( $index, '-state' ) };
+        next if defined($state) && $state eq 'disabled';
+        next if $self->typeIS ( $index, 'tearoff' );
+        $self->activate ($index);
+        $self->GenerateMenuSelect;
+        last;
+    }
+    return $self;
+}
+
+sub NextEntry ( $self, $count = 1 ) {
+    my $last = $self->index ('last');
+    return $self if !defined($last) || $last eq 'none';
+    my $length = $last + 1;
+    my $quit   = $length;
+    my $active = $self->index ('active');
+    my $index  = $active eq 'none' ? 0 : $active + $count;
+    while (1) {
+        return $self if $quit <= 0;
+        $index += $length while $index < 0;
+        $index -= $length while $index >= $length;
+        my $state = eval { $self->entrycget ( $index, '-state' ) };
+        last         if defined($state)   && $state ne 'disabled';
+        return $self if $active ne 'none' && $index == $active;
+        $index += $count;
+        $quit--;
+    }
+    $self->activate ($index);
+    $self->GenerateMenuSelect;
+    return $self;
+}
+
 sub clone ( $self, $parent = undef, %args ) {
     $self->_require_alive;
     $parent //= $self->Parent;

@@ -77,5 +77,22 @@ my $motion_ok = eval {
 };
 ok ( $motion_ok, 'Motion survives a destroyed tracked menubutton' );
 
+my $nav = $mw->Menu ( -tearoff => 0 );
+$nav->add ( 'command', -label => 'Alpha', -command => sub { } );
+$nav->add ( 'command', -label => 'Beta',  -command => sub { } );
+$nav->add ( 'command', -label => 'Gamma', -command => sub { } );
+$nav->entryconfigure ( 1, -state => 'disabled' );
+is ( $nav->FindName ('Beta'),  1, 'FindName returns the matching label index' );
+is ( $nav->FindName ('Gamma'), 2, 'FindName scans every label' );
+ok ( !defined( $nav->FindName ('Nope') ), 'FindName rejects an unknown label' );
+ok ( $nav->typeIS ( 0,  'command' ),   'typeIS matches the entry type' );
+ok ( !$nav->typeIS ( 0, 'separator' ), 'typeIS rejects a different type' );
+$nav->FirstEntry;
+is ( $nav->index ('active'), 0, 'FirstEntry activates the first enabled entry' );
+$nav->NextEntry (1);
+is ( $nav->index ('active'), 2, 'NextEntry skips disabled entries' );
+$nav->NextEntry (-1);
+is ( $nav->index ('active'), 0, 'NextEntry wraps backwards' );
+
 $mw->destroy;
 done_testing ();
