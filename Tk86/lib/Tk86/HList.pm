@@ -1130,6 +1130,34 @@ sub show ( $self, $operation, @names ) {
 
 sub hideEntry ( $self, @names ) { return $self->hide ( 'entry', @names ) }
 
+sub xview ( $self, @args ) {
+    my $canvas = $self->Subwidget ('canvas') or return;
+    my $result = $canvas->xview (@args);
+    return $result if @args;
+    my @fractions = Tk86::splitList ( defined($result) ? $result : '' );
+    return wantarray ? @fractions : $result;
+}
+
+sub yview ( $self, @args ) {
+    my $canvas = $self->Subwidget ('canvas') or return;
+    my $result = $canvas->yview (@args);
+    return $result if @args;
+    my @fractions = Tk86::splitList ( defined($result) ? $result : '' );
+    return wantarray ? @fractions : $result;
+}
+
+sub KeyboardHome ($self) {
+    $self->yview ( 'moveto', 0 );
+    $self->xview ( 'moveto', 0 );
+    return $self;
+}
+
+sub KeyboardEnd ($self) {
+    $self->yview ( 'moveto', 1 );
+    $self->xview ( 'moveto', 0 );
+    return $self;
+}
+
 sub see ( $self, $name ) {
     my $entry = $self->_entry ($name) or return;
     my $index = _entry_index ( $self, $entry );

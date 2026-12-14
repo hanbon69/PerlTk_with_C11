@@ -289,5 +289,23 @@ for ( 1 .. 200 ) {
 }
 is ( $exported, 'export zero', 'HList exports the dragged entry text' );
 
+my $tall = $mw->HList ( -height => 40 );
+$tall->add ( "item$_", -text => "item$_" ) for 0 .. 19;
+$tall->pack;
+$mw->updateIdletasks;
+my @top_view = $tall->yview;
+is ( scalar(@top_view), 2, 'yview reports start and end fractions' );
+$tall->yview ( 'moveto', 1 );
+my @bottom_view = $tall->yview;
+cmp_ok ( $bottom_view[0], '>', $top_view[0], 'yview moveto scrolls the canvas' );
+$tall->KeyboardHome;
+my @home_view = $tall->yview;
+cmp_ok ( $home_view[0], '==', 0, 'KeyboardHome returns to the top' );
+$tall->KeyboardEnd;
+my @end_view = $tall->yview;
+cmp_ok ( $end_view[1], '>=', 0.99, 'KeyboardEnd reaches the bottom' );
+ok     ( defined( $tall->xview ( 'moveto', 0 ) ), 'xview delegates to the canvas' );
+$tall->destroy;
+
 $mw->destroy;
 done_testing ();
