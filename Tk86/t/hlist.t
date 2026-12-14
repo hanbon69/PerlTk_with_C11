@@ -307,5 +307,49 @@ cmp_ok ( $end_view[1], '>=', 0.99, 'KeyboardEnd reaches the bottom' );
 ok     ( defined( $tall->xview ( 'moveto', 0 ) ), 'xview delegates to the canvas' );
 $tall->destroy;
 
+my $nav = $mw->HList ( -height => 120 );
+$nav->add    ('a');
+$nav->add    ('b');
+$nav->add    ('c');
+$nav->anchor ( 'set', 'a' );
+is ( $nav->UpDown ('next'), 'b', 'UpDown next moves to the next entry' );
+$nav->anchor ( 'set', 'a' );
+$nav->hide   ( 'entry', 'b' );
+is ( $nav->UpDown ('next'), 'c', 'UpDown skips hidden entries' );
+$nav->show           ( 'entry', 'b' );
+$nav->entryconfigure ( 'b', -state => 'disabled' );
+$nav->anchor         ( 'set', 'a' );
+is ( $nav->UpDown ('next'), 'c', 'UpDown skips disabled entries' );
+$nav->entryconfigure ( 'b', -state => 'normal' );
+$nav->destroy;
+
+my $shift = $mw->HList ( -selectmode => 'extended' );
+$shift->add         ('a');
+$shift->add         ('b');
+$shift->add         ('c');
+$shift->anchor      ( 'set', 'a' );
+$shift->ShiftUpDown ('next');
+is_deeply ( [ $shift->selection ('get') ], [ 'a', 'b' ], 'ShiftUpDown extends the range' );
+$shift->ShiftUpDown ('next');
+is_deeply ( [ $shift->selection ('get') ], [ 'a', 'b', 'c' ],
+    'ShiftUpDown extends across entries' );
+$shift->ShiftUpDown ('prev');
+is_deeply ( [ $shift->selection ('get') ], [ 'a', 'b' ], 'ShiftUpDown shrinks the range' );
+$shift->destroy;
+
+my $tree = $mw->HList ( -height => 120 );
+$tree->add    ('root');
+$tree->add    ('root.x');
+$tree->add    ('other');
+$tree->anchor ( 'set', 'root' );
+is ( $tree->LeftRight ('right'), 'root.x', 'LeftRight right descends into the first child' );
+is ( $tree->LeftRight ('left'),  'root',   'LeftRight left returns to the parent' );
+$tree->LeftRight ('left');
+is ( $tree->anchor ('set'), 'root', 'LeftRight left at the top keeps the anchor' );
+$tree->anchor    ( 'set', 'other' );
+$tree->LeftRight ('right');
+is ( $tree->anchor ('set'), 'other', 'LeftRight right at a leaf keeps the anchor' );
+$tree->destroy;
+
 $mw->destroy;
 done_testing ();

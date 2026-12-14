@@ -113,8 +113,12 @@ sub new ( $class, $parent, %args ) {
         my ( $sequence, $method ) = @{$binding};
         $canvas->bind ( $sequence, sub { $self->$method } );
     }
-    $canvas->bind ( '<Up>',           sub { $self->_move_active (-1) } );
-    $canvas->bind ( '<Down>',         sub { $self->_move_active (1) } );
+    $canvas->bind ( '<Up>',           sub { $self->UpDown ('prev') } );
+    $canvas->bind ( '<Down>',         sub { $self->UpDown ('next') } );
+    $canvas->bind ( '<Shift-Up>',     sub { $self->ShiftUpDown ('prev') } );
+    $canvas->bind ( '<Shift-Down>',   sub { $self->ShiftUpDown ('next') } );
+    $canvas->bind ( '<Left>',         sub { $self->LeftRight ('left') } );
+    $canvas->bind ( '<Right>',        sub { $self->LeftRight ('right') } );
     $canvas->bind ( '<Control-Home>', sub { $self->_move_active_to (0) } );
     $canvas->bind ( '<Control-End>',  sub { $self->_move_active_to ('end') } );
     $canvas->bind ( '<space>',        sub { $self->_toggle_active } );
@@ -255,6 +259,150 @@ sub _move_active_to ( $self, $index ) {
         }
     }
     return $self;
+}
+
+sub _entry_state ( $self, $name ) {
+    my $state = eval { $self->entrycget ( $name, '-state' ) };
+    return defined($state) ? $state : 'normal';
+}
+
+sub _range_names ( $self, $from, $to ) {
+    return ($from) unless defined($from) && defined($to);
+    my @names;
+    my $current = $from;
+    my %seen;
+    while ( defined($current) && !$seen{$current}++ ) {
+        push @names, $current;
+        last if $current eq $to;
+        $current = $self->_next_entry_name ($current);
+    }
+    return @names if @names && $names[-1] eq $to;
+    @names   = ();
+    $current = $from;
+    %seen    = ();
+    while ( defined($current) && !$seen{$current}++ ) {
+        push @names, $current;
+        last if $current eq $to;
+        $current = $self->_prev_entry_name ($current);
+    }
+    return reverse @names if @names && $names[-1] eq $to;
+    return ( $from, $to );
+}
+
+sub UpDown ( $self, $spec ) {
+    delete $self->{shiftanchor};
+    my $done   = 0;
+    my $anchor = $self->info ('anchor');
+    unless ( defined($anchor) && length($anchor) ) {
+        my @children = $self->info ('children');
+        $anchor = @children ? $children[0] : undef;
+        return unless defined($anchor) && length($anchor);
+        if ( $self->_entry_state ($anchor) ne 'disabled' ) {
+            $done = 1;
+        }
+        else {
+            $spec = 'next';
+        }
+    }
+    my $ent = $anchor;
+    while ( !$done ) {
+        $ent = $self->info ( $spec, $ent );
+        last unless defined($ent);
+        next if $self->_entry_state ($ent) eq 'disabled';
+        next if $self->info ( 'hidden', $ent );
+        last;
+    }
+    unless ( defined($ent) ) {
+        $self->yview ( 'scroll', $spec eq 'prev' ? -1 : 1, 'unit' );
+        return;
+    }
+    $self->anchor ( 'set', $ent );
+    $self->see    ($ent);
+    if ( $self->_option ('-selectmode') ne 'single' ) {
+        $self->selection      ('clear');
+        $self->selection      ( 'set', $ent );
+        $self->_call_callback ( $self->_option ('-browsecmd'), $ent );
+    }
+    return $ent;
+}
+
+sub ShiftUpDown ( $self, $spec ) {
+    my $mode = $self->_option ('-selectmode');
+    return $self->UpDown ($spec) if $mode eq 'single' || $mode eq 'browse';
+    my $anchor = $self->info ('anchor');
+    return $self->UpDown ($spec) unless defined($anchor) && length($anchor);
+    $self->{shiftanchor} = $anchor unless $self->{shiftanchor};
+    my $done = 0;
+    my $ent  = $self->{shiftanchor};
+    while ( !$done ) {
+        $ent = $self->info ( $spec, $ent );
+        last unless defined($ent);
+        next if $self->_entry_state ($ent) eq 'disabled';
+        next if $self->info ( 'hidden', $ent );
+        last;
+    }
+    unless ( defined($ent) ) {
+        $self->yview ( 'scroll', $spec eq 'prev' ? -1 : 1, 'unit' );
+        return;
+    }
+    $self->selection ('clear');
+    $self->selection ( 'set', $self->_range_names ( $anchor, $ent ) );
+    $self->see       ($ent);
+    $self->{shiftanchor} = $ent;
+    $self->_call_callback ( $self->_option ('-browsecmd'), $ent );
+    return $ent;
+}
+
+sub LeftRight ( $self, $spec ) {
+    delete $self->{shiftanchor};
+    my $anchor = $self->info ('anchor');
+    unless ( defined($anchor) && length($anchor) ) {
+        my @children = $self->info ('children');
+        $anchor = @children ? $children[0] : '';
+    }
+    my $ent = $anchor;
+    while (1) {
+        my $current = $ent;
+        my $candidate;
+        if ( $spec eq 'left' ) {
+            my $parent =
+                defined($current) && length($current)
+                ? $self->info ( 'parent', $current )
+                : undef;
+            $candidate =
+                defined($parent) && length($parent)
+                ? $parent
+                : $self->info ( 'prev', $current );
+            $candidate = $self->info ( 'prev', $current )
+                if !( defined($candidate) && length($candidate) )
+                || $self->_entry_state ($candidate) eq 'disabled';
+        }
+        else {
+            my @children =
+                defined($current) && length($current)
+                ? $self->info ( 'children', $current )
+                : ();
+            $candidate = @children ? $children[0] : $self->info ( 'next', $current );
+            $candidate = $self->info ( 'next', $current )
+                if !( defined($candidate) && length($candidate) )
+                || $self->_entry_state ($candidate) eq 'disabled';
+        }
+        $ent = $candidate;
+        last unless defined($ent) && length($ent);
+        last if $self->_entry_state ($ent) ne 'disabled';
+    }
+    unless ( defined($ent) && length($ent) ) {
+        $self->xview ( 'scroll', $spec eq 'left' ? -1 : 1, 'unit' );
+        return;
+    }
+    $self->anchor ( 'set', $ent );
+    $self->see    ($ent);
+    if ( $self->_option ('-selectmode') ne 'single' ) {
+        $self->selection      ('clear');
+        $self->selection      ( 'set', $ent );
+        $self->_call_callback ( $self->_option ('-browsecmd'), $ent );
+    }
+    return $ent;
 }
 
 sub _move_active ( $self, $delta ) {
