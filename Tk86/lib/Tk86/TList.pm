@@ -698,6 +698,10 @@ sub _browse_selection ($self) {
     return;
 }
 
+sub Double1 ($self) {
+    return $self->_invoke_selection;
+}
+
 sub Next ($self) {
     return $self->yview ( 'scroll', 1, 'pages' );
 }
