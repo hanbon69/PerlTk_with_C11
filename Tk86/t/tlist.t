@@ -60,6 +60,10 @@ $list->_browse_selection;
 is ( $browse_index, 1, 'browsecmd receives the entry index' );
 $list->_invoke_selection;
 is ( $command_index, 1, 'command receives the selected entry index' );
+$list->KeyboardBrowse;
+is ( $browse_index, 1, 'KeyboardBrowse sends browsecmd for the anchor' );
+$list->KeyboardActivate;
+is ( $command_index, 1, 'KeyboardActivate invokes the selection' );
 
 $list->selection ( 'set', 1 );
 $listbox->focus;

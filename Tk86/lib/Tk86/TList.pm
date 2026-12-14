@@ -698,6 +698,18 @@ sub _browse_selection ($self) {
     return;
 }
 
+sub KeyboardBrowse ($self) {
+    my $index = $self->{_anchor};
+    $index = 0 unless defined($index);
+    my $entry = $self->{_entries}[$index] or return;
+    $self->_call_callback ( $self->{_browsecmd}, $index, $entry->{text} );
+    return;
+}
+
+sub KeyboardActivate ($self) {
+    return $self->_invoke_selection;
+}
+
 sub _invoke_selection ($self) {
     my $index =
         @{ [ $self->_selected_entries ] } ? ( $self->_selected_entries )[0] : $self->{_anchor};
