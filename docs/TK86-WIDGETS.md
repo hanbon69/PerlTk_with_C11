@@ -26,7 +26,7 @@
 - Tree, DirTree, Dirlist, DirTreeDialog
 - Balloon, Animation
 
-LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 구현됐다. `ConfigSpecs`·`Delegates` 기반 전체 동작은 아직 아니다.
+LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 구현됐다. `ConfigSpecs`·`Delegates` 기반 전체 동작은 아직 아니다. 기본 Frame은 `-label`·`-labelVariable`·`-labelPack` 라벨 유틸리티를 제공한다.
 
 ### ttk
 
@@ -100,6 +100,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **98개 프로그램·6061건 통과**
-- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·6061건 통과**
+- Tcl/Tk 8.6.18: **98개 프로그램·6323건 통과**
+- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·6323건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

@@ -249,7 +249,7 @@ sub ClearStatus ($self) {
 }
 
 sub Subclient ( $self, $value = undef ) {
-    if ( @_ > 1 ) {
+    if ( defined($value) ) {
         $self->Deactivate
             if defined( $self->{_subclient} )
             && ( !defined($value) || $self->{_subclient} ne $value );

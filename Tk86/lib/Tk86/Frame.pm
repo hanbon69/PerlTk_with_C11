@@ -4,6 +4,73 @@ use Carp;
 use parent 'Tk86::Widget';
 use Tk86 ();
 
+sub new ( $class, $parent, %args ) {
+    my $label          = delete $args{-label};
+    my $label_variable = delete $args{-labelVariable};
+    my $label_pack     = delete $args{-labelPack};
+    my $self           = $class->_create ( $parent, 'frame', 'frame', %args );
+    $self->labelVariable ($label_variable) if defined($label_variable);
+    $self->labelPack ($label_pack)
+        if defined($label_pack) || defined($label) || defined($label_variable);
+    $self->label ($label) if defined($label);
+    return $self;
+}
+
+sub autoLabel { 1 }
+
+sub _label_widget ($self) {
+    my $label = $self->Subwidget ('label');
+    return $label if $label;
+    require Tk86::Label;
+    my %args = ( -text => '' );
+    $args{-textvariable} = $self->{_label_variable} if $self->{_label_variable};
+    $label = Tk86::Label->new ( $self, %args );
+    $self->Advertise ( 'label' => $label );
+    return $label;
+}
+
+sub labelVariable ( $self, $value = undef ) {
+    if ( defined($value) ) {
+        $self->{_label_variable} = $value;
+        $self->_label_widget->configure ( -textvariable => $value );
+    }
+    return $self->{_label_variable};
+}
+
+sub label ( $self, $value = undef ) {
+    if ( defined($value) ) {
+        my $label = $self->_label_widget;
+        if ( $self->{_label_variable} ) {
+            ${ $self->{_label_variable} } = $value;
+            $label->configure ( -textvariable => $self->{_label_variable} );
+        }
+        else {
+            $label->configure ( -text => $value );
+        }
+        $self->{_label_text} = $value;
+    }
+    return $self->{_label_variable}
+        ? ${ $self->{_label_variable} }
+        : $self->{_label_text};
+}
+
+sub labelPack ( $self, $value = undef ) {
+    my $label = $self->_label_widget;
+    if ( defined($value) ) {
+        if ( ref($value) eq 'ARRAY' && @{$value} ) {
+            my %pack = @{$value};
+            $pack{-side} //= 'top';
+            $pack{-fill} //= ( $pack{-side} =~ /top|bottom/ ? 'x' : 'y' );
+            $label->pack (%pack);
+        }
+        elsif ( ref($value) eq 'ARRAY' ) {
+            $label->packForget if $label->Exists;
+        }
+    }
+    my @info = eval { $label->packInfo };
+    return wantarray ? @info : \@info;
+}
+
 sub AddScrollbars ( $self, $widget ) {
     croak ('AddScrollbars requires a widget') unless blessed ($widget);
     my %options = map { $_->[0] => $_ } $widget->configure;
@@ -192,7 +259,47 @@ sub scrollbars ( $self, $option = undef ) {
     return $self->{_scrollbars};
 }
 
+sub _label_option_normalize ($option) {
+    return '-labelVariable' if defined($option) && lc($option) eq '-labelvariable';
+    return '-labelPack'     if defined($option) && lc($option) eq '-labelpack';
+    return '-label'         if defined($option) && lc($option) eq '-label';
+    return;
+}
+
 sub configure ( $self, @args ) {
+    if ( @args == 1 ) {
+        my $label_option = _label_option_normalize ( $args[0] );
+        if ( defined($label_option) ) {
+            my $value =
+                  $label_option eq '-label'         ? $self->label
+                : $label_option eq '-labelVariable' ? $self->labelVariable
+                :                                     $self->labelPack;
+            return [
+                $label_option,
+                $label_option =~ s/\A-//r,
+                ucfirst( $label_option =~ s/\A-//r ),
+                undef, $value
+            ];
+        }
+    }
+    if ( @args > 1 && @args % 2 == 0 ) {
+        my %args = @args;
+        my @label_args;
+        for my $option ( keys %args ) {
+            my $label_option = _label_option_normalize ($option);
+            next unless defined($label_option);
+            push @label_args, $label_option, delete $args{$option};
+        }
+        if (@label_args) {
+            my %label = @label_args;
+            $self->labelVariable ( $label{-labelVariable} ) if exists $label{-labelVariable};
+            $self->labelPack     ( $label{-labelPack} )     if exists $label{-labelPack};
+            $self->label         ( $label{-label} )         if exists $label{-label};
+            @args = %args;
+        }
+        return $self unless @args;
+        @args = %args;
+    }
     if ( @args == 1 && $args[0] eq '-scrollbars' ) {
         return [ '-scrollbars', 'scrollbars', 'Scrollbars', $self->scrollbars, $self->scrollbars ];
     }
@@ -212,11 +319,15 @@ sub configure ( $self, @args ) {
 
 sub cget ( $self, $option ) {
     return $self->scrollbars if $option eq '-scrollbars';
+    my $label_option = _label_option_normalize ($option);
+    return $self->label         if defined($label_option) && $label_option eq '-label';
+    return $self->labelVariable if defined($label_option) && $label_option eq '-labelVariable';
+    return $self->labelPack     if defined($label_option) && $label_option eq '-labelPack';
     return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -scrollbars ) );
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -scrollbars -label -labelVariable -labelPack ) );
 
 # Tk86 option exposure wrapper
 {

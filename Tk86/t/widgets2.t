@@ -21,6 +21,30 @@ my $mw = Tk86::MainWindow->new;
 }
 
 {
+    my $frame = $mw->Frame ( -label => 'Group' );
+    isa_ok ( $frame, 'Tk86::Frame' );
+    my $label = $frame->Subwidget ('label');
+    isa_ok ( $label, 'Tk86::Label', 'Frame label subwidget' );
+    is     ( $label->cget ('-text'),  'Group', 'Frame -label creates a label' );
+    is     ( $frame->cget ('-label'), 'Group', 'Frame cget -label' );
+    $frame->configure ( -label => 'Updated' );
+    is ( $frame->label, 'Updated', 'Frame configure updates the label' );
+    my $row = $frame->configure ('-label');
+    is ( $row->[4], 'Updated', 'Frame configure queries -label' );
+    my $text = 'Variable';
+    $frame->configure ( -labelVariable => \$text );
+    ok ( $frame->labelVariable == \$text, 'labelVariable stores the scalar reference' );
+    $frame->label ('FromVariable');
+    is ( $text, 'FromVariable', 'label writes through the variable' );
+    $frame->labelPack ( [ -side => 'top' ] );
+    my @pack = $frame->labelPack;
+    ok ( scalar(@pack), 'labelPack returns pack information' );
+    $frame->labelPack ( [] );
+    ok ( !$label->IsMapped, 'empty labelPack unpacks the label' );
+    $frame->destroy;
+}
+
+{
     my $menubar = $mw->Menubar;
     isa_ok ( $menubar, 'Tk86::Menubar' );
 }
