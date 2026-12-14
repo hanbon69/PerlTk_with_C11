@@ -698,6 +698,24 @@ sub _browse_selection ($self) {
     return;
 }
 
+sub Next ($self) {
+    return $self->yview ( 'scroll', 1, 'pages' );
+}
+
+sub Prior ($self) {
+    return $self->yview ( 'scroll', -1, 'pages' );
+}
+
+sub GetNearest ( $self, @args ) {
+    my $y = @args >= 2 ? $args[1] : $args[0];
+    return unless defined($y);
+    my $index = $self->nearest ($y);
+    return unless defined($index);
+    my $state = eval { $self->entrycget ( $index, '-state' ) };
+    return $index if !defined($state) || $state ne 'disabled';
+    return;
+}
+
 sub KeyboardBrowse ($self) {
     my $index = $self->{_anchor};
     $index = 0 unless defined($index);
