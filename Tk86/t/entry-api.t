@@ -41,6 +41,27 @@ $entry->icursor (2);
 $entry->Backspace;
 is ( $entry->get, 'cdef', 'Backspace deletes the current selection' );
 
+$entry->delete ( 0, 'end' );
+$entry->insert ( 0, 'abcdef' );
+$mw->update;
+my @first_bbox = Tk86::splitList ( $entry->bbox (0) );
+my $left_x     = $first_bbox[0] + int( $first_bbox[2] / 4 );
+is ( $entry->ClosestGap ($left_x), 0, 'ClosestGap returns the left character' );
+my $right_x = $first_bbox[0] + $first_bbox[2];
+is ( $entry->ClosestGap ($right_x), 1, 'ClosestGap returns the following gap' );
+
+$entry->selectionRange ( 0, 2 );
+$entry->SetCursor      (3);
+is ( $entry->index ('insert'), 3, 'SetCursor moves the insertion cursor' );
+ok ( !$entry->selectionPresent, 'SetCursor clears the selection' );
+
+$entry->delete         ( 0, 'end' );
+$entry->insert         ( 0, 'abcdef' );
+$entry->icursor        (6);
+$entry->selectionRange ( 0, 2 );
+$entry->InsertSelection;
+is ( $entry->get, 'abcdefab', 'InsertSelection inserts the selected text at the cursor' );
+
 $entry->SeeInsert;
 pass ('SeeInsert completes');
 

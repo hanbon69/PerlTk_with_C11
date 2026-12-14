@@ -91,6 +91,39 @@ sub getSelected ($self) {
     return substr( $text, $start, $end - $start );
 }
 
+sub ClosestGap ( $self, $x ) {
+    $self->_require_alive;
+    my $position = $self->index ( '@' . $x );
+    my @bbox     = Tk86::splitList ( eval { $self->bbox ($position) } // '' );
+    return $position unless @bbox >= 3;
+    return $x - $bbox[0] < $bbox[2] / 2 ? $position : $position + 1;
+}
+
+sub SetCursor ( $self, $position ) {
+    $self->_require_alive;
+    $self->icursor ($position);
+    $self->selectionClear;
+    $self->SeeInsert;
+    return $self;
+}
+
+sub InsertSelection ($self) {
+    $self->_require_alive;
+    my $selection = $self->getSelected;
+    return unless defined($selection) && length($selection);
+    my $insert    = $self->index ('insert');
+    my $sel_first = eval { $self->index ('sel.first') };
+    my $sel_last  = eval { $self->index ('sel.last') };
+    $self->deleteSelected
+        if defined($sel_first)
+        && defined($sel_last)
+        && $sel_first <= $insert
+        && $sel_last >= $insert;
+    $self->insert ( 'insert', $selection );
+    $self->SeeInsert;
+    return $self;
+}
+
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;
