@@ -119,6 +119,31 @@ $mw->update;
 ok ( $styled->{_popped}, 'MSWin32 style opens the popup' );
 $styled->Popdown;
 
+my $unix_popup = $be->Subwidget ('choices');
+is ( $unix_popup->cget ('-relief'), 'raised', 'unix popup uses raised relief' );
+
+my $ms = $mw->BrowseEntry (
+    -choices => [ 'a', 'b', 'c' ],
+    -style   => 'MSWin32',
+);
+$ms->pack;
+$mw->update;
+is ( $ms->Subwidget ('choices')->cget ('-relief'), 'solid', 'MSWin32 popup uses solid relief' );
+my $ms_list = $ms->Subwidget ('slistbox')->Subwidget ('listbox');
+ok ( length( Tk86::invoke ( 'bind', $ms_list->PathName, '<Motion>' ) ),
+    'MSWin32 binds listbox motion' );
+$ms->BtnDown;
+$mw->update;
+$ms->grabRelease;
+$mw->update;
+my @bbox  = eval { $ms_list->bbox (1) };
+my $row_y = defined( $bbox[1] ) ? $bbox[1] + 2 : 24;
+$ms_list->eventGenerate ( '<Motion>', -x => 5, -y => $row_y );
+$mw->update;
+my @hovered = $ms_list->curselection;
+is ( $hovered[0], 1, 'MSWin32 hover selects the nearest choice' );
+$ms->Popdown;
+
 $mw->update;
 $mw->destroy;
 done_testing ();

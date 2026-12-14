@@ -51,10 +51,18 @@ sub new ( $class, $parent, %args ) {
     $arrow->pack ( -side => 'right', -padx => 1 );
     $entry->pack ( -side => 'right', -expand => 1, -fill => 'x' );
 
-    my $top = Tk86::Toplevel->new ( $self, -bd => 2, -relief => 'raised' );
+    my $top = Tk86::Toplevel->new (
+        $self,
+        -bd     => 2,
+        -relief => ( $style eq 'MSWin32' ? 'solid' : 'raised' ),
+    );
     $top->overrideredirect (1);
     $top->withdraw;
-    my $sl   = Tk86::Scrolled->new ( $top, 'Listbox', -selectmode => 'browse', -scrollbars => 'e' );
+    my $sl = Tk86::Scrolled->new ( $top, 'Listbox', -selectmode => 'browse', -scrollbars => 'e' );
+
+    if ( $style eq 'MSWin32' && $^O eq 'MSWin32' ) {
+        $sl->configure ( -background => 'SystemWindow', -relief => 'flat' );
+    }
     my $list = $sl->Subwidget ('scrolled');
     $sl->Advertise    ( listbox => $list );
     $sl->pack         ( -expand => 1, -fill => 'both' );
@@ -106,9 +114,31 @@ sub _bind_listbox ($self) {
             Tk86::Ev->new ('y')
         ]
     );
+    $list->bind (
+        '<Motion>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_listbox_motion ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
     $list->bind ( '<Return>', sub { $self->LbChoose } );
     $list->bind ( '<Escape>', sub { $self->LbClose } );
     $self->{_arrow}->bind ( '<space>', sub { $self->BtnDown } );
+    return;
+}
+
+sub _listbox_motion ( $self, $x = undef, $y = undef ) {
+    return unless ( $self->{_style} // 'unix' ) eq 'MSWin32';
+    my $list = $self->{_listbox} or return;
+    if ( !defined($y) ) {
+        my $event = $list->XEvent or return;
+        $y = $event->y;
+    }
+    my $index = $list->nearest ($y);
+    return unless defined($index);
+    $list->selectionClear ( 0, 'end' );
+    $list->selectionSet   ($index);
     return;
 }
 
