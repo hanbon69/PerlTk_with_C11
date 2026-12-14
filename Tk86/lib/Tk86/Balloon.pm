@@ -228,6 +228,14 @@ sub Popup ($self) {
     return $self->show;
 }
 
+sub ButtonDown ($self) {
+    for my $balloon (@BALLOONS) {
+        next unless $balloon->Exists;
+        $balloon->hide;
+    }
+    return $self;
+}
+
 sub SetStatus ($self) {
     my $client = $self->{_client} or return;
     $self->_set_status ( $client, $self->GetOption ( '-statusmsg', $client ) );

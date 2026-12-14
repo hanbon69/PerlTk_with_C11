@@ -26,6 +26,8 @@ cmp_ok ( $x + $width,  '<=', $screen_width,  'balloon stays inside the screen wi
 cmp_ok ( $y,           '>=', 0,              'balloon y coordinate is not negative' );
 cmp_ok ( $y + $height, '<=', $screen_height, 'balloon stays inside the screen height' );
 
+$balloon->ButtonDown;
+is ( $balloon->state, 'withdrawn', 'ButtonDown hides active balloons' );
 $balloon->hide;
 is ( $balloon->state, 'withdrawn', 'hide withdraws the balloon' );
 $balloon->Subclient ('sample');
