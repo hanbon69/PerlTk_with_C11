@@ -698,6 +698,14 @@ sub _browse_selection ($self) {
     return;
 }
 
+sub DirKey ( $self, $dir ) {
+    my $anchor = $self->info ('anchor');
+    my $new    = defined($anchor) ? $self->info ( $dir, $anchor ) : 0;
+    $self->anchor ( 'set', $new );
+    $self->see    ($new);
+    return $new;
+}
+
 sub Double1 ($self) {
     return $self->_invoke_selection;
 }
@@ -749,6 +757,18 @@ sub info ( $self, $what, @args ) {
         return $self->{_anchor} if defined $self->{_anchor};
         my @selected = $self->_selected_entries;
         return $selected[0] // 0;
+    }
+    if ( $what eq 'size' ) {
+        return scalar @{ $self->{_entries} };
+    }
+    if ( $what eq 'up' || $what eq 'down' || $what eq 'left' || $what eq 'right' ) {
+        my $index = $self->_entry_index ( $args[0] );
+        return unless defined($index);
+        my $size = scalar @{ $self->{_entries} };
+        return $index unless $size;
+        return $index - 1 if $what eq 'up'   && $index > 0;
+        return $index + 1 if $what eq 'down' && $index + 1 < $size;
+        return $index;
     }
     if ( $what eq 'dragsite' ) {
         return '' unless $self->{_dragsite};
