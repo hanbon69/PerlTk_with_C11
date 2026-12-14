@@ -351,5 +351,18 @@ $tree->LeftRight ('right');
 is ( $tree->anchor ('set'), 'other', 'LeftRight right at a leaf keeps the anchor' );
 $tree->destroy;
 
+my $hint_list = $mw->HList ( -height => 120 );
+$hint_list->add ('first');
+$hint_list->add ('second');
+my $hint_balloon = $mw->Balloon;
+$hint_balloon->attach ( $hint_list, -balloonmsg => { second => 'second hint' } );
+my @hint_bbox = $hint_list->info ( 'bbox', 'second' );
+is ( $hint_list->BalloonInfo ( $hint_balloon, 0, $hint_bbox[1] + 2, '-balloonmsg' ),
+    'second hint', 'HList BalloonInfo returns the entry balloon message' );
+is ( $hint_list->BalloonInfo ( $hint_balloon, 0, 5, '-balloonmsg' ),
+    '', 'HList BalloonInfo returns empty for an unmapped key' );
+is ( $hint_list->BalloonInfo ( $hint_balloon, 0, 5, '-missing' ),
+    '', 'HList BalloonInfo ignores unknown options' );
+
 $mw->destroy;
 done_testing ();

@@ -1278,6 +1278,25 @@ sub show ( $self, $operation, @names ) {
 
 sub hideEntry ( $self, @names ) { return $self->hide ( 'entry', @names ) }
 
+sub BalloonInfo ( $self, $balloon, $x = undef, $y = undef, @options ) {
+    if ( !defined($y) ) {
+        my $event = $balloon->XEvent;
+        $y = $event->y if $event;
+    }
+    my $entry = defined($y)     ? $self->GetNearest ( $y, 1 ) : undef;
+    my $path  = defined($entry) ? $entry                      : '';
+    for my $option (@options) {
+        my $info = eval { $balloon->GetOption ( $option, $self ) };
+        next if $@;
+        if ( $option =~ /\A-(?:statusmsg|balloonmsg)\z/ && ref($info) eq 'HASH' ) {
+            $balloon->Subclient ($path);
+            return defined( $info->{$path} ) ? $info->{$path} : '';
+        }
+        return $info if defined($info);
+    }
+    return '';
+}
+
 sub xview ( $self, @args ) {
     my $canvas = $self->Subwidget ('canvas') or return;
     my $result = $canvas->xview (@args);

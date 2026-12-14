@@ -47,5 +47,23 @@ $list->selectionSet  ( 0, 'end' );
 $list->eventGenerate ('<<Clear>>');
 is ( $list->size, 0, '<<Clear>> removes selected listbox items' );
 
+my $balloon = $mw->Balloon;
+$list->SetList ( 'zero', 'one', 'two' );
+$mw->update;
+$balloon->attach (
+    $list,
+    -balloonmsg => [ 'zero hint', 'one hint', 'two hint' ],
+    -statusmsg  => [ 's0',        's1',       's2' ],
+);
+my @balloon_bbox = Tk86::splitList ( $list->bbox (1) );
+my $balloon_x    = ( $balloon_bbox[0] // 0 ) + 2;
+my $balloon_y    = ( $balloon_bbox[1] // 20 ) + 2;
+is ( $list->BalloonInfo ( $balloon, $balloon_x, $balloon_y, '-balloonmsg' ),
+    'one hint', 'Listbox BalloonInfo returns the item balloon message' );
+is ( $list->BalloonInfo ( $balloon, $balloon_x, $balloon_y, '-statusmsg' ),
+    's1', 'Listbox BalloonInfo indexes status arrays' );
+is ( $list->BalloonInfo ( $balloon, $balloon_x, $balloon_y, '-missing' ),
+    undef, 'Listbox BalloonInfo ignores unknown options' );
+
 $mw->destroy;
 done_testing ();

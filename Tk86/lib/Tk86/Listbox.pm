@@ -70,6 +70,20 @@ sub deleteSelected ($self) {
     return $self;
 }
 
+sub BalloonInfo ( $self, $balloon, $x, $y, @options ) {
+    my $index = $self->index ( '@' . $x . ',' . $y );
+    for my $option (@options) {
+        my $info = eval { $balloon->GetOption ( $option, $self ) };
+        next if $@;
+        if ( $option =~ /\A-(?:statusmsg|balloonmsg)\z/ && ref($info) eq 'ARRAY' ) {
+            $balloon->Subclient ($index);
+            return defined( $info->[$index] ) ? $info->[$index] : '';
+        }
+        return $info if defined($info);
+    }
+    return;
+}
+
 sub clipboardPaste ($self) {
     my $index = $self->index ('active') || 0;
     my $text  = eval { $self->clipboardGet };
