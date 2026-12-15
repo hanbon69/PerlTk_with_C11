@@ -90,6 +90,42 @@ sub raise ( $self, @args ) {
     return $self;
 }
 
+sub get_corners ($self) {
+    my @xview  = Tk86::splitList ( $self->xview );
+    my @yview  = Tk86::splitList ( $self->yview );
+    my $region = $self->cget ('-scrollregion');
+    my @region =
+        ref($region) eq 'ARRAY' ? @{$region} : Tk86::splitList ( defined($region) ? $region : '' );
+    return unless @xview >= 2 && @yview >= 2 && @region >= 4;
+    return (
+        $xview[0] * ( $region[2] - $region[0] ) + $region[0],
+        $yview[0] * ( $region[3] - $region[1] ) + $region[1],
+        $xview[1] * ( $region[2] - $region[0] ) + $region[0],
+        $yview[1] * ( $region[3] - $region[1] ) + $region[1],
+    );
+}
+
+sub BalloonInfo ( $self, $balloon, $x = undef, $y = undef, @options ) {
+    my @tags = (
+        Tk86::splitList ( $self->find ( 'withtag', 'current' ) ),
+        Tk86::splitList ( $self->gettags ('current') )
+    );
+    my $client = $tags[0];
+    for my $option (@options) {
+        my $info = eval { $balloon->GetOption ( $option, $self ) };
+        next if $@;
+        if ( $option =~ /\A-(?:statusmsg|balloonmsg)\z/ && ref($info) eq 'HASH' ) {
+            $balloon->Subclient ($client);
+            for my $tag (@tags) {
+                return $info->{$tag} if defined($tag) && exists $info->{$tag};
+            }
+            return '';
+        }
+        return $info if defined($info);
+    }
+    return;
+}
+
 sub addtag ( $self, @args ) {
     my ( $tag, $search, @rest ) = @args;
     if ( defined( $rest[0] ) ) {

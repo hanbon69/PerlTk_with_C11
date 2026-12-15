@@ -90,5 +90,27 @@ is ( $canvas->AutoScrollRegion, 1, 'AutoScrollRegion getter' );
 $canvas->updateScrollRegion (5);
 pass 'updateScrollRegion accepts padding';
 
+$canvas->configure ( -scrollregion => [ 0, 0, 400, 200 ] );
+$canvas->xview     ( 'moveto', 0 );
+$canvas->yview     ( 'moveto', 0 );
+my @corners = $canvas->get_corners;
+is     ( $corners[0], 0, 'get_corners starts at the top-left x' );
+is     ( $corners[1], 0, 'get_corners starts at the top-left y' );
+cmp_ok ( $corners[2], '>', 0, 'get_corners reports the right edge' );
+cmp_ok ( $corners[3], '>', 0, 'get_corners reports the bottom edge' );
+
+my $hint_item = $canvas->createText ( 10, 10, -text => 'hint item' );
+my $balloon   = $mw->Balloon;
+$balloon->attach ( $canvas, -balloonmsg => { $hint_item => 'item hint' } );
+$mw->update;
+$canvas->eventGenerate ( '<Motion>', -x => 10, -y => 10 );
+$mw->update;
+is ( $canvas->BalloonInfo ( $balloon, 10, 10, '-balloonmsg' ),
+    'item hint', 'Canvas BalloonInfo reads the current item hint' );
+$canvas->delete  ($hint_item);
+$balloon->attach ( $canvas, -balloonmsg => 'plain hint' );
+is ( $canvas->BalloonInfo ( $balloon, 10, 10, '-balloonmsg' ),
+    'plain hint', 'Canvas BalloonInfo returns a scalar option value' );
+
 $mw->destroy;
 done_testing;
