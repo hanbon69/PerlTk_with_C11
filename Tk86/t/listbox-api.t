@@ -87,5 +87,34 @@ $list->SelectAll;
 is_deeply ( [ $list->getSelected ],
     ['two'], 'Listbox SelectAll selects the active item in browse mode' );
 
+$list->SetList     ( 'a', 'b', 'c', 'd' );
+$list->configure   ( -selectmode => 'extended' );
+$list->activate    (1);
+$list->BeginSelect (1);
+is ( $list->getSelected, 'b', 'BeginSelect selects the clicked item' );
+$list->BeginExtend (3);
+is_deeply (
+    [ $list->getSelected ],
+    [ 'b', 'c', 'd' ],
+    'BeginExtend extends the selection to the target'
+);
+$list->activate     (2);
+$list->ExtendUpDown (1);
+is ( $list->index ('active'), 3, 'ExtendUpDown moves the active item' );
+$list->BeginToggle (2);
+ok ( !$list->selectionIncludes (2), 'BeginToggle removes an included item' );
+$list->BeginToggle (2);
+ok ( $list->selectionIncludes (2), 'BeginToggle restores a toggled item' );
+$list->configure ( -selectmode => 'browse' );
+$list->Motion    (0);
+is ( $list->getSelected, 'a', 'Motion selects the item in browse mode' );
+$list->configure      ( -selectmode => 'multiple' );
+$list->selectionClear ( 0, 'end' );
+$list->BeginSelect    (0);
+$list->BeginSelect    (1);
+is_deeply ( [ $list->getSelected ], [ 'a', 'b' ], 'BeginSelect toggles items in multiple mode' );
+$list->BeginSelect (0);
+ok ( !$list->selectionIncludes (0), 'BeginSelect toggles off an included item' );
+
 $mw->destroy;
 done_testing ();

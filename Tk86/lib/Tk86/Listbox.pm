@@ -89,6 +89,100 @@ sub UpDown ( $self, $amount = 1 ) {
     return $self;
 }
 
+sub BeginSelect ( $self, $element ) {
+    $self->_require_alive;
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode eq 'multiple' ) {
+        if ( $self->selectionIncludes ($element) ) {
+            $self->selectionClear ($element);
+        }
+        else {
+            $self->selectionSet ($element);
+        }
+    }
+    else {
+        $self->selectionClear  ( 0, 'end' );
+        $self->selectionSet    ($element);
+        $self->selectionAnchor ($element);
+        $self->{_motion_prev} = $element;
+    }
+    $self->focus if $self->cget ('-takefocus');
+    $self->eventGenerate ('<<ListboxSelect>>');
+    return $self;
+}
+
+sub Motion ( $self, $element ) {
+    $self->_require_alive;
+    return $self if defined( $self->{_motion_prev} ) && $element == $self->{_motion_prev};
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode eq 'browse' ) {
+        $self->selectionClear ( 0, 'end' );
+        $self->selectionSet   ($element);
+        $self->{_motion_prev} = $element;
+        $self->eventGenerate ('<<ListboxSelect>>');
+    }
+    elsif ( $mode eq 'extended' ) {
+        if ( !defined( $self->{_motion_prev} ) ) {
+            $self->selectionSet ($element);
+            $self->{_motion_prev} = $element;
+        }
+        $self->selectionClear ( 'anchor', $self->{_motion_prev} );
+        $self->selectionClear ( 'anchor', $element );
+        $self->selectionSet   ( 'anchor', $element );
+        $self->{_motion_prev} = $element;
+        $self->eventGenerate ('<<ListboxSelect>>');
+    }
+    return $self;
+}
+
+sub BeginExtend ( $self, $element ) {
+    $self->_require_alive;
+    if ( $self->cget ('-selectmode') eq 'extended' && $self->selectionIncludes ('anchor') ) {
+        $self->Motion ($element);
+    }
+    else {
+        $self->BeginSelect ($element);
+    }
+    return $self;
+}
+
+sub BeginToggle ( $self, $element ) {
+    $self->_require_alive;
+    return $self unless $self->cget ('-selectmode') eq 'extended';
+    $self->selectionAnchor ($element);
+    if ( $self->selectionIncludes ($element) ) {
+        $self->selectionClear ($element);
+    }
+    else {
+        $self->selectionSet ($element);
+    }
+    $self->{_motion_prev} = $element;
+    $self->eventGenerate ('<<ListboxSelect>>');
+    return $self;
+}
+
+sub ExtendUpDown ( $self, $amount = 1 ) {
+    $self->_require_alive;
+    return $self unless $self->cget ('-selectmode') eq 'extended';
+    my $active = $self->index ('active');
+    $active = 0 if !defined($active) || $active eq '';
+    my $target = $active + $amount;
+    $self->activate ($target);
+    $self->see      ('active');
+    my $anchor = $self->index ('anchor');
+
+    if ( !defined($anchor) || $anchor eq '' ) {
+        $self->selectionSet ($target);
+        return $self;
+    }
+    $self->selectionClear ( $anchor,  $target );
+    $self->selectionClear ( 'anchor', $target );
+    $self->selectionSet   ( 'anchor', $target );
+    $self->{_motion_prev} = $target;
+    $self->eventGenerate ('<<ListboxSelect>>');
+    return $self;
+}
+
 sub xyIndex ( $self, $x = undef, $y = undef ) {
     $self->_require_alive;
     if ( !defined($y) ) {
