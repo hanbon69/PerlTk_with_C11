@@ -2096,7 +2096,13 @@ sub Callback ( $self, $name, @args ) {
     return $value->Call (@args) if ref($value) && $value->can ('Call');
     return $self->$value (@args)
         if !ref($value) && length($value) && $self->can ($value);
-    return Tk86::invoke ( $value, @args );
+    if ( !ref($value) && length($value) ) {
+        my @parts = Tk86::splitList ($value);
+        return @parts > 1
+            ? Tk86::invoke ( $parts[0], @parts[ 1 .. $#parts ], @args )
+            : Tk86::invoke ( $value, @args );
+    }
+    return;
 }
 
 sub ConfigSpecs ($self) {

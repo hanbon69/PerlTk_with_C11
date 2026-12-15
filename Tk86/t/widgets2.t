@@ -150,5 +150,35 @@ my $mw = Tk86::MainWindow->new;
     $scale->destroy;
 }
 
+{
+    my $list = $mw->Listbox ( -height => 5 );
+    $list->insert ( 'end', map { "item$_" } 1 .. 50 );
+    $list->pack;
+    my $scrollbar = $mw->Scrollbar ( -orient => 'vertical', -command => [ 'yview', $list ] );
+    $list->configure ( -yscrollcommand => [ 'set', $scrollbar ] );
+    $scrollbar->pack;
+    $mw->update;
+    my @scroll_start = Tk86::splitList ( $list->yview );
+    $scrollbar->ScrlByUnits ( 'v', 5 );
+    $mw->update;
+    my @scroll_units = Tk86::splitList ( $list->yview );
+    cmp_ok ( $scroll_units[0], '>', $scroll_start[0], 'Scrollbar ScrlByUnits scrolls the client' );
+    $scrollbar->ScrlByPages ( 'v', 1 );
+    $mw->update;
+    my @scroll_pages = Tk86::splitList ( $list->yview );
+    cmp_ok ( $scroll_pages[0], '>', $scroll_units[0], 'Scrollbar ScrlByPages scrolls by pages' );
+    $scrollbar->ScrlToPos (0);
+    $mw->update;
+    my @scroll_top = Tk86::splitList ( $list->yview );
+    cmp_ok ( $scroll_top[0], '==', 0, 'Scrollbar ScrlToPos returns to the start' );
+    $scrollbar->ScrlByUnits ( 'h', 1 );
+    is_deeply ( [ Tk86::splitList ( $list->yview ) ],
+        [@scroll_top], 'Scrollbar ScrlByUnits ignores another orientation' );
+    $scrollbar->ScrlTopBottom ( 0, 0 );
+    pass ('Scrollbar ScrlTopBottom completes');
+    $scrollbar->destroy;
+    $list->destroy;
+}
+
 $mw->destroy;
 done_testing ();
