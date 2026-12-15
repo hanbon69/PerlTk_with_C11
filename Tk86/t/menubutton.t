@@ -94,5 +94,16 @@ is ( $nav->index ('active'), 2, 'NextEntry skips disabled entries' );
 $nav->NextEntry (-1);
 is ( $nav->index ('active'), 0, 'NextEntry wraps backwards' );
 
+my $menu_frame  = $mw->Frame;
+my $menu_button = $menu_frame->Menubutton (
+    -text      => 'File',
+    -underline => 0,
+    -menuitems => [],
+);
+$menu_frame->pack;
+$mw->update;
+is ( $menu_frame->FindMenu ('f'), $menu_button, 'Frame FindMenu finds a nested menubutton' );
+ok ( !defined( $menu_frame->FindMenu ('z') ), 'Frame FindMenu rejects an unknown key' );
+
 $mw->destroy;
 done_testing ();

@@ -161,6 +161,10 @@ my $contain_frame = $mw->Frame ( -width => 20, -height => 20 )->pack;
 $mw->update;
 is ( $mw->containing ( $contain_frame->rootx + 2, $contain_frame->rooty + 2 ),
     $contain_frame->PathName, 'containing resolves root coordinates to a widget' );
+is ( $mw->Containing ( $contain_frame->rootx + 2, $contain_frame->rooty + 2 ),
+    $contain_frame, 'Containing returns the widget object' );
+is ( $mw->Widget ( $contain_frame->PathName ),
+    $contain_frame, 'Widget resolves a pathname to the widget' );
 
 my $callback_hits   = 0;
 my $callback_button = $mw->Button ( -command => sub { $callback_hits++ } );
@@ -195,6 +199,18 @@ is ( $other_button->XEvent, $event_value, 'XEvent returns stored event data' );
 my @dump = $other_button->bindDump;
 ok ( ( grep { /Binding information for/ } @dump ), 'bindDump reports the widget' );
 ok ( ( grep { /Binding tag/ } @dump ),             'bindDump reports binding tags' );
+
+{
+    my $text   = 'initial';
+    my %config = ( -textvariable => \$text, -plain => 'value' );
+    Tk86::Widget::ASkludge ( \%config, 1 );
+    ok                     ( tied($text), 'ASkludge ties variable scalars' );
+    is                     ( $text, 'initial', 'ASkludge preserves the variable value' );
+    ${ $config{-textvariable} } = 'changed';
+    is                     ( $text, 'changed', 'tied scalar updates the variable' );
+    Tk86::Widget::ASkludge ( \%config, 0 );
+    ok                     ( !tied($text), 'ASkludge unties variable scalars' );
+}
 
 $mw->destroy;
 done_testing ();

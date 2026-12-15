@@ -2057,6 +2057,33 @@ sub containing ( $self, $x, $y ) {
     );
 }
 
+sub Containing ( $self, $x, $y ) {
+    my $path = $self->containing ( $x, $y );
+    return unless defined($path) && length($path);
+    return $self->_resolve_widget ($path);
+}
+
+sub Widget ( $self, $path ) {
+    return $self->_resolve_widget ($path);
+}
+
+sub ASkludge ( $hash, $sense ) {
+    return unless ref($hash) eq 'HASH';
+    for my $key ( keys %{$hash} ) {
+        next unless $key =~ /-.*variable/ && ref( $hash->{$key} ) eq 'SCALAR';
+        if ($sense) {
+            my $value = ${ $hash->{$key} };
+            require Tie::Scalar;
+            tie ${ $hash->{$key} }, 'Tie::StdScalar';
+            ${ $hash->{$key} } = $value;
+        }
+        else {
+            untie ${ $hash->{$key} };
+        }
+    }
+    return;
+}
+
 sub Callback ( $self, $name, @args ) {
     $self->_require_alive;
     return unless defined($name) && length($name);
