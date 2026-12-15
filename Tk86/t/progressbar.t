@@ -108,6 +108,21 @@ cmp_ok ( $auto_bar->ReqHeight, '>=', 10, 'zero width auto-sizes the thickness' )
 $unit_bar->destroy;
 $auto_bar->destroy;
 
+my $api_bar = $mw->ProgressBar ( -from => 0, -to => 100, -value => 15 )->pack;
+$mw->update;
+is ( $api_bar->anchor ('n'),     'w', 'anchor returns the previous anchor' );
+is ( $api_bar->cget ('-anchor'), 'n', 'anchor configures the bar' );
+is ( $api_bar->anchor ('s'),     'n', 'anchor returns the updated anchor' );
+my $bad_anchor = eval { $api_bar->anchor ('x'); 1 };
+ok ( !$bad_anchor, 'anchor rejects an invalid position' );
+my $api_value = 30;
+my $old_value = $api_bar->variable ( \$api_value );
+is ( $old_value, '15', 'variable returns the previous value' );
+is ( $api_value, '15', 'variable copies the value into the new variable' );
+$api_bar->value (40);
+is ( $api_value, '40', 'value updates the configured variable' );
+$api_bar->destroy;
+
 $blocks_bar->destroy;
 $reverse_bar->destroy;
 $resolved_bar->destroy;

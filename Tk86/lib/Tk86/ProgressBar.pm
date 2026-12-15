@@ -226,6 +226,25 @@ sub value ( $self, $value = undef ) {
     return $old;
 }
 
+sub anchor ( $self, $new = undef ) {
+    my $old = $self->{_anchor};
+    if ( defined($new) ) {
+        Carp::croak (qq{bad anchor position "$new": must be n, s, w or e})
+            unless $new =~ /\A[news]\z/;
+        $self->configure ( -anchor => $new );
+    }
+    return $old;
+}
+
+sub variable ( $self, $ref = undef ) {
+    my $old = $self->_current_value;
+    if ( defined($ref) ) {
+        $self->configure ( -variable => $ref );
+        ${$ref} = $old if ref($ref) eq 'SCALAR';
+    }
+    return $old;
+}
+
 sub configure ( $self, @args ) {
     if ( @args > 1 ) {
         my %args           = @args;
