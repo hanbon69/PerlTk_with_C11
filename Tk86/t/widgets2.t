@@ -124,5 +124,31 @@ my $mw = Tk86::MainWindow->new;
     ok ( Tk86::Button->can ('new'), 'widgets loader loaded Button' );
 }
 
+{
+    my $scale = $mw->Scale (
+        -from         => 0,
+        -to           => 10,
+        -resolution   => 1,
+        -bigincrement => 5,
+    );
+    $scale->pack;
+    $mw->update;
+    isa_ok ( $scale, 'Tk86::Scale' );
+    $scale->set       (0);
+    $scale->Increment ( 'down', 'little' );
+    is ( $scale->get, 1, 'Scale Increment raises the value by one resolution' );
+    $scale->Increment ( 'up', 'little' );
+    is ( $scale->get, 0, 'Scale Increment lowers the value toward from' );
+    $scale->Increment ( 'down', 'big' );
+    is ( $scale->get, 5, 'Scale Increment big uses bigincrement' );
+    $scale->ControlPress ( 0, 0 );
+    pass ('Scale ControlPress ignores non-trough coordinates');
+    $scale->Activate ( 0, 0 );
+    is ( $scale->cget ('-state'), 'normal', 'Scale Activate outside the slider stays normal' );
+    $scale->EndDrag;
+    pass ('Scale EndDrag completes');
+    $scale->destroy;
+}
+
 $mw->destroy;
 done_testing ();
