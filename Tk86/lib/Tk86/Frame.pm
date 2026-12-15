@@ -16,6 +16,10 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub CreateOptions {
+    return ( shift->SUPER::CreateOptions, '-colormap', '-visual', '-container' );
+}
+
 sub autoLabel { 1 }
 
 sub FindMenu ( $self, $char = undef ) {

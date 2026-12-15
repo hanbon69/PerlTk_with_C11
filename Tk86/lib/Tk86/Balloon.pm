@@ -236,6 +236,11 @@ sub ButtonDown ($self) {
     return $self;
 }
 
+sub ButtonUp ($self) {
+    $self->{_button_up} = 1;
+    return $self;
+}
+
 sub SetStatus ($self) {
     my $client = $self->{_client} or return;
     $self->_set_status ( $client, $self->GetOption ( '-statusmsg', $client ) );

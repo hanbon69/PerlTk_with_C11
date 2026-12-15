@@ -25,6 +25,11 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub Tk_image ($self) {
+    my $class = ref($self) || $self;
+    return $class->_image_type;
+}
+
 sub _image_exists ($self) {
     return 0 if $self->{_destroyed};
     return 0

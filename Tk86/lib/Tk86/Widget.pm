@@ -1141,6 +1141,16 @@ sub _install_busy_bindings ($self) {
     return;
 }
 
+sub BusyRecurse {
+    my ( $restore, $widget, $cursor, $recurse, $top ) = @_;
+    return $restore
+        unless ref($restore) eq 'ARRAY'
+        && blessed ($widget)
+        && $widget->isa ('Tk86::Widget');
+    $widget->_busy_recurse ( $cursor, $recurse, $top, $restore );
+    return $restore;
+}
+
 sub _busy_recurse ( $self, $cursor, $recurse, $top, $restore ) {
     my @tags       = $self->bindtags;
     my $old_cursor = eval { $self->cget ('-cursor') };

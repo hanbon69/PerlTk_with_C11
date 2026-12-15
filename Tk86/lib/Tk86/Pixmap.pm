@@ -66,6 +66,8 @@ sub _xpm_to_ppm ($text) {
     return "P6\n$width $height\n255\n" . $pixels;
 }
 
+sub Tk_image { return 'pixmap' }
+
 sub new ( $class, $parent, %args ) {
     my $file = delete $args{-file};
     my $data = delete $args{-data};

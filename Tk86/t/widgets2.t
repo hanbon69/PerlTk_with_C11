@@ -185,5 +185,43 @@ ok (
     'MainWindow Existing lists the live main window'
 );
 
+{
+    my @create_options = Tk86::Frame->CreateOptions;
+    ok ( ( grep { $_ eq '-colormap' } @create_options ), 'Frame CreateOptions includes -colormap' );
+    my %args    = ( -colormap => 'newclass', -width => 12 );
+    my @created = Tk86::Frame->CreateArgs ( $mw, \%args );
+    ok ( ( grep { $_ eq '-colormap' } @created ), 'Frame CreateArgs extracts creation options' );
+    ok ( !exists $args{-colormap},                'Frame CreateArgs removes extracted options' );
+    require Tk86::Pixmap;
+    require Tk86::Bitmap;
+    is ( Tk86::Photo->Tk_image,  'photo',  'Photo Tk_image reports photo' );
+    is ( Tk86::Pixmap->Tk_image, 'pixmap', 'Pixmap Tk_image reports pixmap' );
+    is ( Tk86::Bitmap->Tk_image, 'bitmap', 'Bitmap Tk_image reports bitmap' );
+}
+
+{
+    my $busy_root  = $mw->Frame;
+    my $busy_child = $busy_root->Label ( -text => 'child' );
+    my $restore    = [];
+    Tk86::Widget::BusyRecurse ( $restore, $busy_root, 'watch', 1, 1 );
+    is ( scalar( @{$restore} ), 2, 'BusyRecurse records restore callbacks for the tree' );
+    ok (
+        ( grep { $_ eq 'Busy' } $busy_root->bindtags ),
+        'BusyRecurse adds the Busy bindtag to the parent'
+    );
+    ok (
+        ( grep { $_ eq 'Busy' } $busy_child->bindtags ),
+        'BusyRecurse adds the Busy bindtag to descendants'
+    );
+    while ( @{$restore} ) {
+        my $callback = pop @{$restore};
+        $callback-> ();
+    }
+    ok (
+        !( grep { $_ eq 'Busy' } $busy_root->bindtags ),
+        'BusyRecurse restore callbacks remove the Busy bindtag'
+    );
+}
+
 $mw->destroy;
 done_testing ();
