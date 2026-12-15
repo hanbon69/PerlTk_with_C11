@@ -940,6 +940,28 @@ sub nearest ( $self, $x, $y ) {
     return ( $gx, $gy );
 }
 
+sub DirKey ( $self, $key ) {
+    return if $self->_disabled;
+    return unless defined($key);
+    my $direction = lc $key;
+    my %delta     = (
+        up    => [  0, -1 ],
+        down  => [  0,  1 ],
+        left  => [ -1,  0 ],
+        right => [  1,  0 ],
+    );
+    my $step = $delta{$direction} or return;
+    return $self->_move_active ( $step->[0], $step->[1] );
+}
+
+sub Return ($self) {
+    return $self->_keyboard_invoke;
+}
+
+sub Space ($self) {
+    return $self->_keyboard_select;
+}
+
 sub SelectSingle ( $self, $x, $y ) {
     $self->selection ( 'set', $x, $y );
     $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );

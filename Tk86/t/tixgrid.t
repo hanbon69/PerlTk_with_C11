@@ -1049,5 +1049,21 @@ $api->SetFocus;
 ok ( 1, 'CheckEdit and SetFocus complete safely' );
 $api->destroy;
 
+my $invoked_cell;
+my $keys = $mw->TixGrid ( -command => sub { $invoked_cell = [ $_[1], $_[2] ] }, );
+$keys->set ( 0, 0, -text => 'left' );
+$keys->set ( 1, 0, -text => 'right' );
+$keys->pack;
+$mw->update;
+$keys->SetAnchor ( 0, 0 );
+$keys->Space;
+ok ( $keys->selection ( 'includes', 0, 0 ), 'Space selects the active cell' );
+$keys->DirKey ('right');
+is_deeply ( [ $keys->myanchorGet ], [ 1, 0 ], 'DirKey moves the active cell right' );
+ok        ( $keys->selection ( 'includes', 1, 0 ), 'DirKey selects the moved cell' );
+$keys->Return;
+is_deeply ( $invoked_cell, [ 1, 0 ], 'Return invokes the command for the active cell' );
+$keys->destroy;
+
 $mw->destroy;
 done_testing ();
