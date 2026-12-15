@@ -2166,7 +2166,15 @@ sub CreateArgs ( $class, $parent, $args ) {
 sub True  ( $self = undef ) { return 1 }
 sub False ( $self = undef ) { return 0 }
 
-sub FindMenu   ($self) { return undef }
+sub FindMenu ($self) { return undef }
+
+sub _find_menu_child ( $self, $char = undef ) {
+    for my $child ( $self->children ) {
+        my $match = $child->FindMenu ($char);
+        return $match if defined($match);
+    }
+    return undef;
+}
 sub MasterMenu ($self) { return }
 
 sub XEvent ($self) {

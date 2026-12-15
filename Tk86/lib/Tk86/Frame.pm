@@ -19,11 +19,7 @@ sub new ( $class, $parent, %args ) {
 sub autoLabel { 1 }
 
 sub FindMenu ( $self, $char = undef ) {
-    for my $child ( $self->children ) {
-        my $match = $child->FindMenu ($char);
-        return $match if defined($match);
-    }
-    return undef;
+    return $self->_find_menu_child ($char);
 }
 
 sub _label_widget ($self) {

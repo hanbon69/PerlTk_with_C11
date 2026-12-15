@@ -103,6 +103,7 @@ my $menu_button = $menu_frame->Menubutton (
 $menu_frame->pack;
 $mw->update;
 is ( $menu_frame->FindMenu ('f'), $menu_button, 'Frame FindMenu finds a nested menubutton' );
+is ( $mw->FindMenu ('f'),         $menu_button, 'MainWindow FindMenu searches nested children' );
 ok ( !defined( $menu_frame->FindMenu ('z') ), 'Frame FindMenu rejects an unknown key' );
 
 $mw->destroy;

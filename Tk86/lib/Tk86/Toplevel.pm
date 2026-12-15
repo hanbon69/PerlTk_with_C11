@@ -11,6 +11,10 @@ my %WM_METHODS = map { $_ => $_ } qw(
     title transient withdraw wrapper
 );
 
+sub FindMenu ( $self, $char = undef ) {
+    return $self->_find_menu_child ($char);
+}
+
 sub new ( $class, $parent, %args ) {
     my $title    = delete $args{-title};
     my $geometry = delete $args{-geometry};

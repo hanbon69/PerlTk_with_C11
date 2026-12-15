@@ -23,6 +23,10 @@ sub new ( $class, %args ) {
     return $self;
 }
 
+sub FindMenu ( $self, $char = undef ) {
+    return $self->_find_menu_child ($char);
+}
+
 sub title ( $self, @args ) {
     croak ("cannot set a title on a destroyed window") if $self->{_destroyed};
     return Tk86::invoke ( 'wm', 'title', '.', @args );
