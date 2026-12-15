@@ -1021,5 +1021,33 @@ is_deeply (
     'top margin XDND drop maps to the margin cell'
 );
 
+my $select_calls = 0;
+my $api          = $mw->TixGrid (
+    -selectmode => 'multiple',
+    -browsecmd  => sub { $select_calls++ },
+);
+$api->set ( 0, 0, -text => 'a' );
+$api->set ( 1, 0, -text => 'b' );
+$api->set ( 1, 1, -text => 'c' );
+$api->pack;
+$mw->update;
+$api->SelectSingle ( 0, 0 );
+ok ( $api->selection ( 'includes', 0, 0 ), 'SelectSingle selects the cell' );
+is ( $select_calls, 1, 'SelectSingle invokes browsecmd' );
+$api->Select ( 1, 0, 1, 1 );
+ok ( $api->selection ( 'includes', 1, 1 ), 'Select applies a range selection' );
+ok ( !$api->selection ( 'includes', 0, 0 ), 'Select clears the previous selection' );
+$api->SetAnchor ( 1, 0 );
+is_deeply ( [ $api->myanchorGet ], [ 1, 0 ], 'SetAnchor and myanchorGet round-trip' );
+is_deeply ( [ $api->mynearest ( 4, 2 ) ], [ 0, 0 ], 'mynearest returns cell coordinates' );
+$api->SetEdit ( 0, 0 );
+is_deeply ( [ $api->edit ('cell') ], [ 0, 0 ], 'SetEdit starts editing the cell' );
+$api->DoneEdit;
+ok ( !$api->{_editor}, 'DoneEdit closes the editor' );
+$api->CheckEdit;
+$api->SetFocus;
+ok ( 1, 'CheckEdit and SetFocus complete safely' );
+$api->destroy;
+
 $mw->destroy;
 done_testing ();

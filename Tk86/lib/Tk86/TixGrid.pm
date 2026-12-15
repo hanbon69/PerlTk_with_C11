@@ -940,6 +940,31 @@ sub nearest ( $self, $x, $y ) {
     return ( $gx, $gy );
 }
 
+sub SelectSingle ( $self, $x, $y ) {
+    $self->selection ( 'set', $x, $y );
+    $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );
+    return $self;
+}
+
+sub Select ( $self, @coordinates ) {
+    $self->selection ('clear');
+    $self->selection ( 'set', @coordinates ) if @coordinates >= 2;
+    return $self;
+}
+
+sub SetAnchor ( $self, @coordinates ) {
+    $self->anchor ( 'set', @coordinates ) if @coordinates >= 2;
+    return $self;
+}
+
+sub myanchorGet ($self) {
+    return $self->anchor ('get');
+}
+
+sub mynearest ( $self, $x, $y ) {
+    return $self->nearest ( $x, $y );
+}
+
 sub anchor ( $self, $operation = 'get', @args ) {
     if ( $operation eq 'set' && @args >= 2 ) {
         $self->{_anchor} = [ $args[0], $args[1] ];
@@ -1740,6 +1765,25 @@ sub _close_editor ( $self, $apply ) {
     eval { $editor->{entry}->destroy };
     delete $self->{_editor};
     return $text;
+}
+
+sub SetEdit ( $self, $x, $y ) {
+    return $self->editSet ( $x, $y );
+}
+
+sub DoneEdit ($self) {
+    return $self->editApply;
+}
+
+sub CheckEdit ($self) {
+    return $self->editApply if $self->{_editor};
+    return;
+}
+
+sub SetFocus ($self) {
+    my $takefocus = eval { $self->cget ('-takefocus') };
+    $self->focus if defined($takefocus) && $takefocus ne '' && $takefocus ne '0';
+    return $self;
 }
 
 sub editSet ( $self, $x, $y ) {
