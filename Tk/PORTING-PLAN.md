@@ -799,8 +799,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Text markExists/insertTab/deleteToEndofLine/openLine/NextPara/PrevPara/ScrollPages를 추가했다.
 - Text Contents/SelectTo/ResetAnchor를 추가했다.
 - Menu FindName/FirstEntry/NextEntry/typeIS를 추가했다.
+- Text Transpose와 MenuLabels/SearchMenuItems/GetMenu를 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6361건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6368건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

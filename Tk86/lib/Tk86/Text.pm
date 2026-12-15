@@ -397,6 +397,35 @@ sub InsertKeypress ( $self, $char ) {
     return;
 }
 
+sub Transpose ($self) {
+    my $position = 'insert';
+    $position = $self->index ("$position + 1 char")
+        if $self->compare ( $position, '!=', "$position lineend" );
+    return if $self->compare ( "$position - 1 char", '==', '1.0' );
+    my $new = $self->get ("$position - 1 char") . $self->get ("$position - 2 char");
+    $self->delete ( "$position - 2 char", $position );
+    $self->insert ( 'insert', $new );
+    $self->see    ('insert');
+    return $self;
+}
+
+sub MenuLabels {
+    return qw[~File ~Edit ~Search ~View];
+}
+
+sub SearchMenuItems ($self) {
+    return [
+        [ 'command' => '~Find',          -command => [ $self => 'FindPopUp' ] ],
+        [ 'command' => 'Find ~Next',     -command => [ $self => 'FindSelectionNext' ] ],
+        [ 'command' => 'Find ~Previous', -command => [ $self => 'FindSelectionPrevious' ] ],
+        [ 'command' => '~Replace',       -command => [ $self => 'FindAndReplacePopUp' ] ],
+    ];
+}
+
+sub GetMenu ($self) {
+    return $self->menu;
+}
+
 sub Contents ( $self, @text ) {
     if (@text) {
         $self->delete ( '1.0', 'end' );

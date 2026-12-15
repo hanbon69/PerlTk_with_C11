@@ -121,5 +121,22 @@ $text->tagAdd      ( 'sel', '1.9', '2.4' );
 $text->ResetAnchor ('1.0');
 is ( $text->Index ('anchor'), '2.4', 'ResetAnchor uses the selection end before it' );
 
+$text->Contents ('abcd');
+$text->markSet  ( 'insert', '1.2' );
+$text->Transpose;
+is ( $text->Get ( '1.0', 'end-1c' ), 'acbd', 'Transpose swaps characters around the cursor' );
+$text->Contents ('abcd');
+$text->markSet  ( 'insert', 'end' );
+$text->Transpose;
+is ( $text->Get ( '1.0', 'end-1c' ), 'abdc',
+    'Transpose swaps the last two characters at line end' );
+
+is_deeply ( [ $text->MenuLabels ], [qw(~File ~Edit ~Search ~View)], 'MenuLabels lists the menus' );
+my $search_items = $text->SearchMenuItems;
+is        ( scalar( @{$search_items} ), 4,       'SearchMenuItems describes four entries' );
+is        ( $search_items->[0][1],      '~Find', 'SearchMenuItems labels the first entry' );
+is_deeply ( $search_items->[0][3], [ $text, 'FindPopUp' ], 'SearchMenuItems binds the Find popup' );
+isa_ok    ( $text->GetMenu, 'Tk86::Menu', 'GetMenu returns the text menu' );
+
 $mw->destroy;
 done_testing ();
