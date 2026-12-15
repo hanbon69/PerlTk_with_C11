@@ -55,6 +55,53 @@ sub selectAll ($self) {
     return $self;
 }
 
+sub SelectAll ($self) {
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode eq 'single' || $mode eq 'browse' ) {
+        $self->selectionClear ( 0, 'end' );
+        $self->selectionSet   ('active');
+    }
+    else {
+        $self->selectionSet ( 0, 'end' );
+    }
+    $self->eventGenerate ('<<ListboxSelect>>');
+    return $self;
+}
+
+sub UpDown ( $self, $amount = 1 ) {
+    $self->_require_alive;
+    my $active = $self->index ('active');
+    $active = 0 if !defined($active) || $active eq '';
+    $self->activate ( $active + $amount );
+    $self->see      ('active');
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode eq 'browse' ) {
+        $self->selectionClear ( 0, 'end' );
+        $self->selectionSet   ('active');
+        $self->eventGenerate  ('<<ListboxSelect>>');
+    }
+    elsif ( $mode eq 'extended' ) {
+        $self->selectionClear  ( 0, 'end' );
+        $self->selectionSet    ('active');
+        $self->selectionAnchor ('active');
+        $self->eventGenerate   ('<<ListboxSelect>>');
+    }
+    return $self;
+}
+
+sub xyIndex ( $self, $x = undef, $y = undef ) {
+    $self->_require_alive;
+    if ( !defined($y) ) {
+        my $event = $self->XEvent or return;
+        ( $x, $y ) = ( $event->x, $event->y );
+    }
+    return $self->index ( '@' . $x . ',' . $y );
+}
+
+sub clipEvents ($self) {
+    return qw(Copy);
+}
+
 sub unselectAll ($self) {
     $self->selectionClear ( 0, 'end' );
     return $self;

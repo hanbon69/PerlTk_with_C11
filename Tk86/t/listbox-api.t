@@ -65,5 +65,27 @@ is ( $list->BalloonInfo ( $balloon, $balloon_x, $balloon_y, '-statusmsg' ),
 is ( $list->BalloonInfo ( $balloon, $balloon_x, $balloon_y, '-missing' ),
     undef, 'Listbox BalloonInfo ignores unknown options' );
 
+is_deeply ( [ $list->clipEvents ], ['Copy'], 'Listbox clipEvents allows copy only' );
+$list->SetList ( 'zero', 'one', 'two' );
+$mw->update;
+my @xy_bbox = Tk86::splitList ( $list->bbox (1) );
+is ( $list->xyIndex ( $xy_bbox[0] + 2, $xy_bbox[1] + 2 ),
+    1, 'Listbox xyIndex maps coordinates to an item index' );
+$list->configure ( -selectmode => 'extended' );
+$list->activate  (0);
+$list->UpDown    (2);
+is ( $list->index ('active'), 2,     'Listbox UpDown moves the active item' );
+is ( $list->getSelected,      'two', 'Listbox UpDown selects the active item' );
+$list->SelectAll;
+is_deeply (
+    [ $list->getSelected ],
+    [ 'zero', 'one', 'two' ],
+    'Listbox SelectAll selects every item in extended mode'
+);
+$list->configure ( -selectmode => 'browse' );
+$list->SelectAll;
+is_deeply ( [ $list->getSelected ],
+    ['two'], 'Listbox SelectAll selects the active item in browse mode' );
+
 $mw->destroy;
 done_testing ();
