@@ -173,5 +173,14 @@ $mw->update;
 cmp_ok ( $fixed->{_scroll_x}, '==', 0, 'xview moveto returns the fixed table left edge' );
 cmp_ok ( $fixed->{_scroll_y}, '==', 0, 'yview moveto returns the fixed table top edge' );
 
+is ( Tk86::Table::total ( [ 1, 2, 3 ] ),       6, 'Table total sums the values' );
+is ( Tk86::Table::sizeN ( 2, [ 1, 2, 3, 4 ] ), 7, 'Table sizeN finds the largest window sum' );
+my $scroll = 0;
+Tk86::Table::constrain ( \$scroll, [ 10, 20, 30 ], 35, 0 );
+is                     ( $scroll, 0, 'Table constrain keeps the scroll position at the start' );
+my $moved_scroll = 1;
+Tk86::Table::constrain ( \$moved_scroll, [ 10, 20, 30 ], 100, 0 );
+is ( $moved_scroll, 0, 'Table constrain resets the position when everything fits' );
+
 $mw->destroy;
 done_testing ();

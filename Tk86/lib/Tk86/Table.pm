@@ -68,6 +68,55 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub sizeN {
+    my ( $n, $array ) = @_;
+    my $max = 0;
+    my $i   = 0;
+    my $sum = 0;
+    while ( $i < @{$array} && $i < $n ) {
+        my $value = $array->[ $i++ ];
+        $array->[ $i - 1 ] = $value = 0 unless defined($value);
+        $sum += $value;
+    }
+    $max = $sum if $sum > $max;
+    while ( $i < @{$array} ) {
+        $sum = $sum - $array->[ $i - $n ] + $array->[$i];
+        $max = $sum if $sum > $max;
+        $i++;
+    }
+    return $max;
+}
+
+sub total {
+    my ($array) = @_;
+    my $total = 0;
+    $total += $_ for @{$array};
+    return $total;
+}
+
+sub constrain {
+    my ( $scroll, $array, $pixels, $fixed ) = @_;
+    my $n     = $$scroll + $fixed;
+    my $total = 0;
+    $n = @{$array} if $n > @{$array};
+    $n = $fixed    if $n < $fixed;
+    for ( my $i = 0 ; $i < $fixed ; $i++ ) {
+        $total += $array->[$i] if defined( $array->[$i] );
+    }
+    for ( my $i = $n ; $total < $pixels && $i < @{$array} ; $i++ ) {
+        $array->[$i] ||= 0;
+        $total += $array->[$i];
+    }
+    while ( $n > $fixed ) {
+        if ( ( $total += $array->[ --$n ] ) > $pixels ) {
+            $n++;
+            last;
+        }
+    }
+    $$scroll = $n - $fixed;
+    return $$scroll;
+}
+
 sub _key ( $row, $column ) {
     return "$row,$column";
 }
