@@ -3,8 +3,11 @@ use v5.44;
 use utf8;
 use Carp;
 use parent 'Tk86::Widget';
-use Tk86     ();
-use Tk86::Wm ();
+use Scalar::Util qw(weaken);
+use Tk86         ();
+use Tk86::Wm     ();
+
+my @WINDOWS;
 
 sub new ( $class, %args ) {
     Tk86::new                 ();
@@ -20,7 +23,23 @@ sub new ( $class, %args ) {
     }, $class;
     $self->title    ( $args{-title} )    if exists $args{-title};
     $self->geometry ( $args{-geometry} ) if exists $args{-geometry};
+    push @WINDOWS, $self;
+    weaken ( $WINDOWS[-1] );
     return $self;
+}
+
+sub Existing {
+    my @live;
+    for my $window (@WINDOWS) {
+        next unless defined($window) && $window->Exists;
+        push @live, $window;
+    }
+    @WINDOWS = ();
+    for my $window (@live) {
+        push @WINDOWS, $window;
+        weaken ( $WINDOWS[-1] );
+    }
+    return @live;
 }
 
 sub FindMenu ( $self, $char = undef ) {

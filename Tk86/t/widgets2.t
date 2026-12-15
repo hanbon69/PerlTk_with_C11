@@ -180,5 +180,10 @@ my $mw = Tk86::MainWindow->new;
     $list->destroy;
 }
 
+ok (
+    ( grep { $_ == $mw } Tk86::MainWindow->Existing ),
+    'MainWindow Existing lists the live main window'
+);
+
 $mw->destroy;
 done_testing ();

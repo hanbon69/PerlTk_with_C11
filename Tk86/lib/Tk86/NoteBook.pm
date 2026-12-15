@@ -276,6 +276,10 @@ sub pages ($self) {
     return @{ $self->{_order} };
 }
 
+sub raised ($self) {
+    return $self->{_active};
+}
+
 sub page_widget ( $self, $name = undef ) {
     return $self->{_pages}{$name} if defined($name);
     return values %{ $self->{_pages} };

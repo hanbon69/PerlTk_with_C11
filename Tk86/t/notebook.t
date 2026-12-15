@@ -22,11 +22,13 @@ is ( $page_label_row->[4], 'page(1)', 'pageconfigure queries one page option' );
 is ( $nb->FindMenu ('x'),  undef,     'FindMenu returns undef for no match' );
 is ( $nb->FindMenu ('p'),  $nb,       'FindMenu returns the notebook for a match' );
 is ( $page1->manager,      'pack',    'first page is raised' );
+is ( $nb->raised,          'page1',   'raised reports the active page' );
 
 my $page2 = $nb->add ( 'page2', -label => 'page(2)', -underline => 4 );
 $nb->raise ('page2');
-is ( $page2->manager, 'pack', 'raise packs the selected page' );
-is ( $page1->manager, '',     'raise hides the previous page' );
+is ( $page2->manager, 'pack',  'raise packs the selected page' );
+is ( $nb->raised,     'page2', 'raised follows the selected page' );
+is ( $page1->manager, '',      'raise hides the previous page' );
 $nb->pageconfigure ( 'page2', -label => 'renamed' );
 is ( $nb->pagecget ( 'page2', '-label' ), 'renamed', 'pageconfigure updates label' );
 
