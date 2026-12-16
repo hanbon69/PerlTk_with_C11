@@ -426,6 +426,32 @@ sub GetMenu ($self) {
     return $self->menu;
 }
 
+sub TIEHANDLE ( $class, $object ) {
+    return $object;
+}
+
+sub PRINT {
+    my $self       = shift;
+    my @view       = Tk86::splitList ( $self->yview );
+    my $follow_end = @view >= 2 && $view[1] == 1.0;
+    $self->insert ( 'end', $_ ) for @_;
+    $self->see    ('end') if $follow_end;
+    return $self;
+}
+
+sub PRINTF {
+    my $self   = shift;
+    my $format = shift;
+    return $self->PRINT ( sprintf( $format, @_ ) );
+}
+
+sub WRITE {
+    my ( $self, $scalar, $length, $offset ) = @_;
+    $length //= length($scalar);
+    $offset //= 0;
+    return $self->PRINT ( substr( $scalar, $offset, $length ) );
+}
+
 sub Contents ( $self, @text ) {
     if (@text) {
         $self->delete ( '1.0', 'end' );

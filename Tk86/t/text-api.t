@@ -168,5 +168,16 @@ is ( $text->Tag ('mark'),             $tag_object, 'Text Tag caches tag objects'
 my @all_tags = $text->Tags;
 ok ( ( grep { "$_" eq 'mark' } @all_tags ), 'Text Tags returns tag objects' );
 
+my $tied_text = $mw->Text;
+my $tied_fh   = Symbol::gensym;
+tie *$tied_fh, 'Tk86::Text', $tied_text;
+print $tied_fh "alpha\n", 'beta';
+is ( $tied_text->Contents, "alpha\nbeta", 'Text PRINT writes to the widget' );
+printf $tied_fh '%s=%d', 'x', 3;
+is ( $tied_text->Contents, "alpha\nbetax=3", 'Text PRINTF formats into the widget' );
+syswrite $tied_fh, 'ZZZZ', 2, 1;
+is ( $tied_text->Contents, "alpha\nbetax=3ZZ", 'Text WRITE appends the requested slice' );
+$tied_text->destroy;
+
 $mw->destroy;
 done_testing ();
