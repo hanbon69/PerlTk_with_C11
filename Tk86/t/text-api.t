@@ -179,5 +179,21 @@ syswrite $tied_fh, 'ZZZZ', 2, 1;
 is ( $tied_text->Contents, "alpha\nbetax=3ZZ", 'Text WRITE appends the requested slice' );
 $tied_text->destroy;
 
+my $scroll_text = $mw->Text ( -height => 4 );
+$scroll_text->pack;
+$scroll_text->insert ( '1.0', join( "\n", map { "row$_" } 1 .. 40 ) );
+$mw->update;
+my @text_view_before = Tk86::splitList ( $scroll_text->yview );
+$scroll_text->B1_Leave ( 0, 1000 );
+$mw->update;
+my @text_view_after = Tk86::splitList ( $scroll_text->yview );
+cmp_ok ( $text_view_after[0], '>', $text_view_before[0], 'Text B1_Leave AutoScan scrolls down' );
+ok (
+    length( $scroll_text->tag ( 'ranges', 'sel' ) ),
+    'Text AutoScan extends the selection toward the pointer'
+);
+$scroll_text->AutoScan ( 0, 0 );
+$scroll_text->destroy;
+
 $mw->destroy;
 done_testing ();

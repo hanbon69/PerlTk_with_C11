@@ -137,7 +137,9 @@ $list->AutoScan ( 0, 1000 );
 $mw->update;
 my @view_after = Tk86::splitList ( $list->yview );
 cmp_ok ( $view_after[0], '>', $view_before[0], 'TextList AutoScan scrolls down' );
-$list->AutoScan ( 0, 0 );
+$list->AutoScan        ( 0, 0 );
+$list->ButtonRelease_1 (1);
+is ( $list->{_active}, 1, 'TextList ButtonRelease_1 activates the released line' );
 
 $mw->destroy;
 done_testing ();

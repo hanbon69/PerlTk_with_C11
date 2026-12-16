@@ -470,6 +470,20 @@ sub AutoScan ( $self, $x, $y ) {
     return $self;
 }
 
+sub ButtonRelease_1 ( $self, $element = undef ) {
+    if ( !defined($element) ) {
+        my $event = $self->XEvent or return $self;
+        my $xy    = eval { $event->xy };
+        $xy = '@' . $event->x . ',' . $event->y
+            if !defined($xy) && defined( eval { $event->x } );
+        $element = $self->index ($xy) if defined($xy);
+    }
+    $self->{_autoscan}->cancel if $self->{_autoscan};
+    delete $self->{_autoscan};
+    $self->activate ($element) if defined($element);
+    return $self;
+}
+
 sub _move_active_to ( $self, $index ) {
     my $last = $self->size - 1;
     return if $last < 0;

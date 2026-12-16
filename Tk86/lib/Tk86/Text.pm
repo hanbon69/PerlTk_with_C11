@@ -568,6 +568,49 @@ sub Tags ( $self, @filter ) {
     return map { $self->Tag ($_) } @names;
 }
 
+sub AutoScan ( $self, $x = undef, $y = undef ) {
+    if ( !defined($y) && $self->{_autoscan} ) {
+        ( $x, $y ) = @{ $self->{_autoscan} };
+    }
+    return $self unless defined($x) && defined($y);
+    my $height = $self->Height;
+    my $width  = $self->Width;
+    if ( $y >= $height ) {
+        $self->yview ( 'scroll', 2, 'units' );
+    }
+    elsif ( $y < 0 ) {
+        $self->yview ( 'scroll', -2, 'units' );
+    }
+    elsif ( $x >= $width ) {
+        $self->xview ( 'scroll', 2, 'units' );
+    }
+    elsif ( $x < 0 ) {
+        $self->xview ( 'scroll', -2, 'units' );
+    }
+    else {
+        $self->{_autoscan_after}->cancel if $self->{_autoscan_after};
+        delete $self->{_autoscan_after};
+        delete $self->{_autoscan};
+        return $self;
+    }
+    my $has_anchor = eval { $self->index ('anchor'); 1 };
+    $self->markSet  ( 'anchor', 'insert' ) unless $has_anchor;
+    $self->SelectTo ( '@' . $x . ',' . $y, 'char' );
+    $self->{_autoscan} = [ $x, $y ];
+    $self->{_autoscan_after}->cancel if $self->{_autoscan_after};
+    $self->{_autoscan_after} = $self->repeat ( 50, sub { $self->AutoScan } );
+    return $self;
+}
+
+sub B1_Leave ( $self, $x = undef, $y = undef ) {
+    if ( !defined($y) ) {
+        my $event = $self->XEvent or return $self;
+        ( $x, $y ) = ( $event->x, $event->y );
+    }
+    $self->{_autoscan} = [ $x, $y ];
+    return $self->AutoScan ( $x, $y );
+}
+
 sub KeySelect ( $self, $new ) {
     my @selection_ranges = Tk86::splitList ( $self->tag ( 'ranges', 'sel' ) );
     if ( !@selection_ranges ) {
