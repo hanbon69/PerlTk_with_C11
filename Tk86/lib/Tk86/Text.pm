@@ -525,6 +525,23 @@ sub ResetAnchor ( $self, $index ) {
     return $self;
 }
 
+sub Tag ( $self, $name, @args ) {
+    Carp::croak ('Text Tag requires a tag name')
+        unless defined($name) && length($name);
+    $self->{_Tags_} //= {};
+    $self->{_Tags_}{$name} //= do {
+        require Tk86::Text::Tag;
+        Tk86::Text::Tag->new ( $self, $name );
+    };
+    $self->{_Tags_}{$name}->configure (@args) if @args;
+    return $self->{_Tags_}{$name};
+}
+
+sub Tags ( $self, @filter ) {
+    my @names = Tk86::splitList ( $self->tagNames (@filter) );
+    return map { $self->Tag ($_) } @names;
+}
+
 sub KeySelect ( $self, $new ) {
     my @selection_ranges = Tk86::splitList ( $self->tag ( 'ranges', 'sel' ) );
     if ( !@selection_ranges ) {

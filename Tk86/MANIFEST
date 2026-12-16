@@ -246,6 +246,7 @@ lib/Tk86/Submethods.pm
 lib/Tk86/TList.pm
 lib/Tk86/Table.pm
 lib/Tk86/Text.pm
+lib/Tk86/Text/Tag.pm
 lib/Tk86/TextEdit.pm
 lib/Tk86/TextList.pm
 lib/Tk86/TextUndo.pm

@@ -156,5 +156,17 @@ is ( $text->Get ( '1.0', 'end-1c' ), 'bdef', 'Text Delete removes the character 
 $text->Delete ( '1.0', '1.1' );
 is ( $text->Get ( '1.0', 'end-1c' ), 'def', 'Text Delete keeps the Tcl index form' );
 
+$text->tagRemove ( 'mark', '1.0', 'end' );
+my $tag_object = $text->Tag ( 'mark', -foreground => 'red' );
+is ( "$tag_object",                     'mark', 'Text Tag stringifies to the tag name' );
+is ( $tag_object->cget ('-foreground'), 'red',  'Text Tag cget reads the tag option' );
+$tag_object->configure ( -foreground => 'blue' );
+is ( $tag_object->cget ('-foreground'), 'blue', 'Text Tag configure updates the tag' );
+$tag_object->add ( '1.0', '1.2' );
+is ( $text->tag ( 'ranges', 'mark' ), '1.0 1.2',   'Text Tag add tags a range' );
+is ( $text->Tag ('mark'),             $tag_object, 'Text Tag caches tag objects' );
+my @all_tags = $text->Tags;
+ok ( ( grep { "$_" eq 'mark' } @all_tags ), 'Text Tags returns tag objects' );
+
 $mw->destroy;
 done_testing ();
