@@ -85,5 +85,59 @@ is ( $list->{_active}, 2, 'Control-End activates the last line' );
 $list->eventGenerate ('<space>');
 is_deeply ( [ $list->getSelected ], ['c'], 'space selects the active line' );
 
+$list->SetList     ( 'a', 'b', 'c', 'd' );
+$list->configure   ( -selectmode => 'extended' );
+$list->BeginSelect (1);
+is_deeply ( [ $list->getSelected ], ['b'], 'TextList BeginSelect selects the line' );
+$list->BeginExtend (3);
+is_deeply (
+    [ $list->getSelected ],
+    [ 'b', 'c', 'd' ],
+    'TextList BeginExtend extends the selection'
+);
+$list->activate     (2);
+$list->ExtendUpDown (1);
+is ( $list->{_active}, 3, 'TextList ExtendUpDown moves the active line' );
+is_deeply (
+    [ $list->getSelected ],
+    [ 'b', 'c', 'd' ],
+    'TextList ExtendUpDown keeps the anchor range'
+);
+$list->DataExtend (0);
+is_deeply (
+    [ $list->getSelected ],
+    [ 'a', 'b' ],
+    'TextList DataExtend extends backwards from the anchor'
+);
+$list->selectionSet (2);
+$list->BeginToggle  (2);
+ok ( !$list->selectionIncludes (2), 'TextList BeginToggle removes an included line' );
+$list->BeginToggle (2);
+ok ( $list->selectionIncludes (2), 'TextList BeginToggle restores a toggled line' );
+$list->configure ( -selectmode => 'multiple' );
+$list->selectionClear;
+$list->BeginSelect (0);
+$list->BeginSelect (2);
+is_deeply (
+    [ $list->getSelected ],
+    [ 'a', 'c' ],
+    'TextList BeginSelect toggles lines in multiple mode'
+);
+$list->BeginSelect (0);
+is_deeply ( [ $list->getSelected ], ['c'], 'TextList BeginSelect toggles off an included line' );
+$list->configure ( -selectmode => 'browse' );
+$list->Motion    (3);
+is_deeply ( [ $list->getSelected ], ['d'], 'TextList Motion selects in browse mode' );
+
+$list->SetList   ( map { "line$_" } 0 .. 39 );
+$list->configure ( -height => 4 );
+$mw->update;
+my @view_before = Tk86::splitList ( $list->yview );
+$list->AutoScan ( 0, 1000 );
+$mw->update;
+my @view_after = Tk86::splitList ( $list->yview );
+cmp_ok ( $view_after[0], '>', $view_before[0], 'TextList AutoScan scrolls down' );
+$list->AutoScan ( 0, 0 );
+
 $mw->destroy;
 done_testing ();

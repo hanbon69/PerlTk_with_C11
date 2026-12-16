@@ -6,8 +6,10 @@ use Tk86 ();
 
 sub new ( $class, $parent, %args ) {
     $args{-state} //= 'normal';
-    my $self = $class->SUPER::new ( $parent, %args );
-    $self->{_selection} = {};
+    my $selectmode = delete $args{-selectmode} // 'browse';
+    my $self       = $class->SUPER::new ( $parent, %args );
+    $self->{_selection}  = {};
+    $self->{_selectmode} = $selectmode;
     $self->bindtags (
         [
             ref($self), 'Tk86TextList', $self->{_path},
@@ -28,6 +30,27 @@ sub new ( $class, $parent, %args ) {
     $self->bind ( '<<SelectAll>>',       sub { return $self->selectAll } );
     $self->bind ( '<<Clear>>',           sub { return $self->deleteSelected } );
     return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_selectmode} if $option eq '-selectmode';
+    return $self->SUPER::cget ($option);
+}
+
+sub configure ( $self, @args ) {
+    if ( @args == 1 && $args[0] eq '-selectmode' ) {
+        return [ '-selectmode', 'selectMode', 'SelectMode', 'browse', $self->{_selectmode} ];
+    }
+    if ( @args > 1 && @args % 2 == 0 ) {
+        my %args = @args;
+        if ( exists $args{-selectmode} ) {
+            $self->{_selectmode} = delete $args{-selectmode};
+            @args = %args;
+        }
+        return $self unless @args;
+        return $self->SUPER::configure (@args);
+    }
+    return $self->SUPER::configure (@args);
 }
 
 sub _text ( $self, $method, @args ) {
@@ -312,6 +335,141 @@ sub clipboardPaste ($self) {
     return;
 }
 
+sub _toggle_selection_element ( $self, $element ) {
+    return unless defined($element);
+    $element += 0;
+    my $line = ( $element + 1 ) . '.0';
+    if ( exists $self->{_selection}{$element} ) {
+        delete $self->{_selection}{$element};
+        $self->_text ( 'tag', 'remove', 'sel', $line, "$line lineend" );
+    }
+    else {
+        $self->{_selection}{$element} = 1;
+        $self->_text ( 'tag', 'add', 'sel', $line, "$line lineend" );
+    }
+    return $self;
+}
+
+sub BeginSelect ( $self, $element ) {
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode eq 'multiple' ) {
+        $self->_toggle_selection_element ($element);
+    }
+    else {
+        $self->selectionClear;
+        $self->selectionSet    ($element);
+        $self->selectionAnchor ($element);
+        $self->{_previous_element} = $element;
+    }
+    my $takefocus = eval { $self->cget ('-takefocus') };
+    $self->focus if defined($takefocus) && $takefocus;
+    return $self;
+}
+
+sub Motion ( $self, $element ) {
+    return $self
+        if defined( $self->{_previous_element} )
+        && $element == $self->{_previous_element};
+    if ( !@{ [ $self->curselection ] } ) {
+        $self->activate        ($element);
+        $self->selectionSet    ($element);
+        $self->selectionAnchor ($element);
+        $self->{_previous_element} = $element;
+        return $self;
+    }
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode eq 'browse' ) {
+        $self->selectionClear;
+        $self->selectionSet ($element);
+        $self->{_previous_element} = $element;
+    }
+    elsif ( $mode eq 'extended' ) {
+        my $anchor = $self->index ('anchor');
+        $anchor = $element if !defined($anchor) || $anchor < 0;
+        my ( $first, $last ) =
+            $element < $anchor ? ( $element, $anchor ) : ( $anchor, $element );
+        $self->selectionSet ( $first, $last );
+        $self->{_previous_element} = $element;
+    }
+    return $self;
+}
+
+sub BeginExtend ( $self, $element ) {
+    if ( !@{ [ $self->curselection ] } ) {
+        $self->activate        ($element);
+        $self->selectionSet    ($element);
+        $self->selectionAnchor ($element);
+        $self->{_previous_element} = $element;
+        return $self;
+    }
+    if ( $self->cget ('-selectmode') eq 'extended' ) {
+        my $anchor = $self->index ('anchor');
+        $self->Motion ($element)
+            if defined($anchor) && $anchor >= 0 && $self->selectionIncludes ($anchor);
+    }
+    return $self;
+}
+
+sub BeginToggle ( $self, $element ) {
+    return $self unless $self->cget ('-selectmode') eq 'extended';
+    $self->selectionAnchor           ($element);
+    $self->_toggle_selection_element ($element);
+    $self->{_previous_element} = $element;
+    return $self;
+}
+
+sub ExtendUpDown ( $self, $amount = 1 ) {
+    return $self unless $self->cget ('-selectmode') eq 'extended';
+    my $active = $self->{_active} // $self->index ('insert');
+    my $target = $active + $amount;
+    $self->activate ($target);
+    $self->see      ($target);
+    $self->Motion   ($target);
+    return $self;
+}
+
+sub DataExtend ( $self, $element ) {
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode eq 'extended' ) {
+        $self->activate ($element);
+        $self->see      ($element);
+        my $anchor = $self->index ('anchor');
+        $self->Motion ($element)
+            if defined($anchor) && $anchor >= 0 && $self->selectionIncludes ($anchor);
+    }
+    elsif ( $mode eq 'multiple' ) {
+        $self->activate ($element);
+        $self->see      ($element);
+    }
+    return $self;
+}
+
+sub AutoScan ( $self, $x, $y ) {
+    my $height = $self->Height;
+    my $width  = $self->Width;
+    if ( $y >= $height ) {
+        $self->yview ( 'scroll', 1, 'units' );
+    }
+    elsif ( $y < 0 ) {
+        $self->yview ( 'scroll', -1, 'units' );
+    }
+    elsif ( $x >= $width ) {
+        $self->xview ( 'scroll', 2, 'units' );
+    }
+    elsif ( $x < 0 ) {
+        $self->xview ( 'scroll', -2, 'units' );
+    }
+    else {
+        $self->{_autoscan}->cancel if $self->{_autoscan};
+        delete $self->{_autoscan};
+        return $self;
+    }
+    $self->Motion ( $self->index ( '@' . $x . ',' . $y ) );
+    $self->{_autoscan}->cancel if $self->{_autoscan};
+    $self->{_autoscan} = $self->repeat ( 50, [ $self, 'AutoScan', $x, $y ] );
+    return $self;
+}
+
 sub _move_active_to ( $self, $index ) {
     my $last = $self->size - 1;
     return if $last < 0;
@@ -342,5 +500,8 @@ sub _button1 ($self) {
     $self->activate  ($index);
     return;
 }
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__, qw(-selectmode) );
 
 1;
