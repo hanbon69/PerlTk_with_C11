@@ -1065,5 +1065,30 @@ $keys->Return;
 is_deeply ( $invoked_cell, [ 1, 0 ], 'Return invokes the command for the active cell' );
 $keys->destroy;
 
+my $state_grid = $mw->TixGrid;
+$state_grid->set ( 0, 0, -text => 'state cell' );
+$state_grid->pack;
+$mw->update;
+is ( $state_grid->GetState, 0, 'TixGrid state defaults to zero' );
+$state_grid->SetState (2);
+is ( $state_grid->GetState, 2, 'TixGrid SetState stores the state' );
+$state_grid->EditCell ( 0, 0 );
+ok ( !$state_grid->{_editor}, 'TixGrid EditCell defers while state is nonzero' );
+$state_grid->GoState (0);
+ok ( $state_grid->{_editor}, 'TixGrid GoState(0) runs the deferred EditCell' );
+$state_grid->DoneEdit;
+$state_grid->SetState (3);
+$state_grid->SetEdit  ( 0, 0 );
+$state_grid->EditApply;
+ok ( $state_grid->{_editor}, 'TixGrid EditApply defers while state is nonzero' );
+$state_grid->GoState (0);
+ok ( !$state_grid->{_editor}, 'TixGrid GoState(0) runs the deferred EditApply' );
+is_deeply (
+    [ $state_grid->split_s2a ( 'mynearest', 4, 2 ) ],
+    [ 0, 0 ],
+    'TixGrid split_s2a keeps coordinate pairs'
+);
+$state_grid->destroy;
+
 $mw->destroy;
 done_testing ();

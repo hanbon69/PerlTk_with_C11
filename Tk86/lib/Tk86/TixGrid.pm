@@ -962,6 +962,48 @@ sub Space ($self) {
     return $self->_keyboard_select;
 }
 
+sub GetState ($self) {
+    return $self->{_tixgrid_state} // 0;
+}
+
+sub SetState ( $self, $state ) {
+    $self->{_tixgrid_state} = $state;
+    return $self;
+}
+
+sub GoState ( $self, $state, @args ) {
+    $self->SetState ($state);
+    if ( !$state ) {
+        my $pending = delete $self->{_tixgrid_pending} // [];
+        $_-> () for @{$pending};
+    }
+    return $self;
+}
+
+sub split_s2a ( $self, $method, @args ) {
+    my @result = $self->$method (@args);
+    if ( @result == 1 && defined( $result[0] ) && !ref( $result[0] ) ) {
+        return split / /, $result[0];
+    }
+    return @result;
+}
+
+sub EditCell ( $self, $x, $y ) {
+    if ( !$self->GetState ) {
+        return $self->SetEdit ( $x, $y );
+    }
+    push @{ $self->{_tixgrid_pending} //= [] }, sub { $self->SetEdit ( $x, $y ) if $self->Exists };
+    return $self;
+}
+
+sub EditApply ($self) {
+    if ( !$self->GetState ) {
+        return $self->CheckEdit;
+    }
+    push @{ $self->{_tixgrid_pending} //= [] }, sub { $self->CheckEdit if $self->Exists };
+    return $self;
+}
+
 sub SelectSingle ( $self, $x, $y ) {
     $self->selection ( 'set', $x, $y );
     $self->_call     ( $self->{_options}{-browsecmd}, $x, $y );
