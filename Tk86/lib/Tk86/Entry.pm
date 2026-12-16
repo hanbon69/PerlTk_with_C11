@@ -91,6 +91,52 @@ sub getSelected ($self) {
     return substr( $text, $start, $end - $start );
 }
 
+sub KeySelect ( $self, $new ) {
+    $self->_require_alive;
+    if ( !$self->selectionPresent ) {
+        $self->selectionFrom ('insert');
+        $self->selectionTo   ($new);
+    }
+    else {
+        $self->selectionAdjust ($new);
+    }
+    $self->icursor ($new);
+    $self->SeeInsert;
+    return $self;
+}
+
+sub Insert ( $self, @args ) {
+    $self->_require_alive;
+    if ( @args >= 2 ) {
+        return Tk86::invoke ( $self->{_path}, 'insert',
+            map { Tk86::Widget::_tcl_value ($_) } @args );
+    }
+    my $string = $args[0];
+    return unless defined($string) && length($string);
+    my $insert = $self->index ('insert');
+    my $inside = eval {
+        my $first = $self->index ('sel.first');
+        my $last  = $self->index ('sel.last');
+        defined($first) && defined($last) && $first <= $insert && $last >= $insert;
+    };
+    $self->deleteSelected if $inside;
+    $self->insert ( 'insert', $string );
+    $self->SeeInsert;
+    return $self;
+}
+
+sub Delete ( $self, @args ) {
+    $self->_require_alive;
+    if (@args) {
+        return Tk86::invoke ( $self->{_path}, 'delete',
+            map { Tk86::Widget::_tcl_value ($_) } @args );
+    }
+    if ( $self->selectionPresent ) {
+        return $self->deleteSelected;
+    }
+    return $self->delete ('insert');
+}
+
 sub ClosestGap ( $self, $x ) {
     $self->_require_alive;
     my $position = $self->index ( '@' . $x );

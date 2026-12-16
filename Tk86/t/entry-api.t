@@ -62,6 +62,30 @@ $entry->selectionRange ( 0, 2 );
 $entry->InsertSelection;
 is ( $entry->get, 'abcdefab', 'InsertSelection inserts the selected text at the cursor' );
 
+$entry->delete  ( 0, 'end' );
+$entry->insert  ( 0, 'abcdef' );
+$entry->icursor (1);
+$entry->selectionClear;
+$entry->KeySelect (4);
+ok ( $entry->selectionPresent, 'KeySelect starts a keyboard selection' );
+is ( $entry->index ('insert'), 4, 'KeySelect moves the cursor' );
+$entry->KeySelect (2);
+is ( $entry->index ('insert'), 2, 'KeySelect adjusts the selection' );
+
+$entry->delete  ( 0, 'end' );
+$entry->insert  ( 0, 'abc' );
+$entry->icursor (1);
+$entry->selectionClear;
+$entry->Insert ('X');
+is ( $entry->get, 'aXbc', 'Entry Insert inserts at the cursor in Tk form' );
+$entry->icursor (1);
+$entry->Delete;
+is ( $entry->get, 'abc', 'Entry Delete removes selection or character at insert' );
+$entry->Insert ( 0, 'ZZ' );
+is ( $entry->get, 'ZZabc', 'Entry Insert keeps the Tcl index form' );
+$entry->Delete ( 0, 2 );
+is ( $entry->get, 'abc', 'Entry Delete keeps the Tcl index form' );
+
 $entry->SeeInsert;
 pass ('SeeInsert completes');
 
