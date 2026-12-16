@@ -525,6 +525,45 @@ sub ResetAnchor ( $self, $index ) {
     return $self;
 }
 
+sub KeySelect ( $self, $new ) {
+    my @selection_ranges = Tk86::splitList ( $self->tag ( 'ranges', 'sel' ) );
+    if ( !@selection_ranges ) {
+        $self->markSet ( 'anchor', 'insert' );
+        if ( $self->compare ( $new, '<', 'insert' ) ) {
+            $self->tagAdd ( 'sel', $new, 'insert' );
+        }
+        else {
+            $self->tagAdd ( 'sel', 'insert', $new );
+        }
+    }
+    else {
+        my ( $first, $last ) =
+            $self->compare ( $new, '<', 'anchor' ) ? ( $new, 'anchor' ) : ( 'anchor', $new );
+        $self->tagRemove ( 'sel', '1.0', $first );
+        $self->tagAdd    ( 'sel', $first, $last );
+        $self->tagRemove ( 'sel', $last, 'end' );
+    }
+    $self->markSet ( 'insert', $new );
+    $self->see     ('insert');
+    return $self;
+}
+
+sub Delete ( $self, @args ) {
+    if (@args) {
+        return Tk86::invoke ( $self->{_path}, 'delete',
+            map { Tk86::Widget::_tcl_value ($_) } @args );
+    }
+    my @ranges = Tk86::splitList ( $self->tag ( 'ranges', 'sel' ) );
+    if (@ranges) {
+        $self->delete ( $ranges[0], $ranges[1] );
+    }
+    else {
+        $self->delete ('insert');
+        $self->see    ('insert');
+    }
+    return $self;
+}
+
 sub markExists ( $self, $name ) {
     return unless defined($name) && length($name);
     return scalar grep { $_ eq $name } Tk86::splitList ( $self->mark ('names') );

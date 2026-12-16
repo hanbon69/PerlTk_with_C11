@@ -138,5 +138,23 @@ is        ( $search_items->[0][1],      '~Find', 'SearchMenuItems labels the fir
 is_deeply ( $search_items->[0][3], [ $text, 'FindPopUp' ], 'SearchMenuItems binds the Find popup' );
 isa_ok    ( $text->GetMenu, 'Tk86::Menu', 'GetMenu returns the text menu' );
 
+$text->Contents  ('abcdef');
+$text->tagRemove ( 'sel', '1.0', 'end' );
+$text->markSet   ( 'insert', '1.2' );
+$text->KeySelect ('1.5');
+is ( $text->getSelected,      'cde', 'Text KeySelect starts a keyboard selection' );
+is ( $text->Index ('insert'), '1.5', 'Text KeySelect moves the cursor' );
+$text->KeySelect ('1.3');
+is ( $text->getSelected,      'c',   'Text KeySelect adjusts the selection' );
+is ( $text->Index ('insert'), '1.3', 'Text KeySelect moves the adjusted cursor' );
+$text->Delete;
+is ( $text->Get ( '1.0', 'end-1c' ), 'abdef', 'Text Delete removes the current selection' );
+$text->tagRemove ( 'sel', '1.0', 'end' );
+$text->markSet   ( 'insert', '1.0' );
+$text->Delete;
+is ( $text->Get ( '1.0', 'end-1c' ), 'bdef', 'Text Delete removes the character at insert' );
+$text->Delete ( '1.0', '1.1' );
+is ( $text->Get ( '1.0', 'end-1c' ), 'def', 'Text Delete keeps the Tcl index form' );
+
 $mw->destroy;
 done_testing ();
