@@ -106,5 +106,27 @@ is ( $menu_frame->FindMenu ('f'), $menu_button, 'Frame FindMenu finds a nested m
 is ( $mw->FindMenu ('f'),         $menu_button, 'MainWindow FindMenu searches nested children' );
 ok ( !defined( $menu_frame->FindMenu ('z') ), 'Frame FindMenu rejects an unknown key' );
 
+my $menu_hit = '';
+my $menubar  = $mw->Menu ( -type => 'menubar', -tearoff => 0 );
+$menubar->add (
+    'command',
+    -label     => 'File',
+    -underline => 0,
+    -command   => sub { $menu_hit = 'file' }
+);
+$menubar->add (
+    'command',
+    -label     => 'Edit',
+    -underline => 0,
+    -command   => sub { $menu_hit = 'edit' }
+);
+is ( $menubar->FindMenu ('e'), $menubar, 'Menu FindMenu returns the menubar' );
+is ( $menu_hit,                'edit',   'Menu FindMenu invokes the matching entry' );
+$menu_hit = '';
+$menubar->FindMenu ('z');
+is ( $menu_hit, '', 'Menu FindMenu ignores unmatched keys' );
+my $plain_menu = $mw->Menu ( -tearoff => 0 );
+ok ( !defined( $plain_menu->FindMenu ('f') ), 'Menu FindMenu rejects non-menubar menus' );
+
 $mw->destroy;
 done_testing ();

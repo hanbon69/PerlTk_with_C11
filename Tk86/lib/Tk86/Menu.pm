@@ -323,6 +323,45 @@ sub type ( $self, $index ) {
     return Tk86::invoke ( $self->{_path}, 'type', $self->index ($index) );
 }
 
+sub FindMenu ( $self, $char = undef ) {
+    my $type = eval { $self->cget ('-type') };
+    return undef unless defined($type) && $type eq 'menubar';
+    if ( !defined($char) || $char eq '' ) {
+        $self->FirstEntry;
+    }
+    else {
+        $self->TraverseWithinMenu ($char);
+    }
+    return $self;
+}
+
+sub TraverseWithinMenu ( $self, $char ) {
+    return $self unless defined($char) && length($char);
+    $char = lc $char;
+    my $last = $self->index ('last');
+    return $self if !defined($last) || $last eq 'none';
+    for my $index ( 0 .. $last ) {
+        my $label = eval { $self->entrycget ( $index, '-label' ) };
+        next unless defined($label);
+        my $underline = eval { $self->entrycget ( $index, '-underline' ) };
+        next unless defined($underline) && $underline >= 0;
+        next unless substr( lc($label), $underline, 1 ) eq $char;
+        if ( ( eval { $self->type ($index) } // '' ) eq 'cascade' ) {
+            eval { $self->postcascade ($index) };
+            $self->activate ($index);
+            my $submenu = eval { $self->entrycget ( $index, '-menu' ) };
+            $submenu->FirstEntry
+                if defined($submenu) && ref($submenu) && $submenu->can ('FirstEntry');
+        }
+        else {
+            $self->Unpost;
+            $self->invoke ($index);
+        }
+        return $self;
+    }
+    return $self;
+}
+
 sub typeIS ( $self, $index, $type ) {
     my $actual = eval { $self->type ($index) };
     return defined($actual) && defined($type) && $actual eq $type;
