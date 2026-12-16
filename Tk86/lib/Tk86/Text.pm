@@ -736,6 +736,41 @@ sub GotoLineNumber ( $self, $line_number ) {
     return;
 }
 
+sub GotoLineNumberPopUp ($self) {
+    my $popup = $self->{GOTO_LINE_NUMBER_POPUP};
+    unless ( defined $self->{LAST_GOTO_LINE} ) {
+        my ($line) = split /\./, $self->Index ('insert');
+        $self->{LAST_GOTO_LINE} = $line;
+    }
+    my $selected = eval { $self->SelectionGet ( -selection => 'PRIMARY' ) };
+    if ( defined($selected) && length($selected) && $selected !~ /\D/ ) {
+        $self->{LAST_GOTO_LINE} = $selected;
+    }
+    unless ( defined($popup) && $popup->Exists ) {
+        require Tk86::DialogBox;
+        $popup = Tk86::DialogBox->new (
+            $self,
+            -buttons => [ 'Ok', 'Cancel' ],
+            -title   => 'Goto Line Number',
+        );
+        $self->{GOTO_LINE_NUMBER_POPUP} = $popup;
+        my $frame = $popup->Subwidget ('top');
+        $frame->Label ( -text => 'Enter line number: ' )->pack ( -side => 'left' );
+        my $entry = $frame->Entry ( -background => 'white', -width => 25 );
+        $entry->pack      ( -side => 'left', -fill => 'x' );
+        $popup->Advertise ( entry => $entry );
+        $entry->bind ( '<Return>', sub { $popup->Subwidget ('B_Ok')->invoke; return 'break' } );
+    }
+    my $entry = $popup->Subwidget ('entry');
+    $entry->delete ( 0, 'end' );
+    $entry->insert ( 0, $self->{LAST_GOTO_LINE} );
+    my $result = $popup->Show;
+    if ( defined($result) && $result eq 'Ok' ) {
+        $self->GotoLineNumber ( $entry->Get );
+    }
+    return;
+}
+
 sub _search_next_index ( $self, $direction, $mode, $case, $pattern, $start ) {
     my $count_name = '::tk86SearchCount';
     Tk86::eval ("set $count_name 0");

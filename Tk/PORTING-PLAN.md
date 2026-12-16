@@ -821,8 +821,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Text 파일핸들 tie(TIEHANDLE/PRINT/PRINTF/WRITE)를 추가했다.
 - TextList -selectmode 옵션과 BeginSelect/BeginExtend/BeginToggle/Motion/ExtendUpDown/DataExtend/AutoScan을 추가했다.
 - Text AutoScan/B1_Leave와 TextList ButtonRelease_1을 추가했다.
+- Text GotoLineNumberPopUp을 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6543건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6545건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

@@ -195,5 +195,24 @@ ok (
 $scroll_text->AutoScan ( 0, 0 );
 $scroll_text->destroy;
 
+$text->Contents ("one\ntwo\nthree\nfour");
+$text->markSet  ( 'insert', '2.0' );
+my $goto_after = Tk86::after (
+    50,
+    sub {
+        my $popup = $text->{GOTO_LINE_NUMBER_POPUP} or return;
+        my $entry = $popup->Subwidget ('entry');
+        $entry->delete    ( 0, 'end' );
+        $entry->insert    ( 0, '4' );
+        $popup->Subwidget ('B_Ok')->invoke;
+        return;
+    }
+);
+$text->GotoLineNumberPopUp;
+Tk86::afterCancel ($goto_after);
+is ( $text->Index ('insert'), '4.0', 'Text GotoLineNumberPopUp moves to the entered line' );
+ok ( defined( $text->{GOTO_LINE_NUMBER_POPUP} ) && $text->{GOTO_LINE_NUMBER_POPUP}->Exists,
+    'Text GotoLineNumberPopUp caches a reusable dialog' );
+
 $mw->destroy;
 done_testing ();
