@@ -16,6 +16,61 @@ sub Activate ( $self, $x, $y ) {
     return $self;
 }
 
+sub Enter ( $self, $x, $y ) {
+    return $self->Activate ( $x, $y );
+}
+
+sub Leave ($self) {
+    $self->_require_alive;
+    $self->configure ( -state => 'normal' )
+        if $self->cget ('-state') eq 'active';
+    return $self;
+}
+
+sub ButtonDown ( $self, $x, $y ) {
+    $self->_require_alive;
+    $self->{_dragging} = 0;
+    my $element = $self->identify ( $x, $y );
+    return $self unless defined($element) && length($element);
+    if ( $element eq 'trough1' ) {
+        $self->Increment ( 'up', 'little', 'initial' );
+    }
+    elsif ( $element eq 'trough2' ) {
+        $self->Increment ( 'down', 'little', 'initial' );
+    }
+    elsif ( $element eq 'slider' ) {
+        $self->{_dragging} = 1;
+        my @coords = Tk86::splitList ( $self->coords );
+        if ( @coords >= 2 ) {
+            $self->{_delta_x} = $x - $coords[0];
+            $self->{_delta_y} = $y - $coords[1];
+        }
+        else {
+            $self->{_delta_x} = 0;
+            $self->{_delta_y} = 0;
+        }
+    }
+    return $self;
+}
+
+sub Drag ( $self, $x, $y ) {
+    $self->_require_alive;
+    return $self unless $self->{_dragging};
+    $self->set ( $self->get ( $x - ( $self->{_delta_x} // 0 ), $y - ( $self->{_delta_y} // 0 ) ) );
+    return $self;
+}
+
+sub ButtonUp ( $self, $x, $y ) {
+    $self->_require_alive;
+    if ( $self->{_scale_after} ) {
+        eval { $self->afterCancel ( $self->{_scale_after} ) };
+        delete $self->{_scale_after};
+    }
+    $self->EndDrag;
+    $self->Activate ( $x, $y );
+    return $self;
+}
+
 sub ControlPress ( $self, $x, $y ) {
     $self->_require_alive;
     my $identify = $self->identify ( $x, $y );

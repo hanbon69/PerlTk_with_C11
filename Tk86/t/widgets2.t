@@ -147,6 +147,17 @@ my $mw = Tk86::MainWindow->new;
     is ( $scale->cget ('-state'), 'normal', 'Scale Activate outside the slider stays normal' );
     $scale->EndDrag;
     pass ('Scale EndDrag completes');
+    $scale->Enter ( 0, 0 );
+    $scale->Leave;
+    is ( $scale->cget ('-state'), 'normal', 'Scale Leave restores normal state' );
+    $scale->ButtonDown ( 0, 0 );
+    $scale->ButtonUp   ( 0, 0 );
+    pass ('Scale ButtonDown and ButtonUp complete');
+    $scale->{_dragging} = 1;
+    $scale->{_delta_x}  = 0;
+    $scale->{_delta_y}  = 0;
+    $scale->Drag ( 0, 0 );
+    pass ('Scale Drag completes while dragging');
     $scale->destroy;
 }
 
