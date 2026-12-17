@@ -119,6 +119,16 @@ ok ( $entry->{_mouse_moved}, 'Entry B2_Motion records scan movement' );
 $entry->ButtonRelease_2;
 pass ('Entry ButtonRelease_2 completes');
 
+$entry->delete  ( 0, 'end' );
+$entry->insert  ( 0, 'select me' );
+$entry->icursor (0);
+$entry->selectionClear;
+$entry->tabFocus;
+ok ( $entry->selectionPresent, 'Entry tabFocus selects the contents' );
+is ( $entry->getSelected, 'select me', 'Entry tabFocus selects the full text' );
+is ( $entry->index ('insert'),
+    length('select me'), 'Entry tabFocus moves the insert cursor to the end' );
+
 $entry->SeeInsert;
 pass ('SeeInsert completes');
 

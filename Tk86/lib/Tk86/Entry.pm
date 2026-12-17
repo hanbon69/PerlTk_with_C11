@@ -237,6 +237,14 @@ sub Button1Release ($self) {
     return $self;
 }
 
+sub tabFocus ($self) {
+    $self->_require_alive;
+    $self->selectionRange ( 0, 'end' );
+    $self->icursor        ('end');
+    $self->focus;
+    return $self;
+}
+
 sub Motion ( $self, $x, $y = undef ) {
     $self->_require_alive;
     $self->{_motion_x} = $x;

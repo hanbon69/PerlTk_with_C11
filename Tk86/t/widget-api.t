@@ -196,6 +196,17 @@ ok ( !defined( $other_button->MasterMenu ), 'MasterMenu defaults to empty' );
 my $event_value = { x => 1, y => 2 };
 $other_button->{_XEvent_} = $event_value;
 is ( $other_button->XEvent, $event_value, 'XEvent returns stored event data' );
+my $forward_target = $mw->Frame;
+is ( $other_button->ForwardEvent ($forward_target),
+    $other_button, 'ForwardEvent returns the source widget' );
+is ( $forward_target->XEvent, $event_value, 'ForwardEvent forwards the source event' );
+my $passed_event = { x => 5, y => 6 };
+is ( $forward_target->PassEvent ($passed_event),
+    $forward_target, 'PassEvent returns the target widget' );
+is ( $forward_target->XEvent, $passed_event, 'PassEvent stores the event' );
+my $tab_frame = $mw->Frame->pack;
+$mw->update;
+is ( $tab_frame->tabFocus, $tab_frame, 'Widget tabFocus returns the widget' );
 my @dump = $other_button->bindDump;
 ok ( ( grep { /Binding information for/ } @dump ), 'bindDump reports the widget' );
 ok ( ( grep { /Binding tag/ } @dump ),             'bindDump reports binding tags' );

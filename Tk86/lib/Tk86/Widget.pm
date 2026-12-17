@@ -992,6 +992,12 @@ sub focusSave ($self) {
     };
 }
 
+sub tabFocus ($self) {
+    $self->_require_alive;
+    $self->focus;
+    return $self;
+}
+
 sub grabSave ($self) {
     $self->_require_alive;
     my $grab = $self->grabCurrent;
@@ -2211,6 +2217,19 @@ sub MasterMenu ($self) { return }
 
 sub XEvent ($self) {
     return $self->{_XEvent_};
+}
+
+sub PassEvent ( $self, $event ) {
+    $self->{_XEvent_} = $event;
+    return $self;
+}
+
+sub ForwardEvent ( $self, $target ) {
+    my $event = $self->XEvent;
+    return $self unless defined($event);
+    return $self unless ref($target) && eval { $target->can ('PassEvent') };
+    $target->PassEvent ($event);
+    return $self;
 }
 
 sub bindDump ($self) {
