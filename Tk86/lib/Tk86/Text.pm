@@ -736,6 +736,33 @@ sub GotoLineNumber ( $self, $line_number ) {
     return;
 }
 
+sub Destroy ($self) {
+    delete $self->{_Tags_};
+    return $self;
+}
+
+sub WhatLineNumberPopUp ($self) {
+    my ( $line, $column ) = split /\./, $self->Index ('insert');
+    my $popup = $self->{WHAT_LINE_NUMBER_POPUP};
+    unless ( defined($popup) && $popup->Exists ) {
+        require Tk86::DialogBox;
+        $popup = Tk86::DialogBox->new (
+            $self,
+            -buttons => ['OK'],
+            -title   => 'What Line Number',
+        );
+        $self->{WHAT_LINE_NUMBER_POPUP} = $popup;
+        my $frame = $popup->Subwidget ('top');
+        my $label = $frame->Label ( -text => '' );
+        $label->pack      ( -side => 'left', -padx => 6, -pady => 6 );
+        $popup->Advertise ( message => $label );
+    }
+    $popup->Subwidget ('message')
+        ->configure ( -text => "The cursor is on line $line (column is $column)" );
+    my $result = $popup->Show;
+    return defined($result) ? lc($result) : undef;
+}
+
 sub GotoLineNumberPopUp ($self) {
     my $popup = $self->{GOTO_LINE_NUMBER_POPUP};
     unless ( defined $self->{LAST_GOTO_LINE} ) {

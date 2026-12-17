@@ -214,5 +214,29 @@ is ( $text->Index ('insert'), '4.0', 'Text GotoLineNumberPopUp moves to the ente
 ok ( defined( $text->{GOTO_LINE_NUMBER_POPUP} ) && $text->{GOTO_LINE_NUMBER_POPUP}->Exists,
     'Text GotoLineNumberPopUp caches a reusable dialog' );
 
+$text->markSet ( 'insert', '2.3' );
+my $what_after = Tk86::after (
+    50,
+    sub {
+        my $popup = $text->{WHAT_LINE_NUMBER_POPUP} or return;
+        $popup->Subwidget ('B_OK')->invoke;
+        return;
+    }
+);
+my $what_result = $text->WhatLineNumberPopUp;
+Tk86::afterCancel ($what_after);
+is                ( $what_result, 'ok', 'Text WhatLineNumberPopUp reports the OK result' );
+is (
+    $text->{WHAT_LINE_NUMBER_POPUP}->Subwidget ('message')->cget ('-text'),
+    'The cursor is on line 2 (column is 3)',
+    'Text WhatLineNumberPopUp shows the cursor line and column'
+);
+my $cleanup_text = $mw->Text;
+$cleanup_text->Tag ('temp');
+ok ( exists $cleanup_text->{_Tags_}, 'Text Tag cache exists before Destroy' );
+$cleanup_text->Destroy;
+ok ( !exists $cleanup_text->{_Tags_}, 'Text Destroy clears the tag cache' );
+$cleanup_text->destroy;
+
 $mw->destroy;
 done_testing ();
