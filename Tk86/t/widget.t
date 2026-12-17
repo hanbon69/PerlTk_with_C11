@@ -161,6 +161,85 @@ $spin_api->Motion         ( 2, 2 );
 $spin_api->Button1Release ( 2, 2 );
 pass ('Spinbox Button1/Motion/Button1Release complete');
 
+my $button_calls = 0;
+my $event_button = $mw->Button (
+    -text           => 'event',
+    -relief         => 'raised',
+    -command        => sub { $button_calls++ },
+    -repeatdelay    => 0,
+    -repeatinterval => 0,
+)->pack;
+$mw->update;
+$event_button->Enter;
+is ( $event_button->cget ('-state'), 'active', 'Button Enter sets active state' );
+$event_button->Leave;
+is ( $event_button->cget ('-state'), 'normal', 'Button Leave restores normal state' );
+$event_button->butDown;
+is ( $event_button->cget ('-relief'), 'sunken', 'Button butDown sets sunken relief' );
+is ( $event_button->cget ('-state'),  'active', 'Button butDown sets active state' );
+$event_button->butUp;
+is ( $event_button->cget ('-relief'), 'raised', 'Button butUp restores original relief' );
+is ( $event_button->cget ('-state'),  'normal', 'Button butUp restores normal state' );
+is ( $button_calls,                   1,        'Button butUp invokes the command' );
+
+my $over_button = $mw->Button (
+    -text           => 'over',
+    -relief         => 'raised',
+    -overrelief     => 'ridge',
+    -repeatdelay    => 0,
+    -repeatinterval => 0,
+)->pack;
+$mw->update;
+$over_button->Enter;
+is ( $over_button->cget ('-relief'), 'ridge', 'Button Enter applies overrelief' );
+$over_button->Leave;
+is ( $over_button->cget ('-relief'), 'raised', 'Button Leave restores overrelief' );
+
+my $repeat_calls  = 0;
+my $repeat_button = $mw->Button (
+    -text           => 'repeat',
+    -command        => sub { $repeat_calls++ },
+    -repeatdelay    => 0,
+    -repeatinterval => 0,
+)->pack;
+$mw->update;
+$repeat_button->butDown;
+$repeat_button->AutoInvoke;
+is ( $repeat_calls, 1, 'Button AutoInvoke invokes while pressed' );
+$repeat_button->butUp;
+is ( $repeat_calls, 1, 'Button butUp skips invoke after AutoInvoke' );
+
+my $pw_event = $mw->Panedwindow (
+    -orient => 'horizontal',
+    -width  => 200,
+    -height => 80,
+);
+$pw_event->pack;
+my $pw_left  = $pw_event->Frame ( -width => 50, -height => 50 );
+my $pw_right = $pw_event->Frame ( -width => 50, -height => 50 );
+$pw_event->add ( $pw_left,  -minsize => 20 );
+$pw_event->add ( $pw_right, -minsize => 20 );
+$mw->update;
+my @pw_sash = Tk86::splitList ( $pw_event->sash ( 'coord', 0 ) );
+$pw_event->MarkSash ( $pw_sash[0], $pw_sash[1], 1 );
+is ( $pw_event->{_sash}, 0, 'Panedwindow MarkSash records the sash' );
+$pw_event->DragSash ( $pw_sash[0] + 10, $pw_sash[1], 1 );
+my @pw_proxy = Tk86::splitList ( $pw_event->proxy ('coord') );
+cmp_ok ( $pw_proxy[0], '>', $pw_sash[0], 'Panedwindow DragSash moves the proxy' );
+$pw_event->ReleaseSash (1);
+ok ( !exists $pw_event->{_sash}, 'Panedwindow ReleaseSash clears the sash' );
+$pw_event->MarkSash ( $pw_sash[0], $pw_sash[1], 0 );
+$pw_event->DragSash ( $pw_sash[0] + 15, $pw_sash[1], 0 );
+my @pw_moved = Tk86::splitList ( $pw_event->sash ( 'coord', 0 ) );
+cmp_ok ( $pw_moved[0], '>', $pw_sash[0], 'Panedwindow DragSash places the sash directly' );
+$pw_event->ReleaseSash (0);
+$pw_event->Motion      ( $pw_moved[0], $pw_moved[1] );
+ok ( exists $pw_event->{_panecursor}, 'Panedwindow Motion caches the cursor over a sash' );
+ok ( defined $pw_event->{_pwAfterId}, 'Panedwindow Motion schedules a cursor check' );
+$pw_event->Leave;
+ok ( !exists $pw_event->{_panecursor}, 'Panedwindow Leave restores the cursor' );
+ok ( !defined $pw_event->{_pwAfterId}, 'Panedwindow Leave cancels the cursor check' );
+
 $mw->update;
 cmp_ok ( $button->Width (), '>', 0, 'button realized' );
 cmp_ok ( $canvas->Width (), '>', 0, 'canvas realized' );
