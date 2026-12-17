@@ -86,6 +86,25 @@ is ( $entry->get, 'ZZabc', 'Entry Insert keeps the Tcl index form' );
 $entry->Delete ( 0, 2 );
 is ( $entry->get, 'abc', 'Entry Delete keeps the Tcl index form' );
 
+$entry->delete    ( 0, 'end' );
+$entry->insert    ( 0, 'one two three' );
+$entry->configure ( -width => 10 );
+$mw->update;
+my @entry_bbox = Tk86::splitList ( $entry->bbox (0) );
+$entry->Button1     ( $entry_bbox[0] );
+$entry->MouseSelect ( $entry->Width - 1 );
+ok ( $entry->selectionPresent,      'Entry Button1/MouseSelect starts a selection' );
+ok ( length( $entry->getSelected ), 'Entry MouseSelect selects characters' );
+$entry->selectionClear;
+my @entry_view_before = Tk86::splitList ( $entry->xview );
+$entry->AutoScan ( $entry->Width + 20 );
+my @entry_view_after = Tk86::splitList ( $entry->xview );
+cmp_ok ( $entry_view_after[0], '>', $entry_view_before[0],
+    'Entry AutoScan scrolls the entry horizontally' );
+$entry->AutoScan (0);
+$entry->Motion   ( 5, 0 );
+pass ('Entry Motion completes');
+
 $entry->SeeInsert;
 pass ('SeeInsert completes');
 

@@ -137,6 +137,81 @@ sub Delete ( $self, @args ) {
     return $self->delete ('insert');
 }
 
+sub Button1 ( $self, $x, $y = undef ) {
+    $self->_require_alive;
+    $self->{_select_mode} = 'char';
+    $self->{_mouse_moved} = 0;
+    $self->{_press_x}     = $x;
+    $self->icursor       ( $self->ClosestGap ($x) );
+    $self->selectionFrom ('insert');
+    $self->selectionClear;
+    $self->focus if $self->cget ('-state') ne 'disabled';
+    return $self;
+}
+
+sub MouseSelect ( $self, $x, $mode = undef ) {
+    $self->_require_alive;
+    $self->{_select_mode} = $mode if defined($mode);
+    my $current = $self->index ( $self->ClosestGap ($x) );
+    return unless defined($current);
+    my $anchor = $self->index ('anchor');
+    return unless defined($anchor);
+    $self->{_press_x} //= $x;
+    if ( $current != $anchor || abs( $self->{_press_x} - $x ) >= 3 ) {
+        $self->{_mouse_moved} = 1;
+    }
+    my $select_mode = $self->{_select_mode};
+    return unless $select_mode;
+    if ( $select_mode eq 'char' ) {
+        if ( $self->{_mouse_moved} ) {
+            if ( $current < $anchor ) {
+                $self->selectionTo ($current);
+            }
+            else {
+                $self->selectionTo ( $current + 1 );
+            }
+        }
+    }
+    elsif ( $select_mode eq 'word' ) {
+        if ( $current < $anchor ) {
+            $self->selectionRange ( $self->wordstart ($current), $self->wordend ( $anchor - 1 ) );
+        }
+        else {
+            $self->selectionRange ( $self->wordstart ($anchor), $self->wordend ($current) );
+        }
+    }
+    elsif ( $select_mode eq 'line' ) {
+        $self->selectionRange ( 0, 'end' );
+    }
+    return $self;
+}
+
+sub Motion ( $self, $x, $y = undef ) {
+    $self->_require_alive;
+    $self->{_motion_x} = $x;
+    return $self->MouseSelect ($x);
+}
+
+sub AutoScan ( $self, $x ) {
+    $self->_require_alive;
+    my $width = $self->Width;
+    if ( $x >= $width ) {
+        $self->xview ( 'scroll', 2, 'units' );
+    }
+    elsif ( $x < 0 ) {
+        $self->xview ( 'scroll', -2, 'units' );
+    }
+    else {
+        $self->{_autoscan}->cancel if $self->{_autoscan};
+        delete $self->{_autoscan};
+        return $self;
+    }
+    $self->MouseSelect ($x);
+    $self->{_autoscan}->cancel if $self->{_autoscan};
+    $self->{_autoscan} = $self->repeat ( 50, [ $self, 'AutoScan', $x ] );
+    return $self;
+}
+
 sub ClosestGap ( $self, $x ) {
     $self->_require_alive;
     my $position = $self->index ( '@' . $x );
