@@ -15,6 +15,21 @@ sub FindMenu ( $self, $char = undef ) {
     return $self->_find_menu_child ($char);
 }
 
+sub menu ( $self, @args ) {
+    $self->_require_alive;
+    my $menu = eval { $self->cget ('-menu') };
+    if ( !defined($menu) || !length "$menu" ) {
+        $menu = $self->SUPER::menu;
+        $self->configure ( -menu => $menu );
+    }
+    elsif ( !ref($menu) ) {
+        my $resolved = $self->Widget ($menu);
+        $menu = $resolved if defined($resolved);
+    }
+    $menu->configure (@args) if @args && ref($menu) && $menu->can ('configure');
+    return $menu;
+}
+
 sub new ( $class, $parent, %args ) {
     my $title    = delete $args{-title};
     my $geometry = delete $args{-geometry};

@@ -223,5 +223,22 @@ ok (
     );
 }
 
+{
+    my $top = $mw->Toplevel ( -title => 'Menu Toplevel' );
+    my $bar = $top->Menu    ( -type => 'menubar', -tearoff => 0 );
+    $bar->Command   ( -label => 'File' );
+    $top->configure ( -menu => $bar );
+    is ( $top->menu, $bar, 'Toplevel menu returns the configured menubar' );
+    $top->menu ( -relief => 'raised' );
+    is ( $bar->cget ('-relief'), 'raised', 'Toplevel menu configures the menubar' );
+    my $auto_top = $mw->Toplevel;
+    my $auto_bar = $auto_top->menu;
+    isa_ok ( $auto_bar, 'Tk86::Menu', 'Toplevel menu creates a menu on demand' );
+    is ( $auto_top->cget ('-menu'), $auto_bar->PathName,
+        'Toplevel menu attaches the created menu' );
+    $auto_top->destroy;
+    $top->destroy;
+}
+
 $mw->destroy;
 done_testing ();
