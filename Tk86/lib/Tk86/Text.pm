@@ -941,6 +941,41 @@ sub FindAndReplacePopUp ($self) {
     return $self->findandreplacepopup (0);
 }
 
+sub ViewMenuItems ($self) {
+    my $wrap = $self->cget ('-wrap');
+    return [
+        [ 'command', 'Goto ~Line...', -command => [ $self, 'GotoLineNumberPopUp' ] ],
+        [ 'command', '~Which Line?',  -command => [ $self, 'WhatLineNumberPopUp' ] ],
+        [
+            'cascade'  => 'Wrap',
+            -tearoff   => 0,
+            -menuitems => [
+                [
+                    'radiobutton',
+                    'Word',
+                    -variable => \$wrap,
+                    -value    => 'word',
+                    -command  => sub { $self->configure ( -wrap => 'word' ) },
+                ],
+                [
+                    'radiobutton',
+                    'Character',
+                    -variable => \$wrap,
+                    -value    => 'char',
+                    -command  => sub { $self->configure ( -wrap => 'char' ) },
+                ],
+                [
+                    'radiobutton',
+                    'None',
+                    -variable => \$wrap,
+                    -value    => 'none',
+                    -command  => sub { $self->configure ( -wrap => 'none' ) },
+                ],
+            ],
+        ],
+    ];
+}
+
 sub EditMenuItems ($self) {
     my @items;
     for my $operation ( $self->clipEvents ) {

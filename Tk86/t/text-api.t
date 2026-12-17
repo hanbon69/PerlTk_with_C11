@@ -238,5 +238,16 @@ $cleanup_text->Destroy;
 ok ( !exists $cleanup_text->{_Tags_}, 'Text Destroy clears the tag cache' );
 $cleanup_text->destroy;
 
+my $view_items = $text->ViewMenuItems;
+is ( scalar( @{$view_items} ), 3,               'ViewMenuItems describes three entries' );
+is ( $view_items->[0][1],      'Goto ~Line...', 'ViewMenuItems includes Goto Line' );
+is ( $view_items->[1][1],      '~Which Line?',  'ViewMenuItems includes Which Line' );
+my $wrap_cascade = $view_items->[2];
+is ( $wrap_cascade->[1], 'Wrap', 'ViewMenuItems includes the Wrap cascade' );
+my $wrap_items = $wrap_cascade->[5];
+is ( $wrap_items->[0][1], 'Word',      'ViewMenuItems Wrap includes Word' );
+is ( $wrap_items->[1][1], 'Character', 'ViewMenuItems Wrap includes Character' );
+is ( $wrap_items->[2][1], 'None',      'ViewMenuItems Wrap includes None' );
+
 $mw->destroy;
 done_testing ();

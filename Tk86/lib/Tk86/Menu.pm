@@ -57,8 +57,20 @@ sub _delete_new_callbacks ( $self, $callbacks ) {
     return;
 }
 
+sub _expand_menuitems ( $self, $type, $args ) {
+    return unless $type eq 'cascade' && exists $args->{-menuitems};
+    my $items   = delete $args->{-menuitems};
+    my $tearoff = delete $args->{-tearoff};
+    $tearoff = 0 unless defined($tearoff);
+    my $submenu = $self->Menu ( -tearoff => $tearoff );
+    $submenu->AddItems ( @{$items} ) if ref($items) eq 'ARRAY';
+    $args->{-menu} = $submenu unless exists $args->{-menu};
+    return;
+}
+
 sub add ( $self, $type, %args ) {
     $self->_require_alive;
+    $self->_expand_menuitems ( $type, \%args );
     my ( $options, $callbacks, $variables ) = $self->_entry_options ( \%args );
     my $index;
     my $ok = eval { $index = Tk86::invoke ( $self->{_path}, 'add', $type, @{$options} ); 1 };
@@ -76,6 +88,7 @@ sub add ( $self, $type, %args ) {
 
 sub insert ( $self, $index, $type, %args ) {
     $self->_require_alive;
+    $self->_expand_menuitems ( $type, \%args );
     my ( $options, $callbacks, $variables ) = $self->_entry_options ( \%args );
     my $ok = eval {
         Tk86::invoke ( $self->{_path}, 'insert', $index, $type, @{$options} );

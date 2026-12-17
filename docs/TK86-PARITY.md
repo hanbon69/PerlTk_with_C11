@@ -27,7 +27,7 @@
 | ttk 고수준 | 부분 구현 | theme names/create/settings script·callback, element names/create/options, style layout/layoutTree, state/instate/identify, Treeview exists/index/tag/xview/yview, Notebook tab/hide/show, Combobox popdown |
 | Canvas·Text 고수준 | 부분 구현 | 전체 주요 Tcl 하위 명령과 Perl/Tk식 별칭, tag/mark/edit/search/replace/peer/window/image |
 | Photo 고수준 | 부분 구현 | get/put/copy/transparency/blank/redither/read/write/data, configure 전체/옵션 spec, image names/types |
-| Menu | 부분 구현 | `Menu::Item` wrapper invoke/configure/cget/delete/type, entryconfigure 전체/단일 옵션, 항목 추가·삽입(index 반환)·삭제·콜백·variable·invoke·post/unpost/Post·Unpost·PostOverPoint(global grab·focus 복원)·activate·xposition/yposition·GenerateMenuSelect, image/compound/menu clone·FindName/FirstEntry/NextEntry/typeIS/FindMenu/TraverseWithinMenu |
+| Menu | 부분 구현 | `Menu::Item` wrapper invoke/configure/cget/delete/type, entryconfigure 전체/단일 옵션, 항목 추가·삽입(index 반환)·삭제·콜백·variable·invoke·post/unpost/Post·Unpost·PostOverPoint(global grab·focus 복원)·activate·xposition/yposition·GenerateMenuSelect, image/compound/menu clone·FindName/FirstEntry/NextEntry/typeIS/FindMenu/TraverseWithinMenu·cascade -menuitems |
 | Menubutton·Optionmenu | 부분 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체. Optionmenu는 단일 옵션·전체 configure 조회와 native 옵션 위임 지원. Menubutton은 Post·Unpost·PostFirst·ButtonDown·ButtonUp·Motion·Enter·Leave·FindMenu와 Enter/Leave/Button/B1-Motion 인스턴스 바인딩, menu command/cascade/checkbutton/radiobutton/entryconfigure/entrycget 편의 API 지원. 파괴 시 전역 추적 menubutton 정리 |
 | Scrolled | 부분 구현 | 파생 프레임, configure 전체/단일 옵션, 가로·세로 스크롤바, `o` 자동 숨김·`-autohidetime` 지연, 코너 위젯·corner 배경 상속/raised relief/sync_corner_color, 배치 변경, 내부 위젯 메서드 위임 |
 | DialogBox·Dialog | 부분 구현 | 버튼·메시지·bitmap/image/font·grab·선택 대기·명령 콜백·buttons/default/cancel cget·configure 전체/단일 옵션(커스텀 옵션 행 포함)·Escape |
@@ -62,7 +62,7 @@
 | ttk | 부분 구현 | 18개 위젯 생성·주요 동작, 전체 옵션 configure/cget 왕복과 파괴·재생성 수명 검증 |
 | Photo·Bitmap | 부분 구현 | 공통 Image 기반, PNG/GIF/PPM, libjpeg JPEG 읽기·쓰기, XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower, `group`/`grid` 호환 계층·AutoScrollRegion/updateScrollRegion·get_corners·BalloonInfo 항목 메시지 |
-| Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo undo/redo. Text selectAll/selectLine/selectWord/Backspace/InsertKeypress/GotoLineNumber/태그 텍스트 조회·삭제·FindAll/FindNext/FindAndReplaceAll/ReplaceSelectionsWith·FindPopUp/FindAndReplacePopUp·markExists/insertTab/deleteToEndofLine/openLine/NextPara/PrevPara/ScrollPages/Contents/SelectTo/ResetAnchor/Transpose/MenuLabels/SearchMenuItems/GetMenu/KeySelect/Tk 커서 겸용 Delete/Tag·Tags(Tk86::Text::Tag 프록시)·파일핸들 tie(TIEHANDLE/PRINT/PRINTF/WRITE)·AutoScan/B1_Leave/GotoLineNumberPopUp/WhatLineNumberPopUp/Destroy 태그 캐시 정리, Text column clipboard와 SetCursor, Entry word/backspace/transpose/paste·ClosestGap/SetCursor/InsertSelection·KeySelect·Tcl 인덱스/Tk 커서 겸용 Insert/Delete API 지원. 표준 Cut/Copy/Paste 가상 이벤트 검증 |
+| Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo undo/redo. Text selectAll/selectLine/selectWord/Backspace/InsertKeypress/GotoLineNumber/태그 텍스트 조회·삭제·FindAll/FindNext/FindAndReplaceAll/ReplaceSelectionsWith·FindPopUp/FindAndReplacePopUp·markExists/insertTab/deleteToEndofLine/openLine/NextPara/PrevPara/ScrollPages/Contents/SelectTo/ResetAnchor/Transpose/MenuLabels/SearchMenuItems/GetMenu/KeySelect/Tk 커서 겸용 Delete/Tag·Tags(Tk86::Text::Tag 프록시)·파일핸들 tie(TIEHANDLE/PRINT/PRINTF/WRITE)·AutoScan/B1_Leave/GotoLineNumberPopUp/WhatLineNumberPopUp/Destroy 태그 캐시 정리/ViewMenuItems, Text column clipboard와 SetCursor, Entry word/backspace/transpose/paste·ClosestGap/SetCursor/InsertSelection·KeySelect·Tcl 인덱스/Tk 커서 겸용 Insert/Delete API 지원. 표준 Cut/Copy/Paste 가상 이벤트 검증 |
 | 이벤트·타이머 | 부분 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트. Canvas·Text tagBind와 배열 bind, 외부 callback rename/delete·after 취소 정리, trace operation/callback 단위 삭제 |
 | 변수 | 부분 구현 | 스칼라·배열·해시, 중첩 리스트·딕셔너리, `REF` 스칼라. 배열·해시 연산 실패 롤백과 Tcl trace 오류 시 refcount 안전성 완료. 중첩 직접 수정은 `Sync`로 명시 반영 |
 | IO | 부분 구현 | Tcl 채널 기반 자식 출력, 줄 버퍼, 종료 상태, 반복 wait, Event::IO PerlIO read/readline/getc 혼합 보존 |
@@ -153,11 +153,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **98개 프로그램·6557건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **98개 프로그램·6557건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **98개 프로그램·6565건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **98개 프로그램·6565건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **98개 프로그램·6557건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **98개 프로그램·6557건 통과**
+- Tk86 ASan/UBSan: **98개 프로그램·6565건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **98개 프로그램·6565건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
