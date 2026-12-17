@@ -22,6 +22,16 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub InitObject ( $self, $args ) {
+    my $items = delete $args->{-menuitems};
+    if ( %{$args} ) {
+        $self->configure ( %{$args} );
+        %{$args} = ();
+    }
+    $self->AddItems ( @{$items} ) if defined($items);
+    return $self;
+}
+
 sub _command_callback ( $self, $callback ) {
     return $callback if !ref($callback);
     if ( ref($callback) eq 'CODE' ) {
@@ -904,8 +914,20 @@ sub Radiobutton ( $self, @args ) {
     return $class->new ( $self, @args );
 }
 
-sub separator   ($self)          { return $self->add ('separator') }
-sub command     ( $self, %args ) { return $self->add ( 'command',     %args ) }
+sub separator ($self) { return $self->add ('separator') }
+
+sub command ( $self, %args ) {
+    if ( exists $args{-button} ) {
+        my $button = delete $args{-button};
+        $button = [ 'Misc', -underline => 0 ] unless defined($button);
+        my @button_args;
+        ( $button, @button_args ) = @{$button}
+            if ref($button) && ref($button) eq 'ARRAY';
+        $self = $self->Menubutton ( -label => $button, @button_args );
+        return $self->command (%args);
+    }
+    return $self->add ( 'command', %args );
+}
 sub checkbutton ( $self, %args ) { return $self->add ( 'checkbutton', %args ) }
 sub radiobutton ( $self, %args ) { return $self->add ( 'radiobutton', %args ) }
 sub cascade     ( $self, %args ) { return $self->add ( 'cascade',     %args ) }

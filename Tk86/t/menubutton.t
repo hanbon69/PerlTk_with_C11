@@ -226,6 +226,37 @@ is ( $bar->index ('active'),     0,      'Menu LeftArrow returns to the menubar 
 }
 
 {
+    my $init_menu = $mw->Menu ( -tearoff => 0 );
+    my %init_args = (
+        -title     => 'Initialized',
+        -menuitems => [ [ 'command', 'Init', -command => sub { } ] ],
+    );
+    is ( $init_menu->InitObject ( \%init_args ), $init_menu, 'Menu InitObject returns the menu' );
+    is ( $init_menu->cget ('-title'), 'Initialized',         'Menu InitObject configures options' );
+    is ( $init_menu->entrycget ( 0, '-label' ), 'Init',      'Menu InitObject adds menuitems' );
+    ok (
+        !exists $init_args{-menuitems} && !exists $init_args{-title},
+        'Menu InitObject consumes initialization options'
+    );
+}
+
+{
+    my $button_menu = $mw->Menu ( -type => 'menubar', -tearoff => 0 );
+    my $button_item = $button_menu->command (
+        -button  => [ 'Fi~le', -tearoff => 0 ],
+        -label   => 'Open',
+        -command => sub { },
+    );
+    isa_ok ( $button_item, 'Tk86::Menu::Button',
+        'Menu command -button returns the submenu command item' );
+    my $button_cascade = $button_menu->Menubutton ( -text => 'File' );
+    is ( $button_cascade->cget ('-label'), 'File',
+        'Menu command -button creates a cascade button' );
+    is ( $button_cascade->menu->entrycget ( 0, '-label' ),
+        'Open', 'Menu command -button adds the command to the submenu' );
+}
+
+{
     my $mb_menu  = $mw->Menu ( -type => 'menubar', -tearoff => 0 );
     my $mb_entry = $mb_menu->Menubutton (
         -text      => 'Fi~le',
