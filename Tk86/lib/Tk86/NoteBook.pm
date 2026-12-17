@@ -406,6 +406,114 @@ sub FindMenu ( $self, $char ) {
     return $self;
 }
 
+sub identify ( $self, $x, $y ) {
+    $self->_require_alive;
+    return undef unless defined($x) && defined($y);
+    my $base_x = $self->rootx;
+    my $base_y = $self->rooty;
+    for my $name ( @{ $self->{_order} } ) {
+        my $tab = $self->{_meta}{$name}{tab} or next;
+        next unless $tab->IsMapped;
+        my $tab_x = $tab->rootx - $base_x;
+        my $tab_y = $tab->rooty - $base_y;
+        return $name
+            if $x >= $tab_x
+            && $x < $tab_x + $tab->Width
+            && $y >= $tab_y
+            && $y < $tab_y + $tab->Height;
+    }
+    return undef;
+}
+
+sub _page_at_root ( $self, $root_x, $root_y ) {
+    return undef unless defined($root_x) && defined($root_y);
+    for my $name ( @{ $self->{_order} } ) {
+        my $tab = $self->{_meta}{$name}{tab} or next;
+        next unless $tab->IsMapped;
+        my $tab_x = $tab->rootx;
+        my $tab_y = $tab->rooty;
+        return $name
+            if $root_x >= $tab_x
+            && $root_x < $tab_x + $tab->Width
+            && $root_y >= $tab_y
+            && $root_y < $tab_y + $tab->Height;
+    }
+    return undef;
+}
+
+sub MouseDown ( $self, $x, $y ) {
+    $self->_require_alive;
+    my $name = $self->identify ( $x, $y );
+    $self->{_focus} = $name if defined($name);
+    $self->{_down}  = $name;
+    return $self;
+}
+
+sub MouseUp ( $self, $x, $y ) {
+    $self->_require_alive;
+    my $name = $self->identify ( $x, $y );
+    if (   defined($name)
+        && defined( $self->{_down} )
+        && $name eq $self->{_down}
+        && ( $self->pagecget ( $name, '-state' ) // 'normal' ) eq 'normal' )
+    {
+        $self->{_focus} = $name;
+        $self->raise ($name);
+    }
+    elsif ( defined($name) ) {
+        $self->{_focus} = $name;
+    }
+    delete $self->{_down};
+    return $self;
+}
+
+sub FocusNext ( $self, $direction = 'next' ) {
+    $self->_require_alive;
+    my $name = $self->{_focus};
+    if ( !defined($name) ) {
+        $name = $self->{_active} // $self->{_order}[0];
+        $self->{_focus} = $name if defined($name);
+        return $self;
+    }
+    my @order = @{ $self->{_order} };
+    return $self unless @order;
+    my ($index) = grep { $order[$_] eq $name } 0 .. $#order;
+    return $self unless defined($index);
+    $index += ( $direction // 'next' ) eq 'prev' ? -1 : 1;
+    $index += @order while $index < 0;
+    $index -= @order while $index >= @order;
+    $self->{_focus} = $order[$index];
+    return $self;
+}
+
+sub SetFocusByKey ($self) {
+    $self->_require_alive;
+    my $name = $self->{_focus} // $self->{_active};
+    return $self unless defined($name);
+    return $self unless ( $self->pagecget ( $name, '-state' ) // 'normal' ) eq 'normal';
+    $self->raise ($name);
+    return $self;
+}
+
+sub BalloonInfo ( $self, $balloon, $x = undef, $y = undef, @options ) {
+    $self->_require_alive;
+    my $page = $self->_page_at_root ( $x, $y );
+    for my $option (@options) {
+        my $info = eval { $balloon->GetOption ( $option, $self ) };
+        next if $@;
+        if ( $option =~ /\A-(?:statusmsg|balloonmsg)\z/ && ref($info) eq 'HASH' ) {
+            if ( !defined($page) ) {
+                eval { $balloon->Deactivate };
+                return undef;
+            }
+            $balloon->Subclient ($page);
+            return exists( $info->{$page} ) ? $info->{$page} : '';
+        }
+        return $info if defined($info);
+    }
+    return undef;
+}
+
 sub configure ( $self, @args ) {
     my $sync   = @args && @args % 2 == 0 && exists {@args}->{-dynamicgeometry};
     my $result = $self->SUPER::configure (@args);

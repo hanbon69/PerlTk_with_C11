@@ -159,6 +159,43 @@ is_deeply (
         'static geometry reserves the largest page again' );
 }
 
+my $nb_info = $mw->NoteBook;
+$nb_info->pack;
+my $nb_info_alpha = $nb_info->add ( 'alpha', -label => 'Alpha' );
+my $nb_info_beta  = $nb_info->add ( 'beta',  -label => 'Beta' );
+$mw->update;
+my $alpha_tab = $nb_info->{_meta}{alpha}{tab};
+my $alpha_x   = $alpha_tab->rootx - $nb_info->rootx + 2;
+my $alpha_y   = $alpha_tab->rooty - $nb_info->rooty + 2;
+is ( $nb_info->identify ( $alpha_x, $alpha_y ),
+    'alpha', 'NoteBook identify finds the tab under local coordinates' );
+ok ( !defined $nb_info->identify ( -100, -100 ), 'NoteBook identify returns undef outside tabs' );
+$nb_info->MouseDown ( $alpha_x, $alpha_y );
+is ( $nb_info->{_down}, 'alpha', 'NoteBook MouseDown records the tab' );
+$nb_info->MouseUp ( $alpha_x, $alpha_y );
+is ( $nb_info->{_active}, 'alpha', 'NoteBook MouseUp raises the pressed tab' );
+ok ( !defined $nb_info->{_down}, 'NoteBook MouseUp clears the pressed tab' );
+$nb_info->FocusNext ('next');
+is ( $nb_info->{_focus}, 'beta', 'NoteBook FocusNext moves focus forward' );
+$nb_info->FocusNext ('prev');
+is ( $nb_info->{_focus}, 'alpha', 'NoteBook FocusNext moves focus backward' );
+$nb_info->SetFocusByKey;
+is ( $nb_info->{_active}, 'alpha', 'NoteBook SetFocusByKey raises the focused tab' );
+my $nb_balloon = $mw->Balloon;
+$nb_balloon->attach ( $nb_info, -balloonmsg => { alpha => 'alpha hint' } );
+is (
+    $nb_info->BalloonInfo (
+        $nb_balloon,
+        $alpha_tab->rootx + 2,
+        $alpha_tab->rooty + 2,
+        '-balloonmsg',
+    ),
+    'alpha hint',
+    'NoteBook BalloonInfo returns the page hint'
+);
+ok ( !defined $nb_info->BalloonInfo ( $nb_balloon, -1000, -1000, '-balloonmsg' ),
+    'NoteBook BalloonInfo deactivates outside tabs' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();
