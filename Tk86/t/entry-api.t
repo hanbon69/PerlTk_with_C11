@@ -101,9 +101,23 @@ $entry->AutoScan ( $entry->Width + 20 );
 my @entry_view_after = Tk86::splitList ( $entry->xview );
 cmp_ok ( $entry_view_after[0], '>', $entry_view_before[0],
     'Entry AutoScan scrolls the entry horizontally' );
-$entry->AutoScan (0);
-$entry->Motion   ( 5, 0 );
+$entry->Button1Release;
+$entry->xview ( 'moveto', 0 );
+$mw->update;
+$entry->Motion ( 5, 0 );
 pass ('Entry Motion completes');
+my @control_bbox = Tk86::splitList ( $entry->bbox (4) );
+$entry->Control_1 ( $control_bbox[0] + 1 );
+is ( $entry->index ('insert'), 4, 'Entry Control_1 moves the cursor from x' );
+my @shift_bbox = Tk86::splitList ( $entry->bbox (0) );
+$entry->Button1 ( $shift_bbox[0] );
+$entry->Shift_1 ( $control_bbox[0] + 1 );
+ok ( $entry->selectionPresent, 'Entry Shift_1 adjusts the selection from x' );
+$entry->Button_2  ( 5, 0 );
+$entry->B2_Motion ( 50, 0 );
+ok ( $entry->{_mouse_moved}, 'Entry B2_Motion records scan movement' );
+$entry->ButtonRelease_2;
+pass ('Entry ButtonRelease_2 completes');
 
 $entry->SeeInsert;
 pass ('SeeInsert completes');

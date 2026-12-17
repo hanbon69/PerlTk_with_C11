@@ -186,6 +186,57 @@ sub MouseSelect ( $self, $x, $mode = undef ) {
     return $self;
 }
 
+sub Shift_1 ( $self, $x ) {
+    $self->_require_alive;
+    $self->{_select_mode} = 'char';
+    $self->selectionAdjust ( '@' . $x );
+    return $self;
+}
+
+sub Control_1 ( $self, $x ) {
+    $self->_require_alive;
+    $self->icursor ( '@' . $x );
+    return $self;
+}
+
+sub Button_2 ( $self, $x, $y = 0 ) {
+    $self->_require_alive;
+    $self->scan ( 'mark', $x );
+    $self->{_scan_x}      = $x;
+    $self->{_scan_y}      = $y;
+    $self->{_mouse_moved} = 0;
+    return $self;
+}
+
+sub B2_Motion ( $self, $x, $y = undef ) {
+    $self->_require_alive;
+    $self->{_scan_x} = $x unless defined( $self->{_scan_x} );
+    if ( abs( $x - $self->{_scan_x} ) > 2 ) {
+        $self->{_mouse_moved} = 1;
+    }
+    $self->scan ( 'dragto', $x );
+    return $self;
+}
+
+sub ButtonRelease_2 ($self) {
+    $self->_require_alive;
+    unless ( $self->{_mouse_moved} ) {
+        my $selected = eval { $self->SelectionGet };
+        if ( defined($selected) && length($selected) ) {
+            $self->insert ( 'insert', $selected );
+            $self->SeeInsert;
+        }
+    }
+    return $self;
+}
+
+sub Button1Release ($self) {
+    $self->_require_alive;
+    $self->{_autoscan}->cancel if $self->{_autoscan};
+    delete $self->{_autoscan};
+    return $self;
+}
+
 sub Motion ( $self, $x, $y = undef ) {
     $self->_require_alive;
     $self->{_motion_x} = $x;
