@@ -179,6 +179,26 @@ sub SetCursor ( $self, @args ) {
     return $result;
 }
 
+sub insert ( $self, @args ) {
+    my $result = $self->SUPER::insert (@args);
+    $self->cancel_current_gui_callback_and_restart_from_beginning;
+    return $result;
+}
+
+sub delete ( $self, @args ) {
+    my $result = $self->SUPER::delete (@args);
+    $self->cancel_current_gui_callback_and_restart_from_beginning;
+    return $result;
+}
+
+sub OverstrikeMode ( $self, $mode = undef ) {
+    if ( defined($mode) ) {
+        $self->SUPER::OverstrikeMode ($mode);
+        $self->cancel_current_gui_callback_and_restart_from_beginning;
+    }
+    return $self->SUPER::OverstrikeMode;
+}
+
 sub searchForBaseCharacterInPair ( $self, $top_index, $searchfromindex, $bot_index,
     $direction, $startchar, $endchar, $charpair )
 {

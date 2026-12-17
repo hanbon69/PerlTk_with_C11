@@ -43,6 +43,29 @@ if ( my $id = delete $edit->{UPDATE_WIDGET_AFTER_REFERENCE} ) {
     $edit->afterCancel ($id);
 }
 
+$edit->SetGUICallbacks     ( [ sub { $called++ } ] );
+$edit->SetGUICallbackIndex (1);
+$edit->insert              ( 'end', 'x' );
+is ( $edit->GetGUICallbackIndex, 0, 'TextEdit insert restarts the GUI callback queue' );
+ok ( defined( $edit->{UPDATE_WIDGET_AFTER_REFERENCE} ), 'TextEdit insert schedules callbacks' );
+if ( my $id = delete $edit->{UPDATE_WIDGET_AFTER_REFERENCE} ) {
+    $edit->afterCancel ($id);
+}
+$edit->SetGUICallbackIndex (1);
+$edit->delete              ( 'end-1c', 'end' );
+is ( $edit->GetGUICallbackIndex, 0, 'TextEdit delete restarts the GUI callback queue' );
+ok ( defined( $edit->{UPDATE_WIDGET_AFTER_REFERENCE} ), 'TextEdit delete schedules callbacks' );
+if ( my $id = delete $edit->{UPDATE_WIDGET_AFTER_REFERENCE} ) {
+    $edit->afterCancel ($id);
+}
+$edit->SetGUICallbackIndex (1);
+is ( $edit->OverstrikeMode (1),  1, 'TextEdit OverstrikeMode setter returns the mode' );
+is ( $edit->GetGUICallbackIndex, 0, 'TextEdit OverstrikeMode restarts the callback queue' );
+if ( my $id = delete $edit->{UPDATE_WIDGET_AFTER_REFERENCE} ) {
+    $edit->afterCancel ($id);
+}
+$edit->OverstrikeMode (0);
+
 $edit->tagAdd    ( 'sel', '1.0', '1.2' );
 $edit->SetCursor ('2.1');
 is ( $edit->Index ('insert'), '2.1', 'SetCursor moves the insert mark' );
