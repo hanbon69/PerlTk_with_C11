@@ -26,6 +26,20 @@ sub FindMenu ( $self, $char = undef ) {
     return $self->_find_menu_child ($char);
 }
 
+sub Menubar ( $self, @args ) {
+    $self->_require_alive;
+    my $menu = $self->{_menubar};
+    if ( !defined($menu) ) {
+        $menu = $self->Menu ( -type => 'menubar', @args );
+        $self->{_menubar} = $menu;
+    }
+    elsif (@args) {
+        $menu->configure (@args) if $menu->can ('configure');
+    }
+    $self->Advertise ( 'menubar' => $menu );
+    return $menu;
+}
+
 sub _label_widget ($self) {
     my $label = $self->Subwidget ('label');
     return $label if $label;

@@ -201,5 +201,47 @@ $submenu->LeftArrow;
 is ( $submenu->index ('active'), 'none', 'Menu LeftArrow leaves the submenu' );
 is ( $bar->index ('active'),     0,      'Menu LeftArrow returns to the menubar previous entry' );
 
+{
+    my %create_args = (
+        -type     => 'menubar',
+        -screen   => '',
+        -visual   => '',
+        -colormap => '',
+        -tearoff  => 0,
+    );
+    my @menu_create = Tk86::Menu->CreateArgs ( $mw, \%create_args );
+    is_deeply (
+        \@menu_create,
+        [ -type => 'menubar', -screen => '', -visual => '', -colormap => '' ],
+        'Menu CreateArgs extracts creation options'
+    );
+    ok (
+        !exists $create_args{-type}
+            && !exists $create_args{-screen}
+            && !exists $create_args{-visual}
+            && !exists $create_args{-colormap},
+        'Menu CreateArgs removes extracted options'
+    );
+    ok ( exists $create_args{-tearoff}, 'Menu CreateArgs keeps runtime options' );
+}
+
+{
+    my $mb_menu  = $mw->Menu ( -type => 'menubar', -tearoff => 0 );
+    my $mb_entry = $mb_menu->Menubutton (
+        -text      => 'Fi~le',
+        -tearoff   => 0,
+        -menuitems => [ [ 'command', 'Open', -command => sub { } ] ],
+    );
+    isa_ok ( $mb_entry, 'Tk86::Menu::Cascade', 'Menu Menubutton returns a cascade entry' );
+    is     ( $mb_entry->cget ('-label'),     'File', 'Menu Menubutton strips the mnemonic' );
+    is     ( $mb_entry->cget ('-underline'), 2,      'Menu Menubutton sets the underline' );
+    my $mb_submenu = $mb_entry->menu;
+    isa_ok ( $mb_submenu, 'Tk86::Menu', 'Menu Menubutton resolves the submenu' );
+    is ( $mb_submenu->entrycget ( 0, '-label' ),
+        'Open', 'Menu Menubutton adds menuitems to the submenu' );
+    is ( $mb_menu->Menubutton ( -text => 'File' ),
+        $mb_entry, 'Menu Menubutton reuses an existing cascade entry' );
+}
+
 $mw->destroy;
 done_testing ();

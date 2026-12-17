@@ -50,6 +50,15 @@ my $mw = Tk86::MainWindow->new;
 }
 
 {
+    my $menu_frame    = $mw->Frame;
+    my $frame_menubar = $menu_frame->Menubar;
+    isa_ok ( $frame_menubar, 'Tk86::Menu', 'Frame Menubar returns a menu' );
+    is     ( $frame_menubar->cget ('-type'), 'menubar', 'Frame Menubar creates a menubar menu' );
+    is ( $menu_frame->Subwidget ('menubar'), $frame_menubar, 'Frame Menubar advertises the menu' );
+    is ( $menu_frame->Menubar, $frame_menubar, 'Frame Menubar reuses the existing menu' );
+}
+
+{
     my $nb = $mw->NBFrame;
     isa_ok ( $nb, 'Tk86::NBFrame' );
     my $one = $nb->add ( 'one', -label => 'One' );

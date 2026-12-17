@@ -5,6 +5,16 @@ use Carp;
 use parent 'Tk86::Widget';
 use Tk86 ();
 
+sub CreateArgs {
+    my ( $package, $parent, $args ) = @_;
+    my @result;
+    for my $option (qw(-type -screen -visual -colormap)) {
+        my $value = delete $args->{$option};
+        push @result, $option => $value if defined($value);
+    }
+    return @result;
+}
+
 sub new ( $class, $parent, %args ) {
     my $items = delete $args{-menuitems};
     my $self  = $class->_create ( $parent, 'menu', 'menu', %args );
@@ -845,6 +855,35 @@ sub Separator ( $self, @args ) {
     require Tk86::Menu::Item;
     my $class = 'Tk86::Menu::Separator';
     return $class->new ( $self, @args );
+}
+
+sub Menubutton ( $self, %args ) {
+    $self->_require_alive;
+    my $name = delete( $args{-text} ) || $args{-label};
+    $args{-label} = $name if defined($name);
+    my $items = delete $args{-menuitems};
+    for my $option (qw(-pack -after -before -side -padx -ipadx -pady -ipady -fill)) {
+        delete $args{$option};
+    }
+    if ( defined($name) && !defined( $args{-underline} ) ) {
+        my $underline = ( $name =~ s/^(.*)~/$1/ ) ? length($1) : undef;
+        if ( defined($underline) && $underline >= 0 ) {
+            $args{-underline} = $underline;
+            $args{-label}     = $name;
+        }
+    }
+    my $hash = $self->TkHash ('MenuButtons');
+    my $mb   = $hash->{$name};
+    if ( defined($mb) ) {
+        delete $args{-tearoff};
+        $mb->configure (%args) if %args;
+    }
+    else {
+        $mb = $self->Cascade (%args);
+        $hash->{$name} = $mb if defined($name);
+    }
+    $mb->menu->AddItems ( @{$items} ) if defined($items) && @{$items};
+    return $mb;
 }
 
 sub Cascade ( $self, @args ) {
