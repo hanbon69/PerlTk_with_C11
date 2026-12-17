@@ -121,31 +121,37 @@ my $events = $mw->TList ( -selectmode => 'extended' );
 $events->pack   ( -fill => 'both', -expand => 1 );
 $events->insert ( 'end', 'one', 'two', 'three' );
 $mw->update;
+my $events_list = $events->Subwidget ('listbox');
+my @event_rows;
+for my $index ( 0 .. 2 ) {
+    my @bbox = Tk86::splitList ( $events_list->bbox ($index) );
+    $event_rows[$index] = @bbox >= 4 ? int( $bbox[1] + $bbox[3] / 2 ) : 10 + $index * 20;
+}
 my ( $event_browse, $event_command ) = ( 0, 0 );
 $events->configure (
     -browsecmd => sub { $event_browse++ },
     -command   => sub { $event_command++ },
 );
-$events->Button1 ( 10, 10 );
+$events->Button1 ( 5, $event_rows[0] );
 is_deeply ( [ $events->info ('selection') ], [0], 'public TList Button1 selects an entry' );
-$events->ShiftButton1 ( 10, 30 );
+$events->ShiftButton1 ( 5, $event_rows[1] );
 is_deeply (
     [ $events->info ('selection') ],
     [ 0, 1 ],
     'public TList ShiftButton1 extends the range'
 );
-$events->CtrlButton1 ( 10, 50 );
+$events->CtrlButton1 ( 5, $event_rows[2] );
 ok ( $events->selection ( 'includes', 2 ), 'public TList CtrlButton1 adds an entry' );
-$events->CtrlButton1 ( 10, 50 );
+$events->CtrlButton1 ( 5, $event_rows[2] );
 ok ( !$events->selection ( 'includes', 2 ), 'public TList CtrlButton1 removes an entry' );
-$events->Button1       ( 10, 10 );
-$events->Button1Motion ( 10, 30 );
+$events->Button1       ( 5, $event_rows[0] );
+$events->Button1Motion ( 5, $event_rows[1] );
 is ( $events->info ('dragsite'), 0, 'public TList Button1Motion starts a drag' );
 is ( $events->info ('dropsite'), 1, 'public TList Button1Motion tracks the target' );
-$events->ButtonRelease1  ( 10, 30 );
-$events->ButtonRelease_1 ( 10, 30 );
+$events->ButtonRelease1  ( 5, $event_rows[1] );
+$events->ButtonRelease_1 ( 5, $event_rows[1] );
 pass ('public TList ButtonRelease1 and ButtonRelease_1 complete');
-$events->Double1 ( 10, 30 );
+$events->Double1 ( 5, $event_rows[1] );
 cmp_ok ( $event_command, '>=', 1, 'public TList Double1 invokes the command' );
 $events->KeyboardBrowse;
 $events->KeyboardActivate;
@@ -157,9 +163,9 @@ $tall_tlist->pack   ( -fill => 'both', -expand => 1 );
 $tall_tlist->insert ( 'end', map { "item$_" } 0 .. 19 );
 $mw->update;
 my $tall_viewport     = $tall_tlist->Subwidget ('listbox');
-my @tlist_scan_before = $tall_tlist->yview;
+my @tlist_scan_before = Tk86::splitList ( $tall_tlist->yview );
 $tall_tlist->AutoScan ( 10, $tall_viewport->Height + 20 );
-my @tlist_scan_after = $tall_tlist->yview;
+my @tlist_scan_after = Tk86::splitList ( $tall_tlist->yview );
 cmp_ok ( $tlist_scan_after[0], '>', $tlist_scan_before[0],
     'TList AutoScan scrolls outside the viewport' );
 ok ( $tall_tlist->{_autoscan}, 'TList AutoScan schedules a repeat' );

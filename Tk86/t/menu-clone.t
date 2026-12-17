@@ -121,6 +121,47 @@ ok ( $menu->can ('post'),     'Menu post is available' );
 ok ( $menu->can ('unpost'),   'Menu unpost is available' );
 ok ( $menu->can ('activate'), 'Menu activate is available' );
 
+my $dup_source = $mw->Menu ( -tearoff => 0, -title => 'Source' );
+my $dup_hits   = 0;
+my $dup_check  = 'yes';
+$dup_source->command (
+    -label   => 'Run',
+    -command => sub { $dup_hits++ },
+);
+$dup_source->checkbutton (
+    -label    => 'Check',
+    -variable => \$dup_check,
+    -onvalue  => 'yes',
+    -offvalue => 'no',
+);
+$dup_source->cascade (
+    -label     => 'More',
+    -menuitems => [ [ 'command', 'Child', -command => sub { $dup_hits += 10 } ], ],
+);
+my $dup_path = '.duplicated';
+my $dup_menu = Tk86::Menu::tkMenuDup ( $dup_source, $dup_path, 'normal' );
+is ( $dup_path,           $dup_menu,                'tkMenuDup updates the path argument' );
+is ( $dup_menu->PathName, '.duplicated',            'tkMenuDup creates the requested menu path' );
+is ( $dup_menu->entrycget ( 0, '-label' ), 'Run',   'tkMenuDup copies command labels' );
+is ( $dup_menu->entrycget ( 1, '-label' ), 'Check', 'tkMenuDup copies checkbutton labels' );
+is (
+    refaddr ( $dup_menu->entrycget ( 1, '-variable' ) ),
+    refaddr ( \$dup_check ),
+    'tkMenuDup shares checkbutton variables'
+);
+$dup_menu->invoke (0);
+is ( $dup_hits, 1, 'tkMenuDup shares command callbacks' );
+my $dup_cascade = $dup_menu->_entry_menu (2);
+isa_ok ( $dup_cascade, 'Tk86::Menu', 'tkMenuDup duplicates cascade submenus' );
+isnt (
+    $dup_cascade,
+    $dup_source->_entry_menu (2),
+    'tkMenuDup creates an independent cascade submenu'
+);
+is ( $dup_cascade->entrycget ( 0, '-label' ), 'Child', 'tkMenuDup copies cascade child entries' );
+$dup_cascade->invoke (0);
+is ( $dup_hits, 11, 'tkMenuDup cascade keeps the shared callback' );
+
 $mw->destroy;
 ok ( !defined( tied($check) ), 'menu destroy releases the original variable' );
 done_testing;

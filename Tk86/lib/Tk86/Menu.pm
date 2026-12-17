@@ -736,6 +736,86 @@ sub clone ( $self, $parent = undef, %args ) {
     return $new;
 }
 
+sub tkMenuDup {
+    my ( $src, $path, $type ) = @_;
+    $type //= eval { $src->cget ('-type') } // 'normal';
+    my ( $parent_path, $name );
+    if ( defined($path) && $path =~ /^(.*)\.([^\.]*)$/ ) {
+        ( $parent_path, $name ) = ( $1, $2 );
+    }
+    elsif ( defined($path) && length($path) && $path !~ /\./ ) {
+        $name = $path;
+    }
+    if ( !defined($name) || !length($name) ) {
+        my @parts = split /\./, $src->PathName;
+        $name = $parts[-1];
+    }
+    my $main   = $src->MainWindow;
+    my $parent = $main;
+    if ( defined($parent_path) && length($parent_path) ) {
+        $parent = eval { $main->_find_widget ($parent_path) }
+            // eval { $main->Widget ($parent_path) } // $main;
+    }
+    my %args        = ( Name => $name, -type => $type );
+    my @config_rows = eval { $src->configure };
+    for my $row (@config_rows) {
+        next unless ref($row) eq 'ARRAY' && @{$row} >= 5;
+        my $option = $row->[0];
+        next unless defined($option) && $option ne '-type';
+        next if exists $args{$option};
+        $args{$option} = $row->[4];
+    }
+    my $dst = ref($src)->new ( $parent, %args );
+    eval { $_[1] = $dst };
+    if ( ( $type // '' ) eq 'tearoff' && $parent ) {
+        my $top = eval { $parent->toplevel };
+        eval { $dst->transient ($top) } if $top;
+    }
+    my $last = eval { $src->index ('last') } // 'none';
+    if ( defined($last) && $last ne 'none' ) {
+        my $start = eval { $src->cget ('-tearoff') } ? 1 : 0;
+        for my $index ( $start .. $last ) {
+            my $entry_type = eval { $src->type ($index) };
+            next unless defined($entry_type) && length($entry_type);
+            my %options;
+            if ( $entry_type eq 'cascade' ) {
+                my $source_submenu = $src->_entry_menu ($index);
+                if ($source_submenu) {
+                    my @parts    = split /\./, $source_submenu->PathName;
+                    my $sub_path = $dst->PathName . '.' . $parts[-1];
+                    my $sub_type = eval { $source_submenu->cget ('-type') } // 'normal';
+                    my $submenu  = tkMenuDup ( $source_submenu, $sub_path, $sub_type );
+                    $options{-menu} = $submenu if $submenu;
+                }
+            }
+            for my $option (
+                qw(-label -accelerator -underline -state -image -compound -columnbreak
+                -variable -value -onvalue -offvalue -indicatoron -selectcolor
+                -background -foreground -font -activebackground -activeforeground
+                -hidemargin -bitmap)
+                )
+            {
+                my $value = eval { $src->entrycget ( $index, $option ) };
+                next unless defined($value);
+                next unless ref($value) || length($value);
+                $options{$option} = $value;
+            }
+            my $callback = $src->{_entry_callbacks}{$index}{-command};
+            $options{-command} = $callback->[1] if $callback && $entry_type ne 'separator';
+            $dst->add ( $entry_type, %options );
+        }
+    }
+    my @bindtags = eval { $src->bindtags };
+    if (@bindtags) {
+        my $source_path = $src->PathName;
+        for my $tag (@bindtags) {
+            $tag = $dst if defined($tag) && $tag eq $source_path;
+        }
+        eval { $dst->bindtags ( \@bindtags ) };
+    }
+    return $dst;
+}
+
 sub AddItems ( $self, @items ) {
     for my $item (@items) {
         if ( !ref($item) ) {
