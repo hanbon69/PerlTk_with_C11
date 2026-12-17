@@ -244,6 +244,48 @@ sub _hide_drag_line ($self) {
     return;
 }
 
+sub SizeChange ($self) {
+    $self->_configure_side;
+    return $self;
+}
+
+sub Mapped ($self) {
+    $self->_prepare_resize;
+    return $self;
+}
+
+sub delta_width ( $self, $dx = 0 ) {
+    my $drag = $self->{_drag} or return $self;
+    my $root_x =
+        $self->{_side} eq 'right' ? $drag->{root_x} - $dx : $drag->{root_x} + $dx;
+    $self->_apply_resize ( $root_x, $drag->{root_y} );
+    return $self;
+}
+
+sub delta_height ( $self, $dy = 0 ) {
+    my $drag = $self->{_drag} or return $self;
+    my $root_y =
+        $self->{_side} eq 'bottom' ? $drag->{root_y} - $dy : $drag->{root_y} + $dy;
+    $self->_apply_resize ( $drag->{root_x}, $root_y );
+    return $self;
+}
+
+sub delta_width_bar ( $self, $dx = 0 ) {
+    my $drag = $self->{_drag} or return $self;
+    my $root_x =
+        $self->{_side} eq 'right' ? $drag->{root_x} - $dx : $drag->{root_x} + $dx;
+    $self->_drag_motion ( $root_x, $drag->{root_y} );
+    return $self;
+}
+
+sub delta_height_bar ( $self, $dy = 0 ) {
+    my $drag = $self->{_drag} or return $self;
+    my $root_y =
+        $self->{_side} eq 'bottom' ? $drag->{root_y} - $dy : $drag->{root_y} + $dy;
+    $self->_drag_motion ( $drag->{root_x}, $root_y );
+    return $self;
+}
+
 sub slave ($self) { return $self->{_slave} }
 
 sub side ( $self, $value = undef ) {

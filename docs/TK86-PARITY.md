@@ -44,7 +44,7 @@
 | NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure 전체/단일 옵션/raise/delete, underline/state, createcmd 1회·raisecmd, Next/Prev·Control-Tab·FindMenu, 탭 폭 자동 축소·drag 재배치·move_page, -dynamicgeometry 본문 크기 정책·raised 활성 페이지 조회·identify/MouseDown/MouseUp/FocusNext/SetFocusByKey/BalloonInfo |
 | TextEdit | 부분 구현 | TextUndo 상속, EditMenuItems·FileMenuItems, Push/PopUndo·Redo·OperationMode·Load/Save(SaveAs 폴백)/IncludeFile·ConfirmDiscard·MarkSelectionsSavePositions/Restore·GetMarkedSelectedLineNumbers·insert/deleteStringAtStartOfSelectedLines·clipboardCut/Paste·Column_Copy_or_Cut/clipboardColumnCut/Paste·lowercase insert/delete·InsertKeypress merge·GlobCount/addGlobStart/addGlobEnd, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, KeyRelease/ButtonRelease 자동 강조, GUI callback queue와 Increment/Set/Get·schedule/cancel/restart·SetCursor·searchForBaseCharacterInPair |
 | Tiler | 부분 구현 | Frame+grid 행/열 배치, Manage/ManageGeometry/Forget·Layout·scroll·moveto·yview·-propagate·-yscrollcommand |
-| Adjuster | 부분 구현 | separator·button, packAfter·packForget·packAdjust·Restore·slave_expand_off·slave·side·vert, 실제 드래그 크기 조절·-delay 가이드·resize cursor, 더블 클릭 -restore 원복 |
+| Adjuster | 부분 구현 | separator·button, packAfter·packForget·packAdjust·Restore·slave_expand_off·slave·side·vert, 실제 드래그 크기 조절·-delay 가이드·resize cursor, 더블 클릭 -restore 원복·SizeChange/Mapped·delta_width/delta_height·delta_width_bar/delta_height_bar |
 | IconList | 부분 구현 | Canvas+스크롤바, Add/Get/Delete/DeleteAll/Size/Selection/Curselection/Index/See/Arrange, browsecmd·ReturnKey·Reset·Double1·FocusIn/FocusOut·AutoScan/Leave1, drag 범위 선택·자동 스캔·-itemwidth/-itemheight·-autocenter·-anchor |
 | ColorEditor | 부분 구현 | Toplevel+ColorSelect, menubar File/Colors/Help, attribute menu·status label/Toplevel·Set Palette(Tk palette engine)·palette/add_color/delete_color/set_palette·set_title(highlight 반영)·Apply/Close/Show |
 | TList | 부분 구현 | Listbox 기반 text 모드·HList 기반 image 모드·XDND 옵션 전달, 계층 entry·indent/+/− indicator·open/close/toggle·addchild·entry insert/delete/entrycget/entryconfigure 전체·단일 옵션/get/selection/anchor/nearest/see·command/browsecmd·selectAll/unselectAll/getSelected/deleteSelected/clipboardCopy/Cut/Paste·dragsite/dropsite·실제 drag/drop 콜백과 가상 이벤트·Up/Down/Control-Home/End 키 탐색·KeyboardBrowse/KeyboardActivate·Double1·Next/Prior·GetNearest·DirKey·info size/up/down/left/right·info anchor/next/prev/data·HList nearest/GetNearest 헤더 보정·disabled 필터·xview/yview·KeyboardHome/KeyboardEnd·UpDown/ShiftUpDown/LeftRight·native selection anchor/Shift/Ctrl 동기화·Button1/ShiftButton1/CtrlButton1/Button1Motion/ButtonRelease1/ButtonRelease_1/Control_ButtonRelease_1/Control_B1_Motion/B1_Enter/AutoScan·CancelRepeat/RepeatId |
@@ -97,7 +97,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `NoteBook`은 탭 버튼·페이지 전환·underline/state·createcmd 1회 실행·raisecmd·Next/Prev·Control-Tab·FindPage/FindMenu·활성 페이지 삭제 후 자동 선택을 제공한다. 탭 위치 기반 `identify`, `MouseDown`/`MouseUp`, `FocusNext`, `SetFocusByKey`, 페이지별 `BalloonInfo`를 제공한다. 탭 폭은 탭 바 폭에 맞춰 자동 축소되고, 탭 버튼 drag로 순서를 재배치하거나 `move_page`로 이동할 수 있다. `-dynamicgeometry`가 꺼져 있으면(기본값) 가장 큰 페이지 크기를 예약하고, 켜져 있으면 현재 페이지만큼 본문 크기를 요청한다.
 - `TextEdit`은 들여쓰기·주석·GUI callback queue, `EditMenuItems`, 커서 주변 `()`·`{}`·`[]`·`""`·`''` 쌍 highlight tag를 제공한다. `KeyRelease`·`ButtonRelease-1`에서 자동으로 쌍을 강조한다.
 - `Tiler`는 Frame+grid 기반 행/열 배치, 가상 행 슬라이스, 스크롤 이동과 grid row/column weight를 통한 동적 셀 확장을 제공한다. `ScrlTiler`는 `Scrolled(Tiler)`로 동작한다. `ManageGeometry`/`Forget`/`SlaveGeometryRequest`/`change_size`와 `-propagate`·`-yscrollcommand`를 제공한다.
-- `Adjuster`는 separator·button, `packAdjust`, side별 resize cursor, 포인터 드래그에 따른 slave 크기 조절을 제공한다. `-delay`가 켜져 있으면 드래그 중 가이드 선을 표시하고 release 시 크기를 적용한다. `-restore`가 켜져 있으면 더블 클릭으로 첫 드래그 전 크기로 복원한다.
+- `Adjuster`는 separator·button, `packAdjust`, side별 resize cursor, 포인터 드래그에 따른 slave 크기 조절을 제공한다. `-delay`가 켜져 있으면 드래그 중 가이드 선을 표시하고 release 시 크기를 적용한다. `-restore`가 켜져 있으면 더블 클릭으로 첫 드래그 전 크기로 복원한다. `SizeChange`/`Mapped`와 `delta_width`/`delta_height`·`delta_width_bar`/`delta_height_bar` 공개 래퍼를 제공한다.
 - `IconList`는 이미지·텍스트 셀 레이아웃, 다중 선택, anchor·range clear, 마우스·Shift/Ctrl 클릭, 방향키·Home/End·Return, prefix 검색(`Goto`), 실제 `See` 스크롤, command/browsecmd callback, anchor 기준 drag 범위 선택과 가장자리 자동 스캔을 제공한다.
 - `ColorEditor`는 ColorSelect 내장·File/Colors/Help 메뉴·색상 attribute 메뉴·상태 label·Apply Default/Set Palette·`add_menu_item`/`delete_menu_item`·`-display_status`를 제공한다. `-display_status`가 켜지면 별도 상태 Toplevel에 적용 attribute와 대상 widget을 표시한다. 내장 ColorSelect의 palette/add_color/delete_color/set_palette를 위임한다. Set Palette는 `Tk86::Tk->setPalette`로 전체 Tk palette 엔진을 적용한다.
 - Listbox `BalloonInfo`는 `@x,y` 위치의 항목 인덱스로 배열 메시지를 선택하고, 알 수 없는 옵션은 `undef`로 무시한다.
@@ -155,11 +155,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **98개 프로그램·6749건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **98개 프로그램·6749건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **98개 프로그램·6757건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **98개 프로그램·6757건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- Tk86 ASan/UBSan: **98개 프로그램·6749건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **98개 프로그램·6749건 통과**
+- Tk86 ASan/UBSan: **98개 프로그램·6757건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **98개 프로그램·6757건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
