@@ -21,6 +21,151 @@ sub Needed ($self) {
     return 0;
 }
 
+sub Enter ( $self, $x, $y ) {
+    $self->_require_alive;
+    my $element = $self->identify ( $x, $y );
+    $self->activate ( defined($element) ? $element : '' );
+    return $self;
+}
+
+sub Leave ($self) {
+    $self->_require_alive;
+    $self->activate ('');
+    return $self;
+}
+
+sub Motion ( $self, $x, $y ) {
+    $self->_require_alive;
+    my $element = $self->identify ( $x, $y );
+    $self->activate ( defined($element) ? $element : '' );
+    return $self;
+}
+
+sub ButtonDown ( $self, $x, $y, $button = 1 ) {
+    $self->_require_alive;
+    my $element = $self->identify ( $x, $y );
+    $self->configure ( -activerelief => 'sunken' );
+    if ( $button == 1 && defined($element) && $element eq 'slider' ) {
+        $self->StartDrag ( $x, $y );
+    }
+    elsif ( $button == 2 && defined($element) && $element =~ /\A(?:trough[12]|slider)\z/ ) {
+        my $position = $self->fraction ( $x, $y );
+        my ( $head, $tail ) = $self->get;
+        my $length = $tail - $head;
+        $head = $position - $length / 2;
+        $tail = $position + $length / 2;
+        if ( $head < 0 ) {
+            $head = 0;
+            $tail = $length;
+        }
+        elsif ( $tail > 1 ) {
+            $head = 1 - $length;
+            $tail = 1;
+        }
+        $self->ScrlToPos ($head);
+        $self->set       ( $head, $tail );
+        $self->StartDrag ( $x, $y );
+    }
+    else {
+        $self->Select ( $element, 'initial' );
+    }
+    return $self;
+}
+
+sub ButtonUp ( $self, $x, $y ) {
+    $self->_require_alive;
+    $self->{_sb_repeat}->cancel if $self->{_sb_repeat};
+    delete $self->{_sb_repeat};
+    $self->configure ( -activerelief => 'raised' );
+    $self->EndDrag   ( $x, $y );
+    my $element = $self->identify ( $x, $y );
+    $self->activate ( defined($element) ? $element : '' );
+    return $self;
+}
+
+sub Select ( $self, $element, $repeat = undef ) {
+    $self->_require_alive;
+    return $self unless defined($element);
+    if ( $element eq 'arrow1' ) {
+        $self->ScrlByUnits ( 'hv', -1 );
+    }
+    elsif ( $element eq 'trough1' ) {
+        $self->ScrlByPages ( 'hv', -1 );
+    }
+    elsif ( $element eq 'trough2' ) {
+        $self->ScrlByPages ( 'hv', 1 );
+    }
+    elsif ( $element eq 'arrow2' ) {
+        $self->ScrlByUnits ( 'hv', 1 );
+    }
+    else {
+        return $self;
+    }
+    my $delay =
+          $repeat eq 'again'   ? ( eval { $self->cget ('-repeatinterval') } // 0 )
+        : $repeat eq 'initial' ? ( eval { $self->cget ('-repeatdelay') } // 0 )
+        :                        0;
+    if ( $delay > 0 ) {
+        $self->{_sb_repeat}->cancel if $self->{_sb_repeat};
+        $self->{_sb_repeat} =
+            $self->repeat ( $delay, sub { $self->Select ( $element, 'again' ) if $self->Exists } );
+    }
+    return $self;
+}
+
+sub StartDrag ( $self, $x, $y ) {
+    $self->_require_alive;
+    return $self unless defined( eval { $self->cget ('-command') } );
+    $self->{_press_x} = $x;
+    $self->{_press_y} = $y;
+    my @values = $self->get;
+    $self->{_init_values} = \@values;
+    if ( @values == 2 ) {
+        $self->{_init_pos} = $values[0];
+    }
+    elsif ( @values && $values[0] == 0 ) {
+        $self->{_init_pos} = 0;
+    }
+    elsif (@values) {
+        $self->{_init_pos} = $values[2] / $values[0];
+    }
+    return $self;
+}
+
+sub Drag ( $self, $x, $y ) {
+    $self->_require_alive;
+    return $self unless defined $self->{_init_pos};
+    my $delta  = $self->delta ( $x - $self->{_press_x}, $y - $self->{_press_y} );
+    my $values = $self->{_init_values} // [];
+    if ( eval { $self->cget ('-jump') } ) {
+        if ( @{$values} == 2 ) {
+            $self->set ( $values->[0] + $delta, $values->[1] + $delta );
+        }
+        elsif ( @{$values} >= 4 ) {
+            my $shift = int( $delta * $values->[0] );
+            $self->set ( $values->[2] + $shift, $values->[3] + $shift );
+        }
+    }
+    else {
+        $self->ScrlToPos ( $self->{_init_pos} + $delta );
+    }
+    return $self;
+}
+
+sub EndDrag ( $self, $x, $y ) {
+    $self->_require_alive;
+    return $self unless defined $self->{_init_pos};
+    if ( eval { $self->cget ('-jump') } ) {
+        my $delta = $self->delta ( $x - $self->{_press_x}, $y - $self->{_press_y} );
+        $self->ScrlToPos ( $self->{_init_pos} + $delta );
+    }
+    delete $self->{_init_pos};
+    delete $self->{_init_values};
+    delete $self->{_press_x};
+    delete $self->{_press_y};
+    return $self;
+}
+
 sub ScrlByUnits ( $self, $orient, $amount ) {
     $self->_require_alive;
     my $command = $self->cget ('-command');

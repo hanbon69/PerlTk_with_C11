@@ -187,6 +187,24 @@ my $mw = Tk86::MainWindow->new;
         [@scroll_top], 'Scrollbar ScrlByUnits ignores another orientation' );
     $scrollbar->ScrlTopBottom ( 0, 0 );
     pass ('Scrollbar ScrlTopBottom completes');
+    my @select_view_before = Tk86::splitList ( $list->yview );
+    $scrollbar->Select ( 'arrow2', 'noRepeat' );
+    $mw->update;
+    my @select_view_after = Tk86::splitList ( $list->yview );
+    cmp_ok ( $select_view_after[0], '>', $select_view_before[0],
+        'Scrollbar Select arrow2 scrolls the client' );
+    $scrollbar->StartDrag ( 10, 10 );
+    ok ( defined $scrollbar->{_init_pos}, 'Scrollbar StartDrag records the start position' );
+    $scrollbar->Drag    ( 20, 20 );
+    $scrollbar->EndDrag ( 20, 20 );
+    pass ('Scrollbar Drag and EndDrag complete');
+    $scrollbar->Enter  ( 5, 5 );
+    $scrollbar->Motion ( 5, 5 );
+    $scrollbar->Leave;
+    pass ('Scrollbar Enter, Motion, and Leave complete');
+    $scrollbar->ButtonDown ( 5, 5, 1 );
+    $scrollbar->ButtonUp   ( 5, 5 );
+    pass ('Scrollbar ButtonDown and ButtonUp complete');
     $scrollbar->destroy;
     $list->destroy;
 }
