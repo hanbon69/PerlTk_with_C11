@@ -269,5 +269,17 @@ $text->clipboardSet ( '--', 'pasted' );
 $text->clipboardPaste;
 is ( $text->Get ( '1.0', 'end-1c' ), 'pasted', 'Text clipboardPaste inserts clipboard text' );
 
+$text->Contents ("one\ntwo\nthree");
+$text->markSet  ( 'insert', '1.1' );
+my $down_line = $text->UpDownLine (1);
+is ( $down_line, '2.1', 'Text UpDownLine moves to the next display line' );
+$text->markSet ( 'insert', $down_line );
+is ( $text->UpDownLine (-1), '1.1', 'Text UpDownLine moves back to the previous line' );
+$text->Contents     ('abcdef');
+$text->tagRemove    ( 'sel', '1.0', 'end' );
+$text->tagAdd       ( 'sel', '1.1', '1.4' );
+$text->adjustSelect ('1.5');
+is ( $text->getSelected, 'bcde', 'Text adjustSelect adjusts the selection from the anchor' );
+
 $mw->destroy;
 done_testing ();

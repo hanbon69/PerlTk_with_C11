@@ -724,6 +724,77 @@ sub NextPara ( $self, $start = undef ) {
     return $pos;
 }
 
+sub UpDownLine ( $self, $n ) {
+    $n //= 1;
+    $self->see ('insert');
+    my $current = $self->Index ('insert');
+    my @bbox    = Tk86::splitList ( eval { $self->bbox ($current) }      // '' );
+    my @line    = Tk86::splitList ( eval { $self->dlineinfo ($current) } // '' );
+    return $current unless @bbox >= 4 && @line >= 4;
+    my ( $bx, $by, $bw, $bh ) = @bbox;
+    my ( $lx, $ly, $lw, $lh ) = @line;
+
+    if ( $n == -1 && $by <= $bh ) {
+        $self->yview ( 'scroll', -1, 'units' );
+        my @view = Tk86::splitList ( $self->yview );
+        return $current unless @view && $view[0];
+        @bbox = Tk86::splitList ( eval { $self->bbox ($current) }      // '' );
+        @line = Tk86::splitList ( eval { $self->dlineinfo ($current) } // '' );
+        return $current unless @bbox >= 4 && @line >= 4;
+        ( $bx, $by, $bw, $bh ) = @bbox;
+        ( $lx, $ly, $lw, $lh ) = @line;
+    }
+    elsif ( $n == 1 ) {
+        my $borderwidth = eval { $self->cget ('-bd') }                 // 0;
+        my $highlight   = eval { $self->cget ('-highlightthickness') } // 0;
+        my $limit       = $self->Height - 2 * $borderwidth - 2 * $highlight - $lh + 1;
+        if ( $ly + $lh > $limit ) {
+            $self->yview ( 'scroll', 1, 'units' );
+            @bbox = Tk86::splitList ( eval { $self->bbox ($current) }      // '' );
+            @line = Tk86::splitList ( eval { $self->dlineinfo ($current) } // '' );
+            return $current unless @bbox >= 4 && @line >= 4;
+            ( $bx, $by, $bw, $bh ) = @bbox;
+            ( $lx, $ly, $lw, $lh ) = @line;
+        }
+    }
+    my $offset = $n == -1 ? $by - $ly + 1 : $ly + $lh + 1 - $by;
+    my $test_y = $by + $offset * $n;
+    my $orig_x =
+        ( !defined( $self->{_updown_origx} ) || ( $self->{_updown_last} // '' ) ne $current )
+        ? $bx
+        : $self->{_updown_origx};
+    $self->{_updown_origx} = $orig_x;
+    my $test_x    = $orig_x;
+    my $candidate = $self->index ( '@' . $test_x . ',' . $test_y );
+    $self->see ($candidate);
+    my @new_bbox = Tk86::splitList ( eval { $self->bbox ($candidate) } // '' );
+
+    if ( @new_bbox >= 3 && $test_x > $new_bbox[0] + $new_bbox[2] / 2 ) {
+        $test_x = $new_bbox[0] + $new_bbox[2] + 1;
+    }
+    my $new_index = $self->index ( '@' . $test_x . ',' . $test_y );
+    if (   $self->compare ( $new_index, '==', 'end - 1 char' )
+        && @new_bbox >= 2
+        && $new_bbox[1] == $ly )
+    {
+        return $current;
+    }
+    $self->{_updown_last} = $new_index;
+    $self->see ($new_index);
+    return $new_index;
+}
+
+sub adjustSelect ( $self, $index = undef ) {
+    if ( !defined($index) ) {
+        my $event = $self->XEvent or return $self;
+        $index = eval { $event->xy };
+        $index = '@' . $event->x . ',' . $event->y if !defined($index);
+    }
+    $self->ResetAnchor ($index);
+    $self->SelectTo    ( $index, 'char' );
+    return $self;
+}
+
 sub PrevPara ( $self, $pos = undef ) {
     $pos = $self->index ( defined($pos) ? "$pos linestart" : 'insert linestart' );
     while (1) {
