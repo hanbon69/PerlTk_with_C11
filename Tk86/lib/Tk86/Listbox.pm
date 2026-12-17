@@ -343,6 +343,156 @@ sub clipboardPaste ($self) {
     return $self;
 }
 
+sub TIEARRAY {
+    my ( $class, $object, %options ) = @_;
+    return bless { OBJECT => \$object, OPTION => \%options }, $class;
+}
+
+sub TIESCALAR {
+    my ( $class, $object, %options ) = @_;
+    return bless { OBJECT => \$object, OPTION => \%options }, $class;
+}
+
+sub FETCH {
+    my $handle = shift;
+    my $list   = ${ $handle->{OBJECT} };
+    my %option = %{ $handle->{OPTION} // {} };
+    if (@_) {
+        return $list->get (shift);
+    }
+    my @selected    = $list->curselection;
+    my $return_type = $option{ReturnType};
+    if ( defined($return_type) && $return_type eq 'index' ) {
+        return [@selected];
+    }
+    if ( defined($return_type) && $return_type eq 'both' ) {
+        my %result;
+        $result{$_} = $list->get ($_) for @selected;
+        return \%result;
+    }
+    return [ map { $list->get ($_) } @selected ];
+}
+
+sub FETCHSIZE {
+    my $handle = shift;
+    return ${ $handle->{OBJECT} }->size;
+}
+
+sub STORE {
+    my ( $handle, @args ) = @_;
+    my $list   = ${ $handle->{OBJECT} };
+    my %option = %{ $handle->{OPTION} // {} };
+    if ( @args == 1 ) {
+        my $selected = $args[0];
+        $list->selectionClear ( 0, 'end' );
+        my $return_type = $option{ReturnType};
+        if ( defined($return_type) && $return_type eq 'index' && ref($selected) eq 'ARRAY' ) {
+            for my $index ( @{$selected} ) {
+                $list->selectionSet ($index) if defined($index) && $index < $list->size;
+            }
+        }
+        elsif ( defined($return_type) && $return_type eq 'both' && ref($selected) eq 'HASH' ) {
+            for my $index ( keys %{$selected} ) {
+                $list->selectionSet ($index)
+                    if $selected->{$index} eq $list->get ($index);
+            }
+        }
+        elsif ( ref($selected) eq 'ARRAY' ) {
+            my %wanted = map { $_ => 1 } @{$selected};
+            my $size   = $list->size;
+            for my $index ( 0 .. $size - 1 ) {
+                $list->selectionSet ($index) if $wanted{ $list->get ($index) };
+            }
+        }
+        return;
+    }
+    my ( $index, $value ) = @args;
+    my $size = $list->size;
+    if ( defined($index) && $index <= $size ) {
+        $list->delete ($index);
+        $list->insert ( $index, $value );
+    }
+    elsif ( defined($index) ) {
+        $list->insert ( $index, $value );
+    }
+    else {
+        $list->insert ( 'end', $value );
+    }
+    return;
+}
+
+sub CLEAR {
+    my $handle = shift;
+    ${ $handle->{OBJECT} }->delete ( 0, 'end' );
+    return;
+}
+
+sub EXTEND { return }
+
+sub PUSH {
+    my ( $handle, @items ) = @_;
+    ${ $handle->{OBJECT} }->insert ( 'end', @items );
+    return;
+}
+
+sub POP {
+    my $handle = shift;
+    my $list   = ${ $handle->{OBJECT} };
+    my $value  = $list->get ('end');
+    $list->delete ('end');
+    return $value;
+}
+
+sub SHIFT {
+    my $handle = shift;
+    my $list   = ${ $handle->{OBJECT} };
+    my $value  = $list->get (0);
+    $list->delete (0);
+    return $value;
+}
+
+sub UNSHIFT {
+    my ( $handle, @items ) = @_;
+    ${ $handle->{OBJECT} }->insert ( 0, @items );
+    return;
+}
+
+sub DELETE {
+    my ( $handle, @indices ) = @_;
+    my $list  = ${ $handle->{OBJECT} };
+    my $value = @indices == 1 ? $list->get ( $indices[0] ) : [ $list->get (@indices) ];
+    $list->delete (@indices);
+    return $value;
+}
+
+sub EXISTS {
+    my ( $handle, $index ) = @_;
+    my $list = ${ $handle->{OBJECT} };
+    return undef unless defined($index) && $index >= 0 && $index < $list->size;
+    return 1;
+}
+
+sub SPLICE {
+    my ( $handle, @args ) = @_;
+    my $list = ${ $handle->{OBJECT} };
+    my $size = $list->size;
+    my ( $offset, $length, @replacement ) = @args;
+    $offset //= 0;
+    $offset += $size if $offset < 0;
+    $offset = 0 if $offset < 0;
+    $length = $size - $offset unless defined($length);
+    my $end = $offset + $length - 1;
+    my @removed;
+
+    if ( $offset < $size && $length > 0 ) {
+        my @values = $list->get ( $offset, $end );
+        @removed = @values;
+        $list->delete ( $offset, $end );
+    }
+    $list->insert ( $offset, @replacement ) if @replacement;
+    return wantarray ? @removed : $removed[-1];
+}
+
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;

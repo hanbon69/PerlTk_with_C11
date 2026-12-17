@@ -150,5 +150,42 @@ $list->AutoScan        ( 0, 0 );
 $list->ButtonRelease_1 (1);
 is ( $list->index ('active'), 1, 'Listbox ButtonRelease_1 activates the item' );
 
+my $tied_list = $mw->Listbox;
+$tied_list->SetList ( 'one', 'two' );
+tie my @tied_array, 'Tk86::Listbox', $tied_list;
+is ( scalar(@tied_array), 2,     'Listbox tie array reports its size' );
+is ( $tied_array[0],      'one', 'Listbox tie array reads an item' );
+push @tied_array, 'three';
+is ( $tied_list->size,  3,       'Listbox tie PUSH appends items' );
+is ( pop @tied_array,   'three', 'Listbox tie POP removes the last item' );
+is ( shift @tied_array, 'one',   'Listbox tie SHIFT removes the first item' );
+unshift @tied_array, 'zero';
+is ( $tied_list->get (0), 'zero', 'Listbox tie UNSHIFT prepends items' );
+$tied_array[1] = 'TWO';
+is ( $tied_list->get (1), 'TWO', 'Listbox tie STORE replaces an item' );
+$tied_list->SetList ( 'a', 'b', 'c' );
+my @spliced = splice( @tied_array, 1, 1, 'B' );
+is_deeply ( \@spliced, ['b'], 'Listbox tie SPLICE returns removed items' );
+is_deeply (
+    [ map { $tied_list->get ($_) } 0 .. $tied_list->size - 1 ],
+    [ 'a', 'B', 'c' ],
+    'Listbox tie SPLICE inserts replacement items'
+);
+ok ( exists $tied_array[1],  'Listbox tie EXISTS finds an item' );
+ok ( !exists $tied_array[9], 'Listbox tie EXISTS rejects a missing index' );
+untie @tied_array;
+
+my $scalar_list = $mw->Listbox;
+$scalar_list->SetList ( 'x', 'y', 'z' );
+my $selected_items;
+tie $selected_items, 'Tk86::Listbox', $scalar_list;
+$scalar_list->selectionClear ( 0, 'end' );
+$scalar_list->selectionSet   (1);
+is_deeply ( $selected_items, ['y'], 'Listbox tie scalar returns selected items' );
+$selected_items = ['z'];
+is_deeply ( [ $scalar_list->getSelected ],
+    ['z'], 'Listbox tie scalar STORE selects matching items' );
+untie $selected_items;
+
 $mw->destroy;
 done_testing ();
