@@ -842,8 +842,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - HList/TList 공개 이벤트 래퍼와 공통 CancelRepeat/RepeatId를 추가했다.
 - TixGrid 공개 마우스·스캔 이벤트 래퍼와 ChgState를 추가했다.
 - Button Enter/Leave/butDown/butUp/AutoInvoke/AmpWidgetPostHook과 Panedwindow MarkSash/DragSash/ReleaseSash/Motion/Cursor/Leave를 추가했다.
+- BrowseEntry space/Return/LbCopySelection/LbIndex/ButtonHack과 shrinkwrap/updateListWidth/limitheight/_max를 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6688건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6708건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

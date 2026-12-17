@@ -11,6 +11,10 @@ use Tk86::Toplevel ();
 
 our $AUTOLOAD;
 
+sub LabEntryWidget { return 'LabEntry' }
+sub ButtonWidget   { return 'Button' }
+sub ListboxWidget  { return 'Listbox' }
+
 sub new ( $class, $parent, %args ) {
     my $choices       = delete $args{-choices} // delete $args{-options};
     my $listcmd       = delete $args{-listcmd};
@@ -122,7 +126,7 @@ sub _bind_listbox ($self) {
             Tk86::Ev->new ('y')
         ]
     );
-    $list->bind ( '<Return>', sub { $self->LbChoose } );
+    $list->bind ( '<Return>', sub { $self->Return ($list) } );
     $list->bind ( '<Escape>', sub { $self->LbClose } );
     $self->{_arrow}->bind ( '<space>', sub { $self->BtnDown } );
     return;
@@ -159,7 +163,8 @@ sub choices ( $self, $values = undef ) {
         Carp::croak ('choices requires an array reference') unless ref($values) eq 'ARRAY';
         $self->{_listbox}->delete ( 0, 'end' );
         $self->{_listbox}->insert ( 'end', @{$values} ) if @{$values};
-        $self->_limit_height if $self->{_autolimit};
+        $self->_limit_height   if $self->{_autolimit};
+        $self->updateListWidth if $self->{_autolistwidth};
     }
     return [ $self->{_listbox}->get ( 0, 'end' ) ];
 }
@@ -167,21 +172,62 @@ sub choices ( $self, $values = undef ) {
 sub insert ( $self, @args ) {
     $self->{_listbox}->insert (@args);
     $self->_limit_height if $self->{_autolimit};
+    $self->updateListWidth ( @args[ 1 .. $#args ] )
+        if $self->{_autolistwidth} && @args > 1;
     return $self;
 }
 
 sub delete ( $self, @args ) {
     $self->{_listbox}->delete (@args);
-    $self->_limit_height if $self->{_autolimit};
+    $self->_limit_height   if $self->{_autolimit};
+    $self->updateListWidth if $self->{_autolistwidth};
+    return $self;
+}
+
+sub limitheight ( $self, $choices_number = undef ) {
+    $choices_number = $self->{_listbox}->Size unless defined($choices_number);
+    $choices_number = 10 if $choices_number > 10;
+    $self->{_listbox}->configure ( -height => $choices_number )
+        if $choices_number > 0;
     return $self;
 }
 
 sub _limit_height ($self) {
-    my $count = $self->{_listbox}->Size;
-    my $rows  = $count > 10 ? 10 : $count;
-    $rows = 1 if $rows < 1;
-    $self->{_listbox}->configure ( -height => $rows );
-    return;
+    return $self->limitheight;
+}
+
+sub _max {
+    my $max = shift;
+    for my $val (@_) {
+        $max = $val if $max < $val;
+    }
+    return $max;
+}
+
+sub shrinkwrap ( $self, $size = undef ) {
+    unless ( defined($size) ) {
+        $size = _max ( map { length($_) } $self->get ( 0, 'end' ) ) || 0;
+    }
+    $self->configure ( -width => $size );
+    $self->{_listbox}->configure ( -width => $size );
+    return $self;
+}
+
+sub updateListWidth ( $self, @items ) {
+    @items = $self->get ( 0, 'end' ) unless @items;
+    my $font      = eval { $self->cget ('-font') };
+    my $max_width = 0;
+    for my $item (@items) {
+        my $width = length( defined($item) ? $item : '' ) * 8;
+        if ( defined($font) && length($font) ) {
+            $width = eval { $self->fontMeasure ( $font, $item ) } // $width;
+        }
+        $max_width = $width if $width > $max_width;
+    }
+    if ( $max_width > 20 ) {
+        $self->configure ( -listwidth => $max_width + 32 );
+    }
+    return $self;
 }
 
 sub get ( $self, @args ) {
@@ -257,6 +303,7 @@ sub LbClose ($self) {
 
 sub ListboxRelease ( $self, $x, $y ) {
     my $list = $self->{_listbox};
+    $self->ButtonHack;
     return $self->LbClose
         if !defined($x)
         || !defined($y)
@@ -272,11 +319,65 @@ sub BtnDown ($self) {
     return if $self->{_state} eq 'disabled';
     if ( $self->{_popped} ) {
         $self->Popdown;
+        $self->{_button_hack} = 0;
     }
     else {
         $self->PopupChoices;
+        $self->{_button_hack} = 1;
     }
     return;
+}
+
+sub ButtonHack ($self) {
+    if ( $self->{_button_hack} ) {
+        my $button = $self->{_arrow};
+        if ( $button && $button->Exists && $button->{_button_down} ) {
+            $button->butUp;
+        }
+    }
+    return $self;
+}
+
+sub space ($self) {
+    $self->BtnDown;
+    $self->{_savefocus} = $self->focusCurrent;
+    my $slistbox = $self->Subwidget ('slistbox');
+    eval { $slistbox->focus if $slistbox };
+    return $self;
+}
+
+sub Return ( $self, $list = undef ) {
+    $list //= $self->{_listbox};
+    my @selected = eval { $list->curselection };
+    return $self->LbChoose ( $selected[0] );
+}
+
+sub LbIndex ( $self, $flag = undef ) {
+    my @selected = $self->{_listbox}->curselection;
+    if (@selected) {
+        return int( $selected[0] );
+    }
+    return undef if defined($flag) && $flag eq 'emptyOK';
+    return 0;
+}
+
+sub LbCopySelection ($self) {
+    my $index = $self->LbIndex;
+    if ( defined $index ) {
+        $self->{_cur_index} = $index;
+        my ($value) = $self->{_listbox}->get ($index);
+        my $entry = $self->{_entry};
+        $entry->delete ( 0, 'end' );
+        $entry->insert ( 0, $value );
+        $self->Popdown if $self->{_popped};
+        return $value;
+    }
+    $self->Popdown;
+    return;
+}
+
+sub _set_edit_state ( $self, $state ) {
+    return $self->_set_state ($state);
 }
 
 sub LbChoose ( $self, $index = undef ) {

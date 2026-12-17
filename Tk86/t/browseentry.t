@@ -144,6 +144,49 @@ my @hovered = $ms_list->curselection;
 is ( $hovered[0], 1, 'MSWin32 hover selects the nearest choice' );
 $ms->Popdown;
 
+my $helpers = $mw->BrowseEntry ( -choices => [qw(alpha beta gamma)] );
+$helpers->pack;
+$mw->update;
+is ( $helpers->LabEntryWidget, 'LabEntry', 'BrowseEntry LabEntryWidget helper' );
+is ( $helpers->ButtonWidget,   'Button',   'BrowseEntry ButtonWidget helper' );
+is ( $helpers->ListboxWidget,  'Listbox',  'BrowseEntry ListboxWidget helper' );
+$helpers->shrinkwrap;
+is ( $helpers->cget ('-width'), length('gamma'), 'BrowseEntry shrinkwrap sizes the entry width' );
+is ( $helpers->{_listbox}->cget ('-width'),
+    length('gamma'), 'BrowseEntry shrinkwrap sizes the listbox width' );
+$helpers->configure ( -listwidth => 40 );
+$helpers->updateListWidth;
+cmp_ok ( $helpers->cget ('-listwidth'),
+    '>', 40, 'BrowseEntry updateListWidth grows the list width' );
+is ( Tk86::BrowseEntry::_max ( 1, 7, 3 ), 7, 'BrowseEntry _max returns the maximum value' );
+$helpers->space;
+ok ( $helpers->{_popped}, 'BrowseEntry space opens the popup' );
+$helpers->Popdown;
+$helpers->{_listbox}->selectionClear ( 0, 'end' );
+ok ( !defined $helpers->LbIndex ('emptyOK'), 'BrowseEntry LbIndex reports undef with emptyOK' );
+is ( $helpers->LbIndex, 0, 'BrowseEntry LbIndex defaults to zero' );
+$helpers->{_listbox}->selectionSet (1);
+is ( $helpers->LbIndex,         1,      'BrowseEntry LbIndex returns the selected index' );
+is ( $helpers->LbCopySelection, 'beta', 'BrowseEntry LbCopySelection returns the value' );
+is ( $helpers->{_entry}->get,   'beta', 'BrowseEntry LbCopySelection copies the selection' );
+ok ( !$helpers->{_popped}, 'BrowseEntry LbCopySelection closes the popup' );
+$helpers->{_listbox}->selectionClear ( 0, 'end' );
+$helpers->{_listbox}->selectionSet   (2);
+is ( $helpers->Return ( $helpers->{_listbox} ),
+    'gamma', 'BrowseEntry Return chooses the selected value' );
+is ( $helpers->{_entry}->get, 'gamma', 'BrowseEntry Return updates the entry' );
+$helpers->{_button_hack} = 1;
+$helpers->ButtonHack;
+pass ('BrowseEntry ButtonHack completes');
+$helpers->{_button_hack} = 0;
+$helpers->configure ( -autolimitheight => 1 );
+$helpers->choices   ( [ map { "x$_" } 1 .. 20 ] );
+is ( $helpers->{_listbox}->cget ('-height'), 10, 'BrowseEntry autolimit keeps the height cap' );
+$helpers->limitheight (20);
+is ( $helpers->{_listbox}->cget ('-height'), 10, 'BrowseEntry limitheight caps at 10' );
+$helpers->limitheight (2);
+is ( $helpers->{_listbox}->cget ('-height'), 2, 'BrowseEntry limitheight uses an explicit count' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();
