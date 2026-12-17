@@ -1090,5 +1090,73 @@ is_deeply (
 );
 $state_grid->destroy;
 
+my $event_grid = $mw->TixGrid ( -selectmode => 'extended' );
+$event_grid->pack;
+$event_grid->set ( 0, 0, -text => 'a' );
+$event_grid->set ( 1, 0, -text => 'b' );
+$event_grid->set ( 0, 1, -text => 'c' );
+$event_grid->set ( 1, 1, -text => 'd' );
+$mw->update;
+my $event_canvas = $event_grid->Subwidget ('canvas');
+my $event_x0     = 40 - $event_canvas->canvasx (0);
+my $event_y0     = 10 - $event_canvas->canvasy (0);
+my $event_x1     = 120 - $event_canvas->canvasx (0);
+my $event_y1     = 30 - $event_canvas->canvasy (0);
+$event_grid->Button_1 ( $event_x0, $event_y0 );
+ok ( $event_grid->selection ( 'includes', 0, 0 ), 'TixGrid Button_1 selects the cell' );
+is ( $event_grid->GetState, 2, 'TixGrid Button_1 enters state 2' );
+$event_grid->ButtonRelease_1 ( $event_x0, $event_y0 );
+is ( $event_grid->GetState, 0, 'TixGrid ButtonRelease_1 returns to state 0' );
+$event_grid->Shift_Button_1 ( $event_x1, $event_y1 );
+ok ( $event_grid->selection ( 'includes', 1, 1 ), 'TixGrid Shift_Button_1 extends the range' );
+$event_grid->ButtonRelease_1  ( $event_x1, $event_y1 );
+$event_grid->Control_Button_1 ( $event_x0, $event_y1 );
+ok ( !$event_grid->selection ( 'includes', 0, 1 ), 'TixGrid Control_Button_1 toggles a cell out' );
+$event_grid->ButtonRelease_1 ( $event_x0, $event_y1 );
+
+my $double_clicked = 0;
+$event_grid->configure ( -command => sub { $double_clicked++ } );
+$event_grid->Double_1  ( $event_x0, $event_y0 );
+is ( $double_clicked, 1, 'TixGrid Double_1 invokes the command' );
+$event_grid->editCancel;
+
+$event_grid->Button_1  ( $event_x0, $event_y0 );
+$event_grid->B1_Motion ( $event_x1, $event_y1 );
+is_deeply ( [ $event_grid->dragsite ('get') ], [ 0, 0 ],
+    'TixGrid B1_Motion keeps the drag source' );
+is_deeply (
+    [ $event_grid->dropsite ('get') ],
+    [ 1, 1 ],
+    'TixGrid B1_Motion updates the drop target'
+);
+$event_grid->ButtonRelease_1 ( $event_x1, $event_y1 );
+$event_grid->Button_1        ( $event_x0, $event_y0 );
+$event_grid->Button_Motion   ( $event_x1, $event_y1 );
+$event_grid->ButtonRelease_1 ( $event_x1, $event_y1 );
+pass ('TixGrid Button_Motion completes a drag');
+$event_grid->Control_Button_1      ( $event_x0, $event_y0 );
+$event_grid->Control_B1_Motion     ( $event_x1, $event_y1 );
+$event_grid->Control_Button_Motion ( $event_x1, $event_y1 );
+$event_grid->ButtonRelease_1       ( $event_x1, $event_y1 );
+pass ('TixGrid control motion wrappers complete');
+
+$event_grid->AutoScan ( $event_x0, $event_y0 );
+ok ( !$event_grid->{_tixgrid_scan}, 'TixGrid AutoScan inside cancels the scan' );
+$event_grid->B1_Leave ( -10, $event_canvas->Height + 10 );
+ok ( $event_grid->{_tixgrid_scan}, 'TixGrid B1_Leave schedules an AutoScan' );
+$event_grid->B1_Enter ( $event_x0, $event_y0 );
+ok ( !$event_grid->{_tixgrid_scan}, 'TixGrid B1_Enter cancels the scan' );
+$event_grid->Control_Button_Leave ( -10, $event_canvas->Height + 10 );
+ok ( $event_grid->{_tixgrid_scan}, 'TixGrid Control_Button_Leave schedules a scan' );
+$event_grid->Control_B1_Enter ( $event_x0, $event_y0 );
+ok ( !$event_grid->{_tixgrid_scan}, 'TixGrid Control_B1_Enter cancels the scan' );
+
+$event_grid->SetState ('s0');
+$event_grid->ChgState ( 'arg', [ 's0' => 's1' ] );
+is ( $event_grid->GetState, 's1', 'TixGrid ChgState maps a state transition' );
+$event_grid->ChgState ( [ 's1' => 0 ] );
+is ( $event_grid->GetState, 0, 'TixGrid ChgState returns to state 0' );
+$event_grid->destroy;
+
 $mw->destroy;
 done_testing ();

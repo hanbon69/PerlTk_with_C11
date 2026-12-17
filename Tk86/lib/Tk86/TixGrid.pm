@@ -962,6 +962,192 @@ sub Space ($self) {
     return $self->_keyboard_select;
 }
 
+sub _event_coords ( $self, $x = undef, $y = undef ) {
+    return ( $x, $y ) if defined($x) && defined($y);
+    my $event = $self->XEvent;
+    if ($event) {
+        $x = eval { $event->x } if !defined($x);
+        $y = eval { $event->y } if !defined($y);
+    }
+    return ( $x, $y );
+}
+
+sub _cancel_scan ($self) {
+    my $scan = delete $self->{_tixgrid_scan};
+    eval { $scan->cancel } if $scan;
+    return $self;
+}
+
+sub Button_1 ( $self, $x = undef, $y = undef, $state = 0 ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    return $self if $self->_disabled;
+    $self->SetFocus;
+    $self->_button_press ( $x, $y, $state );
+    $self->SetState      (2);
+    return $self;
+}
+
+sub Shift_Button_1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    return $self if $self->_disabled;
+    $self->SetFocus;
+    $self->_button_press ( $x, $y, 1 );
+    $self->SetState      (2);
+    return $self;
+}
+
+sub Control_Button_1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    return $self if $self->_disabled;
+    $self->SetFocus;
+    $self->_button_press ( $x, $y, 4 );
+    $self->SetState      (2);
+    return $self;
+}
+
+sub ButtonRelease_1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    $self->_drag_release ( $x, $y ) if defined($x) && defined($y);
+    $self->SetState      (0);
+    return $self;
+}
+
+sub B1_Motion ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    $self->_drag_motion ( $x, $y );
+    $self->SetState     (4);
+    return $self;
+}
+
+sub Control_B1_Motion ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    $self->_drag_motion ( $x, $y );
+    $self->SetState     (4);
+    return $self;
+}
+
+sub Double_1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    $self->_double_click ( $x, $y );
+    $self->SetState      (0);
+    return $self;
+}
+
+sub Button_Motion ( $self, $x = undef, $y = undef ) {
+    return $self->B1_Motion ( $x, $y );
+}
+
+sub Control_Button_Motion ( $self, $x = undef, $y = undef ) {
+    return $self->Control_B1_Motion ( $x, $y );
+}
+
+sub Button_Leave ( $self, $x = undef, $y = undef ) {
+    return $self->B1_Leave ( $x, $y );
+}
+
+sub Control_Button_Leave ( $self, $x = undef, $y = undef ) {
+    return $self->Control_B1_Leave ( $x, $y );
+}
+
+sub StartScan ($self) {
+    $self->_cancel_scan;
+    $self->{_tixgrid_scan} = $self->repeat (
+        50,
+        sub {
+            return              unless $self->Exists;
+            $self->_cancel_scan unless $self->DoScan;
+        }
+    );
+    return $self;
+}
+
+sub DoScan ($self) {
+    my $canvas = $self->{_grid_canvas} or return 0;
+    my ( $x, $y ) = @{$self}{qw(_scan_x _scan_y)};
+    return 0 unless defined($x) && defined($y);
+    my $width  = $canvas->Width;
+    my $height = $canvas->Height;
+    my $scrolled;
+    if ( $y >= $height ) {
+        $canvas->yview ( 'scroll', 1, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $y < 0 ) {
+        $canvas->yview ( 'scroll', -1, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $x >= $width ) {
+        $canvas->xview ( 'scroll', 2, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $x < 0 ) {
+        $canvas->xview ( 'scroll', -2, 'units' );
+        $scrolled = 1;
+    }
+    $self->_sync_margin_views if $scrolled;
+    return $scrolled ? 1 : 0;
+}
+
+sub AutoScan ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    $self->{_scan_x} = $x;
+    $self->{_scan_y} = $y;
+    if ( $self->DoScan ) {
+        $self->StartScan unless $self->{_tixgrid_scan};
+    }
+    else {
+        $self->_cancel_scan;
+    }
+    return $self;
+}
+
+sub B1_Leave ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    $self->{_scan_x} = $x;
+    $self->{_scan_y} = $y;
+    $self->AutoScan ( $x, $y );
+    return $self;
+}
+
+sub B1_Enter ( $self, $x = undef, $y = undef ) {
+    $self->_cancel_scan;
+    $self->SetState (4) if $self->GetState;
+    return $self;
+}
+
+sub Control_B1_Leave ( $self, $x = undef, $y = undef ) {
+    return $self->B1_Leave ( $x, $y );
+}
+
+sub Control_B1_Enter ( $self, $x = undef, $y = undef ) {
+    $self->_cancel_scan;
+    $self->SetState (4) if $self->GetState;
+    return $self;
+}
+
+sub ChgState ( $self, @args ) {
+    my $map = pop;
+    return $self unless ref($map) eq 'ARRAY';
+    my $state = $self->GetState;
+    while ( @{$map} ) {
+        my $match = shift @{$map};
+        my $to    = shift @{$map};
+        if ( defined($match) && $match eq $state ) {
+            $self->GoState ( $to, @args );
+            return $self;
+        }
+    }
+    return $self;
+}
+
 sub GetState ($self) {
     return $self->{_tixgrid_state} // 0;
 }
