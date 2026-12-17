@@ -297,5 +297,40 @@ ok (
     ok ( !exists $top_args{-screen}, 'Toplevel CreateArgs removes extracted options' );
 }
 
+{
+    my $fg_toplevel = $mw->Toplevel;
+    is ( $fg_toplevel->FG_Create, $fg_toplevel, 'Toplevel FG_Create returns the toplevel' );
+    ok ( $fg_toplevel->{_fg}, 'Toplevel FG_Create initializes the focus group' );
+    my $fg_child = $fg_toplevel->Frame;
+    my ( $fg_in, $fg_out ) = ( 0, 0 );
+    is ( $fg_toplevel->FG_BindIn ( $fg_child, sub { $fg_in++ } ),
+        $fg_toplevel, 'Toplevel FG_BindIn returns the toplevel' );
+    is ( $fg_toplevel->FG_BindOut ( $fg_child, sub { $fg_out++ } ),
+        $fg_toplevel, 'Toplevel FG_BindOut returns the toplevel' );
+    $fg_toplevel->FG_In ( $fg_child, 'NotifyAncestor' );
+    is ( $fg_in,                 1,         'Toplevel FG_In invokes the FocusIn callback' );
+    is ( $fg_toplevel->{_focus}, $fg_child, 'Toplevel FG_In records the focused widget' );
+    $fg_toplevel->FG_In ( $fg_child, 'NotifyAncestor' );
+    is ( $fg_in, 1, 'Toplevel FG_In ignores duplicate focus' );
+    $fg_toplevel->FG_Out ( $fg_child, 'NotifyVirtual' );
+    is ( $fg_out, 0, 'Toplevel FG_Out ignores mouse-out detail' );
+    $fg_toplevel->FG_Out ( $fg_child, 'NotifyNonlinear' );
+    is ( $fg_out, 1, 'Toplevel FG_Out invokes the FocusOut callback' );
+    ok ( !exists $fg_toplevel->{_focus}, 'Toplevel FG_Out clears the focused widget' );
+    $fg_toplevel->FG_Destroy ($fg_child);
+    ok ( !exists $fg_toplevel->{_FocusIn}{$fg_child},
+        'Toplevel FG_Destroy removes one widget FocusIn binding' );
+    ok ( !exists $fg_toplevel->{_FocusOut}{$fg_child},
+        'Toplevel FG_Destroy removes one widget FocusOut binding' );
+    $fg_toplevel->FG_Destroy;
+    ok ( !exists $fg_toplevel->{_fg}, 'Toplevel FG_Destroy tears down the focus group' );
+    my $fg_bad = eval {
+        $fg_toplevel->FG_BindIn ( $fg_child, sub { } );
+        1;
+    };
+    ok ( !$fg_bad, 'Toplevel FG_BindIn requires an existing focus group' );
+    $fg_toplevel->destroy;
+}
+
 $mw->destroy;
 done_testing ();

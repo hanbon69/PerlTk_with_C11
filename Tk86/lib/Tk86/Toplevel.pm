@@ -2,6 +2,7 @@ package Tk86::Toplevel;
 use v5.44;
 use utf8;
 use parent 'Tk86::Widget';
+use Carp ();
 use Tk86 ();
 
 my %WM_METHODS = map { $_ => $_ } qw(
@@ -13,6 +14,118 @@ my %WM_METHODS = map { $_ => $_ } qw(
 
 sub CreateOptions {
     return ( shift->SUPER::CreateOptions, '-colormap', '-visual', '-container', '-screen', '-use' );
+}
+
+sub _fg_call ( $self, $callback, $widget, $detail ) {
+    return unless defined($callback);
+    if ( ref($callback) eq 'CODE' ) {
+        return $callback-> ( $self, $widget, $detail );
+    }
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        return $target->$method ( @extra, $self, $widget, $detail );
+    }
+    if ( ref($callback) && eval { $callback->can ('Call') } ) {
+        return $callback->Call ( $self, $widget, $detail );
+    }
+    if ( !ref($callback) && length($callback) ) {
+        return $self->$callback ( $widget, $detail );
+    }
+    return;
+}
+
+sub FG_Create ($self) {
+    $self->_require_alive;
+    return $self if exists $self->{_fg};
+    $self->{_fg}       = 1;
+    $self->{_FocusIn}  = {};
+    $self->{_FocusOut} = {};
+    $self->bind (
+        '<FocusIn>',
+        sub {
+            my ($widget) = @_;
+            my $event    = $widget->XEvent;
+            my $detail   = defined($event) ? eval { $event->d } // '' : '';
+            $self->FG_In ( $widget, $detail );
+            return;
+        }
+    );
+    $self->bind (
+        '<FocusOut>',
+        sub {
+            my ($widget) = @_;
+            my $event    = $widget->XEvent;
+            my $detail   = defined($event) ? eval { $event->d } // '' : '';
+            $self->FG_Out ( $widget, $detail );
+            return;
+        }
+    );
+    $self->bind (
+        '<Destroy>',
+        sub {
+            my ($widget) = @_;
+            $self->FG_Destroy ($widget);
+            return;
+        }
+    );
+    $self->OnDestroy ( sub { $self->FG_Destroy; return } );
+    return $self;
+}
+
+sub FG_BindIn ( $self, $widget, $callback ) {
+    Carp::croak ('focus group does not exist') unless exists $self->{_fg};
+    $self->{_FocusIn}{$widget} = $callback;
+    return $self;
+}
+
+sub FG_BindOut ( $self, $widget, $callback ) {
+    Carp::croak ('focus group does not exist') unless exists $self->{_fg};
+    $self->{_FocusOut}{$widget} = $callback;
+    return $self;
+}
+
+sub FG_Destroy ( $self, $widget = undef ) {
+    if ( defined($widget) && !ref($widget) ) {
+        return $self unless $widget eq $self->PathName;
+        $widget = $self;
+    }
+    if ( !defined($widget) || $self == $widget ) {
+        delete @{$self}{qw(_fg _focus _FocusOut _FocusIn)};
+    }
+    else {
+        delete $self->{_focus}
+            if exists $self->{_focus}
+            && ref( $self->{_focus} )
+            && ref($widget)
+            && $self->{_focus} == $widget;
+        delete $self->{_FocusIn}{$widget};
+        delete $self->{_FocusOut}{$widget};
+    }
+    return $self;
+}
+
+sub FG_In ( $self, $widget, $detail = undef ) {
+    if (   exists $self->{_focus}
+        && ref( $self->{_focus} )
+        && ref($widget)
+        && $self->{_focus} == $widget )
+    {
+        return $self;
+    }
+    $self->{_focus} = $widget;
+    $self->_fg_call ( $self->{_FocusIn}{$widget}, $widget, $detail )
+        if exists $self->{_FocusIn}{$widget};
+    return $self;
+}
+
+sub FG_Out ( $self, $widget, $detail = undef ) {
+    $detail //= '';
+    return $self
+        if $detail ne 'NotifyNonlinear' && $detail ne 'NotifyNonlinearVirtual';
+    return $self unless exists $self->{_FocusOut}{$widget};
+    $self->_fg_call ( $self->{_FocusOut}{$widget}, $widget, $detail );
+    delete $self->{_focus};
+    return $self;
 }
 
 sub FindMenu ( $self, $char = undef ) {
