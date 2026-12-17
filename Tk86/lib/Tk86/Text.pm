@@ -214,9 +214,25 @@ sub SetCursor ( $self, $pos = 'insert' ) {
     return $self;
 }
 
+sub clipboardColumnCopy ($self) {
+    $self->_column_copy_or_cut (0);
+    return;
+}
+
 sub clipboardColumnCut ($self) {
     $self->_column_copy_or_cut (1);
     return;
+}
+
+sub Column_Copy_or_Cut ( $self, $cut = 0 ) {
+    $self->_column_copy_or_cut ( $cut ? 1 : 0 );
+    return;
+}
+
+sub clipboardPaste ($self) {
+    my $text = eval { $self->clipboardGet };
+    $self->Insert ($text) if defined($text) && length($text);
+    return $self;
 }
 
 sub _column_copy_or_cut ( $self, $cut ) {
@@ -295,9 +311,22 @@ sub Insert ( $self, @args ) {
     if ( @args == 1 ) {
         my $string = $args[0];
         return unless defined($string) && length($string);
+        my @ranges = Tk86::splitList ( $self->tag ( 'ranges', 'sel' ) );
+        if (@ranges) {
+            my $insert = $self->index ('insert');
+            while (@ranges) {
+                my ( $first, $last ) = splice @ranges, 0, 2;
+                if (   $self->compare ( $first, '<=', $insert )
+                    && $self->compare ( $last, '>=', $insert ) )
+                {
+                    $self->ReplaceSelectionsWith ($string);
+                    return $self;
+                }
+            }
+        }
         $self->insert ( 'insert', $string );
         $self->see    ('insert');
-        return;
+        return $self;
     }
     return $self->insert (@args);
 }

@@ -249,5 +249,25 @@ is ( $wrap_items->[0][1], 'Word',      'ViewMenuItems Wrap includes Word' );
 is ( $wrap_items->[1][1], 'Character', 'ViewMenuItems Wrap includes Character' );
 is ( $wrap_items->[2][1], 'None',      'ViewMenuItems Wrap includes None' );
 
+$text->Contents  ('abcdef');
+$text->tagRemove ( 'sel', '1.0', 'end' );
+$text->tagAdd    ( 'sel', '1.1', '1.3' );
+$text->markSet   ( 'insert', '1.2' );
+$text->Insert    ('X');
+is ( $text->Get ( '1.0', 'end-1c' ),
+    'aXdef', 'Text Insert replaces a selection containing the cursor' );
+$text->Contents  ('abcdef');
+$text->tagRemove ( 'sel', '1.0', 'end' );
+$text->tagAdd    ( 'sel', '1.1', '1.3' );
+$text->clipboardColumnCopy;
+like ( $text->clipboardGet, qr/^bc/, 'Text clipboardColumnCopy copies the selected column' );
+$text->Column_Copy_or_Cut (0);
+like ( $text->clipboardGet, qr/^bc/, 'Text Column_Copy_or_Cut copies the selected column' );
+$text->Contents     ('');
+$text->markSet      ( 'insert', '1.0' );
+$text->clipboardSet ( '--', 'pasted' );
+$text->clipboardPaste;
+is ( $text->Get ( '1.0', 'end-1c' ), 'pasted', 'Text clipboardPaste inserts clipboard text' );
+
 $mw->destroy;
 done_testing ();
