@@ -50,6 +50,35 @@ my $mw = Tk86::MainWindow->new;
 }
 
 {
+    my $helper_frame = $mw->Frame;
+    $helper_frame->pack;
+    is ( $helper_frame->freeze_on_map, $helper_frame, 'Frame freeze_on_map returns the frame' );
+    ok (
+        ( grep { $_ eq 'Freeze' } $helper_frame->bindtags ),
+        'Frame freeze_on_map adds the Freeze bindtag'
+    );
+    ok (
+        length( Tk86::invoke ( 'bind', 'Freeze', '<Map>' ) ),
+        'Frame freeze_on_map binds the Freeze Map class tag'
+    );
+    is ( $helper_frame->queuePack, $helper_frame, 'Frame queuePack returns the frame' );
+    ok ( $helper_frame->{pack_pending}, 'Frame queuePack marks a pending layout' );
+    $mw->updateIdletasks;
+    ok ( !$helper_frame->{pack_pending}, 'Frame queuePack completes on idle' );
+    is ( $helper_frame->packscrollbars, $helper_frame, 'Frame packscrollbars returns the frame' );
+    my $helper_sb = $mw->Scrollbar;
+    $helper_sb->set ( 0, 1 );
+    my $helper_needed = 0;
+    is ( $helper_frame->sbset ( $helper_sb, \$helper_needed, 0, 0.5 ),
+        $helper_frame, 'Frame sbset returns the frame' );
+    is ( $helper_sb->Needed, 1, 'Frame sbset updates the scrollbar' );
+    is ( $helper_needed,     1, 'Frame sbset updates the needed cache' );
+    ok ( $helper_frame->{pack_pending}, 'Frame sbset queues a layout when needed changes' );
+    $mw->updateIdletasks;
+    $helper_frame->destroy;
+}
+
+{
     my $menu_frame    = $mw->Frame;
     my $frame_menubar = $menu_frame->Menubar;
     isa_ok ( $frame_menubar, 'Tk86::Menu', 'Frame Menubar returns a menu' );

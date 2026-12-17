@@ -26,6 +26,57 @@ sub FindMenu ( $self, $char = undef ) {
     return $self->_find_menu_child ($char);
 }
 
+sub freeze_on_map ($self) {
+    $self->_require_alive;
+    unless ( Tk86::invoke ( 'bind', 'Freeze', '<Map>' ) ) {
+        $self->bindClass (
+            'Freeze', '<Map>',
+            sub {
+                my ($widget) = @_;
+                eval { $widget->packPropagate (0) };
+                return;
+            }
+        );
+    }
+    $self->AddBindTag ('Freeze');
+    return $self;
+}
+
+sub queuePack ($self) {
+    $self->_require_alive;
+    unless ( $self->{pack_pending} ) {
+        $self->{pack_pending} = 1;
+        $self->afterIdle (
+            sub {
+                delete $self->{pack_pending};
+                $self->_layout_scrollbars if $self->Exists;
+                return;
+            }
+        );
+    }
+    return $self;
+}
+
+sub packscrollbars ($self) {
+    $self->_require_alive;
+    $self->_layout_scrollbars;
+    return $self;
+}
+
+sub sbset ( $self, $scrollbar, $reference, @args ) {
+    $self->_require_alive;
+    return $self unless blessed ($scrollbar);
+    $scrollbar->set (@args);
+    if ( @args == 2 && ref($reference) eq 'SCALAR' ) {
+        my $needed = $scrollbar->Needed;
+        if ( !defined( ${$reference} ) || $needed != ${$reference} ) {
+            ${$reference} = $needed;
+            $self->queuePack;
+        }
+    }
+    return $self;
+}
+
 sub Menubar ( $self, @args ) {
     $self->_require_alive;
     my $menu = $self->{_menubar};
