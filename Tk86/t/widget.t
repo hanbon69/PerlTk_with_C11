@@ -148,6 +148,19 @@ my $check       = $mw->Checkbutton ( -command => sub { $checkCalled++ } )->pack;
 $check->invoke;
 is ( $checkCalled, 1, 'Checkbutton invoke callback' );
 
+my $spin_api = $mw->Spinbox ( -from => 0, -to => 10, -repeatinterval => 0 )->pack;
+$mw->update;
+$spin_api->set (5);
+isa_ok ( $spin_api, 'Tk86::Entry', 'Spinbox inherits the Entry API' );
+$spin_api->Invoke ('buttonup');
+is ( $spin_api->get, 6, 'Spinbox Invoke increments the value' );
+$spin_api->Invoke ('buttondown');
+is ( $spin_api->get, 5, 'Spinbox Invoke decrements the value' );
+$spin_api->Button1        ( 2, 2 );
+$spin_api->Motion         ( 2, 2 );
+$spin_api->Button1Release ( 2, 2 );
+pass ('Spinbox Button1/Motion/Button1Release complete');
+
 $mw->update;
 cmp_ok ( $button->Width (), '>', 0, 'button realized' );
 cmp_ok ( $canvas->Width (), '>', 0, 'canvas realized' );
