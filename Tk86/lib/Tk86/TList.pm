@@ -706,7 +706,218 @@ sub DirKey ( $self, $dir ) {
     return $new;
 }
 
-sub Double1 ($self) {
+sub _event_coords ( $self, $x = undef, $y = undef ) {
+    return ( $x, $y ) if defined($x) && defined($y);
+    my $event = $self->XEvent;
+    if ($event) {
+        $x = eval { $event->x } if !defined($x);
+        $y = eval { $event->y } if !defined($y);
+    }
+    return ( $x, $y );
+}
+
+sub _browse_entry ( $self, $index ) {
+    return unless defined($index);
+    my $entry = $self->{_entries}[$index] or return;
+    $self->_call_callback ( $self->{_browsecmd}, $index, $entry->{text} );
+    return;
+}
+
+sub Button1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( !defined($y) && defined($x) ) {
+        $y = $x;
+        $x = 0;
+    }
+    return $self unless defined($y);
+    my $mode = $self->_option ('-selectmode') // 'browse';
+    return $self if $mode eq 'dragdrop';
+    my $viewport = $self->Subwidget ('listbox');
+    if ($viewport) {
+        my $takefocus = eval { $self->cget ('-takefocus') };
+        $viewport->focus if defined($takefocus) && $takefocus ne '' && $takefocus ne '0';
+    }
+    my $index = $self->GetNearest ( $x // 0, $y );
+    unless ( defined($index) ) {
+        $self->selection ('clear') if $mode eq 'single' || $mode eq 'browse';
+        return $self;
+    }
+    $self->_button_press ( $x // 0, $y );
+    $self->anchor        ( 'set', $index );
+    if ( $mode ne 'single' ) {
+        $self->selection     ('clear');
+        $self->selection     ( 'set', $index );
+        $self->_browse_entry ($index);
+    }
+    return $self;
+}
+
+sub ShiftButton1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( !defined($y) && defined($x) ) {
+        $y = $x;
+        $x = 0;
+    }
+    return $self unless defined($y);
+    my $mode = $self->_option ('-selectmode') // 'browse';
+    return $self unless $mode eq 'extended' || $mode eq 'multiple';
+    my $to = $self->GetNearest ( $x // 0, $y );
+    return $self unless defined($to);
+    my $from = $self->{_anchor};
+    if ( defined($from) ) {
+        $self->selection ('clear');
+        $self->selection ( 'set', $from, $to );
+    }
+    else {
+        $self->anchor    ( 'set', $to );
+        $self->selection ('clear');
+        $self->selection ( 'set', $to );
+    }
+    return $self;
+}
+
+sub CtrlButton1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( !defined($y) && defined($x) ) {
+        $y = $x;
+        $x = 0;
+    }
+    return $self unless defined($y);
+    return $self unless ( $self->_option ('-selectmode') // 'browse' ) eq 'extended';
+    my $to = $self->GetNearest ( $x // 0, $y );
+    return $self           unless defined($to);
+    $self->{_anchor} = $to unless defined $self->{_anchor};
+    if ( $self->selection ( 'includes', $to ) ) {
+        $self->selection ( 'clear', $to );
+    }
+    else {
+        $self->selection ( 'set', $to );
+    }
+    $self->_browse_entry ($to);
+    return $self;
+}
+
+sub Button1Motion ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( !defined($y) && defined($x) ) {
+        $y = $x;
+        $x = 0;
+    }
+    return $self unless defined($y);
+    $self->_drag_motion ( $x // 0, $y );
+    my $mode = $self->_option ('-selectmode') // 'browse';
+    return $self if $mode eq 'dragdrop';
+    my $to = $self->GetNearest ( $x // 0, $y );
+    return $self unless defined($to);
+    if ( $mode eq 'single' ) {
+        $self->anchor ( 'set', $to );
+    }
+    elsif ( $mode eq 'multiple' || $mode eq 'extended' ) {
+        my $from = $self->{_anchor};
+        if ( defined($from) ) {
+            $self->selection ('clear');
+            $self->selection ( 'set', $from, $to );
+        }
+        else {
+            $self->anchor    ( 'set', $to );
+            $self->selection ('clear');
+            $self->selection ( 'set', $to );
+        }
+        $self->_browse_entry ($to);
+    }
+    return $self;
+}
+
+sub ButtonRelease1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( defined($y) && ( $self->{_drag_entry} || $self->{_drag_happened} ) ) {
+        return $self->_release_selection ( $x // 0, $y );
+    }
+    return $self unless defined($y);
+    my $mode = $self->_option ('-selectmode') // 'browse';
+    return $self if $mode eq 'dragdrop';
+    my $to = $self->GetNearest ( $x // 0, $y );
+    return $self unless defined($to);
+    if ( $mode eq 'single' || $mode eq 'browse' ) {
+        $self->anchor    ( 'set', $to );
+        $self->selection ('clear');
+        $self->selection ( 'set', $to );
+    }
+    elsif ( $mode eq 'multiple' || $mode eq 'extended' ) {
+        $self->selection ( 'set', $to );
+    }
+    $self->_browse_entry ($to);
+    return $self;
+}
+
+sub ButtonRelease_1 ( $self, $x = undef, $y = undef ) {
+    $self->CancelRepeat if ( $self->_option ('-selectmode') // '' ) ne 'dragdrop';
+    return $self->ButtonRelease1 ( $x, $y );
+}
+
+sub Control_ButtonRelease_1 ($self) {
+    return $self;
+}
+
+sub Control_B1_Motion ($self) {
+    return $self;
+}
+
+sub B1_Enter ($self) {
+    $self->CancelRepeat;
+    return $self;
+}
+
+sub AutoScan ( $self, $x = undef, $y = undef ) {
+    return $self if ( $self->_option ('-selectmode') // '' ) eq 'dragdrop';
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    my $viewport = $self->Subwidget ('listbox') or return $self;
+    my $width    = $viewport->Width;
+    my $height   = $viewport->Height;
+    my $scrolled;
+    if ( $y >= $height ) {
+        $viewport->yview ( 'scroll', 1, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $y < 0 ) {
+        $viewport->yview ( 'scroll', -1, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $x >= $width ) {
+        $viewport->xview ( 'scroll', 2, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $x < 0 ) {
+        $viewport->xview ( 'scroll', -2, 'units' );
+        $scrolled = 1;
+    }
+    unless ($scrolled) {
+        $self->CancelRepeat;
+        return $self;
+    }
+    $self->{_autoscan}->cancel if $self->{_autoscan};
+    $self->{_autoscan} =
+        $self->repeat ( 50, sub { $self->AutoScan ( $x, $y ) if $self->Exists } );
+    $self->Button1Motion ( $x, $y );
+    return $self;
+}
+
+sub Double1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( !defined($y) && defined($x) ) {
+        $y = $x;
+        $x = 0;
+    }
+    if ( defined($y) ) {
+        my $index = $self->GetNearest ( $x // 0, $y );
+        return $self unless defined($index);
+        my $entry = $self->{_entries}[$index] or return $self;
+        $self->anchor         ( 'set', $index ) unless defined $self->{_anchor};
+        $self->selection      ( 'set', $index );
+        $self->_call_callback ( $self->{_command}, $index, $entry->{text} );
+        return $self;
+    }
     return $self->_invoke_selection;
 }
 

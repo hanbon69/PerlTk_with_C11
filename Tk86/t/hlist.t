@@ -190,6 +190,49 @@ is_deeply (
     'Control-click removes an HList entry'
 );
 
+$keyboard->selection ('clear');
+$keyboard->Button1   ( 10, 10 );
+is_deeply ( [ $keyboard->info ('selection') ], ['first'],
+    'public HList Button1 selects one entry' );
+$keyboard->ShiftButton1 ( 10, 30 );
+is_deeply (
+    [ $keyboard->info ('selection') ],
+    [ 'first', 'second' ],
+    'public HList ShiftButton1 extends the range'
+);
+$keyboard->CtrlButton1 ( 10, 50 );
+is_deeply (
+    [ $keyboard->info ('selection') ],
+    [ 'first', 'second', 'third' ],
+    'public HList CtrlButton1 adds an entry'
+);
+$keyboard->CtrlButton1 ( 10, 30 );
+is_deeply (
+    [ $keyboard->info ('selection') ],
+    [ 'first', 'third' ],
+    'public HList CtrlButton1 removes an entry'
+);
+$keyboard->Button1       ( 10, 10 );
+$keyboard->Button1Motion ( 10, 30 );
+is ( $keyboard->info ('dragsite'), 'first',  'public HList Button1Motion starts a drag' );
+is ( $keyboard->info ('dropsite'), 'second', 'public HList Button1Motion tracks the target' );
+$keyboard->ButtonRelease1  ( 10, 30 );
+$keyboard->ButtonRelease_1 ( 10, 30 );
+pass ('public HList ButtonRelease1 and ButtonRelease_1 complete');
+my ( $public_command, $public_browse ) = ( 0, 0 );
+$keyboard->configure (
+    -command   => sub { $public_command++ },
+    -browsecmd => sub { $public_browse++ },
+);
+$keyboard->anchor    ( 'set', 'second' );
+$keyboard->selection ( 'set', 'second' );
+$keyboard->Double1   ( 10, 30 );
+is ( $public_command, 1, 'public HList Double1 invokes the command' );
+$keyboard->KeyboardActivate;
+is ( $public_command, 2, 'HList KeyboardActivate invokes the command' );
+$keyboard->KeyboardBrowse;
+is ( $public_browse, 1, 'HList KeyboardBrowse invokes browsecmd' );
+
 my @before_offsets = @{ $multi->{_column_offsets} };
 $multi->_button1 ( $before_offsets[1], 5 );
 ok ( $multi->{_resize}, 'header divider starts a column resize' );
@@ -305,6 +348,16 @@ $tall->KeyboardEnd;
 my @end_view = $tall->yview;
 cmp_ok ( $end_view[1], '>=', 0.99, 'KeyboardEnd reaches the bottom' );
 ok     ( defined( $tall->xview ( 'moveto', 0 ) ), 'xview delegates to the canvas' );
+$tall->KeyboardHome;
+my $tall_canvas       = $tall->Subwidget ('canvas');
+my @hlist_scan_before = $tall->yview;
+$tall->AutoScan ( 10, $tall_canvas->Height + 20 );
+my @hlist_scan_after = $tall->yview;
+cmp_ok ( $hlist_scan_after[0], '>', $hlist_scan_before[0],
+    'HList AutoScan scrolls outside the viewport' );
+ok ( $tall->{_autoscan}, 'HList AutoScan schedules a repeat' );
+$tall->B1_Enter;
+ok ( !$tall->{_autoscan}, 'HList B1_Enter cancels AutoScan' );
 $tall->destroy;
 
 my $nav = $mw->HList ( -height => 120 );

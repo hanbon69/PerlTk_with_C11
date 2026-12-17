@@ -1121,6 +1121,22 @@ sub repeat ( $self, $milliseconds, $callback ) {
     return $after;
 }
 
+sub CancelRepeat ($self) {
+    my $main  = $self->MainWindow;
+    my $after = delete $main->{_repeat_after};
+    eval { $after->cancel } if $after;
+    my $own = delete $self->{_autoscan};
+    eval { $own->cancel } if $own;
+    return;
+}
+
+sub RepeatId ( $self, $id ) {
+    my $main = $self->MainWindow;
+    $main->CancelRepeat;
+    $main->{_repeat_after} = $id;
+    return $id;
+}
+
 sub afterCancel ( $self, $id ) {
     $self->_require_alive;
     return Tk86::afterCancel ($id);

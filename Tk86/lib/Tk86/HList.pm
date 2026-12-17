@@ -612,6 +612,145 @@ sub _double1 ( $self, $y ) {
     return;
 }
 
+sub _event_coords ( $self, $x = undef, $y = undef ) {
+    return ( $x, $y ) if defined($x) && defined($y);
+    my $event = $self->XEvent;
+    if ($event) {
+        $x = eval { $event->x } if !defined($x);
+        $y = eval { $event->y } if !defined($y);
+    }
+    return ( $x, $y );
+}
+
+sub Button1 ( $self, $x = undef, $y = undef, $state = 0 ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( !defined($y) && defined($x) ) {
+        $y = $x;
+        $x = 0;
+    }
+    my $canvas = $self->Subwidget ('canvas');
+    if ($canvas) {
+        my $takefocus = eval { $self->cget ('-takefocus') };
+        $canvas->focus if defined($takefocus) && $takefocus ne '' && $takefocus ne '0';
+    }
+    $self->_button1 ( $x // 0, $y, $state ) if defined($y);
+    return $self;
+}
+
+sub ShiftButton1 ( $self, $x = undef, $y = undef ) {
+    return $self->Button1 ( $x, $y, 1 );
+}
+
+sub CtrlButton1 ( $self, $x = undef, $y = undef ) {
+    return $self->Button1 ( $x, $y, 4 );
+}
+
+sub Button1Motion ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( !defined($y) && defined($x) ) {
+        $y = $x;
+        $x = 0;
+    }
+    $self->_motion1 ( $x // 0, $y ) if defined($y);
+    return $self;
+}
+
+sub ButtonRelease1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    $self->_release1 ( $x, $y );
+    return $self;
+}
+
+sub ButtonRelease_1 ( $self, $x = undef, $y = undef ) {
+    $self->CancelRepeat if ( $self->_option ('-selectmode') // '' ) ne 'dragdrop';
+    return $self->ButtonRelease1 ( $x, $y );
+}
+
+sub Control_ButtonRelease_1 ($self) {
+    return $self;
+}
+
+sub Control_B1_Motion ($self) {
+    return $self;
+}
+
+sub B1_Enter ($self) {
+    $self->CancelRepeat;
+    return $self;
+}
+
+sub Double1 ( $self, $x = undef, $y = undef ) {
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    if ( !defined($y) && defined($x) ) {
+        $y = $x;
+        $x = 0;
+    }
+    $self->_double1 ($y) if defined($y);
+    return $self;
+}
+
+sub AutoScan ( $self, $x = undef, $y = undef ) {
+    return $self if ( $self->_option ('-selectmode') // '' ) eq 'dragdrop';
+    ( $x, $y ) = $self->_event_coords ( $x, $y );
+    return $self unless defined($x) && defined($y);
+    my $canvas = $self->Subwidget ('canvas') or return $self;
+    my $width  = $canvas->Width;
+    my $height = $canvas->Height;
+    my $scrolled;
+    if ( $y >= $height ) {
+        $canvas->yview ( 'scroll', 1, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $y < 0 ) {
+        $canvas->yview ( 'scroll', -1, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $x >= $width ) {
+        $canvas->xview ( 'scroll', 2, 'units' );
+        $scrolled = 1;
+    }
+    elsif ( $x < 0 ) {
+        $canvas->xview ( 'scroll', -2, 'units' );
+        $scrolled = 1;
+    }
+    unless ($scrolled) {
+        $self->CancelRepeat;
+        return $self;
+    }
+    $self->{_autoscan}->cancel if $self->{_autoscan};
+    $self->{_autoscan} =
+        $self->repeat ( 50, sub { $self->AutoScan ( $x, $y ) if $self->Exists } );
+    $self->Button1Motion ( $x, $y );
+    return $self;
+}
+
+sub KeyboardActivate ($self) {
+    my $anchor = $self->info ('anchor');
+    return $self unless defined($anchor) && length($anchor);
+    if ( defined( $self->_option ('-selectmode') ) ) {
+        $self->selection ('clear');
+        $self->selection ( 'set', $anchor );
+        $self->_draw;
+    }
+    $self->_call_callback ( $self->_option ('-command'), $anchor );
+    return $self;
+}
+
+sub KeyboardBrowse ($self) {
+    my $anchor = $self->info ('anchor');
+    return $self unless defined($anchor) && length($anchor);
+    if ( $self->indicatorExists ($anchor) ) {
+        $self->_call_callback ( $self->_option ('-indicatorcmd'), $anchor );
+    }
+    if ( defined( $self->_option ('-selectmode') ) ) {
+        $self->selection ('clear');
+        $self->selection ( 'set', $anchor );
+        $self->_draw;
+    }
+    $self->_call_callback ( $self->_option ('-browsecmd'), $anchor );
+    return $self;
+}
+
 sub _entry ( $self, $name ) {
     return unless defined $name;
     return $self->{_index}{$name};
