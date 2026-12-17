@@ -281,5 +281,24 @@ $text->tagAdd       ( 'sel', '1.1', '1.4' );
 $text->adjustSelect ('1.5');
 is ( $text->getSelected, 'bcde', 'Text adjustSelect adjusts the selection from the anchor' );
 
+$text->Contents ('one two three');
+$text->pack;
+$mw->update;
+my @mouse_bbox = Tk86::splitList ( $text->bbox ('1.0') );
+$text->Button1 ( $mouse_bbox[0] + 1, $mouse_bbox[1] + 1 );
+is (
+    $text->Index ('anchor'),
+    $text->Index ('insert'),
+    'Text Button1 places insert and anchor together'
+);
+my @mouse_target = Tk86::splitList ( $text->bbox ('1.4') );
+$text->B1_Motion ( $mouse_target[0] + 1, $mouse_target[1] + 1 );
+ok ( length( $text->tag ( 'ranges', 'sel' ) ), 'Text B1_Motion extends the selection' );
+$text->Button2 ( 5, 5 );
+$text->Motion2 ( 60, 5 );
+ok ( $text->{_mouse_moved}, 'Text Motion2 records scan movement' );
+$text->ButtonRelease2 ( 5, 5 );
+pass ('Text ButtonRelease2 completes');
+
 $mw->destroy;
 done_testing ();

@@ -597,6 +597,60 @@ sub Tags ( $self, @filter ) {
     return map { $self->Tag ($_) } @names;
 }
 
+sub Button1 ( $self, $x, $y ) {
+    $self->{_select_mode} = 'char';
+    $self->{_mouse_moved} = 0;
+    $self->SetCursor ( '@' . $x . ',' . $y );
+    $self->markSet   ( 'anchor', 'insert' );
+    my $state = eval { $self->cget ('-state') } // 'normal';
+    $self->focus if $state eq 'normal';
+    return $self;
+}
+
+sub B1_Motion ( $self, $x, $y ) {
+    return $self unless defined $self->{_mouse_moved};
+    $self->{_mouse_moved} = 1;
+    $self->{_motion_x}    = $x;
+    $self->{_motion_y}    = $y;
+    $self->SelectTo ( '@' . $x . ',' . $y );
+    return $self;
+}
+
+sub Button2 ( $self, $x, $y ) {
+    $self->scan ( 'mark', $x, $y );
+    $self->{_scan_x}      = $x;
+    $self->{_scan_y}      = $y;
+    $self->{_mouse_moved} = 0;
+    return $self;
+}
+
+sub Motion2 ( $self, $x, $y ) {
+    if (   !defined( $self->{_scan_x} )
+        || $x != $self->{_scan_x}
+        || $y != $self->{_scan_y} )
+    {
+        $self->{_mouse_moved} = 1;
+    }
+    $self->scan ( 'dragto', $x, $y ) if $self->{_mouse_moved};
+    return $self;
+}
+
+sub ButtonRelease2 ( $self, $x = undef, $y = undef ) {
+    unless ( $self->{_mouse_moved} ) {
+        if ( !defined($y) ) {
+            my $event = $self->XEvent or return $self;
+            ( $x, $y ) = ( $event->x, $event->y );
+        }
+        my $index = '@' . $x . ',' . $y;
+        $self->mark ( 'set', 'insert', $index );
+        my $selected = eval { $self->SelectionGet };
+        $self->insert ( $index, $selected ) if defined($selected) && length($selected);
+        my $state = eval { $self->cget ('-state') } // 'normal';
+        $self->focus if $state eq 'normal';
+    }
+    return $self;
+}
+
 sub AutoScan ( $self, $x = undef, $y = undef ) {
     if ( !defined($y) && $self->{_autoscan} ) {
         ( $x, $y ) = @{ $self->{_autoscan} };
