@@ -251,6 +251,48 @@ sub Cntrl_backslash ($self) {
     return $self;
 }
 
+sub AutoScan ( $self, $x, $y ) {
+    $self->_require_alive;
+    my $height = $self->Height;
+    my $width  = $self->Width;
+    if ( $y >= $height ) {
+        $self->yview ( 'scroll', 1, 'units' );
+    }
+    elsif ( $y < 0 ) {
+        $self->yview ( 'scroll', -1, 'units' );
+    }
+    elsif ( $x >= $width ) {
+        $self->xview ( 'scroll', 2, 'units' );
+    }
+    elsif ( $x < 0 ) {
+        $self->xview ( 'scroll', -2, 'units' );
+    }
+    else {
+        $self->{_autoscan}->cancel if $self->{_autoscan};
+        delete $self->{_autoscan};
+        return $self;
+    }
+    $self->Motion ( $self->index ( '@' . $x . ',' . $y ) );
+    $self->{_autoscan}->cancel if $self->{_autoscan};
+    $self->{_autoscan} = $self->repeat ( 50, [ $self, 'AutoScan', $x, $y ] );
+    return $self;
+}
+
+sub ButtonRelease_1 ( $self, $element = undef ) {
+    $self->_require_alive;
+    if ( !defined($element) ) {
+        my $event = $self->XEvent or return $self;
+        my $xy    = eval { $event->xy };
+        $xy = '@' . $event->x . ',' . $event->y
+            if !defined($xy) && defined( eval { $event->x } );
+        $element = $self->index ($xy) if defined($xy);
+    }
+    $self->{_autoscan}->cancel if $self->{_autoscan};
+    delete $self->{_autoscan};
+    $self->activate ($element) if defined($element);
+    return $self;
+}
+
 sub xyIndex ( $self, $x = undef, $y = undef ) {
     $self->_require_alive;
     if ( !defined($y) ) {

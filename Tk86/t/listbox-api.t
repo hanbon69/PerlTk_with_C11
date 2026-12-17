@@ -138,5 +138,17 @@ is_deeply ( [ $list->getSelected ], [ 'a', 'b' ],
 $list->Cntrl_backslash;
 is_deeply ( [ $list->getSelected ], [], 'Listbox Cntrl_backslash clears extended selection' );
 
+$list->SetList   ( map { "item$_" } 0 .. 39 );
+$list->configure ( -height => 4, -selectmode => 'browse' );
+$mw->update;
+my @list_view_before = Tk86::splitList ( $list->yview );
+$list->AutoScan ( 0, 1000 );
+$mw->update;
+my @list_view_after = Tk86::splitList ( $list->yview );
+cmp_ok ( $list_view_after[0], '>', $list_view_before[0], 'Listbox AutoScan scrolls down' );
+$list->AutoScan        ( 0, 0 );
+$list->ButtonRelease_1 (1);
+is ( $list->index ('active'), 1, 'Listbox ButtonRelease_1 activates the item' );
+
 $mw->destroy;
 done_testing ();
