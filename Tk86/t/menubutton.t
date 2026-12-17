@@ -160,5 +160,46 @@ is ( $amp_menu->entrycget ( 0, '-label' ), 'Amp', 'Menu AmpArgs strips the mnemo
 is ( $amp_menu->entrycget ( 0, '-underline' ), 1, 'Menu AmpArgs sets the underline' );
 ok ( !defined( $amp_menu->MasterMenu ), 'Menu MasterMenu is empty for a normal menu' );
 
+my $nav_menu      = $mw->Menu ( -tearoff => 0 );
+my $invoked_label = '';
+$nav_menu->command  ( -label => 'One', -command => sub { $invoked_label = 'one' } );
+$nav_menu->command  ( -label => 'Two', -command => sub { $invoked_label = 'two' } );
+$nav_menu->activate (0);
+$nav_menu->DownArrow;
+is ( $nav_menu->index ('active'), 1, 'Menu DownArrow moves to the next entry' );
+$nav_menu->UpArrow;
+is ( $nav_menu->index ('active'), 0, 'Menu UpArrow moves to the previous entry' );
+$nav_menu->post ( 100, 100 );
+$mw->update;
+$nav_menu->ButtonDown;
+pass ('Menu ButtonDown completes on a posted menu');
+$nav_menu->Enter ( 10, 25, 0 );
+is ( $nav_menu->index ('active'), 1, 'Menu Enter activates the entry under the pointer' );
+$nav_menu->Leave ( 0, 0, 0 );
+is ( $nav_menu->index ('active'), 'none', 'Menu Leave deactivates the active entry' );
+$nav_menu->Motion ( 10, 25, 0 );
+is ( $nav_menu->index ('active'), 1, 'Menu Motion activates the entry under the pointer' );
+$nav_menu->Invoke (0);
+is ( $invoked_label, 'two', 'Menu Invoke runs the active entry command' );
+$nav_menu->post ( 100, 100 );
+$mw->update;
+$nav_menu->activate (0);
+$nav_menu->Escape;
+ok ( !$nav_menu->viewable, 'Menu Escape unposts a normal menu' );
+is ( $nav_menu->RestoreOldGrab, $nav_menu, 'Menu RestoreOldGrab completes' );
+
+my $bar = $mw->Menu ( -type => 'menubar', -tearoff => 0 );
+$bar->command ( -label => 'File', -command => sub { } );
+my $submenu = $bar->Menu ( -tearoff => 0 );
+$submenu->command ( -label => 'Open', -command => sub { } );
+$bar->cascade     ( -label => 'Edit', -menu => $submenu );
+$bar->activate    (0);
+$bar->RightArrow;
+is ( $bar->index ('active'),     1, 'Menu RightArrow advances on a menubar' );
+is ( $submenu->index ('active'), 0, 'Menu RightArrow posts the cascade child' );
+$submenu->LeftArrow;
+is ( $submenu->index ('active'), 'none', 'Menu LeftArrow leaves the submenu' );
+is ( $bar->index ('active'),     0,      'Menu LeftArrow returns to the menubar previous entry' );
+
 $mw->destroy;
 done_testing ();

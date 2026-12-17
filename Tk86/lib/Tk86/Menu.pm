@@ -336,6 +336,233 @@ sub type ( $self, $index ) {
     return Tk86::invoke ( $self->{_path}, 'type', $self->index ($index) );
 }
 
+sub _is_menu ($value) {
+    return 0 unless ref($value);
+    return eval { $value->isa ('Tk86::Menu') } ? 1 : 0;
+}
+
+sub _entry_menu ( $self, $index ) {
+    my $value = eval { $self->entrycget ( $index, '-menu' ) };
+    return $value                 if _is_menu ($value);
+    return $self->Widget ($value) if defined($value) && !ref($value) && length($value);
+    return undef;
+}
+
+sub _menu_event_coords ( $self, $x = undef, $y = undef, $state = undef ) {
+    my $event = $self->XEvent;
+    if ($event) {
+        $x     = eval { $event->x } if !defined($x);
+        $y     = eval { $event->y } if !defined($y);
+        $state = eval { $event->s } if !defined($state);
+    }
+    return ( $x, $y, $state // 0 );
+}
+
+sub UpArrow ($self) {
+    my $type = eval { $self->cget ('-type') } // 'normal';
+    return $type eq 'menubar' ? $self->NextMenu ('left') : $self->NextEntry (-1);
+}
+
+sub DownArrow ($self) {
+    my $type = eval { $self->cget ('-type') } // 'normal';
+    return $type eq 'menubar' ? $self->NextMenu ('right') : $self->NextEntry (1);
+}
+
+sub LeftArrow ($self) {
+    my $type = eval { $self->cget ('-type') } // 'normal';
+    return $type eq 'menubar' ? $self->NextEntry (-1) : $self->NextMenu ('left');
+}
+
+sub RightArrow ($self) {
+    my $type = eval { $self->cget ('-type') } // 'normal';
+    return $type eq 'menubar' ? $self->NextEntry (1) : $self->NextMenu ('right');
+}
+
+sub NextMenu ( $self, $direction = 'right' ) {
+    $self->_require_alive;
+    $direction = 'right' unless defined($direction) && length($direction);
+    if ( $direction eq 'right' ) {
+        if ( $self->typeIS ( 'active', 'cascade' ) ) {
+            $self->postcascade ('active');
+            my $submenu = $self->_entry_menu ('active');
+            $submenu->FirstEntry if _is_menu ($submenu);
+            return $self;
+        }
+        my $parent = $self->parent;
+        while ($parent) {
+            if ( _is_menu ($parent) && ( eval { $parent->cget ('-type') } // '' ) eq 'menubar' ) {
+                $parent->SetFocus;
+                $parent->NextEntry (1);
+                return $self;
+            }
+            last unless eval { $parent->can ('parent') };
+            my $next = $parent->parent;
+            last if !$next || $next == $parent;
+            $parent = $next;
+        }
+    }
+    else {
+        my $parent = $self->parent;
+        if ( _is_menu ($parent) ) {
+            $self->activate ('none');
+            $self->GenerateMenuSelect;
+            $parent->SetFocus;
+            $parent->postcascade ('none');
+            return $self if ( eval { $parent->cget ('-type') } // '' ) ne 'menubar';
+        }
+    }
+    my $parent = $self->parent;
+    if ( _is_menu ($parent) && ( eval { $parent->cget ('-type') } // '' ) eq 'menubar' ) {
+        $parent->SetFocus;
+        $parent->NextEntry ( $direction eq 'right' ? 1 : -1 );
+    }
+    return $self;
+}
+
+sub Motion ( $self, $x = undef, $y = undef, $state = undef ) {
+    $self->_require_alive;
+    ( $x, $y, $state ) = $self->_menu_event_coords ( $x, $y, $state );
+    return $self unless defined($x) && defined($y);
+    $self->{_menu_window} = 1;
+    my $active = eval { $self->index ( '@' . $x . ',' . $y ) };
+    if ( defined $active && $active ne 'none' && $active ne '' ) {
+        $self->activate ( '@' . $x . ',' . $y );
+        $self->GenerateMenuSelect;
+    }
+    if ( $state & 0x1f00 ) {
+        eval { $self->postcascade ('active') };
+    }
+    return $self;
+}
+
+sub Enter ( $self, $x = undef, $y = undef, $state = undef ) {
+    $self->_require_alive;
+    ( $x, $y, $state ) = $self->_menu_event_coords ( $x, $y, $state );
+    $self->{_menu_window} = 1;
+    if ( ( eval { $self->cget ('-type') } // '' ) eq 'tearoff' ) {
+        eval { $self->SetFocus };
+    }
+    $self->Motion ( $x, $y, $state ) if defined($x) && defined($y);
+    return $self;
+}
+
+sub Leave ( $self, $rootx = undef, $rooty = undef, $state = undef ) {
+    $self->_require_alive;
+    my $event = $self->XEvent;
+    if ($event) {
+        $rootx = eval { $event->X }     if !defined($rootx);
+        $rootx = eval { $event->rootx } if !defined($rootx);
+        $rooty = eval { $event->Y }     if !defined($rooty);
+        $rooty = eval { $event->rooty } if !defined($rooty);
+        $state = eval { $event->s }     if !defined($state);
+    }
+    delete $self->{_menu_window};
+    my $active = eval { $self->index ('active') };
+    return $self unless defined($active) && $active ne 'none';
+    if ( $self->typeIS ( 'active', 'cascade' ) ) {
+        my $submenu = $self->_entry_menu ('active');
+        if ( _is_menu ($submenu) && defined($rootx) && defined($rooty) ) {
+            my $containing = $self->Containing ( $rootx, $rooty );
+            return $self if $containing && $containing == $submenu;
+        }
+    }
+    $self->activate ('none');
+    $self->GenerateMenuSelect;
+    return $self;
+}
+
+sub ButtonDown ($self) {
+    $self->_require_alive;
+    return $self unless eval { $self->viewable };
+    $self->postcascade ('active');
+    return $self;
+}
+
+sub Invoke ( $self, $release = 0 ) {
+    $self->_require_alive;
+    if ( $release && !$self->{_menu_window} ) {
+        $self->postcascade ('none');
+        $self->activate    ('none');
+        $self->GenerateMenuSelect;
+        $self->Unpost;
+        return $self;
+    }
+    my $type = eval { $self->type ('active') } // '';
+    if ( $type eq 'cascade' ) {
+        $self->postcascade ('active');
+        my $submenu = $self->_entry_menu ('active');
+        $submenu->FirstEntry if _is_menu ($submenu);
+    }
+    elsif ( $type eq 'tearoff' ) {
+        $self->tearOffMenu;
+        $self->Unpost;
+    }
+    elsif ( $type eq 'menubar' ) {
+        $self->postcascade ('none');
+        $self->activate    ('none');
+        $self->GenerateMenuSelect;
+        $self->Unpost;
+    }
+    else {
+        $self->Unpost;
+        $self->invoke ('active');
+    }
+    return $self;
+}
+
+sub Escape ($self) {
+    $self->_require_alive;
+    my $parent = $self->parent;
+    if ( !( _is_menu ($parent) ) ) {
+        $self->Unpost;
+    }
+    elsif ( ( eval { $parent->cget ('-type') } // '' ) eq 'menubar' ) {
+        $self->Unpost;
+        $self->RestoreOldGrab;
+    }
+    else {
+        $self->NextMenu (-1);
+    }
+    return $self;
+}
+
+sub RestoreOldGrab ($self) {
+    my $main   = $self->MainWindow;
+    my $old    = delete $main->{_menu_old_grab};
+    my $global = delete $main->{_menu_old_grab_global};
+    return $self unless $old && eval { $old->Exists };
+    eval                             { $global ? $old->grabGlobal : $old->grab };
+    return $self;
+}
+
+sub tearOffMenu ( $self, $x = 0, $y = 0 ) {
+    $self->_require_alive;
+    $x = $self->rootx if !$x;
+    $y = $self->rooty if !$y;
+    my $parent = $self->parent;
+    while ( $parent && ( $parent->toplevel != $parent || _is_menu ($parent) ) ) {
+        last unless eval { $parent->can ('parent') };
+        my $next = $parent->parent;
+        last if !$next || $next == $parent;
+        $parent = $next;
+    }
+    $parent //= $self->MainWindow;
+    my $menu  = $self->clone ( $parent, -tearoff => 1 );
+    my $title = eval { $self->cget ('-title') };
+    if ( !defined($title) || !length($title) ) {
+        my $p = $self->parent;
+        if ( $p && eval { $p->isa ('Tk86::Menubutton') } ) {
+            $title = eval { $p->cget ('-text') };
+        }
+        elsif ( _is_menu ($p) ) {
+            $title = eval { $p->entrycget ( 'active', '-label' ) };
+        }
+    }
+    eval { $menu->title ($title) } if defined($title) && length($title);
+    $menu->post ( $x, $y );
+    return $menu;
+}
+
 sub BalloonInfo ( $self, $balloon, $x = undef, $y = undef, @options ) {
     my $index = eval { $self->index ('active') };
     if ( !defined($index) || $index eq 'none' ) {
@@ -405,9 +632,8 @@ sub TraverseWithinMenu ( $self, $char ) {
         if ( ( eval { $self->type ($index) } // '' ) eq 'cascade' ) {
             eval { $self->postcascade ($index) };
             $self->activate ($index);
-            my $submenu = eval { $self->entrycget ( $index, '-menu' ) };
-            $submenu->FirstEntry
-                if defined($submenu) && ref($submenu) && $submenu->can ('FirstEntry');
+            my $submenu = $self->_entry_menu ($index);
+            $submenu->FirstEntry if _is_menu ($submenu);
         }
         else {
             $self->Unpost;
@@ -473,6 +699,13 @@ sub NextEntry ( $self, $count = 1 ) {
     }
     $self->activate ($index);
     $self->GenerateMenuSelect;
+    if ( ( eval { $self->cget ('-type') } // '' ) eq 'menubar'
+        && $self->typeIS ( $index, 'cascade' ) )
+    {
+        my $cascade = $self->_entry_menu ($index);
+        eval { $self->postcascade ($index) };
+        $cascade->FirstEntry if _is_menu ($cascade);
+    }
     return $self;
 }
 
