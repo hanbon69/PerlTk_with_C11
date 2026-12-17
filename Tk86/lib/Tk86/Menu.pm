@@ -356,6 +356,29 @@ sub BalloonInfo ( $self, $balloon, $x = undef, $y = undef, @options ) {
     return;
 }
 
+sub AmpArgs ( $self, $add, $type, %args ) {
+    my @options;
+    while ( my ( $option, $value ) = each %args ) {
+        if ( $option eq '-label' ) {
+            my ( $text, $underline ) = $self->UnderlineAmpersand ($value);
+            push @options, -label => $text, -underline => $underline;
+        }
+        else {
+            push @options, $option, $value;
+        }
+    }
+    $self->$type (@options);
+    return $self;
+}
+
+sub MasterMenu ($self) {
+    my $pathname = $self->PathName;
+    return undef unless $pathname =~ m{#};
+    my $master_pathname = ( split m{\.}, $pathname )[-1];
+    $master_pathname =~ s{#}{.}g;
+    return $self->Widget ($master_pathname);
+}
+
 sub FindMenu ( $self, $char = undef ) {
     my $type = eval { $self->cget ('-type') };
     return undef unless defined($type) && $type eq 'menubar';

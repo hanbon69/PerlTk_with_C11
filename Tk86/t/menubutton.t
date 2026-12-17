@@ -154,5 +154,11 @@ $menu_balloon->attach   ( $balloon_menu, -balloonmsg => 'plain hint' );
 is ( $balloon_menu->BalloonInfo ( $menu_balloon, 0, 0, '-balloonmsg' ),
     'plain hint', 'Menu BalloonInfo returns a scalar hint' );
 
+my $amp_menu = $mw->Menu ( -tearoff => 0 );
+$amp_menu->AmpArgs ( 0, 'command', -label => 'A&mp', -command => sub { } );
+is ( $amp_menu->entrycget ( 0, '-label' ), 'Amp', 'Menu AmpArgs strips the mnemonic' );
+is ( $amp_menu->entrycget ( 0, '-underline' ), 1, 'Menu AmpArgs sets the underline' );
+ok ( !defined( $amp_menu->MasterMenu ), 'Menu MasterMenu is empty for a normal menu' );
+
 $mw->destroy;
 done_testing ();
