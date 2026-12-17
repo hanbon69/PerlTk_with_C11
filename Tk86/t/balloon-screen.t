@@ -150,5 +150,59 @@ $balloon->Subclient (undef);
     is ( $cancel_hits, 2, 'cancelcommand runs for each shown-balloon hide' );
 }
 
+{
+    my $motion_balloon = $mw->Balloon ( -initwait => 0 );
+    my $motion_client  = $mw->Label   ( -text => 'public motion target' );
+    $motion_client->pack;
+    my $motion_status = $mw->Label ( -text => '' );
+    $motion_status->pack;
+    $mw->update;
+    my $motion_hits = 0;
+    my $post_hits   = 0;
+    $motion_balloon->attach (
+        $motion_client,
+        -msg           => 'public motion hint',
+        -statusmsg     => 'public motion status',
+        -statusbar     => $motion_status,
+        -motioncommand => sub {
+            $motion_hits++;
+            return 0;
+        },
+        -postcommand => sub {
+            $post_hits++;
+            return '0,0';
+        },
+    );
+    my $client_root_x = $motion_client->rootx + 2;
+    my $client_root_y = $motion_client->rooty + 2;
+    $motion_balloon->Motion ( $mw, $client_root_x, $client_root_y );
+    is ( $motion_balloon->{_client},
+        $motion_client, 'Balloon Motion tracks the client under the pointer' );
+    ok ( defined $motion_balloon->{_after}, 'Balloon Motion schedules client switching' );
+    $motion_balloon->SwitchToClient ($motion_client);
+    is ( $post_hits,                 1, 'Balloon SwitchToClient runs postcommand' );
+    is ( $motion_balloon->{_popped}, 1, 'Balloon SwitchToClient records the popped state' );
+    is (
+        $motion_status->cget ('-text'),
+        'public motion status',
+        'Balloon SwitchToClient sets the status message'
+    );
+    is ( $motion_balloon->grabBad ($motion_client), 0, 'Balloon grabBad accepts a normal client' );
+    is ( $motion_balloon->Verify ( $motion_client, $client_root_x, $client_root_y ),
+        $motion_balloon, 'Balloon Verify returns the balloon' );
+    $motion_balloon->Deactivate;
+    ok ( !defined $motion_balloon->{_client}, 'Balloon Deactivate clears the client' );
+    ok ( !$motion_balloon->{_popped},         'Balloon Deactivate clears the popped state' );
+    $motion_balloon->attach (
+        $motion_client,
+        -msg           => 'public motion hint',
+        -motioncommand => sub { return 1 },
+    );
+    $motion_balloon->Motion ( $mw, $client_root_x, $client_root_y );
+    $motion_balloon->Motion ( $mw, $client_root_x, $client_root_y );
+    ok ( !defined $motion_balloon->{_client},
+        'Balloon Motion deactivates when motioncommand returns true' );
+}
+
 $mw->destroy;
 done_testing ();

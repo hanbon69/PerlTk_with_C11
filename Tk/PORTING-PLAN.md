@@ -848,8 +848,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Menu tkMenuDup 계층 복제를 추가했다.
 - NoteBook identify/MouseDown/MouseUp/FocusNext/SetFocusByKey/BalloonInfo를 추가했다.
 - Adjuster SizeChange/Mapped/delta_width/delta_height/bar 래퍼를 추가했다.
+- Balloon Motion/SwitchToClient/Verify/grabBad 래퍼를 추가했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6757건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·6767건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

@@ -79,14 +79,14 @@ sub _call_option ( $self, $client, $name, @args ) {
     my $callback = $self->GetOption ( $name, $client );
     return unless defined $callback;
     if ( ref($callback) eq 'CODE' ) {
-        $callback-> ( $self, $client, @args );
+        return $callback-> ( $self, $client, @args );
     }
-    elsif ( ref($callback) eq 'ARRAY' ) {
+    if ( ref($callback) eq 'ARRAY' ) {
         my ( $target, $method, @extra ) = @{$callback};
-        $target->$method ( @extra, $self, $client, @args );
+        return $target->$method ( @extra, $self, $client, @args );
     }
-    elsif ( ref($callback) && $callback->can ('Call') ) {
-        $callback->Call ( $self, $client, @args );
+    if ( ref($callback) && $callback->can ('Call') ) {
+        return $callback->Call ( $self, $client, @args );
     }
     return;
 }
@@ -198,7 +198,8 @@ sub show ($self) {
     my $msg = $self->GetOption ( '-balloonmsg', $client );
     return unless defined($msg) && length($msg);
     my $callback = $self->GetOption ( '-postcommand', $client );
-    $callback-> ( $self, $client ) if ref($callback) eq 'CODE';
+    $callback-> ( $self, $client )
+        if ref($callback) eq 'CODE' && !$self->{_skip_postcommand};
     $self->Subwidget ('message')->configure ( -text => $msg );
     $self->updateIdletasks;
     my $width  = $self->ReqWidth;
@@ -220,8 +221,138 @@ sub hide ($self) {
         $self->{_shown} = 0;
         $self->_call_option ( $client, '-cancelcommand' ) if $client;
     }
+    $self->{_popped} = 0;
     $self->withdraw if $self->Exists;
     return;
+}
+
+sub Motion {
+    my ( $self, $ewin, $x, $y ) = @_;
+    return $self unless defined $ewin;
+    my $over = eval { $ewin->Containing ( $x, $y ) };
+    return $self if $self->grabBad ($over);
+    my $client = $over;
+    while ($client) {
+        last if exists $self->{_clients}{$client};
+        if ( eval { $client->can ('MasterMenu') } ) {
+            my $master = eval { $client->MasterMenu };
+            if ( $master && exists $self->{_clients}{$master} ) {
+                $self->{_clients}{$client} = $self->{_clients}{$master};
+                last;
+            }
+        }
+        last unless eval { $client->can ('parent') };
+        my $next = eval { $client->parent };
+        last if !$next || $next == $client;
+        $client = $next;
+    }
+    if ( defined($client) ) {
+        my $state = $self->GetOption ( '-state', $client ) // 'both';
+        return $self if $state eq 'none';
+        my $deactivate = 0;
+        if ( $self->{_button_up} ) {
+            $deactivate = 1;
+            delete $self->{_button_up};
+        }
+        my $command = $self->GetOption ( '-motioncommand', $client );
+        if ( defined($command) ) {
+            my $result = $self->_call_option ( $client, '-motioncommand', $x, $y );
+            $deactivate = 1 if $result;
+        }
+        if ($deactivate) {
+            $self->Deactivate;
+        }
+        else {
+            $self->Deactivate
+                if defined( $self->{_client} ) && $self->{_client} != $client;
+            my $msg = eval { $client->BalloonInfo ( $self, $x, $y, '-statusmsg', '-balloonmsg' ); };
+            if ( defined($msg) ) {
+                if ( my $after = delete $self->{_after} ) {
+                    Tk86::afterCancel ($after);
+                }
+                my $initwait = $self->GetOption ( '-initwait', $client ) // $self->{_initwait};
+                $self->{_client} = $client;
+                $self->{_after}  = Tk86::after (
+                    $initwait,
+                    sub {
+                        delete $self->{_after};
+                        $self->SwitchToClient ($client) if $self->Exists;
+                        return;
+                    }
+                );
+            }
+        }
+    }
+    else {
+        $self->Deactivate;
+    }
+    return $self;
+}
+
+sub SwitchToClient ( $self, $client ) {
+    return $self unless $self->Exists;
+    return $self unless ref($client)                && eval { $client->Exists };
+    return $self unless defined( $self->{_client} ) && $self->{_client} == $client;
+    return $self if $self->grabBad ($client);
+    my $command = $self->GetOption ( '-postcommand', $client );
+    if ( defined($command) ) {
+        my $position = $self->_call_option ( $client, '-postcommand' );
+        return $self unless $position;
+        if ( defined($position) && $position =~ /^(\d+),(\d+)\z/ ) {
+            $self->{_clients}{$client}{postposition} = [ $1, $2 ];
+        }
+    }
+    my $state = $self->GetOption ( '-state', $client ) // 'both';
+    if ( $state =~ /both|balloon/ ) {
+        $self->{_skip_postcommand} = 1;
+        $self->Popup;
+        delete $self->{_skip_postcommand};
+    }
+    $self->SetStatus if $state =~ /both|status/;
+    $self->{_popped} = 1;
+    if ( my $after = delete $self->{_after} ) {
+        Tk86::afterCancel ($after);
+    }
+    $self->{_after} = Tk86::after (
+        200,
+        sub {
+            delete $self->{_after};
+            $self->Verify ($client) if $self->Exists;
+            return;
+        }
+    );
+    return $self;
+}
+
+sub Verify {
+    my ( $self, $client, @coords ) = @_;
+    my ( $x, $y ) = @coords ? @coords : $self->_pointer_xy;
+    my $over = eval { $self->Containing ( $x, $y ) };
+    return $self unless defined($over);
+    my $top = eval { $over->toplevel };
+    return $self if $top && $top == $self;
+    my $deactivate = ( defined( $self->{_client} ) && $self->{_client} != $client )
+        || $self->grabBad ($client);
+    if ($deactivate) {
+        $self->Deactivate;
+    }
+    elsif ( ref($client) && eval { $client->can ('BalloonInfo') } ) {
+        eval { $client->BalloonInfo ( $self, $x, $y, '-statusmsg', '-balloonmsg' ) };
+    }
+    return $self;
+}
+
+sub grabBad ( $self, $client ) {
+    return 0 unless ref($client) && eval { $client->Exists };
+    my $grab = eval { $self->grabCurrent };
+    return 0 unless defined($grab) && length($grab);
+    return 0 if $grab eq $client->PathName;
+    return 0 if $grab eq $self->PathName;
+    return 0 if $grab eq $self->MainWindow->PathName;
+    my $grab_widget = eval { $self->MainWindow->_find_widget ($grab) };
+    return 0 if $grab_widget && eval { $grab_widget->isa ('Tk86::Menu') };
+    return 0 if $client->PathName =~ /^\Q$grab\E/;
+    return 1;
 }
 
 sub Popup ($self) {
