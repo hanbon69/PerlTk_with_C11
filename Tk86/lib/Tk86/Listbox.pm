@@ -101,6 +101,7 @@ sub BeginSelect ( $self, $element ) {
         }
     }
     else {
+        $self->{_motion_snapshot} = [ $self->curselection ];
         $self->selectionClear  ( 0, 'end' );
         $self->selectionSet    ($element);
         $self->selectionAnchor ($element);
@@ -122,6 +123,7 @@ sub Motion ( $self, $element ) {
         $self->eventGenerate ('<<ListboxSelect>>');
     }
     elsif ( $mode eq 'extended' ) {
+        $self->{_motion_snapshot} //= [ $self->curselection ];
         if ( !defined( $self->{_motion_prev} ) ) {
             $self->selectionSet ($element);
             $self->{_motion_prev} = $element;
@@ -149,6 +151,7 @@ sub BeginExtend ( $self, $element ) {
 sub BeginToggle ( $self, $element ) {
     $self->_require_alive;
     return $self unless $self->cget ('-selectmode') eq 'extended';
+    $self->{_motion_snapshot} //= [ $self->curselection ];
     $self->selectionAnchor ($element);
     if ( $self->selectionIncludes ($element) ) {
         $self->selectionClear ($element);
@@ -180,6 +183,71 @@ sub ExtendUpDown ( $self, $amount = 1 ) {
     $self->selectionSet   ( 'anchor', $target );
     $self->{_motion_prev} = $target;
     $self->eventGenerate ('<<ListboxSelect>>');
+    return $self;
+}
+
+sub DataExtend ( $self, $element ) {
+    $self->_require_alive;
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode eq 'extended' ) {
+        $self->activate ($element);
+        $self->see      ($element);
+        if ( $self->selectionIncludes ('anchor') ) {
+            $self->Motion ($element);
+        }
+    }
+    elsif ( $mode eq 'multiple' ) {
+        $self->activate ($element);
+        $self->see      ($element);
+    }
+    return $self;
+}
+
+sub Cancel ($self) {
+    $self->_require_alive;
+    return $self
+        if $self->cget ('-selectmode') ne 'extended' || !defined( $self->{_motion_prev} );
+    my $first = $self->index ('anchor');
+    my $last  = $self->{_motion_prev};
+    ( $first, $last ) = ( $last, $first ) if $first > $last;
+    $self->selectionClear ( $first, $last );
+    if ( my $snapshot = $self->{_motion_snapshot} ) {
+        for my $index ( @{$snapshot} ) {
+            $self->selectionSet ($index);
+        }
+    }
+    delete $self->{_motion_prev};
+    delete $self->{_motion_snapshot};
+    $self->eventGenerate ('<<ListboxSelect>>');
+    return $self;
+}
+
+sub Cntrl_Home ($self) {
+    $self->_require_alive;
+    $self->activate       (0);
+    $self->see            (0);
+    $self->selectionClear ( 0, 'end' );
+    $self->selectionSet   (0);
+    $self->eventGenerate  ('<<ListboxSelect>>');
+    return $self;
+}
+
+sub Cntrl_End ($self) {
+    $self->_require_alive;
+    $self->activate       ('end');
+    $self->see            ('end');
+    $self->selectionClear ( 0, 'end' );
+    $self->selectionSet   ('end');
+    $self->eventGenerate  ('<<ListboxSelect>>');
+    return $self;
+}
+
+sub Cntrl_backslash ($self) {
+    $self->_require_alive;
+    if ( $self->cget ('-selectmode') ne 'browse' ) {
+        $self->selectionClear ( 0, 'end' );
+        $self->eventGenerate  ('<<ListboxSelect>>');
+    }
     return $self;
 }
 

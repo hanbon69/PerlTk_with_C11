@@ -116,5 +116,27 @@ is_deeply ( [ $list->getSelected ], [ 'a', 'b' ], 'BeginSelect toggles items in 
 $list->BeginSelect (0);
 ok ( !$list->selectionIncludes (0), 'BeginSelect toggles off an included item' );
 
+$list->SetList     ( 'a', 'b', 'c', 'd' );
+$list->configure   ( -selectmode => 'extended' );
+$list->activate    (0);
+$list->BeginSelect (0);
+$list->DataExtend  (2);
+is        ( $list->index ('active'), 2, 'Listbox DataExtend activates the target' );
+is_deeply ( [ $list->getSelected ], [ 'a', 'b', 'c' ], 'Listbox DataExtend extends the selection' );
+$list->Cntrl_Home;
+is        ( $list->index ('active'), 0, 'Listbox Cntrl_Home activates the first item' );
+is_deeply ( [ $list->getSelected ], ['a'], 'Listbox Cntrl_Home selects the first item' );
+$list->Cntrl_End;
+is_deeply ( [ $list->getSelected ], ['d'], 'Listbox Cntrl_End selects the last item' );
+$list->selectionClear ( 0, 'end' );
+$list->selectionSet   ( 0, 1 );
+$list->BeginSelect    (2);
+$list->Motion         (3);
+$list->Cancel;
+is_deeply ( [ $list->getSelected ], [ 'a', 'b' ],
+    'Listbox Cancel restores the previous selection' );
+$list->Cntrl_backslash;
+is_deeply ( [ $list->getSelected ], [], 'Listbox Cntrl_backslash clears extended selection' );
+
 $mw->destroy;
 done_testing ();
