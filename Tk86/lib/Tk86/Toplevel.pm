@@ -15,6 +15,39 @@ sub FindMenu ( $self, $char = undef ) {
     return $self->_find_menu_child ($char);
 }
 
+sub Icon ( $self, %args ) {
+    $self->_require_alive;
+    my $icon  = eval { $self->iconwindow };
+    my $state = eval { $self->state } // 'normal';
+    if ( defined($icon) && !ref($icon) && length "$icon" ) {
+        my $resolved = $self->Widget ($icon);
+        $icon = $resolved if defined($resolved);
+    }
+    if ( defined($state) && $state ne 'withdrawn' ) {
+        $self->withdraw;
+        $self->update;
+    }
+    unless ( defined($icon) && ref($icon) && $icon->isa ('Tk86::Toplevel') ) {
+        require Tk86::Label;
+        $icon = Tk86::Toplevel->new ( $self, -borderwidth => 0, -class => 'Icon' );
+        $icon->withdraw;
+        my $label = Tk86::Label->new ($icon);
+        $label->pack ( -expand => 1, -fill => 'both' );
+        $icon->{_icon_label} = $label;
+        $self->iconwindow ($icon);
+        $self->update;
+    }
+    my $label = $icon->{_icon_label} // ( ( $icon->children )[0] );
+    $self->iconimage  ( $args{-image} ) if exists $args{-image};
+    $label->configure (%args)           if %args && $label;
+    $icon->idletasks;
+    $icon->geometry ( $icon->ReqWidth . 'x' . $icon->ReqHeight );
+    $icon->update;
+    $self->deiconify if defined($state) && $state eq 'normal';
+    $self->iconify   if defined($state) && $state eq 'iconic';
+    return $icon;
+}
+
 sub menu ( $self, @args ) {
     $self->_require_alive;
     my $menu = eval { $self->cget ('-menu') };

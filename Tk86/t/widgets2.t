@@ -240,5 +240,20 @@ ok (
     $top->destroy;
 }
 
+{
+    my $icon_top = $mw->Toplevel;
+    $icon_top->withdraw;
+    my $icon_window = $icon_top->Icon ( -text => 'Tk86 Icon', -background => 'red' );
+    isa_ok ( $icon_window, 'Tk86::Toplevel', 'Toplevel Icon creates an icon window' );
+    my $resolved = $icon_top->Widget ( $icon_top->iconwindow );
+    is ( $resolved, $icon_window, 'Toplevel Icon sets the iconwindow' );
+    my $icon_label = ( $icon_window->children )[0];
+    is ( $icon_label->cget ('-text'), 'Tk86 Icon', 'Toplevel Icon configures the label text' );
+    is ( $icon_label->cget ('-background'), 'red',
+        'Toplevel Icon configures the label background' );
+    $icon_window->destroy;
+    $icon_top->destroy;
+}
+
 $mw->destroy;
 done_testing ();
