@@ -46,6 +46,14 @@ sub _options_from_args ($args) {
     return \%options;
 }
 
+sub CreateArgs {
+    my ( $package, $parent, $args ) = @_;
+    my @result  = $package->SUPER::CreateArgs ( $parent, $args );
+    my $columns = delete $args->{-columns};
+    push @result, -columns => $columns if defined($columns);
+    return @result;
+}
+
 sub new ( $class, $parent, %args ) {
     my $options = _options_from_args ( \%args );
     my $self    = $class->_create ( $parent, 'frame', 'hlist', %args );

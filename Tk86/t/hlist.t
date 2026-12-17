@@ -1,10 +1,24 @@
 use v5.44;
 use Test::More;
 use Tk86::MainWindow;
+use Tk86::HList;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
-my $mw   = Tk86::MainWindow->new;
+my $mw                = Tk86::MainWindow->new;
+my %hlist_create_args = ( -columns => 3, -class => 'Probe', -width => 200 );
+my @hlist_create      = Tk86::HList->CreateArgs ( $mw, \%hlist_create_args );
+is_deeply (
+    \@hlist_create,
+    [ -class => 'Probe', -columns => 3 ],
+    'HList CreateArgs extracts class and columns'
+);
+ok (
+    !exists $hlist_create_args{-columns}
+        && !exists $hlist_create_args{-class}
+        && exists $hlist_create_args{-width},
+    'HList CreateArgs removes extracted options'
+);
 my $list = $mw->HList ( -header => 1 );
 isa_ok ( $list, 'Tk86::HList' );
 isa_ok ( $list->Subwidget ('canvas'), 'Tk86::Canvas', 'canvas subwidget' );

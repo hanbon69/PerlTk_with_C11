@@ -96,7 +96,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_state}         = $state;
     $arrow->configure ( -command => sub { $self->BtnDown } );
     $self->_set_state ($state);
-    $self->_bind_listbox;
+    $self->SetBindings;
     $self->choices ($choices) if ref($choices) eq 'ARRAY';
     return $self;
 }
@@ -128,8 +128,16 @@ sub _bind_listbox ($self) {
     );
     $list->bind ( '<Return>', sub { $self->Return ($list) } );
     $list->bind ( '<Escape>', sub { $self->LbClose } );
-    $self->{_arrow}->bind ( '<space>', sub { $self->BtnDown } );
+    $self->{_arrow}->bind ( '<space>', sub { $self->space; return } );
     return;
+}
+
+sub SetBindings ($self) {
+    $self->_require_alive;
+    $self->_bind_listbox;
+    $self->{_top}->bind   ( '<ButtonRelease-1>', sub { $self->ButtonHack; return } );
+    $self->{_arrow}->bind ( '<space>',           sub { $self->space;      return } );
+    return $self;
 }
 
 sub _listbox_motion ( $self, $x = undef, $y = undef ) {

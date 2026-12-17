@@ -179,6 +179,11 @@ $helpers->{_button_hack} = 1;
 $helpers->ButtonHack;
 pass ('BrowseEntry ButtonHack completes');
 $helpers->{_button_hack} = 0;
+is ( $helpers->SetBindings, $helpers, 'BrowseEntry SetBindings returns the widget' );
+ok ( length( Tk86::invoke ( 'bind', $helpers->{_top}->PathName, '<ButtonRelease-1>' ) ),
+    'BrowseEntry SetBindings binds popup release' );
+ok ( length( Tk86::invoke ( 'bind', $helpers->{_arrow}->PathName, '<space>' ) ),
+    'BrowseEntry SetBindings binds arrow space' );
 $helpers->configure ( -autolimitheight => 1 );
 $helpers->choices   ( [ map { "x$_" } 1 .. 20 ] );
 is ( $helpers->{_listbox}->cget ('-height'), 10, 'BrowseEntry autolimit keeps the height cap' );
