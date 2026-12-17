@@ -11,6 +11,10 @@ my %WM_METHODS = map { $_ => $_ } qw(
     title transient withdraw wrapper
 );
 
+sub CreateOptions {
+    return ( shift->SUPER::CreateOptions, '-colormap', '-visual', '-container', '-screen', '-use' );
+}
+
 sub FindMenu ( $self, $char = undef ) {
     return $self->_find_menu_child ($char);
 }

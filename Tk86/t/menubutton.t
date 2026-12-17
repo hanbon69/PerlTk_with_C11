@@ -141,5 +141,18 @@ is (
     'Menu cascade -menuitems builds the submenu entries'
 );
 
+my $balloon_menu = $mw->Menu ( -tearoff => 0 );
+$balloon_menu->command ( -label => 'First',  -command => sub { } );
+$balloon_menu->command ( -label => 'Second', -command => sub { } );
+my $menu_balloon = $mw->Balloon;
+$menu_balloon->attach   ( $balloon_menu, -balloonmsg => [ 'zero hint', 'one hint' ] );
+$balloon_menu->activate (1);
+is ( $balloon_menu->BalloonInfo ( $menu_balloon, 0, 0, '-balloonmsg' ),
+    'one hint', 'Menu BalloonInfo returns the active entry hint' );
+$balloon_menu->activate ('none');
+$menu_balloon->attach   ( $balloon_menu, -balloonmsg => 'plain hint' );
+is ( $balloon_menu->BalloonInfo ( $menu_balloon, 0, 0, '-balloonmsg' ),
+    'plain hint', 'Menu BalloonInfo returns a scalar hint' );
+
 $mw->destroy;
 done_testing ();

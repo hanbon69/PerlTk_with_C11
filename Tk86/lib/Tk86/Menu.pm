@@ -336,6 +336,26 @@ sub type ( $self, $index ) {
     return Tk86::invoke ( $self->{_path}, 'type', $self->index ($index) );
 }
 
+sub BalloonInfo ( $self, $balloon, $x = undef, $y = undef, @options ) {
+    my $index = eval { $self->index ('active') };
+    if ( !defined($index) || $index eq 'none' ) {
+        return '' unless defined($y);
+        my $relative_y = $y - $self->rooty;
+        $index = eval { $self->index ( '@' . $relative_y ) };
+    }
+    for my $option (@options) {
+        my $info = eval { $balloon->GetOption ( $option, $self ) };
+        next if $@;
+        if ( $option =~ /\A-(?:statusmsg|balloonmsg)\z/ && ref($info) eq 'ARRAY' ) {
+            $balloon->Subclient ($index);
+            return '' if !defined($index) || $index eq 'none';
+            return defined( $info->[$index] ) ? $info->[$index] : '';
+        }
+        return $info if defined($info);
+    }
+    return;
+}
+
 sub FindMenu ( $self, $char = undef ) {
     my $type = eval { $self->cget ('-type') };
     return undef unless defined($type) && $type eq 'menubar';

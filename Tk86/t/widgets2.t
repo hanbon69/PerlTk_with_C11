@@ -255,5 +255,18 @@ ok (
     $icon_top->destroy;
 }
 
+{
+    my @top_options = Tk86::Toplevel->CreateOptions;
+    ok ( ( grep { $_ eq '-screen' } @top_options ), 'Toplevel CreateOptions includes -screen' );
+    ok ( ( grep { $_ eq '-use' } @top_options ),    'Toplevel CreateOptions includes -use' );
+    my %top_args    = ( -screen => '', -title => 'x' );
+    my @top_created = Tk86::Toplevel->CreateArgs ( $mw, \%top_args );
+    ok (
+        ( grep { $_ eq '-screen' } @top_created ),
+        'Toplevel CreateArgs extracts creation options'
+    );
+    ok ( !exists $top_args{-screen}, 'Toplevel CreateArgs removes extracted options' );
+}
+
 $mw->destroy;
 done_testing ();
