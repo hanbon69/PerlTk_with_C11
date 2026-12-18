@@ -2375,9 +2375,26 @@ sub _mark_destroyed ($self) {
     return;
 }
 
+sub InitObject ( $self, $args = undef ) {
+    return $self;
+}
+
+sub Populate ( $self, $args = undef ) {
+    return $self;
+}
+
 sub OnDestroy ( $self, $callback ) {
     push @{ $self->{_on_destroy} }, $callback;
     return $self;
+}
+
+sub _OnDestroy ( $self, @callbacks ) {
+    $self->OnDestroy ($_) for @callbacks;
+    return $self;
+}
+
+sub _Destroyed ($self) {
+    return $self->_run_on_destroy;
 }
 
 sub _run_on_destroy ($self) {

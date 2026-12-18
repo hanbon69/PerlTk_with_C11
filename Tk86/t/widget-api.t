@@ -223,5 +223,15 @@ ok ( ( grep { /Binding tag/ } @dump ),             'bindDump reports binding tag
     ok                     ( !tied($text), 'ASkludge unties variable scalars' );
 }
 
+my $lifecycle = $mw->Frame;
+is ( $lifecycle->InitObject, $lifecycle, 'Widget InitObject returns the widget' );
+is ( $lifecycle->Populate,   $lifecycle, 'Widget Populate returns the widget' );
+my $destroy_hits = 0;
+is ( $lifecycle->_OnDestroy ( sub { $destroy_hits++ } ),
+    $lifecycle, 'Widget _OnDestroy returns the widget' );
+$lifecycle->_Destroyed;
+is ( $destroy_hits, 1, 'Widget _Destroyed runs destruction callbacks' );
+$lifecycle->destroy;
+
 $mw->destroy;
 done_testing ();
