@@ -109,8 +109,9 @@ sub new ( $class, $parent, %args ) {
         [ 'Home',   sub { return $self->directory ( $ENV{HOME} // '.' ) } ]
         )
     {
-        $self->Button ( -text => $button->[0], -command => $button->[1] )
-            ->pack ( -in => $buttons, -side => 'top', -fill => 'x', -expand => 1 );
+        my $widget = $self->Button ( -text => $button->[0], -command => $button->[1] );
+        $widget->pack ( -in => $buttons, -side => 'top', -fill => 'x', -expand => 1 );
+        $self->{_buttons}{ $button->[0] } = $widget;
     }
 
     my $fileRow = $self->Frame;
@@ -366,10 +367,12 @@ sub Accept ($self) {
                 return;
             }
         }
-        my $error = $self->_verify_path ($path);
-        if ($error) {
-            $self->Error ("'$name' $error");
-            return;
+        else {
+            my $error = $self->_verify_path ($path);
+            if ($error) {
+                $self->Error ("'$name' $error");
+                return;
+            }
         }
         if ( !$self->_accept_path ($path) ) {
             $self->Error ("'$name' is not acceptable");
@@ -565,6 +568,43 @@ sub cget ( $self, $option ) {
     return $self->{_confirmoverwrite} if $option eq '-confirmoverwrite';
     return $self->{_directory_only}   if $option eq '-directoryonly';
     return $self->SUPER::cget ($option);
+}
+
+sub _run_dialog {
+    my ( $class, %args ) = @_;
+    my $parent  = delete $args{-parent};
+    my $created = 0;
+    if ( !defined($parent) ) {
+        require Tk86::MainWindow;
+        $parent = Tk86::MainWindow->new;
+        $parent->withdraw;
+        $created = 1;
+    }
+    my $dialog = $class->new ( $parent, %args );
+    my $want   = wantarray;
+    my ( @result, $scalar );
+    my $ok = eval {
+        if   ($want) { @result = $dialog->Show }
+        else         { $scalar = $dialog->Show }
+        1;
+    };
+    my $error = $@;
+    eval { $dialog->destroy if $dialog->Exists };
+    eval { $parent->destroy if $created && $parent->Exists };
+    die $error unless $ok;
+    return $want ? @result : $scalar;
+}
+
+sub FDialog {
+    my ( $cmd, %args ) = @_;
+    $cmd //= '';
+    if ( $cmd =~ /Save/ ) {
+        $args{-create} = 1;
+        $args{-verify} = [qw(!-d -w)];
+    }
+    delete $args{-filetypes};
+    delete $args{-force};
+    return _run_dialog ( 'Tk86::FileSelect', %args );
 }
 
 use Tk86::WidgetOptions ();

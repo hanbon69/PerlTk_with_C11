@@ -111,6 +111,19 @@ is (
     my $cascade = $menu->Cascade ( -label => 'WrappedCascade' );
     isa_ok ( $cascade,       'Tk86::Menu::Cascade', 'Cascade wrapper' );
     isa_ok ( $cascade->menu, 'Tk86::Menu',          'Cascade wrapper menu' );
+    ok     ( $cascade->can ('pack'), 'Cascade wrapper exposes pack compatibility' );
+    is     ( $cascade->pack, undef, 'Cascade pack is a harmless compatibility no-op' );
+    isa_ok ( $cascade->command ( -label => 'SubCommand' ),
+        'Tk86::Menu::Button', 'Cascade command convenience' );
+    isa_ok ( $cascade->checkbutton ( -label => 'SubCheck' ),
+        'Tk86::Menu::Checkbutton', 'Cascade checkbutton convenience' );
+    isa_ok ( $cascade->radiobutton ( -label => 'SubRadio' ),
+        'Tk86::Menu::Radiobutton', 'Cascade radiobutton convenience' );
+    isa_ok ( $cascade->cascade ( -label => 'SubCascade' ),
+        'Tk86::Menu::Cascade', 'Cascade cascade convenience' );
+    $cascade->separator;
+    is ( $cascade->menu->index ('end'),
+        5, 'Cascade separator and convenience methods populate the submenu' );
 
     my $end_index = $menu->index ('end');
     $wrapped->delete;

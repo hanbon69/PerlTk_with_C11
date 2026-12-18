@@ -126,6 +126,11 @@ sub cascade     ( $self, @args ) { return $self->menu->Cascade (@args) }
 sub checkbutton ( $self, @args ) { return $self->menu->Checkbutton (@args) }
 sub radiobutton ( $self, @args ) { return $self->menu->Radiobutton (@args) }
 
+sub pack ( $self, @args ) {
+    warn "Cannot 'pack' $self - done automatically" if $^W;
+    return;
+}
+
 package Tk86::Menu::Checkbutton;
 use v5.44;
 use parent -norequire, 'Tk86::Menu::Item';

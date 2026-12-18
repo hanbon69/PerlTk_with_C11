@@ -1,8 +1,11 @@
 use v5.44;
 use utf8;
 use Test::More;
+use Cwd        ();
 use File::Temp qw(tempdir);
 use Tk86::MainWindow;
+use Tk86::FileSelect;
+use Tk86::FBox;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
@@ -132,6 +135,267 @@ is ( ref($file_bg), 'ARRAY',       'FileSelect configure single native option' )
 is ( $file_bg->[0], '-background', 'FileSelect option row name' );
 $dir_box->destroy;
 
+# FBox/FDialog public compatibility API
+my @fbox_methods = qw(
+    ActivateEnt CancelCmd Done EntFocusIn EntFocusOut GetFileTypes InvokeBtn
+    JoinFile ListBrowse ListInvoke OkCmd ResolveFile SetFilter SetPath
+    SetPathSilently TclFileJoin TclFileSplit UpDirCmd Update UpdateWhenIdle
+    VerifyFileName _cwd _encode_filename _get_from_icons _get_homedir
+    _get_select_path _rx_to_glob _untaint ext_chdir
+);
+my @missing_fbox = grep { !Tk86::FBox->can ($_) } @fbox_methods;
+is_deeply ( \@missing_fbox, [], 'FBox exposes the complete legacy method surface' );
+ok ( Tk86::FileSelect->can ('FDialog'), 'FileSelect exposes the FDialog legacy entry point' );
+
+is_deeply (
+    [ Tk86::FBox::TclFileSplit ('/a//b/c') ],
+    [ '/', 'a', 'b', 'c' ],
+    'TclFileSplit splits paths into components'
+);
+is ( Tk86::FBox::TclFileJoin ( '/a', 'b', 'c' ), '/a/b/c',
+    'TclFileJoin joins relative components' );
+is (
+    Tk86::FBox::TclFileJoin ( '/a', '/b', 'c' ),
+    '/b/c',
+    'TclFileJoin resets at an absolute component'
+);
+is ( Tk86::FBox::JoinFile ( $dir, 'a.txt' ), "$dir/a.txt", 'JoinFile joins a file to a path' );
+is (
+    Tk86::FBox::_encode_filename ( undef, 'a.txt' ),
+    'a.txt',
+    '_encode_filename accepts a filename'
+);
+is ( Tk86::FBox::_untaint ('plain.txt'), 'plain.txt', '_untaint returns the matched string' );
+my $fbox_cwd = Tk86::FBox::_cwd ();
+ok ( defined($fbox_cwd) && length($fbox_cwd), '_cwd returns the current directory' );
+ok ( defined( Tk86::FBox::_get_homedir () ),  '_get_homedir returns the current home directory' );
+my $saved_cwd = Cwd::getcwd ();
+ok ( Tk86::FBox::ext_chdir ($dir), 'ext_chdir enters the target directory' );
+is ( Cwd::getcwd (), $dir, 'ext_chdir changes the process directory' );
+chdir $saved_cwd or die "chdir back: $!";
+
+my @filetypes = Tk86::FBox::GetFileTypes (
+    [ [ 'Text', [ '*.txt', '*.log' ] ], [ 'Text', ['*.md'] ], [ 'All', ['*'] ] ] );
+is_deeply (
+    \@filetypes,
+    [ [ 'Text (*.txt,*.log,*.md)', [ '*.txt', '*.log', '*.md' ] ], [ 'All (*)', ['*'] ] ],
+    'GetFileTypes builds display labels and extension lists'
+);
+my $bad_filetypes = eval { Tk86::FBox::GetFileTypes ( [ ['Broken'] ] ); 1 };
+ok ( !$bad_filetypes, 'GetFileTypes rejects malformed file type entries' );
+my $glob_re = Tk86::FBox::_rx_to_glob ('*.txt *.log');
+ok ( 'notes.txt' =~ $glob_re, '_rx_to_glob matches a txt pattern' );
+ok ( 'notes.log' =~ $glob_re, '_rx_to_glob matches a log pattern' );
+ok ( 'notes.c'   !~ $glob_re, '_rx_to_glob rejects an unmatched extension' );
+
+is_deeply (
+    [ Tk86::FBox::ResolveFile ( $dir, 'a.txt', '' ) ],
+    [ 'OK', $dir, 'a.txt' ],
+    'ResolveFile resolves an existing file'
+);
+is_deeply (
+    [ Tk86::FBox::ResolveFile ( $dir, 'sub', '' ) ],
+    [ 'OK', "$dir/sub", '' ],
+    'ResolveFile resolves an existing directory'
+);
+is_deeply (
+    [ Tk86::FBox::ResolveFile ( $dir, '*.txt', '' ) ],
+    [ 'PATTERN', $dir, '*.txt' ],
+    'ResolveFile reports a glob pattern'
+);
+is_deeply (
+    [ Tk86::FBox::ResolveFile ( $dir, 'missing.txt', '' ) ],
+    [ 'FILE', $dir, 'missing.txt' ],
+    'ResolveFile reports a missing leaf file'
+);
+is_deeply (
+    [ Tk86::FBox::ResolveFile ( $dir, 'no/such/file', '' ) ],
+    [ 'PATH', "$dir/no/such", 'file' ],
+    'ResolveFile reports a missing directory'
+);
+
+my $api_box = $mw->FBox (
+    -directory   => $dir,
+    -filter      => '*.txt',
+    -initialfile => 'a.txt',
+    -force       => 1,
+);
+is ( $api_box->cget ('-type'),           'open', 'FBox defaults to open type' );
+is ( $api_box->cget ('-force'),          1,      'FBox exposes force option' );
+is ( ref( $api_box->cget ('-sortcmd') ), 'CODE', 'FBox exposes sortcmd option' );
+is ( $api_box->cget ('-title'),          'Open', 'FBox derives the default title from type' );
+is ( $api_box->_get_select_path, $dir, 'FBox _get_select_path returns the selected directory' );
+$api_box->configure ( -type => 'save', -title => 'Export' );
+is ( $api_box->cget ('-type'),   'save',   'FBox type can be reconfigured' );
+is ( $api_box->cget ('-create'), 1,        'FBox save type enables create mode' );
+is ( $api_box->title,            'Export', 'FBox title can be reconfigured' );
+$api_box->configure ( -type => 'open', -title => undef );
+is ( $api_box->cget ('-title'), 'Open', 'FBox restores its derived title' );
+$api_box->configure ( -sortcmd => sub { return $_[1] cmp $_[0] } );
+is ( ref( $api_box->cget ('-sortcmd') ), 'CODE', 'FBox sortcmd callback round-trips' );
+$api_box->configure ( -title => 'Custom', -force => 0 );
+is ( $api_box->cget ('-force'), 0, 'FBox force can be disabled' );
+$api_box->configure ( -title => 'Open' );
+
+my $api_list = $api_box->{_file_list}->Subwidget ('scrolled');
+$api_list->selection ( 'set', 0 );
+$api_box->ListBrowse;
+is ( $api_box->{_file_entry}->get, 'a.txt',
+    'ListBrowse copies the selected filename to the entry' );
+$api_box->EntFocusIn;
+ok ( $api_box->{_file_entry}->selectionPresent, 'EntFocusIn selects the entry text' );
+$api_box->EntFocusOut;
+ok ( !$api_box->{_file_entry}->selectionPresent, 'EntFocusOut clears the entry selection' );
+is ( $api_box->_get_from_icons (0), 'a.txt', '_get_from_icons resolves a list index' );
+
+$api_box->SetPathSilently ("$dir/sub");
+is ( $api_box->cget ('-directory'), "$dir/sub", 'SetPathSilently updates the directory' );
+is ( $api_box->{selectPath},        "$dir/sub", 'SetPathSilently updates selectPath' );
+$api_box->Update;
+is ( $api_box->{selectPath}, "$dir/sub", 'Update keeps the selected path synchronized' );
+$api_box->SetPath ($dir);
+is ( $api_box->cget ('-directory'), $dir, 'SetPath changes the directory' );
+ok ( defined( $api_box->{updateId} ), 'SetPath schedules an idle update' );
+$mw->updateIdletasks;
+ok ( !defined( $api_box->{updateId} ), 'UpdateWhenIdle clears its idle id' );
+$api_box->SetPath ("$dir/sub");
+$api_box->UpDirCmd;
+$mw->updateIdletasks;
+is ( $api_box->cget ('-directory'), $dir, 'UpDirCmd navigates to the parent directory' );
+$api_box->SetFilter ( 'Text files', '*.txt' );
+$mw->updateIdletasks;
+is ( $api_box->cget ('-filter'), '*.txt', 'SetFilter applies the filter' );
+
+$api_box->{_file_entry}->delete ( 0, 'end' );
+$api_box->{_file_entry}->insert ( 0, 'a.txt' );
+$api_box->ActivateEnt;
+is ( $api_box->Selected,         "$dir/a.txt", 'ActivateEnt accepts the entry filename' );
+is ( $api_box->{selectFilePath}, "$dir/a.txt", 'Done records selectFilePath' );
+ok ( $api_box->{_done}, 'Done marks the dialog complete' );
+$api_box->destroy;
+
+my $browse_box = $mw->FBox ( -directory => $dir, -filter => '*.txt', -initialfile => 'a.txt' );
+$browse_box->ListInvoke ('a.txt');
+is ( $browse_box->Selected, "$dir/a.txt", 'ListInvoke completes a file selection' );
+$browse_box->destroy;
+
+my $multi_box      = $mw->FBox ( -directory => $dir, -filter => '*', -multiple => 1 );
+my $multi_box_list = $multi_box->{_file_list}->Subwidget ('scrolled');
+$multi_box_list->selection ( 'set', 0, 1 );
+$multi_box->ActivateEnt;
+is_deeply (
+    [ sort $multi_box->Selected ],
+    [ sort map { "$dir/$_" } qw(a.txt b.log) ],
+    'ActivateEnt accepts multiple selected files'
+);
+is ( ref( $multi_box->{selectFilePath} ), 'ARRAY', 'multiple Done records an array reference' );
+$multi_box->destroy;
+
+my $save_box = $mw->FBox (
+    -directory   => $dir,
+    -type        => 'save',
+    -initialfile => 'created.txt',
+    -filter      => '*',
+);
+$save_box->InvokeBtn ('Save');
+is ( $save_box->Selected, "$dir/created.txt", 'InvokeBtn Save accepts the save filename' );
+$save_box->destroy;
+
+my $open_button_box = $mw->FBox (
+    -directory   => $dir,
+    -initialfile => 'a.txt',
+    -filter      => '*',
+);
+$open_button_box->InvokeBtn ('Open');
+is ( $open_button_box->Selected, "$dir/a.txt", 'InvokeBtn Open accepts the open filename' );
+$open_button_box->destroy;
+
+my $dir_box_api = $mw->FBox ( -directory => $dir, -type => 'dir' );
+$dir_box_api->OkCmd;
+is ( $dir_box_api->Selected, $dir, 'OkCmd completes directory mode' );
+$dir_box_api->destroy;
+
+my $done_box = $mw->FBox ( -directory => $dir, -filter => '*' );
+$done_box->Done ("$dir/a.txt");
+is ( $done_box->Selected,         "$dir/a.txt", 'Done accepts an explicit path' );
+is ( $done_box->{selectFilePath}, "$dir/a.txt", 'Done stores an explicit scalar path' );
+$done_box->CancelCmd;
+ok ( !defined( $done_box->Selected ), 'CancelCmd clears the selection' );
+ok ( $done_box->{_done},              'CancelCmd completes the dialog' );
+$done_box->destroy;
+
+my $fd_mw = $mw;
+$fd_mw->after (
+    1,
+    sub {
+        my ($fs) = grep { ref($_) && $_->isa ('Tk86::FileSelect') && !$_->isa ('Tk86::FBox') }
+            values %{ $fd_mw->{_children} };
+        $fs->Accept if $fs;
+        return;
+    }
+);
+is (
+    Tk86::FileSelect::FDialog (
+        'tk_getOpenFile',
+        -parent      => $fd_mw,
+        -directory   => $dir,
+        -filter      => '*.txt',
+        -initialfile => 'a.txt',
+    ),
+    "$dir/a.txt",
+    'FileSelect::FDialog open wrapper returns the selection'
+);
+$fd_mw->after (
+    1,
+    sub {
+        my ($fs) = grep { ref($_) && $_->isa ('Tk86::FileSelect') } values %{ $fd_mw->{_children} };
+        $fs->Accept if $fs;
+        return;
+    }
+);
+is (
+    Tk86::FileSelect::FDialog (
+        'tk_getSaveFile',
+        -parent      => $fd_mw,
+        -directory   => $dir,
+        -filter      => '*',
+        -initialfile => 'fd-saved.txt',
+    ),
+    "$dir/fd-saved.txt",
+    'FileSelect::FDialog save wrapper creates a new path'
+);
+$fd_mw->after (
+    1,
+    sub {
+        my ($fs) = grep { ref($_) && $_->isa ('Tk86::FBox') } values %{ $fd_mw->{_children} };
+        $fs->Accept if $fs;
+        return;
+    }
+);
+is (
+    Tk86::FBox::FDialog (
+        'tk_getOpenFile',
+        -parent      => $fd_mw,
+        -directory   => $dir,
+        -filter      => '*.txt',
+        -initialfile => 'a.txt',
+    ),
+    "$dir/a.txt",
+    'FBox::FDialog open wrapper returns the selection'
+);
+$fd_mw->after (
+    1,
+    sub {
+        my ($fs) = grep { ref($_) && $_->isa ('Tk86::FBox') } values %{ $fd_mw->{_children} };
+        $fs->OkCmd if $fs;
+        return;
+    }
+);
+is ( Tk86::FBox::FDialog ( 'tk_chooseDirectory', -parent => $fd_mw, -directory => $dir ),
+    $dir, 'FBox::FDialog directory wrapper returns the directory' );
+my $class_fbox = Tk86::FBox->FDialog ( $fd_mw, -directory => $dir );
+isa_ok ( $class_fbox, 'Tk86::FBox', 'FBox::FDialog keeps class-method construction' );
+$class_fbox->destroy;
 is ( callback_count (), 0, 'FileSelect releases widget and dialog callbacks' );
 $mw->destroy;
 done_testing;

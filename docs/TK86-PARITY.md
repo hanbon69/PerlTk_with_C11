@@ -36,7 +36,7 @@
 | Scale | 부분 구현 | Tcl 8.6 Scale 명령, get/set/identify/coords 위임, Increment(big/little)·Activate·Enter/Leave·ButtonDown/Drag/ButtonUp·ControlPress·EndDrag |
 | Scrollbar | 부분 구현 | Tcl 8.6 Scrollbar get/set/Needed, Callback 명령 리스트 호출, ScrlByUnits/ScrlByPages/ScrlToPos/ScrlTopBottom·Enter/Leave/Motion/ButtonDown/ButtonUp/Select/StartDrag/Drag/EndDrag |
 | ColorSelect·ColorDialog | 부분 구현 | named color, configure 전체/단일 옵션, RGB/HSB/CMY 스케일, 미리보기, Accept/Cancel, palette Add/Delete·-palette·add_color/delete_color/set_palette |
-| FileSelect | 부분 구현 | 디렉터리·파일 목록, configure 전체/단일 옵션, 다중 선택, filetypes·typevariable·filetype Optionmenu UI, 기본 확장자, overwrite 확인, 글로브/정규식 필터, 다중 선택, 생성·검증·모달 선택 |
+| FileSelect | 부분 구현 | 디렉터리·파일 목록, configure 전체/단일 옵션, 다중 선택, filetypes·typevariable·filetype Optionmenu UI, 기본 확장자, overwrite 확인, 글로브/정규식 필터, 다중 선택, 생성·검증·모달 선택, `FDialog` 래퍼 |
 | BrowseEntry | 부분 구현 | LabEntry·Button·popup Listbox, choices·insert/get·listcmd·browsecmd/browse2cmd·variable·state·readonly·arrowimage·autolimit/autowidth·labelFont/labelForeground/labelBackground·목록 키/클릭 바인딩·popup global grab/restore·MSWin32 style popup 위치·solid/raised relief·hover 선택·space/Return/LbCopySelection/LbIndex/ButtonHack·LabEntryWidget/ButtonWidget/ListboxWidget·shrinkwrap/updateListWidth/limitheight/_max·SetBindings |
 | ProgressBar | 부분 구현 | Canvas 기반 값·variable trace·from/to·길이/폭 화면 단위·0 크기 자동 계산·색상 구간·블록/gap·resolution·방향 anchor·anchor/variable 접근자 |
 | MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 type·message/detail/title·default 검증·modal Show·Subwidget 버튼·Return/Escape·underline·separator/justify/wraplength |
@@ -56,7 +56,7 @@
 | Balloon·NBFrame·Pane | 부분 구현 | 풍선 도움말(화면 경계 보정 포함)·Popup/SetStatus/ClearStatus/Subclient/ButtonDown/Motion/SwitchToClient/Verify/grabBad·탭 프레임(-dynamiclayout 탭 폭 축소·move)·스크롤 가능한 Pane |
 | TextList·Reindex* | 부분 구현 | Text 기반 목록 API, selectAll/getSelected/deleteSelected/clipboardCopy/Cut/Paste, SetList·getChar/indexChar/insertChar/deleteChar·tag/mark element/char API, Up/Down·Control-Home/End·Copy/Cut/Paste/SelectAll/Clear 바인딩과 Reindex 파생 클래스, -selectmode 옵션·BeginSelect/BeginExtend/BeginToggle/Motion/ExtendUpDown/DataExtend/AutoScan/ButtonRelease_1 |
 | Animation | 부분 구현 | Photo 프레임·재생/일시정지/재개/정지·fast_forward/reverse·set_period, GIF 다중 프레임 add_gif/load_gif·clear_frames·delay/loop/disposal 해석·blank 처리 |
-| FBox·FDialog | 부분 구현 | FileSelect 기반 getOpenFile/getSaveFile/getExistingDirectory·-directoryonly 래퍼 |
+| FBox·FDialog | 부분 구현 | FileSelect 기반 getOpenFile/getSaveFile/getExistingDirectory·-directoryonly 래퍼, 공개 UI·콜백 메서드 29개·-type/-force/-sortcmd·FDialog 래퍼 |
 | LabEntry·LabFrame·LabRadiobutton | 부분 구현 | Label+Entry, Label+내부 Frame, 다중 Radiobutton. LabFrame은 place 기반 acrosstop·font/foreground/borderwidth/relief/background 매핑·labelside 전환 지원. LabRadiobutton은 기본 내부 variable·-value·전체 option 위임 지원 |
 | Font | 부분 구현 | 생성·설정·configure 전체/옵션 조회·families/names/create·metrics 목록·measure, `Pattern`·X11 field getter·bare point/pixel·Clone, `Name` 스칼라/리스트(XListFonts) 문맥 |
 | Clipboard·After | 부분 구현 | Widget 메서드, 함수형 타이머, `Tk86::After` 객체·repeat/once/time·widget 파괴 시 취소 |
@@ -84,7 +84,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Menu::clone`은 label·accelerator·state·image·compound·variable·value/onvalue/offvalue·menu·색상/폰트와 command callback을 복사한다. clone과 원본은 같은 Perl variable·callback을 공유하며, `Menu::Item` wrapper는 invoke/configure/cget/delete/type을 제공한다.
 - `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
 - `ColorSelect`는 named color 팔레트·palette 선택 동기화·RGB/HSB/CMY·미리보기·hex 변환·scale 변경 반영을 제공한다. `ColorDialog`는 color space를 전달하고 `ColorEditor`는 ApplyDefault·키 바인딩을 제공한다. palette Add/Delete 버튼과 `-palette`·`add_color`·`delete_color`·`set_palette` API를 제공한다. 중복 추가는 기존 항목을 선택하고, `set_palette`는 중복과 무효 색상을 걸러낸다.
-- `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인을 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes` 등 옵션을 전달한다. filetype 선택 Optionmenu와 typevariable 동기화를 제공한다.
+- `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인, `FDialog` 래퍼를 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes`·`-type`·`-force`·`-sortcmd` 옵션과 getOpenFile/getSaveFile/getExistingDirectory, 공개 UI·콜백 메서드 29개를 제공한다. filetype 선택 Optionmenu와 typevariable 동기화도 제공한다.
 - `Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. 외부 bind 교체 통지는 추가 검증 대상이다.
 - 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다. `Text::bindRdOnly`는 편집 차단·Escape/Control-slash/Control-backslash 선택 조작을 클래스 태그에 등록한다.
@@ -125,23 +125,26 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 잔여 메서드 격차 분류 (2026-12-18)
 
-기준: `Tk86/blib`의 모든 `Tk86::*` 모듈을 로드한 뒤 기존 `Tk` 804.036 각 모듈의 최상위 `sub` 이름을 `Tk86` 클래스의 `can()`으로 조회했다. 상속 메서드는 존재로 간주했으며, 기계적 결과는 **51개 모듈·235개 이름**이다. 이 목록에는 내부 helper·Tcl 브리지·AUTOLOAD 생성자까지 포함되므로 아래 등급으로 재분류한다.
+기준: `Tk86/blib`의 모든 `Tk86::*` 모듈을 로드한 뒤 기존 `Tk` 804.036 각 모듈의 최상위 `sub` 이름을 `Tk86` 클래스의 `can()`으로 조회했다. 상속 메서드는 존재로 간주했으며, 기계적 결과는 **51개 모듈·235개 이름**이다. 이 목록에는 내부 helper·Tcl 브리지·AUTOLOAD 생성자와 다른 패키지에 정의된 `sub`까지 포함되므로 아래 등급으로 재분류하고, 2026-12-18 2단계에서 P2-1 37개 이름(FBox/FDialog 29, FileSelect 1, Menu::Cascade 7)을 해소했다.
 
 | 등급 | 영역 | 규모 | 판단 |
 |---|---|---|---|
 | P1 | 런타임·의미·수명 검증 | 메서드 이름 수와 무관 | `Derived` 복잡한 `ConfigSpecs`/`ConfigChanged` 계약, 외부 `bind` 교체 통지, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크·버전·prefix·fork/thread 검증 |
-| P2 | 공개 API·동작 보완 후보 | 119개 이름 | FBox/FDialog 29, TixGrid 레거시 `GoState_*` 54, Table 13, Pane 7, NoteBook 8, Menu::Item 7, FileSelect::FDialog 1 |
+| P2 | 공개 API·동작 보완 후보(잔여) | 82개 이름 | TixGrid 레거시 `GoState_*` 54, Table 13, Pane 7, NoteBook 8 |
 | P3 | 내부·Tcl 브리지·범위 제외 후보 | 116개 이름 | `Tk_cmd`/`Tk`, Widget AUTOLOAD 생성자, Derived/MainWindow/Reindex/ProgressBar/Animation/Clipboard/Trace 등의 내부·mixin 이름 |
 
-### P2 공개 호환 후보
+### P2-1 공개 호환 완료 (2026-12-18)
 
-- **FBox/FDialog(29)**: `ActivateEnt`, `CancelCmd`, `Done`, `EntFocusIn`, `EntFocusOut`, `GetFileTypes`, `InvokeBtn`, `JoinFile`, `ListBrowse`, `ListInvoke`, `OkCmd`, `ResolveFile`, `SetFilter`, `SetPath`, `SetPathSilently`, `TclFileJoin`, `TclFileSplit`, `UpDirCmd`, `Update`, `UpdateWhenIdle`, `VerifyFileName` 및 underscore helper. 현재 Tk86 FBox는 FileSelect 기반 래퍼이므로 공개 호출 가치가 있는 UI/콜백 메서드부터 이식한다.
+- **FBox/FDialog(29)**: `ActivateEnt`, `CancelCmd`, `Done`, `EntFocusIn`, `EntFocusOut`, `GetFileTypes`, `InvokeBtn`, `JoinFile`, `ListBrowse`, `ListInvoke`, `OkCmd`, `ResolveFile`, `SetFilter`, `SetPath`, `SetPathSilently`, `TclFileJoin`, `TclFileSplit`, `UpDirCmd`, `Update`, `UpdateWhenIdle`, `VerifyFileName` 및 underscore helper를 구현하고 `-type`·`-force`·`-sortcmd`·`FDialog` 래퍼와 회귀 테스트를 추가했다.
+- **FileSelect(1)**: `FDialog` 레거시 래퍼를 구현하고 Save의 `-create`·verify 처리와 새 파일 검증 경로를 보강했다.
+- **Menu::Item(7)**: `cascade`·`checkbutton`·`command`·`menu`·`radiobutton`·`separator`는 원본에서 `Menu::Cascade` 패키지 소속이며 Tk86에도 이미 존재한다. 감사 스크립트가 같은 파일의 `sub`를 `Menu::Item`으로 귀속한 오탐이므로 기본 `Menu::Item`에는 추가하지 않았고, 원본과 같이 `Cascade`에 `pack` 무해 호환 메서드를 추가했다.
+
+### P2 공개 호환 잔여 후보
+
 - **TixGrid(GoState 54, Tcl 브리지 2)**: `GoState_0`~`GoState_22`, `GoState_b*`, `GoState_e*`, `GoState_m*`, `GoState_s*`, `GoState_x*`. 공개 `Select`/`SelectSingle`/`SetAnchor`/`SetEdit`/이벤트 래퍼/`ChgState`는 이미 구현되어 있으며, 남은 항목은 원본 Tix 레거시 상태 머신 핸들러다. `Tk`/`Tk_cmd`는 P3 Tcl 브리지로 분류한다.
 - **Table(13)**: `FocusChildren`, `Layout`, `LostSlave`, `QueueLayout`, `SlaveGeometryRequest`, `_ConfigEvent`, `_RowColCount`, `_ScrollBars`, `_SlaveChange`, `_SlaveSize`, `_ViewChange`, `_init`, `_view`. 현재 Canvas viewport 구현은 동작하며, geometry manager/Derived 호환용 훅의 이식 여부를 검증한다.
 - **Pane(7)**: `AdjustXY`, `Layout`, `LostSlave`, `Manage`, `QueueLayout`, `SlaveGeometryRequest`, `xyview`. 위와 같은 geometry manager/Derived 호환 훅이다.
 - **NoteBook(8)**: `ClientGeomProc`, `InitTabSize`, `LostSlave`, `MasterGeomProc`, `QueueResize`, `Resize`, `SlaveGeometryRequest`, `TraverseToNoteBook`. 탭/페이지 공개 동작은 구현되어 있으며 geometry 위임 호환을 검증한다.
-- **Menu::Item(7)**: `cascade`, `checkbutton`, `command`, `menu`, `pack`, `radiobutton`, `separator`. `Cascade` 등 일부 하위 래퍼에는 편의 메서드가 있으나 기본 래퍼에도 필요한지 확인한다.
-- **FileSelect(1)**: `FDialog` 레거시 생성자. FBox/FDialog 호환 범위에서 함께 처리한다.
 
 ### P3 내부·범위 제외 후보
 
@@ -178,7 +181,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 1. **(완료) 잔여 격차 재분류·문서 최신화**: 위 기계적 gap audit를 공개/레거시/범위 제외로 분류하고 테스트 수치·로드맵을 현재 기준으로 정리.
 2. **(P1) 런타임·수명 안전성 검증**: `Derived` 계약, 외부 bind 교체, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크/버전·prefix·fork/thread 매트릭스, 번들 JPEG 재검증, GUI 플레이크 안정화.
-3. **(P2-1) 대화상자·메뉴 공개 호환**: FBox/FDialog의 공개 메서드, `FileSelect::FDialog`, `Menu::Item` 편의 메서드. 이어서 DialogBox/Dialog/MsgBox의 옵션·포커스·grab·플랫폼 버튼 순서 세부를 검증한다.
+3. **(부분 완료) P2-1 대화상자·메뉴 공개 호환**: FBox/FDialog 공개 메서드 29개, `FileSelect::FDialog`, `Menu::Cascade` `pack`·편의 메서드 호환을 완료했다. DialogBox/Dialog/MsgBox의 옵션·포커스·grab·플랫폼 버튼 순서 세부는 남은 검증 항목이다.
 4. **(P2-2) TixGrid·Tix 의미 보완**: 레거시 `GoState_*` 상태 머신 핸들러와 Tix 원본 옵션·이미지·drag/drop·수명 의미를 공개 호환 범위에 맞게 보완한다.
 5. **(P2-3) geometry manager·Derived 호환**: Table/Pane/NoteBook의 geometry 관리 훅과 Table/Pane의 공개 위임 동작을 검증해 필요한 항목만 이식한다.
 6. **(P3) 내부·범위 제외 항목 정리**: `Tk_cmd`/`Tk`, AUTOLOAD 생성자, 순수 내부 helper는 계속 비대상으로 두고, 재현 가능한 공개 호환 문제가 있을 때만 개별 구현한다. `form`/`propertyRoot`는 별도 설계 과제로 문서화한다.
@@ -186,10 +189,10 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 검증
 
-- Tcl/Tk 8.6.18: **98개 프로그램·6860건 통과**
-- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·6860건 통과**
-- Tk86 ASan/UBSan: **98개 프로그램·6860건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **98개 프로그램·6860건 통과**
+- Tcl/Tk 8.6.18: **98개 프로그램·6945건 통과**
+- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·6945건 통과**
+- Tk86 ASan/UBSan: **98개 프로그램·6945건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **98개 프로그램·6945건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
