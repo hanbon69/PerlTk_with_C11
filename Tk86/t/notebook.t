@@ -159,6 +159,17 @@ is_deeply (
         'static geometry reserves the largest page again' );
 }
 
+is ( Tk86::NoteBook->ClassInit ($mw), 'Tk86::NoteBook', 'NoteBook ClassInit returns the class' );
+ok ( length( Tk86::invoke ( 'bind', 'Tk86::NoteBook', '<ButtonPress-1>' ) ),
+    'NoteBook ClassInit binds ButtonPress-1' );
+ok (
+    length( Tk86::invoke ( 'bind', 'Tk86::NoteBook', '<Left>' ) ),
+    'NoteBook ClassInit binds Left focus navigation'
+);
+ok ( length( Tk86::invoke ( 'bind', 'Tk86::NoteBook', '<Return>' ) ),
+    'NoteBook ClassInit binds Return activation' );
+is ( $nb->NoteBookFind ('p'), 'page1', 'NoteBookFind finds a page by mnemonic' );
+
 my $nb_info = $mw->NoteBook;
 $nb_info->pack;
 my $nb_info_alpha = $nb_info->add ( 'alpha', -label => 'Alpha' );

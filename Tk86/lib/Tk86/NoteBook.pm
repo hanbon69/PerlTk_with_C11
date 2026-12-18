@@ -7,6 +7,53 @@ use Tk86::Button ();
 use Tk86::Ev     ();
 use Tk86::Frame  ();
 
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    my @bindings = (
+        [ '<ButtonPress-1>',   'MouseDown',     1 ],
+        [ '<ButtonRelease-1>', 'MouseUp',       1 ],
+        [ '<B1-Motion>',       'MouseDown',     1 ],
+        [ '<Left>',            'FocusNext',     'prev' ],
+        [ '<Right>',           'FocusNext',     'next' ],
+        [ '<Return>',          'SetFocusByKey', 0 ],
+        [ '<space>',           'SetFocusByKey', 0 ],
+    );
+    for my $spec (@bindings) {
+        my ( $sequence, $method, $needs_xy ) = @{$spec};
+        my $callback = sub {
+            my ( $command, $path, @args ) = @_;
+            my $widget = $mw->_find_widget ($path);
+            if ($widget) {
+                if ( $method eq 'FocusNext' ) {
+                    $widget->FocusNext ( $args[0] // 'next' );
+                }
+                elsif ( $method eq 'MouseDown' || $method eq 'MouseUp' ) {
+                    $widget->$method ( $args[0], $args[1] )
+                        if defined( $args[0] ) && defined( $args[1] );
+                }
+                else {
+                    $widget->$method;
+                }
+            }
+            return;
+        };
+        my @subs = ( Tk86::Ev->new ('W') );
+        push @subs, Tk86::Ev->new ('x'), Tk86::Ev->new ('y') if $needs_xy;
+        if ( $method eq 'FocusNext' ) {
+            my $dir = $spec->[2];
+            $callback = sub {
+                my ( $command, $path ) = @_;
+                my $widget = $mw->_find_widget ($path);
+                $widget->FocusNext ($dir) if $widget;
+                return;
+            };
+            @subs = ( Tk86::Ev->new ('W') );
+        }
+        $mw->bindClass ( $class, $sequence, [ $callback, @subs ] );
+    }
+    return $class;
+}
+
 sub new ( $class, $parent, %args ) {
     my $self = $class->_create ( $parent, 'frame', 'noteBook', %args );
     my $tabs = Tk86::Frame->new ($self);
@@ -26,7 +73,8 @@ sub new ( $class, $parent, %args ) {
         -takefocus       => 1,
         -dynamicgeometry => 0,
     };
-    $tabs->bind ( '<Configure>', sub { $self->_layout_tabs } );
+    $tabs->bind       ( '<Configure>', sub { $self->_layout_tabs } );
+    $class->ClassInit ( $self->MainWindow );
     return $self;
 }
 
@@ -397,6 +445,10 @@ sub FindPage ( $self, $char ) {
         return $name if defined($target) && lc($target) eq lc($char);
     }
     return;
+}
+
+sub NoteBookFind ( $self, $char ) {
+    return $self->FindPage ($char);
 }
 
 sub FindMenu ( $self, $char ) {
