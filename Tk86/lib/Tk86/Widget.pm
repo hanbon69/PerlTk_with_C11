@@ -1468,6 +1468,47 @@ sub toplevel ($self) {
     return $widget;
 }
 
+sub FocusChildren ($self) {
+    return $self->children;
+}
+
+sub ManageGeometry ( $self, $widget ) {
+    return $self unless blessed ($widget) && $widget->can ('PathName');
+    $self->{_managed_geometry}{ $widget->PathName } = $widget;
+    return $self;
+}
+
+sub UnmanageGeometry ( $self, $widget = undef ) {
+    if ( blessed ($widget) && $widget->can ('PathName') ) {
+        delete $self->{_managed_geometry}{ $widget->PathName };
+    }
+    else {
+        $self->{_managed_geometry} = {};
+    }
+    return $self;
+}
+
+sub GeometryRequest ( $self, $width, $height ) {
+    $self->_require_alive;
+    eval { $self->configure ( -width => $width, -height => $height ) };
+    return $self;
+}
+
+sub MoveWindow ( $self, $x, $y ) {
+    $self->_require_alive;
+    eval { $self->place ( -x => $x, -y => $y ) };
+    return $self;
+}
+
+sub ResizeWindow ( $self, $width, $height ) {
+    $self->_require_alive;
+    eval { $self->place ( -width => $width, -height => $height ) };
+    return $self;
+}
+
+sub MapWindow   ($self) { return $self }
+sub UnmapWindow ($self) { return $self }
+
 sub children ($self) {
     my @children =
         sort { $a->{_path} cmp $b->{_path} }

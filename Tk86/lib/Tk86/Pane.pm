@@ -1,6 +1,7 @@
 package Tk86::Pane;
 use v5.44;
-use Carp ();
+use Carp         ();
+use Scalar::Util qw(blessed);
 use parent 'Tk86::Frame';
 use Tk86            ();
 use Tk86::Canvas    ();
@@ -50,6 +51,18 @@ sub new ( $class, $parent, %args ) {
     $self->Advertise ( 'xscrollbar' => $xsb );
     $self->Advertise ( 'yscrollbar' => $ysb );
     $inner->bind     ( '<Configure>', sub { $self->_layout } );
+    $self->{LayoutPending} = 0;
+    $self->{Slave}         = $inner;
+    $self->{_slave}        = $inner;
+    $self->OnDestroy (
+        sub {
+            if ( my $id = delete $self->{_layout_id} ) {
+                eval { Tk86::afterCancel ($id) };
+            }
+            $self->_cancel_hide ($_) for qw(x y);
+            return;
+        }
+    );
     $self->_layout;
     return $self;
 }
@@ -235,6 +248,149 @@ sub yview ( $self, @args ) { return $self->{_canvas}->yview (@args) }
 sub see ( $self, @args ) {
     return $self->{_inner}->see (@args) if $self->{_inner}->can ('see');
     return;
+}
+
+sub _invoke_scroll_callback {
+    my ( $callback, @args ) = @_;
+    return unless defined $callback;
+    if ( ref($callback) eq 'CODE' ) {
+        $callback-> (@args);
+        return;
+    }
+    if ( ref($callback) eq 'ARRAY' ) {
+        my @parts = @{$callback};
+        my $head  = shift @parts;
+        if ( blessed ($head) && $head->can ('Call') ) {
+            $head->Call ( @parts, @args );
+            return;
+        }
+        if ( ref($head) ) {
+            my $method = shift @parts;
+            $head->$method ( @parts, @args ) if defined $method;
+            return;
+        }
+        if ( defined $head ) {
+            eval { Tk86::invoke ( $head, @parts, @args ) };
+            return;
+        }
+    }
+    if ( blessed ($callback) && $callback->can ('Call') ) {
+        $callback->Call (@args);
+        return;
+    }
+    eval { Tk86::invoke ( $callback, @args ) };
+    return;
+}
+
+sub AdjustXY {
+    my @args = @_;
+    if ( @args && blessed ( $args[0] ) && $args[0]->isa ('Tk86::Pane') ) {
+        shift @args;
+    }
+    my ( $w, $Wref, $X, $st, $scrl, $getx ) = @args;
+    my $W = $$Wref;
+
+    if ( $w >= $W ) {
+        my $v = 0;
+        if ($getx) {
+            $v |= 1 if defined($st) && $st =~ /[Ww]/;
+            $v |= 2 if defined($st) && $st =~ /[Ee]/;
+        }
+        else {
+            $v |= 1 if defined($st) && $st =~ /[Nn]/;
+            $v |= 2 if defined($st) && $st =~ /[Ss]/;
+        }
+
+        if ( $v == 0 ) {
+            $X = int( ( $w - $W ) / 2 );
+        }
+        elsif ( $v == 1 ) {
+            $X = 0;
+        }
+        elsif ( $v == 2 ) {
+            $X = int( $w - $W );
+        }
+        else {
+            $X     = 0;
+            $$Wref = $w;
+        }
+        _invoke_scroll_callback ( $scrl, 0, 1 ) if $scrl;
+    }
+    elsif ($scrl) {
+        $X = 0       if $X > 0;
+        $X = $w - $W if ( $X + $W ) < $w;
+        my $width = $W || 1;
+        _invoke_scroll_callback ( $scrl, -$X / $width, ( -$X + $w ) / $width );
+    }
+    else {
+        $X     = 0;
+        $$Wref = $w;
+    }
+
+    return $X;
+}
+
+sub QueueLayout ( $self, $why = 0 ) {
+    $self->{LayoutPending} = ( $self->{LayoutPending} // 0 ) | ( $why // 0 );
+    return $self if $self->{_layout_queued};
+    $self->{_layout_queued} = 1;
+    $self->{_layout_id}     = $self->afterIdle (
+        sub {
+            delete $self->{_layout_queued};
+            delete $self->{_layout_id};
+            $self->Layout if !$self->{_destroyed} && eval { $self->Exists };
+            return;
+        }
+    );
+    return $self;
+}
+
+sub Layout ($self) {
+    return $self unless eval { $self->Exists };
+    $self->{LayoutPending} = 0;
+    $self->_layout;
+    return $self;
+}
+
+sub SlaveGeometryRequest ( $self, $slave = undef ) {
+    $self->QueueLayout (1);
+    return $self;
+}
+
+sub LostSlave ( $self, $slave = undef ) {
+    delete $self->{Slave};
+    delete $self->{_slave};
+    return $self;
+}
+
+sub Manage ( $self, $slave = undef ) {
+    if ( defined($slave) ) {
+        $self->{Slave}  = $slave;
+        $self->{_slave} = $slave;
+    }
+    $self->QueueLayout (2);
+    return $self;
+}
+
+sub xyview {
+    my @args = @_;
+    if ( @args && blessed ( $args[0] ) && $args[0]->isa ('Tk86::Pane') ) {
+        shift @args;
+    }
+    my ( $horz, $pan, $cmd, $val, $mul ) = @args;
+    return unless blessed ($pan) && $pan->isa ('Tk86::Pane');
+    my $canvas = $pan->{_canvas} or return;
+    my $axis   = $horz ? 'xview' : 'yview';
+    if ( !defined($cmd) ) {
+        return $canvas->$axis ();
+    }
+    if ( $cmd eq 'moveto' ) {
+        return $canvas->$axis ( 'moveto', defined($val) ? $val : 0 );
+    }
+    if ( $cmd eq 'scroll' ) {
+        return $canvas->$axis ( 'scroll', defined($val) ? $val : 0, $mul // 'units' );
+    }
+    return $canvas->$axis ( $cmd, $val, $mul );
 }
 
 sub configure ( $self, @args ) {

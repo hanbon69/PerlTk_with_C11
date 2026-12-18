@@ -207,6 +207,76 @@ is (
 ok ( !defined $nb_info->BalloonInfo ( $nb_balloon, -1000, -1000, '-balloonmsg' ),
     'NoteBook BalloonInfo deactivates outside tabs' );
 
+# Geometry manager/Derived compatibility hooks
+{
+    my @nb_methods = qw(
+        ClientGeomProc InitTabSize LostSlave MasterGeomProc QueueResize Resize
+        SlaveGeometryRequest TraverseToNoteBook
+    );
+    is_deeply ( [ grep { !Tk86::NoteBook->can ($_) } @nb_methods ],
+        [], 'NoteBook exposes geometry manager hooks' );
+    my $geom_nb = $mw->NoteBook;
+    $geom_nb->pack ( -fill => 'both', -expand => 1 );
+    my $g1 = $geom_nb->add ( 'g1', -label => 'G1' );
+    my $g2 = $geom_nb->add ( 'g2', -label => 'G2' );
+    $mw->update;
+    ok (
+        length( Tk86::invoke ( 'bind', $g1->PathName, '<Configure>' ) ),
+        'NoteBook binds page Configure to ClientGeomProc'
+    );
+    ok (
+        length( Tk86::invoke ( 'bind', $geom_nb->PathName, '<Configure>' ) ),
+        'NoteBook binds its Configure event to MasterGeomProc'
+    );
+
+    $geom_nb->InitTabSize;
+    is     ( $geom_nb->{'pad-x1'}, 2, 'NoteBook InitTabSize sets left padding' );
+    is     ( $geom_nb->{'pad-x2'}, 2, 'NoteBook InitTabSize sets right padding' );
+    cmp_ok ( $geom_nb->{'pad-y1'}, '>', 0, 'NoteBook InitTabSize sets top padding' );
+    ok     ( $geom_nb->{minW} > 0, 'NoteBook InitTabSize sets minimum width' );
+    ok     ( $geom_nb->{minH} > 0, 'NoteBook InitTabSize sets minimum height' );
+
+    $geom_nb->{resize} = 0;
+    $geom_nb->QueueResize;
+    is ( $geom_nb->{resize}, 1, 'NoteBook QueueResize marks a pending resize' );
+    ok ( defined $geom_nb->{_resize_id}, 'NoteBook QueueResize schedules an idle callback' );
+    $mw->updateIdletasks;
+    is ( $geom_nb->{resize}, 0, 'NoteBook Resize clears the pending resize flag' );
+    ok ( !defined $geom_nb->{_resize_id}, 'NoteBook idle resize clears its callback id' );
+
+    $geom_nb->MasterGeomProc;
+    is ( $geom_nb->{resize}, 1, 'NoteBook MasterGeomProc queues a resize' );
+    $mw->updateIdletasks;
+    is ( $geom_nb->{resize}, 0, 'NoteBook MasterGeomProc resize completes' );
+
+    $geom_nb->SlaveGeometryRequest ($g1);
+    is ( $geom_nb->{resize}, 1, 'NoteBook SlaveGeometryRequest queues a resize' );
+    $mw->updateIdletasks;
+    is ( $geom_nb->{resize}, 0,        'NoteBook SlaveGeometryRequest resize completes' );
+    is ( $geom_nb->Resize,   $geom_nb, 'NoteBook Resize returns the notebook' );
+
+    $geom_nb->LostSlave ($g1);
+    is ( $g1->manager, '', 'NoteBook LostSlave unmaps the page' );
+    $geom_nb->raise ('g1');
+
+    my @warnings;
+    {
+        local $SIG{__WARN__} = sub { push @warnings, @_ };
+        $geom_nb->ClientGeomProc ( '-lostslave', $g2 );
+    }
+    like (
+        join( '', @warnings ),
+        qr/Geometry Management Error/,
+        'NoteBook ClientGeomProc reports lost-slave geometry errors'
+    );
+    $mw->updateIdletasks;
+
+    is ( $geom_nb->TraverseToNoteBook, $geom_nb, 'NoteBook TraverseToNoteBook returns self' );
+    is ( $geom_nb->TraverseToNoteBook ('g'),
+        $geom_nb, 'NoteBook TraverseToNoteBook delegates character traversal' );
+    $geom_nb->destroy;
+}
+
 $mw->update;
 $mw->destroy;
 done_testing ();

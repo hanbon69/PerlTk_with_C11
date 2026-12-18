@@ -73,7 +73,24 @@ sub new ( $class, $parent, %args ) {
         -takefocus       => 1,
         -dynamicgeometry => 0,
     };
-    $tabs->bind       ( '<Configure>', sub { $self->_layout_tabs } );
+    $tabs->bind ( '<Configure>', sub { $self->_layout_tabs } );
+    $self->{resize}   = 0;
+    $self->{counter}  = 0;
+    $self->{'pad-x1'} = undef;
+    $self->{'pad-x2'} = undef;
+    $self->{'pad-y1'} = undef;
+    $self->{'pad-y2'} = undef;
+    $self->{minW}     = 1;
+    $self->{minH}     = 1;
+    $self->bind ( '<Configure>', sub { $self->MasterGeomProc; return } );
+    $self->OnDestroy (
+        sub {
+            if ( my $id = delete $self->{_resize_id} ) {
+                eval { Tk86::afterCancel ($id) };
+            }
+            return;
+        }
+    );
     $class->ClassInit ( $self->MainWindow );
     return $self;
 }
@@ -97,6 +114,7 @@ sub add ( $self, $name, %args ) {
         ( defined($underline) ? ( -underline => $underline ) : () ),
         -state => $state eq 'disabled' ? 'disabled' : 'normal',
     );
+    $page->bind ( '<Configure>', sub { $self->ClientGeomProc ( '-configure', $page ); return } );
     $self->{_pages}{$name} = $page;
     $self->{_meta}{$name}  = {
         label     => $label,
@@ -114,6 +132,7 @@ sub add ( $self, $name, %args ) {
     $self->_layout_tabs;
     $self->raise ($name) if !defined $self->{_active};
     $self->_sync_geometry;
+    $self->QueueResize;
     return $page;
 }
 
@@ -564,6 +583,88 @@ sub BalloonInfo ( $self, $balloon, $x = undef, $y = undef, @options ) {
         return $info if defined($info);
     }
     return undef;
+}
+
+sub TraverseToNoteBook ( $self, $char = undef ) {
+    return $self->FindMenu ($char) if defined($char) && length($char);
+    return $self;
+}
+
+sub MasterGeomProc ($self) {
+    return $self unless eval { $self->Exists };
+    $self->{resize} //= 0;
+    $self->QueueResize;
+    return $self;
+}
+
+sub SlaveGeometryRequest ( $self, $slave = undef ) {
+    $self->QueueResize if eval { $self->Exists };
+    return $self;
+}
+
+sub LostSlave ( $self, $slave = undef ) {
+    if ( $slave && eval { $slave->Exists } && $slave->can ('packForget') ) {
+        eval { $slave->packForget };
+    }
+    return $self;
+}
+
+sub ClientGeomProc ( $self, $flag, $client = undef ) {
+    $self->QueueResize if eval { $self->Exists };
+    if ( defined($flag) && $flag =~ /-lostslave/ ) {
+        my $target = defined($client) ? "$client" : '';
+        Carp::carp (
+            "Geometry Management Error: Another geometry manager has taken control of $target. This error is usually caused because a widget has been created in the wrong frame: it should have been created inside $target instead of $self"
+        );
+    }
+    return $self;
+}
+
+sub QueueResize ($self) {
+    return $self unless eval { $self->Exists };
+    $self->{resize} //= 0;
+    unless ( $self->{resize}++ ) {
+        $self->{_resize_id} = $self->afterIdle (
+            sub {
+                delete $self->{_resize_id};
+                $self->Resize if !$self->{_destroyed} && eval { $self->Exists };
+                return;
+            }
+        );
+    }
+    return $self;
+}
+
+sub Resize ($self) {
+    $self->{resize} = 0;
+    return $self unless eval { $self->Exists };
+    return $self unless @{ $self->{_order} // [] };
+    $self->InitTabSize;
+    $self->_layout_tabs;
+    $self->_sync_geometry;
+    $self->{resize}  = 0;
+    $self->{counter} = 0;
+    return $self;
+}
+
+sub InitTabSize ($self) {
+    my $tabs  = $self->{_tabs};
+    my $tH    = $tabs ? ( eval { $tabs->Height } || eval { $tabs->ReqHeight } || 0 ) : 0;
+    my $ipadx = $self->cget ('-ipadx') // 0;
+    my $gap   = 2 + 2 * $ipadx;
+    my $tW    = 0;
+    for my $name ( @{ $self->{_order} // [] } ) {
+        my $tab   = $self->{_meta}{$name}{tab} or next;
+        my $width = eval { $tab->Width } || eval { $tab->ReqWidth } || 0;
+        $tW += $width + $gap;
+    }
+    $self->{'pad-x1'} = 2;
+    $self->{'pad-x2'} = 2;
+    $self->{'pad-y1'} = $tH + $ipadx + 1;
+    $self->{'pad-y2'} = 2;
+    $self->{minW}     = $tW > 0 ? $tW : 1;
+    $self->{minH}     = $tH > 0 ? $tH : 1;
+    return $self;
 }
 
 sub configure ( $self, @args ) {

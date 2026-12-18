@@ -531,9 +531,10 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 `X11Font`, `Xrm`, `AddScrollbars`, `widgets`, `Callback`, `Ev`, `Menu::clone`으로
 확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk86::Tk`, `tk`·`wm`·`event`·
 `option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
-Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환과
-TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션을 추가했다. 현재 Tk86 회귀는
-8.6.18과 시스템 8.6.17에서 각각 **98개 프로그램·7099건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
+TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
+호환 훅을 추가했다. 현재 Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각
+**98개 프로그램·7162건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -581,7 +582,7 @@ Font `Name` 리스트 문맥, LabRadiobutton 기본 variable/option 위임, Dirl
 변수 중첩 직접 수정 `Sync`, Tree `-openwait` 비동기 열기, TextUndo glob/가상 이벤트,
 HList ItemStyle 적용, ColorSelect `-palette` 편집, Menubutton 파괴 수명, HList/Tree 배치 드로,
 실제 X11 XDND drop target/source, TixGrid 외부 export, Tiler geometry 요청 전달, Tk palette 엔진,
-클래스/전역 바인딩 수명, 27개 위젯 옵션 왕복, ttk 18개 위젯 옵션·수명, MsgBox 표시 옵션, DialogBox 버튼/콜백, IconList 셀 크기·autocenter·anchor, BrowseEntry label 옵션, FileSelect regexp/다중 선택, Wm 편의 메서드, Dialog 옵션, FBox 디렉터리 선택·공개 UI/콜백 메서드·FDialog 래퍼, Menu::Cascade pack, TixGrid GoState_* 상태 머신·-itemtype/-floatingcols/-floatingrows/-sizecmd, DirTreeDialog 옵션 전달, ErrorDialog append, trace 단위 삭제, Xrm clear, TixGrid selectunit, After repeat,
+클래스/전역 바인딩 수명, 27개 위젯 옵션 왕복, ttk 18개 위젯 옵션·수명, MsgBox 표시 옵션, DialogBox 버튼/콜백, IconList 셀 크기·autocenter·anchor, BrowseEntry label 옵션, FileSelect regexp/다중 선택, Wm 편의 메서드, Dialog 옵션, FBox 디렉터리 선택·공개 UI/콜백 메서드·FDialog 래퍼, Menu::Cascade pack, TixGrid GoState_* 상태 머신·-itemtype/-floatingcols/-floatingrows/-sizecmd, Table/Pane/NoteBook geometry manager/Derived 호환 훅, DirTreeDialog 옵션 전달, ErrorDialog append, trace 단위 삭제, Xrm clear, TixGrid selectunit, After repeat,
 Animation 제어 API, FloatEntry 바인딩, HList XDND target/export, TList image XDND 전달,
 Balloon motion/cancel 명령, TixGrid 조회/이동·가변 크기·formatcmd·고정 마진·정렬,
 ttk theme/element/layout 세부 동작, 고정 마진 XDND export/drop,
@@ -610,8 +611,8 @@ man page를 함께 설치한다.
 - **P2 공개 호환 보완**
   - (완료) FBox/FDialog 공개 UI·콜백 메서드 29개와 `FileSelect::FDialog`, `Menu::Cascade` `pack`·편의 메서드
   - (완료) TixGrid 레거시 `GoState_*` 상태 머신 핸들러 54개와 `-itemtype`·`-floatingcols`·`-floatingrows`·`-sizecmd`·selection 의미·수명 정리
+  - (완료) Table/Pane/NoteBook geometry manager/Derived 호환 훅 28개와 Widget geometry 보조 메서드
   - DialogBox/Dialog/MsgBox의 옵션·포커스·grab·플랫폼 버튼 순서 세부 검증
-  - Table/Pane/NoteBook geometry manager/Derived 호환 훅과 공개 위임 동작 검증
 - **P3 내부·범위 제외 후보**
   - `Tk_cmd`·`Tk` Tcl 브리지, Widget `AUTOLOAD` 생성자 이름(Button/Canvas/Frame 등)은 실제 API 부재가 아님
   - `form`은 Tcl/Tk 8.6 geometry 명령 부재, `propertyRoot`는 구 Tk XS `property` 의존이므로 명시적 요구 전까지 별도 설계 과제로 둠

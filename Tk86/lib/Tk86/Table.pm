@@ -24,6 +24,13 @@ my %DEFAULT = (
 my $MIN_CELL_WIDTH  = 20;
 my $MIN_CELL_HEIGHT = 20;
 
+sub _SlaveSize   { return 1 }
+sub _SlaveChange { return 2 }
+sub _ViewChange  { return 4 }
+sub _ConfigEvent { return 8 }
+sub _ScrollBars  { return 32 }
+sub _RowColCount { return 16 }
+
 sub new ( $class, $parent, %args ) {
     my %custom;
     for my $option ( keys %DEFAULT ) {
@@ -35,6 +42,7 @@ sub new ( $class, $parent, %args ) {
     $custom{-fixedrows}    //= $DEFAULT{-fixedrows};
     $custom{-fixedcolumns} //= $DEFAULT{-fixedcolumns};
     $custom{-lazycells}    //= $DEFAULT{-lazycells};
+    $custom{-takefocus}    //= $DEFAULT{-takefocus};
     my $self = $class->_create ( $parent, 'frame', 'table', %args );
     $self->{_options} = {%custom};
 
@@ -65,6 +73,15 @@ sub new ( $class, $parent, %args ) {
     $self->Advertise ( canvas => $canvas );
     $self->Advertise ( body   => $body );
     $canvas->bind    ( '<Configure>', sub { $self->_layout_cells } );
+    $self->_init;
+    $self->OnDestroy (
+        sub {
+            if ( my $id = delete $self->{_layout_id} ) {
+                eval { Tk86::afterCancel ($id) };
+            }
+            return;
+        }
+    );
     return $self;
 }
 
@@ -115,6 +132,120 @@ sub constrain {
     }
     $$scroll = $n - $fixed;
     return $$scroll;
+}
+
+sub _init ($self) {
+    $self->{Width}         = [];
+    $self->{Height}        = [];
+    $self->{Row}           = [];
+    $self->{Slave}         = {};
+    $self->{Top}           = 0;
+    $self->{Left}          = 0;
+    $self->{Bottom}        = 0;
+    $self->{Right}         = 0;
+    $self->{LayoutPending} = 0;
+    return $self;
+}
+
+sub _sync_compat_cells ($self) {
+    my ( @rows, @widths, @heights );
+    my %slaves;
+    for my $key ( sort keys %{ $self->{_cells} } ) {
+        my ( $row, $column ) = split /,/, $key;
+        my $widget = $self->{_cells}{$key};
+        $rows[$row] //= [];
+        $rows[$row][$column] = $widget;
+        my ( $width, $height ) = $self->_cell_size ($widget);
+        $widths[$column] = $width
+            if !defined( $widths[$column] ) || $width > $widths[$column];
+        $heights[$row] = $height
+            if !defined( $heights[$row] ) || $height > $heights[$row];
+        if ( blessed ($widget) && !$widget->can ('is_lazy_cell') ) {
+            my $path = eval { $widget->PathName };
+            $slaves{$path} = [ $row, $column ] if defined($path) && length($path);
+        }
+        elsif ( blessed ($widget) && $widget->{widget} ) {
+            my $path = eval { $widget->{widget}->PathName };
+            $slaves{$path} = [ $row, $column ] if defined($path) && length($path);
+        }
+    }
+    $self->{Row}    = \@rows;
+    $self->{Width}  = \@widths;
+    $self->{Height} = \@heights;
+    $self->{Slave}  = \%slaves;
+    return $self;
+}
+
+sub _view {
+    my ( $self, $scroll, $page, $array, $op, $num, $type ) = @_;
+    return unless ref($scroll) eq 'SCALAR' && ref($array) eq 'ARRAY';
+    if ( defined($op) && $op eq 'moveto' ) {
+        $$scroll = int( @{$array} * ( $num // 0 ) );
+    }
+    else {
+        my $delta = $num // 0;
+        $delta   *= ( $page / 2 ) if defined($type) && $type eq 'pages';
+        $$scroll += $delta;
+    }
+    $$scroll = 0 if $$scroll < 0;
+    $self->QueueLayout (_ViewChange);
+    return $$scroll;
+}
+
+sub FocusChildren ($self) {
+    return () if $self->cget ('-takefocus');
+    return $self->children;
+}
+
+sub Layout ($self) {
+    return $self unless eval { $self->Exists };
+    $self->{LayoutPending} = 0;
+    $self->_ensure_scrollbars;
+    $self->_layout_cells;
+    return $self;
+}
+
+sub QueueLayout ( $self, $why = 0 ) {
+    $self->{LayoutPending} = ( $self->{LayoutPending} // 0 ) | ( $why // 0 );
+    return $self if $self->{_layout_queued};
+    $self->{_layout_queued} = 1;
+    $self->{_layout_id}     = $self->afterIdle (
+        sub {
+            delete $self->{_layout_queued};
+            delete $self->{_layout_id};
+            $self->Layout if !$self->{_destroyed} && eval { $self->Exists };
+            return;
+        }
+    );
+    return $self;
+}
+
+sub SlaveGeometryRequest ( $self, $slave = undef ) {
+    $self->_sync_compat_cells;
+    $self->QueueLayout (_SlaveSize);
+    return $self;
+}
+
+sub LostSlave ( $self, $slave ) {
+    return $self unless defined($slave) && blessed ($slave);
+    my ( $row, $column );
+    my $path = $slave->can ('is_lazy_cell') ? undef : eval { $slave->PathName };
+    if ( defined($path) && exists $self->{Slave}{$path} ) {
+        ( $row, $column ) = @{ $self->{Slave}{$path} };
+    }
+    else {
+        ( $row, $column ) = $self->Posn ($slave);
+    }
+    if ( defined($row) ) {
+        my $key = _key ( $row, $column );
+        delete $self->{_cells}{$key};
+        delete $self->{_placed}{$key};
+        eval { Tk86::invoke ( 'place', 'forget', $slave->PathName ) }
+            if eval { $slave->Exists };
+    }
+    $self->_sync_compat_cells;
+    $self->QueueLayout (_SlaveChange);
+    return $self;
 }
 
 sub _key ( $row, $column ) {
@@ -435,6 +566,8 @@ sub put ( $self, $row, $column, $value ) {
             $existing->configure ( -text => $value );
         }
         $self->_layout_cells;
+        $self->_sync_compat_cells;
+        $self->QueueLayout (_SlaveChange);
         return $self->{_cells}{$key};
     }
     my $widget;
@@ -449,6 +582,8 @@ sub put ( $self, $row, $column, $value ) {
     }
     $self->{_cells}{$key} = $widget;
     $self->_layout_cells;
+    $self->_sync_compat_cells;
+    $self->QueueLayout (_SlaveChange);
     return $widget;
 }
 
@@ -475,12 +610,14 @@ sub _drop_cells ( $self, $predicate ) {
         }
     }
     $self->_layout_cells;
+    $self->_sync_compat_cells;
     return $self;
 }
 
 sub scrollbars ( $self, $value = undef ) {
     if ( defined($value) ) {
-        $self->configure ( -scrollbars => $value );
+        $self->configure   ( -scrollbars => $value );
+        $self->QueueLayout (_ScrollBars);
     }
     return $self->{_options}{-scrollbars};
 }
@@ -489,6 +626,7 @@ sub rows ( $self, $value = undef ) {
     if ( defined($value) ) {
         $self->configure   ( -rows => $value );
         $self->_drop_cells ( sub { $_[0] >= $value } );
+        $self->QueueLayout (_RowColCount);
     }
     return $self->{_options}{-rows};
 }
@@ -497,17 +635,24 @@ sub columns ( $self, $value = undef ) {
     if ( defined($value) ) {
         $self->configure   ( -columns => $value );
         $self->_drop_cells ( sub { $_[1] >= $value } );
+        $self->QueueLayout (_RowColCount);
     }
     return $self->{_options}{-columns};
 }
 
 sub fixedrows ( $self, $value = undef ) {
-    $self->configure ( -fixedrows => $value ) if defined($value);
+    if ( defined($value) ) {
+        $self->configure   ( -fixedrows => $value );
+        $self->QueueLayout (_RowColCount);
+    }
     return $self->{_options}{-fixedrows};
 }
 
 sub fixedcolumns ( $self, $value = undef ) {
-    $self->configure ( -fixedcolumns => $value ) if defined($value);
+    if ( defined($value) ) {
+        $self->configure   ( -fixedcolumns => $value );
+        $self->QueueLayout (_RowColCount);
+    }
     return $self->{_options}{-fixedcolumns};
 }
 
@@ -605,6 +750,9 @@ sub clear ($self) {
     Tk86::invoke ( 'place', 'forget', $self->{_top_mask}->PathName );
     Tk86::invoke ( 'place', 'forget', $self->{_left_mask}->PathName );
     $self->{_canvas}->configure ( -scrollregion => [ 0, 0, 1, 1 ] );
+    $self->_init;
+    $self->_sync_compat_cells;
+    $self->QueueLayout (_SlaveSize);
     $self->_update_scrollbars;
     return;
 }

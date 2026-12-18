@@ -40,8 +40,8 @@
 | BrowseEntry | 부분 구현 | LabEntry·Button·popup Listbox, choices·insert/get·listcmd·browsecmd/browse2cmd·variable·state·readonly·arrowimage·autolimit/autowidth·labelFont/labelForeground/labelBackground·목록 키/클릭 바인딩·popup global grab/restore·MSWin32 style popup 위치·solid/raised relief·hover 선택·space/Return/LbCopySelection/LbIndex/ButtonHack·LabEntryWidget/ButtonWidget/ListboxWidget·shrinkwrap/updateListWidth/limitheight/_max·SetBindings |
 | ProgressBar | 부분 구현 | Canvas 기반 값·variable trace·from/to·길이/폭 화면 단위·0 크기 자동 계산·색상 구간·블록/gap·resolution·방향 anchor·anchor/variable 접근자 |
 | MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 type·message/detail/title·default 검증·modal Show·Subwidget 버튼·Return/Escape·underline·separator/justify/wraplength |
-| Table | 부분 구현 | Canvas viewport+place 셀, put/get·totalRows/Columns·Posn·see·clear·x/y view·방향별 지연 스크롤바·고정 행/열 mask·viewport 밖 셀 unmapped·visibleCells·-lazycells proxy 셀·rows/columns 축소 시 범위 밖 셀 정리·Create·scrollbars/fixedrows/fixedcolumns·sizeN/total/constrain 유틸리티 |
-| NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure 전체/단일 옵션/raise/delete, underline/state, createcmd 1회·raisecmd, Next/Prev·Control-Tab·FindMenu, 탭 폭 자동 축소·drag 재배치·move_page, -dynamicgeometry 본문 크기 정책·raised 활성 페이지 조회·identify/MouseDown/MouseUp/FocusNext/SetFocusByKey/BalloonInfo·ClassInit/NoteBookFind |
+| Table | 부분 구현 | Canvas viewport+place 셀, put/get·totalRows/Columns·Posn·see·clear·x/y view·방향별 지연 스크롤바·고정 행/열 mask·viewport 밖 셀 unmapped·visibleCells·-lazycells proxy 셀·rows/columns 축소 시 범위 밖 셀 정리·Create·scrollbars/fixedrows/fixedcolumns·sizeN/total/constrain 유틸리티·FocusChildren/QueueLayout/Layout/SlaveGeometryRequest/LostSlave/_init/_view/상수 |
+| NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure 전체/단일 옵션/raise/delete, underline/state, createcmd 1회·raisecmd, Next/Prev·Control-Tab·FindMenu, 탭 폭 자동 축소·drag 재배치·move_page, -dynamicgeometry 본문 크기 정책·raised 활성 페이지 조회·identify/MouseDown/MouseUp/FocusNext/SetFocusByKey/BalloonInfo·ClassInit/NoteBookFind·MasterGeomProc/SlaveGeometryRequest/LostSlave/ClientGeomProc/QueueResize/Resize/InitTabSize/TraverseToNoteBook |
 | TextEdit | 부분 구현 | TextUndo 상속, EditMenuItems·FileMenuItems, Push/PopUndo·Redo·OperationMode·Load/Save(SaveAs 폴백)/IncludeFile·ConfirmDiscard·MarkSelectionsSavePositions/Restore·GetMarkedSelectedLineNumbers·insert/deleteStringAtStartOfSelectedLines·clipboardCut/Paste·Column_Copy_or_Cut/clipboardColumnCut/Paste·lowercase insert/delete·InsertKeypress merge·GlobCount/addGlobStart/addGlobEnd, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, KeyRelease/ButtonRelease 자동 강조, GUI callback queue와 Increment/Set/Get·schedule/cancel/restart·SetCursor/insert/delete/OverstrikeMode 콜백 재시작·ClassInit F5-F8 클래스 바인딩·InitObject·debug_code_f1/f2·searchForBaseCharacterInPair |
 | Tiler | 부분 구현 | Frame+grid 행/열 배치, Manage/ManageGeometry/Forget·Layout·scroll·moveto·yview·-propagate·-yscrollcommand·ClassInit/FocusIn 클래스 바인딩 |
 | Adjuster | 부분 구현 | separator·button, packAfter·packForget·packAdjust·Restore·slave_expand_off·slave·side·vert, 실제 드래그 크기 조절·-delay 가이드·resize cursor, 더블 클릭 -restore 원복·SizeChange/Mapped·delta_width/delta_height·delta_width_bar/delta_height_bar |
@@ -53,7 +53,7 @@
 | TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size·-state disabled 상호작용 차단·widget background·widget/cell font·widget/cell foreground·cell text/image -background/-foreground/-selectforeground/-anchor/-justify/-underline/-padx/-pady(-size/-pad0/-pad1, auto/chars)·가변 행/열 렌더링·-formatcmd와 format grid/border 배경/테두리/선택색·leftmargin/topmargin 고정 마진 영역·sort(-type/-order/-key/-command)·마진 XDND export/drop·selection(set/adjust/toggle/includes/clear 범위)/nearest·index/info/exists/bbox·xview/yview/geometryinfo(뷰포트 크기)·범위 move·selection 그리기·Select/SelectSingle/SetAnchor/SetEdit/DoneEdit/CheckEdit/SetFocus/DirKey/Return/Space/GetState/SetState/GoState/ChgState·GoState_* 상태 머신 핸들러 54개·Button_1/Shift_Button_1/Control_Button_1/ButtonRelease_1/B1_Motion/Control_B1_Motion/Double_1/B1_Leave/B1_Enter/Control_B1_Leave/Control_B1_Enter/AutoScan/StartScan/DoScan/Button_Motion/Control_Button_Motion/Button_Leave/Control_Button_Leave·-itemtype/-floatingcols/-floatingrows/-sizecmd/-selectborderwidth·row/column selectunit·Entry 셀 편집기·Tab/Shift-Tab 이동·editnotify/editstart/editdone·클릭 browse·dragsite/dropsite·dragsiteSet/Clear·dropsiteSet/Clear·-dragcmd/-dragcommand·-dropcmd/-dropcommand·가상 이벤트·이미지 셀 드래그·CopyCell/CutCell/PasteCell 클립보드·SelectionOwnCell/drag-start PRIMARY 연동·방향키/Home/End/space/Return 탐색·Shift/Ctrl 클릭·Shift+방향키 범위 선택·PasteSelection/DropSelection PRIMARY drop·-xdndcommand X11 XDND drop |
 | Pixmap·TixPixmap | 부분 구현 | XPM 파서와 Photo 기반 Pixmap 이미지 |
 | Tree·DirTree·Dirlist | 부분 구현 | HList 기반 계층 트리·이미지 indicator·경로 regex·-openwait 비동기 opencmd·디렉터리 탐색·Photo 아이콘·Dirlist/DirTree name/size/date/type 정렬·showsymlinks marker·Dirlist 배치 지연 로딩·DirTreeDialog |
-| Balloon·NBFrame·Pane | 부분 구현 | 풍선 도움말(화면 경계 보정 포함)·Popup/SetStatus/ClearStatus/Subclient/ButtonDown/Motion/SwitchToClient/Verify/grabBad·탭 프레임(-dynamiclayout 탭 폭 축소·move)·스크롤 가능한 Pane |
+| Balloon·NBFrame·Pane | 부분 구현 | 풍선 도움말(화면 경계 보정 포함)·Popup/SetStatus/ClearStatus/Subclient/ButtonDown/Motion/SwitchToClient/Verify/grabBad·탭 프레임(-dynamiclayout 탭 폭 축소·move)·스크롤 가능한 Pane(QueueLayout/Layout/AdjustXY/Manage/SlaveGeometryRequest/LostSlave/xyview) |
 | TextList·Reindex* | 부분 구현 | Text 기반 목록 API, selectAll/getSelected/deleteSelected/clipboardCopy/Cut/Paste, SetList·getChar/indexChar/insertChar/deleteChar·tag/mark element/char API, Up/Down·Control-Home/End·Copy/Cut/Paste/SelectAll/Clear 바인딩과 Reindex 파생 클래스, -selectmode 옵션·BeginSelect/BeginExtend/BeginToggle/Motion/ExtendUpDown/DataExtend/AutoScan/ButtonRelease_1 |
 | Animation | 부분 구현 | Photo 프레임·재생/일시정지/재개/정지·fast_forward/reverse·set_period, GIF 다중 프레임 add_gif/load_gif·clear_frames·delay/loop/disposal 해석·blank 처리 |
 | FBox·FDialog | 부분 구현 | FileSelect 기반 getOpenFile/getSaveFile/getExistingDirectory·-directoryonly 래퍼, 공개 UI·콜백 메서드 29개·-type/-force/-sortcmd·FDialog 래퍼 |
@@ -125,12 +125,12 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 잔여 메서드 격차 분류 (2026-12-18)
 
-기준: `Tk86/blib`의 모든 `Tk86::*` 모듈을 로드한 뒤 기존 `Tk` 804.036 각 모듈의 최상위 `sub` 이름을 `Tk86` 클래스의 `can()`으로 조회했다. 상속 메서드는 존재로 간주했으며, 기계적 결과는 **51개 모듈·235개 이름**이다. 이 목록에는 내부 helper·Tcl 브리지·AUTOLOAD 생성자와 다른 패키지에 정의된 `sub`까지 포함되므로 아래 등급으로 재분류하고, 2026-12-18 2단계에서 P2-1 37개 이름(FBox/FDialog 29, FileSelect 1, Menu::Cascade 7)을, 3단계에서 P2-2 TixGrid `GoState_*` 54개 이름을 해소했다.
+기준: `Tk86/blib`의 모든 `Tk86::*` 모듈을 로드한 뒤 기존 `Tk` 804.036 각 모듈의 최상위 `sub` 이름을 `Tk86` 클래스의 `can()`으로 조회했다. 상속 메서드는 존재로 간주했으며, 기계적 결과는 **51개 모듈·235개 이름**이다. 이 목록에는 내부 helper·Tcl 브리지·AUTOLOAD 생성자와 다른 패키지에 정의된 `sub`까지 포함되므로 아래 등급으로 재분류하고, 2026-12-18 2단계에서 P2-1 37개 이름(FBox/FDialog 29, FileSelect 1, Menu::Cascade 7)을, 3단계에서 P2-2 TixGrid `GoState_*` 54개 이름을, 4단계에서 P2-3 Table 13·Pane 7·NoteBook 8 이름을 해소했다.
 
 | 등급 | 영역 | 규모 | 판단 |
 |---|---|---|---|
 | P1 | 런타임·의미·수명 검증 | 메서드 이름 수와 무관 | `Derived` 복잡한 `ConfigSpecs`/`ConfigChanged` 계약, 외부 `bind` 교체 통지, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크·버전·prefix·fork/thread 검증 |
-| P2 | 공개 API·동작 보완 후보(잔여) | 28개 이름 | Table 13, Pane 7, NoteBook 8 |
+| P2 | 공개 API·동작 보완 후보(잔여) | 0개 이름 | 남은 기계적 P2 이름 없음 |
 | P3 | 내부·Tcl 브리지·범위 제외 후보 | 116개 이름 | `Tk_cmd`/`Tk`, Widget AUTOLOAD 생성자, Derived/MainWindow/Reindex/ProgressBar/Animation/Clipboard/Trace 등의 내부·mixin 이름 |
 
 ### P2-1 공개 호환 완료 (2026-12-18)
@@ -143,11 +143,16 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 - **TixGrid(GoState 54)**: `GoState_0`~`GoState_22`, `GoState_s5`~`GoState_s10`, `GoState_b0`~`GoState_b10`, `GoState_m0`~`GoState_m9`, `GoState_e0`~`GoState_e10`, `GoState_xm7`·`GoState_xe7` 핸들러를 구현했다. `ChgState`가 상태별 핸들러를 실행하고, indicator 상태는 MainWindow Tix 데이터와 호환된다. `Tk`/`Tk_cmd`는 P3 Tcl 브리지로 분류한다.
 
+### P2-3 geometry manager·Derived 호환 완료 (2026-12-18)
+
+- **Table(13)**: `FocusChildren`, `Layout`, `LostSlave`, `QueueLayout`, `SlaveGeometryRequest`, `_ConfigEvent`, `_RowColCount`, `_ScrollBars`, `_SlaveChange`, `_SlaveSize`, `_ViewChange`, `_init`, `_view`를 구현했다. `Row`/`Width`/`Height`/`Slave` 호환 테이블, 배치 지연 플래그, 잃어버린 slave 정리와 `-takefocus` 기반 `FocusChildren`을 제공한다.
+- **Pane(7)**: `AdjustXY`, `Layout`, `LostSlave`, `Manage`, `QueueLayout`, `SlaveGeometryRequest`, `xyview`를 구현했다. sticky 정렬 계산과 스크롤 콜백, 캔버스 기반 `xyview`를 제공한다.
+- **NoteBook(8)**: `ClientGeomProc`, `InitTabSize`, `LostSlave`, `MasterGeomProc`, `QueueResize`, `Resize`, `SlaveGeometryRequest`, `TraverseToNoteBook`을 구현했다. 페이지·노트북 Configure 바인딩과 idle resize 정리를 추가했다.
+- **Widget geometry 보조 계층**: `FocusChildren`, `ManageGeometry`, `UnmanageGeometry`, `GeometryRequest`, `MoveWindow`, `ResizeWindow`, `MapWindow`, `UnmapWindow` 호환 메서드를 추가했다.
+
 ### P2 공개 호환 잔여 후보
 
-- **Table(13)**: `FocusChildren`, `Layout`, `LostSlave`, `QueueLayout`, `SlaveGeometryRequest`, `_ConfigEvent`, `_RowColCount`, `_ScrollBars`, `_SlaveChange`, `_SlaveSize`, `_ViewChange`, `_init`, `_view`. 현재 Canvas viewport 구현은 동작하며, geometry manager/Derived 호환용 훅의 이식 여부를 검증한다.
-- **Pane(7)**: `AdjustXY`, `Layout`, `LostSlave`, `Manage`, `QueueLayout`, `SlaveGeometryRequest`, `xyview`. 위와 같은 geometry manager/Derived 호환 훅이다.
-- **NoteBook(8)**: `ClientGeomProc`, `InitTabSize`, `LostSlave`, `MasterGeomProc`, `QueueResize`, `Resize`, `SlaveGeometryRequest`, `TraverseToNoteBook`. 탭/페이지 공개 동작은 구현되어 있으며 geometry 위임 호환을 검증한다.
+- 없음. 남은 공개 API 항목은 DialogBox/Dialog/MsgBox의 세부 옵션·포커스·grab 검증과 P3 내부 helper 선별 대응이다.
 
 ### P3 내부·범위 제외 후보
 
@@ -186,16 +191,16 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 2. **(P1) 런타임·수명 안전성 검증**: `Derived` 계약, 외부 bind 교체, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크/버전·prefix·fork/thread 매트릭스, 번들 JPEG 재검증, GUI 플레이크 안정화.
 3. **(부분 완료) P2-1 대화상자·메뉴 공개 호환**: FBox/FDialog 공개 메서드 29개, `FileSelect::FDialog`, `Menu::Cascade` `pack`·편의 메서드 호환을 완료했다. DialogBox/Dialog/MsgBox의 옵션·포커스·grab·플랫폼 버튼 순서 세부는 남은 검증 항목이다.
 4. **(완료) P2-2 TixGrid·Tix 의미 보완**: 레거시 `GoState_*` 상태 머신 핸들러 54개와 Tix 원본 옵션·선택·수명 의미를 보완했다.
-5. **(P2-3) geometry manager·Derived 호환**: Table/Pane/NoteBook의 geometry 관리 훅과 Table/Pane의 공개 위임 동작을 검증해 필요한 항목만 이식한다.
+5. **(완료) P2-3 geometry manager·Derived 호환**: Table/Pane/NoteBook의 geometry 관리 훅 28개와 Widget geometry 보조 계층을 구현했다.
 6. **(P3) 내부·범위 제외 항목 정리**: `Tk_cmd`/`Tk`, AUTOLOAD 생성자, 순수 내부 helper는 계속 비대상으로 두고, 재현 가능한 공개 호환 문제가 있을 때만 개별 구현한다. `form`/`propertyRoot`는 별도 설계 과제로 문서화한다.
 7. **최종 검증**: 8.6.18·8.6.17·ASan/UBSan·`make distcheck`/`disttest`·Tk 8.4 기준선·DESTDIR 설치/병행 스모크를 순차 실행하고 문서·MANIFEST를 갱신한다.
 
 ## 검증
 
-- Tcl/Tk 8.6.18: **98개 프로그램·7099건 통과**
-- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·7099건 통과**
-- Tk86 ASan/UBSan: **98개 프로그램·7099건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **98개 프로그램·7099건 통과**
+- Tcl/Tk 8.6.18: **98개 프로그램·7162건 통과**
+- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·7162건 통과**
+- Tk86 ASan/UBSan: **98개 프로그램·7162건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **98개 프로그램·7162건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증

@@ -68,5 +68,61 @@ my $mw = Tk86::MainWindow->new;
     $pane->destroy;
 }
 
+# Geometry manager compatibility hooks
+{
+    my $pane  = $mw->Pane ( -scrollbars => 'se' );
+    my $inner = $pane->slave;
+    isa_ok ( $inner, 'Tk86::Frame', 'Pane slave returns the inner frame' );
+    $pane->pack;
+    $pane->{_canvas}->configure ( -width => 120, -height => 80 );
+    $pane->Manage ($inner);
+    is ( $pane->{Slave}, $inner, 'Pane Manage records the slave' );
+    ok ( $pane->{LayoutPending} & 2, 'Pane Manage queues a layout' );
+    $mw->updateIdletasks;
+    is ( $pane->{LayoutPending}, 0, 'Pane idle layout clears pending state' );
+
+    $pane->QueueLayout (1);
+    ok ( $pane->{LayoutPending} & 1, 'Pane QueueLayout records the reason' );
+    $mw->updateIdletasks;
+    is ( $pane->{LayoutPending}, 0, 'Pane QueueLayout runs Layout on idle' );
+
+    $pane->SlaveGeometryRequest ($inner);
+    ok ( $pane->{LayoutPending} & 1, 'Pane SlaveGeometryRequest queues a layout' );
+    $mw->updateIdletasks;
+    $pane->Layout;
+    is ( $pane->{LayoutPending}, 0, 'Pane Layout clears pending state' );
+
+    my @scroll_args;
+    my $W = 100;
+    my $X = Tk86::Pane::AdjustXY ( 200, \$W, 10, 'w', sub { push @scroll_args, @_ }, 1 );
+    is        ( $X, 0, 'Pane AdjustXY aligns west sticky content' );
+    is_deeply ( \@scroll_args, [ 0, 1 ], 'Pane AdjustXY notifies the scroll callback' );
+    my $centered_W = 100;
+    is ( Tk86::Pane::AdjustXY ( 150, \$centered_W, 20, '', undef, 1 ),
+        25, 'Pane AdjustXY centers content when no sticky side is set' );
+    is ( $centered_W, 100, 'Pane AdjustXY keeps the width when centered' );
+    my $grow_W = 100;
+    is ( Tk86::Pane::AdjustXY ( 150, \$grow_W, 20, 'nsew', undef, 1 ),
+        0, 'Pane AdjustXY expands both-sticky content' );
+    is ( $grow_W, 150, 'Pane AdjustXY grows the tracked width for both-sticky content' );
+
+    $inner->Label ( -text => 'wide ' x 30 )->pack ( -anchor => 'w' );
+    for my $index ( 1 .. 30 ) {
+        $inner->Label ( -text => "row $index" )->pack ( -anchor => 'w' );
+    }
+    $mw->update;
+    $pane->Layout;
+    $pane->xyview ( 1, $pane, 'moveto', 0.5 );
+    my @xview = Tk86::splitList ( $pane->xview );
+    cmp_ok ( $xview[0], '>', 0, 'Pane xyview horizontal moveto scrolls the canvas' );
+    $pane->xyview ( 0, $pane, 'moveto', 0.5 );
+    my @yview = Tk86::splitList ( $pane->yview );
+    cmp_ok ( $yview[0], '>', 0, 'Pane xyview vertical moveto scrolls the canvas' );
+
+    $pane->LostSlave ($inner);
+    ok ( !defined $pane->{Slave}, 'Pane LostSlave clears the slave record' );
+    $pane->destroy;
+}
+
 $mw->destroy;
 done_testing ();

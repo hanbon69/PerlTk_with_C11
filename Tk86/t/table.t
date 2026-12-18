@@ -182,5 +182,81 @@ my $moved_scroll = 1;
 Tk86::Table::constrain ( \$moved_scroll, [ 10, 20, 30 ], 100, 0 );
 is ( $moved_scroll, 0, 'Table constrain resets the position when everything fits' );
 
+# Geometry manager/Derived compatibility hooks
+is ( Tk86::Table::_SlaveSize (),   1,  'Table _SlaveSize constant' );
+is ( Tk86::Table::_SlaveChange (), 2,  'Table _SlaveChange constant' );
+is ( Tk86::Table::_ViewChange (),  4,  'Table _ViewChange constant' );
+is ( Tk86::Table::_ConfigEvent (), 8,  'Table _ConfigEvent constant' );
+is ( Tk86::Table::_ScrollBars (),  32, 'Table _ScrollBars constant' );
+is ( Tk86::Table::_RowColCount (), 16, 'Table _RowColCount constant' );
+
+my $geom = $mw->Table ( -rows => 3, -columns => 3, -scrollbars => '' );
+$geom->pack ( -fill => 'both', -expand => 1 );
+is ( scalar( $geom->FocusChildren ),
+    undef, 'Table FocusChildren hides children when takefocus is on' );
+$geom->configure ( -takefocus => 0 );
+ok ( scalar( $geom->FocusChildren ) > 0,
+    'Table FocusChildren exposes children when takefocus is off' );
+
+my $gcell = $geom->put ( 0, 0, 'geometry cell' );
+ok ( $geom->{LayoutPending} & Tk86::Table::_SlaveChange (),
+    'Table put queues a slave-change layout' );
+is ( $geom->{Row}[0][0], $gcell, 'Table compatibility Row table tracks the cell' );
+is_deeply (
+    $geom->{Slave}{ $gcell->PathName },
+    [ 0, 0 ],
+    'Table compatibility Slave table tracks the widget path'
+);
+ok (
+    defined( $geom->{Width}[0] ) && $geom->{Width}[0] > 0,
+    'Table compatibility Width table tracks column width'
+);
+ok (
+    defined( $geom->{Height}[0] ) && $geom->{Height}[0] > 0,
+    'Table compatibility Height table tracks row height'
+);
+
+$geom->Layout;
+is ( $geom->{LayoutPending}, 0, 'Table Layout clears pending flags' );
+$geom->QueueLayout ( Tk86::Table::_SlaveSize () );
+ok (
+    $geom->{LayoutPending} & Tk86::Table::_SlaveSize (),
+    'Table QueueLayout records the reason bits'
+);
+$mw->updateIdletasks;
+is ( $geom->{LayoutPending}, 0, 'Table QueueLayout runs Layout on idle' );
+
+$geom->SlaveGeometryRequest ($gcell);
+ok (
+    $geom->{LayoutPending} & Tk86::Table::_SlaveSize (),
+    'Table SlaveGeometryRequest queues a slave-size layout'
+);
+$mw->updateIdletasks;
+
+my $view_pos = 0;
+$geom->_view ( \$view_pos, 10, [ 1, 2, 3, 4 ], 'moveto', 0.5, 'units' );
+is ( $view_pos, 2, 'Table _view moveto computes the new offset' );
+ok (
+    $geom->{LayoutPending} & Tk86::Table::_ViewChange (),
+    'Table _view queues a view-change layout'
+);
+$mw->updateIdletasks;
+$geom->_view ( \$view_pos, 10, [ 1, 2, 3, 4 ], 'scroll', 1, 'units' );
+is ( $view_pos, 3, 'Table _view scroll advances the offset' );
+$mw->updateIdletasks;
+
+$geom->LostSlave ($gcell);
+ok ( !defined $geom->get ( 0, 0 ),               'Table LostSlave removes the cell' );
+ok ( !exists $geom->{Slave}{ $gcell->PathName }, 'Table LostSlave removes the slave entry' );
+ok (
+    $geom->{LayoutPending} & Tk86::Table::_SlaveChange (),
+    'Table LostSlave queues a slave-change layout'
+);
+$mw->updateIdletasks;
+$geom->_init;
+is ( scalar @{ $geom->{Row} }, 0, 'Table _init resets compatibility rows' );
+is ( $geom->{LayoutPending},   0, 'Table _init resets layout pending state' );
+$geom->destroy;
+
 $mw->destroy;
 done_testing ();
