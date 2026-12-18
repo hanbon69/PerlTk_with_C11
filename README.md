@@ -171,7 +171,7 @@ DISPLAY=:0 make test
   - Phase 15: FileSelect 디렉터리·파일 목록·필터·생성·모달 선택
   - Phase 16: 시스템 libjpeg 기반 JPEG 파일·바이너리 읽기
   - Phase 17: JPEG 쓰기·base64 입출력·투명 배경 병합과 시스템/번들 libjpeg 폴백
-  - 8.6.18·8.6.17·번들 JPEG 6b·ASan/UBSan 각각에서 Tk86 테스트 20개 프로그램·581건 통과
+  - 8.6.18·8.6.17·ASan/UBSan·`make disttest` 기준 Tk86 전체 회귀 98개 프로그램·6860건 통과 (Phase 17 번들 JPEG 6b 경로는 당시 검증 기록 유지)
   - 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가
   - Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 추가
   - 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`·`cget`에 노출하고 별칭 행을 정규화한 뒤 현재 8.6.18 빌드에서 98개 프로그램·6860건 통과

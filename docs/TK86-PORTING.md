@@ -3,9 +3,12 @@
 > 대상 브랜치: `tk86-porting`
 > 기준선: `tk84-c11-baseline` (`c71bcf9`)
 > 조사일: 2026-11-28
+> 최종 갱신: 2026-12-18
 >
 > **기본 전제:** 공식 빌드·검증 대상 Perl은 **5.44 최신 버전**이다.
 > 새 Perl 코드는 5.44 문법과 Perl 코어 OOP를 사용한다.
+
+> 이 문서의 Phase별 테스트 수치는 각 Phase 완료 당시 기록이다. 현재 전체 회귀 기준과 잔여 백로그는 [`TK86-PARITY.md`](TK86-PARITY.md) 및 §24를 참조한다.
 
 ## 0. 현재 확정 전제
 
@@ -218,7 +221,7 @@ $mw->destroy;
 - raw PGM 그라데이션 읽기·확대 복사와 Tk84/Tk86 화면 캡처에서 R/G/B·회색 표시 검증
 - Phase 3에서 Perl 스칼라·배열·해시 참조 기반 Tcl 변수 동기화를 구현했다
 - Phase 6에서 중첩 리스트·딕셔너리와 `REF` 스칼라의 구조 변환을 완성했다
-- 파일 핸들러와 완전한 Perl/Tk 이벤트 모델은 다음 단계로 남긴다
+- 파일 핸들러와 Perl/Tk 이벤트 모델은 이후 Phase에서 구현했고, 현재 잔여 과제는 §24와 `TK86-PARITY.md`를 따른다
 - `Tk86`은 영구 병렬 네임스페이스이며, 기존 Tk와 별도 프로세스에서 독립 동작하도록 API 패리티를 완성하는 중이다
 
 ## 7. Phase 3 결과
@@ -590,35 +593,35 @@ TixGrid 셀 텍스트/이미지 색상·정렬/패딩·폰트/전경·배경, di
 `Tk86::Resources` 경로 조회를 포함했고, `make install`이 데모·이미지와
 man page를 함께 설치한다.
 
-## 24. 다음 단계
+## 24. 다음 단계 및 잔여 과제
 
-- `Derived` 원본 의미 완성: 복잡한 ConfigSpecs 조합·파괴 수명·`ConfigChanged` 전체 계약 (`PASSIVE`·`METHOD`·`SETMETHOD`·다중 대상·`Configured`는 완료)
-- widget-first callback, `Tk86::Callback`/`Tk86::Ev`, 배열 callback·tagBind 추적 호환 계층 구현
-- [`TK86-WIDGETS.md`](TK86-WIDGETS.md)의 전체 위젯 1:1 인벤토리를 기준으로 남은 항목 이식
-- `configure`/`cget`, 전역 함수, 클래스 계층의 호환 계층 구현
-- 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀 확장
-- `BrowseEntry`의 grab·키보드 탐색·autolimitheight/style 세부 보완
-- `ProgressBar`의 세밀한 블록·resolution·음수 범위·자동 크기 계산 보완
-- `MsgBox`의 bitmap 아이콘·키보드 가속기·focus/grab 세부 보완
-- `Table`의 고정 행/열·실제 스크롤 연동·대량 셀 최적화
-- `NoteBook`의 키보드 탐색·동적 탭 크기·createcmd/raisecmd 전체 의미
-- `TextEdit`의 괄호 쌍 하이라이트·커서 강조·편집 메뉴 통합
-- `Tiler`의 geometry manager 요청·동적 셀 크기·`ScrlTiler` 통합
-- `Adjuster`의 실제 드래그 크기 조절·지연 drag·restore 동작
-- `IconList`의 이미지 아이콘·마우스/키보드 탐색·자동 스캔·다중 선택
-- `ColorEditor`의 팔레트 메뉴·상태 창·전체 색상 attribute 메뉴
-- `TList`의 계층 entry·drag/drop·entry type·세밀한 selection 의미
-- `HList`의 계층 자식 배치·column resize·drag/drop·indicator·entry style
-- `FloatEntry`의 focus/grab·selection 세부와 TixGrid 통합
-- `AddScrollbars`·`Scrolled`의 코너 위젯과 기존 구현 복합위젯의 레거시 동작 완성
-- Tix·TixPixmap 세부 옵션·이미지·drag/drop 보완과 X11/XS 필수 계층 이식
-- Tcl 채널 쓰기·변환 필터와 추가 `Tk86::IO` API 확장
-- callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
-- Text/Canvas scrollcommand·`AddScrollbars`·`Scrolled` 회귀 유지
-- Tk86 단독 설치·실행 및 두 백엔드 병행 설치에서의 별도 프로세스 검증 완료 ([`TK86-INSTALL.md`](TK86-INSTALL.md))
-- Tk86 전용 POD·데모·이미지 리소스 정비 완료 (`Tk86::Resources`, `demos/`, `images/`)
-- GCC 15 `-Wall -Wextra -Werror` 빌드·`-fanalyzer` 정적 분석 유지
-- Tk86 ASan/UBSan 전체 회귀와 `make disttest` 통과 유지
+> §18~21의 Phase 14~17 테스트 수치는 각 Phase 완료 당시의 기록이다. 현재 전체 검증 기준은 §23·§26과 [`TK86-PARITY.md`](TK86-PARITY.md)의 검증 절을 따른다.
+
+2026-12-18 기준으로 기존 Tk 804.036 각 모듈의 최상위 `sub` 이름을 Tk86 클래스의 `can()`으로 대조해 **51개 모듈·235개 이름**의 기계적 잔여 목록을 재분류했다. 상세 분류와 근거는 [`TK86-PARITY.md`](TK86-PARITY.md)의 “잔여 메서드 격차 분류” 절에 기록했다.
+
+- **P1 런타임·수명 검증**
+  - `Derived` 복잡한 `ConfigSpecs` 조합·파괴 수명·`ConfigChanged` 전체 계약
+  - 외부 Tcl `bind` 교체 통지와 Perl callback registry 정리
+  - `Tk86::IO` `linecommand` 예외 시 채널·callback·버퍼·자식 프로세스 정리
+  - Binary/bytearray·invalid UTF-8·NUL·non-BMP·taint 경계의 callback/bind/variable trace 전파
+  - 직접 링크 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책
+  - 번들 JPEG 6b 폴백 최신 전체 회귀 및 간헐 GUI 플레이크 테스트 안정화
+- **P2 공개 호환 보완**
+  - FBox/FDialog 공개 UI·콜백 메서드 29개 후보와 `FileSelect::FDialog`
+  - `Menu::Item` 기본 래퍼의 `cascade`·`checkbutton`·`command`·`menu`·`pack`·`radiobutton`·`separator` 확인
+  - DialogBox/Dialog/MsgBox의 옵션·포커스·grab·플랫폼 버튼 순서 세부 검증
+  - TixGrid 레거시 `GoState_*` 상태 머신 핸들러 54개와 Tix 원본 옵션·이미지·drag/drop·수명 의미
+  - Table/Pane/NoteBook geometry manager/Derived 호환 훅과 공개 위임 동작 검증
+- **P3 내부·범위 제외 후보**
+  - `Tk_cmd`·`Tk` Tcl 브리지, Widget `AUTOLOAD` 생성자 이름(Button/Canvas/Frame 등)은 실제 API 부재가 아님
+  - `form`은 Tcl/Tk 8.6 geometry 명령 부재, `propertyRoot`는 구 Tk XS `property` 의존이므로 명시적 요구 전까지 별도 설계 과제로 둠
+  - Derived/MainWindow/Reindex/ProgressBar/Animation/Clipboard/Trace 등의 내부 helper·mixin 이름은 재현 가능한 공개 호환 문제가 있을 때만 개별 대응
+- **공통 유지 조건**
+  - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
+  - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신
+  - `TK86-PARITY.md`·`TK86-WIDGETS.md`·`README.md`·`Tk/TEST-REPORT.md` 수치와 완료 이력 동기화
+  - Tk86 단독 설치·병행 설치 DESTDIR 스모크와 배타성 가드 유지
+  - 기존 Tk 8.4 API·자원 보존, Unix/X11·Perl 5.44·C11/GCC 15·`-Wno-*`/`-fcommon` 금지 원칙 유지
 
 ## 25. 기여 모델
 

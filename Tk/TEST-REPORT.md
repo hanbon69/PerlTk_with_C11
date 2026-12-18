@@ -107,6 +107,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - XS 자동 포맷 제외, 번들 라이브러리·생성물 제외 규칙은
   `docs/CODE-STYLE.md`에 명시
 
+> 아래 Tk86 Phase별 테스트 수치는 각 Phase 완료 당시 기록이다. 현재 전체 회귀 기준은 §24·§26 및 [`../docs/TK86-PARITY.md`](../docs/TK86-PARITY.md)를 참조한다.
+
 ## 7. Tk86 Phase 1
 
 - 선택적 `Tk86` 백엔드: 5개 프로그램·16건 통과

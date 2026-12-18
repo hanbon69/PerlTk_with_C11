@@ -12,7 +12,7 @@
 - Menu, Menubutton, Message, Panedwindow, Radiobutton, Scale
 - Scrollbar, Spinbox, Text, Toplevel
 
-대부분 native Tcl 명령 래퍼다. 기존 Perl/Tk의 전체 CamelCase API·클래스 바인딩·문맥별 반환은 별도 보강이 필요하다.
+native Tcl 명령 위에 CamelCase API·공개 이벤트 래퍼·클래스 바인딩·옵션 노출·수명 정리를 보강했다. 남은 공개 메서드/동작 격차는 `TK86-PARITY.md`의 잔여 격차 분류를 따른다.
 
 ### 복합·파생 위젯
 
@@ -26,7 +26,7 @@
 - Tree, DirTree, Dirlist, DirTreeDialog
 - Balloon, Animation
 
-LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 구현됐다. `ConfigSpecs`·`Delegates` 기반 전체 동작은 아직 아니다. 기본 Frame은 `-label`·`-labelVariable`·`-labelPack` 라벨 유틸리티를 제공한다.
+LabEntry·LabFrame·LabRadiobutton은 생성·옵션 위임·이벤트/수명 경로를 제공하며 `LabFrame`은 `place` 기반 `acrosstop` 배치와 label/option 매핑을 지원한다. 복잡한 `ConfigSpecs`·`Delegates` 조합의 잔여 계약은 `TK86-PARITY.md`의 P1 검증 항목이다. 기본 Frame은 `-label`·`-labelVariable`·`-labelPack` 라벨 유틸리티를 제공한다.
 
 ### ttk
 
@@ -41,17 +41,17 @@ LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 �
 - Font, FontChooser
 - Binary, Variable, Event::IO, IO
 
-## 2. 선행 호환 계층 — 최우선
+## 2. 선행 호환 계층 — 기본 구현 완료, 잔여 계약 검증
 
-기존 파생 위젯을 이식하려면 위젯 개별 추가보다 먼저 다음 기반이 필요하다.
+기존 파생 위젯 이식에 필요한 공통 계층은 기본 구현을 완료했다.
 
-- `Tk::Derived`에 대응하는 `Populate`·`InitObject`·`ConfigSpecs`·`ConfigDefault`
-- `Tk::Configure`에 대응하는 옵션 조회·설정·기본값 처리
-- `Tk::Submethods`에 대응하는 CamelCase 메서드 생성
-- `Construct`, `Component`, `Delegates`, `Advertise`/`Subwidget`의 완전한 의미
-- widget-first callback 인자, `Tk86::Callback`, `Tk86::Ev`, 배열 callback
-- 컨텍스트별 리스트·배열 참조·위젯 객체 반환
-- `MainWindow`/`MainLoop` export와 `Tk86::Wm`·`winfo` 편의 API
+- `Derived`의 `InitObject`·`Populate`·`ConfigSpecs`·`ConfigDefault`·`ConfigAlias`·`Configured`
+- `Configure`·`Submethods`의 옵션 조회·CamelCase 메서드 생성
+- `Component`·`Delegates`·`Advertise`/`Subwidget`, widget-first callback, `Tk86::Callback`/`Tk86::Ev`, 배열 callback
+- `MainWindow`/`MainLoop` 진입점과 `Tk86::Wm`·`winfo` 편의 API
+- 컨텍스트별 리스트·배열 참조·위젯 객체 반환 기반
+
+남은 항목은 복잡한 `ConfigSpecs` 조합·`ConfigChanged` 전체 계약, callback widget-first 경계, 외부 bind 교체 통지, 일부 레거시 Tcl/Perl 브리지 메서드 검증이며, 상세 목록은 `TK86-PARITY.md`의 P1/P3 백로그에 있다.
 
 ## 3. 우선순위 1 완료
 

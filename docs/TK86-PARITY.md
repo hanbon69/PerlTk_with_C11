@@ -123,6 +123,43 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - callback 명령의 외부 rename/delete는 command token 기반 삭제와 Tcl deleteProc로 dangling 없이 정리되고, 외부 Tcl after 취소는 registry prune으로 회수된다. 위젯 자동·외부 파괴와 Canvas·Text tagBind·배열 bind 정리, Image·Font generation/reference 정리도 제공한다. Event::IO의 read/readline/getc는 PerlIO 버퍼를 공유해 혼합 읽기에서 데이터를 보존한다. linecommand 예외 정리는 추가 회귀 대상이다.
 - 현재 Tk86은 Tcl/Tk stubs가 아니라 외부 8.6 라이브러리에 직접 링크하므로, 8.6.x 간 이동·재배포 정책을 명시해야 한다.
 
+## 잔여 메서드 격차 분류 (2026-12-18)
+
+기준: `Tk86/blib`의 모든 `Tk86::*` 모듈을 로드한 뒤 기존 `Tk` 804.036 각 모듈의 최상위 `sub` 이름을 `Tk86` 클래스의 `can()`으로 조회했다. 상속 메서드는 존재로 간주했으며, 기계적 결과는 **51개 모듈·235개 이름**이다. 이 목록에는 내부 helper·Tcl 브리지·AUTOLOAD 생성자까지 포함되므로 아래 등급으로 재분류한다.
+
+| 등급 | 영역 | 규모 | 판단 |
+|---|---|---|---|
+| P1 | 런타임·의미·수명 검증 | 메서드 이름 수와 무관 | `Derived` 복잡한 `ConfigSpecs`/`ConfigChanged` 계약, 외부 `bind` 교체 통지, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크·버전·prefix·fork/thread 검증 |
+| P2 | 공개 API·동작 보완 후보 | 119개 이름 | FBox/FDialog 29, TixGrid 레거시 `GoState_*` 54, Table 13, Pane 7, NoteBook 8, Menu::Item 7, FileSelect::FDialog 1 |
+| P3 | 내부·Tcl 브리지·범위 제외 후보 | 116개 이름 | `Tk_cmd`/`Tk`, Widget AUTOLOAD 생성자, Derived/MainWindow/Reindex/ProgressBar/Animation/Clipboard/Trace 등의 내부·mixin 이름 |
+
+### P2 공개 호환 후보
+
+- **FBox/FDialog(29)**: `ActivateEnt`, `CancelCmd`, `Done`, `EntFocusIn`, `EntFocusOut`, `GetFileTypes`, `InvokeBtn`, `JoinFile`, `ListBrowse`, `ListInvoke`, `OkCmd`, `ResolveFile`, `SetFilter`, `SetPath`, `SetPathSilently`, `TclFileJoin`, `TclFileSplit`, `UpDirCmd`, `Update`, `UpdateWhenIdle`, `VerifyFileName` 및 underscore helper. 현재 Tk86 FBox는 FileSelect 기반 래퍼이므로 공개 호출 가치가 있는 UI/콜백 메서드부터 이식한다.
+- **TixGrid(GoState 54, Tcl 브리지 2)**: `GoState_0`~`GoState_22`, `GoState_b*`, `GoState_e*`, `GoState_m*`, `GoState_s*`, `GoState_x*`. 공개 `Select`/`SelectSingle`/`SetAnchor`/`SetEdit`/이벤트 래퍼/`ChgState`는 이미 구현되어 있으며, 남은 항목은 원본 Tix 레거시 상태 머신 핸들러다. `Tk`/`Tk_cmd`는 P3 Tcl 브리지로 분류한다.
+- **Table(13)**: `FocusChildren`, `Layout`, `LostSlave`, `QueueLayout`, `SlaveGeometryRequest`, `_ConfigEvent`, `_RowColCount`, `_ScrollBars`, `_SlaveChange`, `_SlaveSize`, `_ViewChange`, `_init`, `_view`. 현재 Canvas viewport 구현은 동작하며, geometry manager/Derived 호환용 훅의 이식 여부를 검증한다.
+- **Pane(7)**: `AdjustXY`, `Layout`, `LostSlave`, `Manage`, `QueueLayout`, `SlaveGeometryRequest`, `xyview`. 위와 같은 geometry manager/Derived 호환 훅이다.
+- **NoteBook(8)**: `ClientGeomProc`, `InitTabSize`, `LostSlave`, `MasterGeomProc`, `QueueResize`, `Resize`, `SlaveGeometryRequest`, `TraverseToNoteBook`. 탭/페이지 공개 동작은 구현되어 있으며 geometry 위임 호환을 검증한다.
+- **Menu::Item(7)**: `cascade`, `checkbutton`, `command`, `menu`, `pack`, `radiobutton`, `separator`. `Cascade` 등 일부 하위 래퍼에는 편의 메서드가 있으나 기본 래퍼에도 필요한지 확인한다.
+- **FileSelect(1)**: `FDialog` 레거시 생성자. FBox/FDialog 호환 범위에서 함께 처리한다.
+
+### P3 내부·범위 제외 후보
+
+- **Widget(29)**: `Button`, `Canvas`, `Checkbutton`, `Entry`, `Frame`, `Label`, `Labelframe`, `Listbox`, `Menu`, `Menubutton`, `Message`, `Optionmenu`, `Panedwindow`, `Photo`, `Pixmap`, `Radiobutton`, `Scale`, `Scrollbar`, `Spinbox`, `Text`, `Toplevel`은 `AUTOLOAD` 생성자 이름이므로 `can()` 부재가 실제 생성 불가는 아니다. `Construct`·`_AutoloadTkWidget`·`_busy` 및 레거시 `form`·`propertyRoot`는 기본 백로그에서 제외한다. `form`은 Tcl/Tk 8.6에 geometry 명령이 없고 `propertyRoot`는 구 Tk XS `property` 계층에 의존하므로, 명시적 요구가 있을 때만 별도 설계한다. `Delegates`/`DelegateFor`는 `Derived` 구현과의 관계를 확인한다.
+- **Tcl 브리지**: 각 위젯의 `Tk_cmd`·`Tk`와 `Tk::Widget`의 native 생성자 이름은 Tcl 명령/구성 차이이므로 이식 대상에서 제외한다.
+- **내부 helper**: `Derived` 7개(`Advertise`, `Subconfigure`, `_alias`, `_callback`, `_cget`, `_configure`, `_makelist`), `MainWindow` 3개(`CmdLine`, `InitBindings`, `WMSaveYourself`), `Reindex` 6개, `ProgressBar` 4개, `Animation` 4개, `Trace` 4개, `Event::IO::PrintArgs`, `DummyEncode` 2개, `ColorSelect::_rgbTxtPath`, `Font::_xonly`, `MsgBox::_tk_messageBox`, `Wm::Populate`, `Image`/`ItemStyle` 생성 훅은 공개 호환 문제가 재현될 때만 개별 대응한다.
+- **Clipboard(9)**: `Tk86::Clipboard`는 mixin 패키지이며 `clipboardCopy`/`Cut`/`Paste`/`Get`/`Set`/`getSelected`/`deleteSelected`/`clipEvents`는 Widget API에 이미 있다. 클래스 직접 호출 호환이 필요한 경우에만 forwarder를 추가한다.
+
+### P1 런타임·수명 검증 백로그
+
+- `Derived`의 복잡한 `ConfigSpecs` 조합·파괴 수명·`ConfigChanged` 전체 계약
+- 외부 Tcl `bind` 교체 통지와 Perl callback registry 정리
+- `Tk86::IO` `linecommand` 예외 시 채널·callback·버퍼·자식 프로세스 정리
+- Binary/bytearray·invalid UTF-8·NUL·non-BMP·taint 경계의 callback/bind/variable trace 전파
+- Tcl/Tk 직접 링크 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책
+- 번들 JPEG 6b 폴백 경로의 최신 전체 회귀 재검증
+- 간헐적 GUI 이벤트 플레이크 테스트 안정화
+
 ## 런타임 호환성 필수 검증
 
 - callback 명령의 외부 rename/delete와 저수준 `callbackDelete` 조합에서 token 기반 삭제로 dangling `ClientData`가 없음을 검증했다.
@@ -137,29 +174,24 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - Tcl/Tk 직접 링크 방식에서 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책을 검증해야 한다.
 - Text/Canvas 계열의 `-xscrollcommand`·`-yscrollcommand` 설정 후 `update`/`update idletasks`가 멈추던 문제는 `invoke`의 배열 인자 변환과 callback 배열 순서를 수정해 해결했다. 회귀 방지를 위해 `AddScrollbars`와 `Scrolled`의 실제 `update` 테스트를 포함한다.
 
-## 필수 이식 우선순위
+## 후속 일정 및 우선순위 (2026-12-18)
 
-1. `Derived` 원본 의미 완성: 복잡한 ConfigSpecs 조합·파괴 수명·`ConfigChanged` 전체 계약
-2. callback widget-first 인자, `Tk86::Callback`/`Tk86::Ev`, 배열 callback·tagBind 추적
-3. 컨텍스트별 리스트·배열 참조와 위젯 객체 반환, 전역 `MainWindow`/`MainLoop`/Exporter
-4. 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀
-5. Tix·TixPixmap 기본형 완료와 각 위젯 세부 API 보완
-6. callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
-7. Tk86 단독 설치·실행과 두 백엔드 병행 설치에서의 별도 프로세스 검증
-8. Tk86 전용 POD·데모·이미지 리소스 정비
+1. **(완료) 잔여 격차 재분류·문서 최신화**: 위 기계적 gap audit를 공개/레거시/범위 제외로 분류하고 테스트 수치·로드맵을 현재 기준으로 정리.
+2. **(P1) 런타임·수명 안전성 검증**: `Derived` 계약, 외부 bind 교체, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크/버전·prefix·fork/thread 매트릭스, 번들 JPEG 재검증, GUI 플레이크 안정화.
+3. **(P2-1) 대화상자·메뉴 공개 호환**: FBox/FDialog의 공개 메서드, `FileSelect::FDialog`, `Menu::Item` 편의 메서드. 이어서 DialogBox/Dialog/MsgBox의 옵션·포커스·grab·플랫폼 버튼 순서 세부를 검증한다.
+4. **(P2-2) TixGrid·Tix 의미 보완**: 레거시 `GoState_*` 상태 머신 핸들러와 Tix 원본 옵션·이미지·drag/drop·수명 의미를 공개 호환 범위에 맞게 보완한다.
+5. **(P2-3) geometry manager·Derived 호환**: Table/Pane/NoteBook의 geometry 관리 훅과 Table/Pane의 공개 위임 동작을 검증해 필요한 항목만 이식한다.
+6. **(P3) 내부·범위 제외 항목 정리**: `Tk_cmd`/`Tk`, AUTOLOAD 생성자, 순수 내부 helper는 계속 비대상으로 두고, 재현 가능한 공개 호환 문제가 있을 때만 개별 구현한다. `form`/`propertyRoot`는 별도 설계 과제로 문서화한다.
+7. **최종 검증**: 8.6.18·8.6.17·ASan/UBSan·`make distcheck`/`disttest`·Tk 8.4 기준선·DESTDIR 설치/병행 스모크를 순차 실행하고 문서·MANIFEST를 갱신한다.
 
 ## 검증
 
-- Tcl/Tk 8.6.18: **20개 프로그램·581건 통과**
-- 시스템 Tcl/Tk 8.6.17: **20개 프로그램·581건 통과**
-- 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
-- Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
-- Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **98개 프로그램·6860건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **98개 프로그램·6860건 통과**
-- DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
-- `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
-- GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
+- Tcl/Tk 8.6.18: **98개 프로그램·6860건 통과**
+- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·6860건 통과**
 - Tk86 ASan/UBSan: **98개 프로그램·6860건 통과**, 오류 보고 0건
 - Tk86 `make disttest`: **98개 프로그램·6860건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
+- DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
+- `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
+- GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
+- 번들 JPEG 6b 경로는 Phase 17 검증 기록을 유지하며, 최신 전체 회귀 기준 재검증은 P1 백로그에 포함
