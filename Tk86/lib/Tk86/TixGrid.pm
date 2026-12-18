@@ -18,7 +18,8 @@ sub new ( $class, $parent, %args ) {
     my %frame_args;
     for my $name ( keys %args ) {
         $frame_args{$name} = delete $args{$name}
-            if $name =~ /\A-(?:background|borderwidth|relief|width|height|takefocus)\z/;
+            if $name =~
+            /\A-(?:background|borderwidth|relief|width|height|takefocus|cursor|padx|pady|highlightthickness|highlightbackground|highlightcolor)\z/;
     }
     my $self      = $class->_create ( $parent, 'frame', 'tixGrid', %frame_args );
     my $margin_bg = eval { $self->cget ('-background') } // '#d9d9d9';
@@ -87,31 +88,36 @@ sub new ( $class, $parent, %args ) {
     $self->{_selection} = {};
     $self->{_anchor}    = undef;
     $self->{_options}   = {
-        -selectunit       => 'cell',
-        -selectmode       => 'single',
-        -state            => 'normal',
-        -gridded          => 1,
-        -bordercolor      => 'black',
-        -font             => undef,
-        -foreground       => undef,
-        -formatcmd        => undef,
-        -format           => undef,
-        -leftmargin       => 0,
-        -topmargin        => 0,
-        -selectbackground => '#a0a0ff',
-        -selectforeground => undef,
-        -browsecmd        => undef,
-        -command          => undef,
-        -dragcmd          => undef,
-        -dragcommand      => undef,
-        -dropcmd          => undef,
-        -dropcommand      => undef,
-        -editnotifycmd    => undef,
-        -editstartcmd     => undef,
-        -editclass        => 'Entry',
-        -editdonecmd      => undef,
-        -xdndcommand      => undef,
-        -xdndexport       => 0,
+        -selectunit        => 'cell',
+        -selectmode        => 'single',
+        -state             => 'normal',
+        -gridded           => 1,
+        -bordercolor       => 'black',
+        -font              => undef,
+        -foreground        => undef,
+        -formatcmd         => undef,
+        -format            => undef,
+        -leftmargin        => 0,
+        -topmargin         => 0,
+        -selectbackground  => '#a0a0ff',
+        -selectforeground  => undef,
+        -selectborderwidth => 0,
+        -itemtype          => 'text',
+        -floatingcols      => 0,
+        -floatingrows      => 0,
+        -sizecmd           => undef,
+        -browsecmd         => undef,
+        -command           => undef,
+        -dragcmd           => undef,
+        -dragcommand       => undef,
+        -dropcmd           => undef,
+        -dropcommand       => undef,
+        -editnotifycmd     => undef,
+        -editstartcmd      => undef,
+        -editclass         => 'Entry',
+        -editdonecmd       => undef,
+        -xdndcommand       => undef,
+        -xdndexport        => 0,
     };
     $self->{_options}{$_} = $args{$_} for keys %args;
     $self->_sync_xdnd;
@@ -249,6 +255,8 @@ sub set ( $self, $x, $y, @args ) {
     $y = _check_coordinate ( 'y coordinate', $y );
     Carp::croak ('TixGrid set requires option pairs') if @args % 2;
     my %args = @args;
+    $args{-itemtype} = $self->{_options}{-itemtype} // 'text'
+        unless exists $args{-itemtype};
     $self->{_cells}{ _key ( $x, $y ) } = {
         x => $x,
         y => $y,
@@ -419,6 +427,8 @@ sub _grid_width ($self) {
     my $count = $self->size ('column');
     my $width = 0;
     $width += $self->_column_width ($_) for 0 .. $count - 1;
+    my $floating = $self->{_options}{-floatingcols} // 0;
+    $width += $self->_column_width (0) * $floating if $floating > 0;
     return $width;
 }
 
@@ -426,6 +436,8 @@ sub _grid_height ($self) {
     my $count  = $self->size ('row');
     my $height = 0;
     $height += $self->_row_height ($_) for 0 .. $count - 1;
+    my $floating = $self->{_options}{-floatingrows} // 0;
+    $height += $self->_row_height (0) * $floating if $floating > 0;
     return $height;
 }
 
@@ -1133,8 +1145,57 @@ sub Control_B1_Enter ( $self, $x = undef, $y = undef ) {
     return $self;
 }
 
+sub _state_nearest ( $self, $x, $y ) {
+    return unless defined($x) && defined($y) && !ref($x) && !ref($y);
+    return unless $x =~ /\A-?\d+(?:\.\d+)?\z/ && $y =~ /\A-?\d+(?:\.\d+)?\z/;
+    return $self->_cell_coordinates ( $x, $y );
+}
+
+sub _state_anchor ($self) {
+    my @anchor = $self->anchor ('get');
+    return @anchor >= 2 ? @anchor : ();
+}
+
+sub _state_active_anchor ($self) {
+    my @anchor = $self->_state_anchor;
+    return @anchor if @anchor >= 2;
+    my @active = $self->_active_cell;
+    return @active if @active >= 2;
+    return ( 0, 0 );
+}
+
+sub _state_browse ( $self, @ent ) {
+    return unless @ent >= 2;
+    return $self->_call ( $self->{_options}{-browsecmd}, @ent[ 0, 1 ] );
+}
+
+sub _state_command ( $self, @ent ) {
+    return unless @ent >= 2;
+    return $self->_call ( $self->{_options}{-command}, @ent[ 0, 1 ] );
+}
+
+sub _state_move_coords ( $self, $key, $x, $y ) {
+    my %delta = (
+        up    => [  0, -1 ],
+        down  => [  0,  1 ],
+        left  => [ -1,  0 ],
+        right => [  1,  0 ],
+    );
+    my $step  = $delta{ lc( defined($key) ? $key : '' ) } or return ( $x, $y );
+    my $max_x = $self->size ('column') - 1;
+    my $max_y = $self->size ('row') - 1;
+    return unless $max_x >= 0 && $max_y >= 0;
+    $x += $step->[0];
+    $y += $step->[1];
+    $x = 0      if $x < 0;
+    $y = 0      if $y < 0;
+    $x = $max_x if $x > $max_x;
+    $y = $max_y if $y > $max_y;
+    return ( $x, $y );
+}
+
 sub ChgState ( $self, @args ) {
-    my $map = pop;
+    my $map = pop @args;
     return $self unless ref($map) eq 'ARRAY';
     my $state = $self->GetState;
     while ( @{$map} ) {
@@ -1159,11 +1220,461 @@ sub SetState ( $self, $state ) {
 
 sub GoState ( $self, $state, @args ) {
     $self->SetState ($state);
-    if ( !$state ) {
-        my $pending = delete $self->{_tixgrid_pending} // [];
-        $_-> () for @{$pending};
+    my $method = 'GoState_' . $state;
+    if ( $self->can ($method) ) {
+        $self->$method (@args);
     }
     return $self;
+}
+
+sub GoState_0 ($self) {
+    my $pending = delete $self->{_tixgrid_pending} // [];
+    $_-> () for @{$pending};
+    return $self;
+}
+
+sub GoState_1 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->SetAnchor (@ent);
+    }
+    $self->CheckEdit;
+    $self->selection ('clear');
+    if ( @ent && ( $self->cget ('-selectmode') // 'single' ) ne 'single' ) {
+        $self->SelectSingle (@ent);
+    }
+    return $self->GoState (2);
+}
+
+sub GoState_2 ($self) {
+    return $self;
+}
+
+sub GoState_3 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    $self->SelectSingle (@ent) if @ent;
+    return $self->GoState (0);
+}
+
+sub GoState_4 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    return $self unless @ent;
+    my $mode = $self->cget ('-selectmode') // 'single';
+    if ( $mode eq 'single' ) {
+        $self->SetAnchor (@ent);
+    }
+    elsif ( $mode eq 'browse' ) {
+        $self->SetAnchor    (@ent);
+        $self->selection    ('clear');
+        $self->SelectSingle (@ent);
+    }
+    elsif ( $mode eq 'multiple' || $mode eq 'extended' ) {
+        my @anchor = $self->_state_anchor;
+        @anchor = @ent unless @anchor >= 2;
+        $self->selection ( 'adjust', @anchor[ 0, 1 ], @ent[ 0, 1 ] );
+    }
+    return $self;
+}
+
+sub GoState_5 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->SelectSingle (@ent);
+        $self->SetEdit      (@ent);
+    }
+    return $self->GoState (0);
+}
+
+sub GoState_s5 ($self) { $self->StartScan; return $self }
+sub GoState_s6 ($self) { $self->DoScan;    return $self }
+
+sub GoState_s7 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->selection      ('clear');
+        $self->selection      ( 'set', @ent );
+        $self->_state_command (@ent);
+    }
+    return $self->GoState ('s0');
+}
+
+sub GoState_s8 ( $self, $key = undef ) {
+    my @anchor = $self->_state_active_anchor;
+    my @next   = @anchor >= 2 ? $self->_state_move_coords ( $key, @anchor[ 0, 1 ] ) : ();
+    if ( @next >= 2 ) {
+        $self->anchor ( 'set', @next );
+        $self->{_cursor} = [@next];
+        $self->see (@next);
+    }
+    return $self->GoState ('s0');
+}
+
+sub GoState_s9 ( $self, $key = undef ) {
+    my @anchor = $self->_state_active_anchor;
+    if ( @anchor >= 2 ) {
+        $self->anchor         ( 'set', @anchor );
+        $self->selection      ('clear');
+        $self->selection      ( 'set', @anchor );
+        $self->_state_command (@anchor);
+    }
+    return $self->GoState ('s0');
+}
+
+sub GoState_s10 ( $self, $key = undef ) {
+    my @anchor = $self->_state_active_anchor;
+    if ( @anchor >= 2 ) {
+        $self->anchor        ( 'set', @anchor );
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @anchor );
+        $self->_state_browse (@anchor);
+    }
+    return $self->GoState ('s0');
+}
+
+sub GoState_b0 ($self) { return $self }
+
+sub GoState_b1 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->anchor        ( 'set', @ent );
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @ent );
+        $self->_state_browse (@ent);
+    }
+    return $self->GoState ('b2');
+}
+
+sub GoState_b2 ($self) { return $self }
+
+sub GoState_b3 ($self) {
+    my @ent = $self->_state_anchor;
+    if ( @ent >= 2 ) {
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @ent );
+        $self->_state_browse (@ent);
+    }
+    return $self->GoState ('b0');
+}
+
+sub GoState_b4 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->anchor        ( 'set', @ent );
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @ent );
+        $self->_state_browse (@ent);
+    }
+    return $self;
+}
+
+sub GoState_b5 ($self) { $self->StartScan; return $self }
+sub GoState_b6 ($self) { $self->DoScan;    return $self }
+
+sub GoState_b7 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->selection      ('clear');
+        $self->selection      ( 'set', @ent );
+        $self->_state_command (@ent);
+    }
+    return $self->GoState ('b0');
+}
+
+sub GoState_b8 ( $self, $key = undef ) {
+    my @anchor = $self->_state_active_anchor;
+    @anchor = ( 0, 0 ) unless @anchor >= 2;
+    my @next = $self->_state_move_coords ( $key, @anchor[ 0, 1 ] );
+    if ( @next >= 2 ) {
+        $self->anchor ( 'set', @next );
+        $self->{_cursor} = [@next];
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @next );
+        $self->see           (@next);
+        $self->_state_browse (@next);
+    }
+    return $self->GoState ('b0');
+}
+
+sub GoState_b9 ( $self, $key = undef ) {
+    my @anchor = $self->_state_active_anchor;
+    @anchor = ( 0, 0 ) unless @anchor >= 2;
+    $self->anchor         ( 'set', @anchor );
+    $self->selection      ('clear');
+    $self->selection      ( 'set', @anchor );
+    $self->_state_command (@anchor);
+    return $self->GoState ('b0');
+}
+
+sub GoState_b10 ( $self, $key = undef ) {
+    my @anchor = $self->_state_active_anchor;
+    @anchor = ( 0, 0 ) unless @anchor >= 2;
+    $self->anchor        ( 'set', @anchor );
+    $self->selection     ('clear');
+    $self->selection     ( 'set', @anchor );
+    $self->_state_browse (@anchor);
+    return $self->GoState ('b0');
+}
+
+sub GoState_m0 ($self) { return $self }
+
+sub GoState_m1 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->anchor        ( 'set', @ent );
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @ent );
+        $self->_state_browse (@ent);
+    }
+    return $self->GoState ('m2');
+}
+
+sub GoState_m2 ($self) { return $self }
+
+sub GoState_m3 ($self) {
+    my @ent = $self->_state_anchor;
+    $self->_state_browse (@ent) if @ent >= 2;
+    return $self->GoState ('m0');
+}
+
+sub GoState_m4 ( $self, $x = undef, $y = undef ) {
+    my @from = $self->_state_anchor;
+    my @to   = $self->_state_nearest ( $x, $y );
+    if (@to) {
+        @from = @to unless @from >= 2;
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @from[ 0, 1 ], @to[ 0, 1 ] );
+        $self->_state_browse (@to);
+    }
+    return $self->GoState ('m5');
+}
+
+sub GoState_m5 ($self) { return $self }
+
+sub GoState_m6 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    $self->_state_browse (@ent) if @ent >= 2;
+    return $self->GoState ('m0');
+}
+
+sub GoState_m7 ( $self, $x = undef, $y = undef ) {
+    my @from = $self->_state_anchor;
+    my @to   = $self->_state_nearest ( $x, $y );
+    if (@to) {
+        unless ( @from >= 2 ) {
+            @from = @to;
+            $self->anchor ( 'set', @from );
+        }
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @from[ 0, 1 ], @to[ 0, 1 ] );
+        $self->_state_browse (@to);
+    }
+    return $self->GoState ('m5');
+}
+
+sub GoState_m8 ($self) { $self->StartScan; return $self }
+sub GoState_m9 ($self) { $self->DoScan;    return $self }
+
+sub GoState_xm7 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @ent );
+        $self->_state_browse (@ent);
+    }
+    return $self->GoState ('m0');
+}
+
+sub GoState_e0 ($self) { return $self }
+
+sub GoState_e1 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->anchor        ( 'set', @ent );
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @ent );
+        $self->_state_browse (@ent);
+    }
+    return $self->GoState ('e2');
+}
+
+sub GoState_e2 ($self) { return $self }
+
+sub GoState_e3 ($self) {
+    my @ent = $self->_state_anchor;
+    $self->_state_browse (@ent) if @ent >= 2;
+    return $self->GoState ('e0');
+}
+
+sub GoState_e4 ( $self, $x = undef, $y = undef ) {
+    my @from = $self->_state_anchor;
+    my @to   = $self->_state_nearest ( $x, $y );
+    if (@to) {
+        @from = @to unless @from >= 2;
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @from[ 0, 1 ], @to[ 0, 1 ] );
+        $self->_state_browse (@to);
+    }
+    return $self->GoState ('e5');
+}
+
+sub GoState_e5 ($self) { return $self }
+
+sub GoState_e6 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    $self->_state_browse (@ent) if @ent >= 2;
+    return $self->GoState ('e0');
+}
+
+sub GoState_e7 ( $self, $x = undef, $y = undef ) {
+    my @from = $self->_state_anchor;
+    my @to   = $self->_state_nearest ( $x, $y );
+    if (@to) {
+        unless ( @from >= 2 ) {
+            @from = @to;
+            $self->anchor ( 'set', @from );
+        }
+        $self->selection     ('clear');
+        $self->selection     ( 'set', @from[ 0, 1 ], @to[ 0, 1 ] );
+        $self->_state_browse (@to);
+    }
+    return $self->GoState ('e5');
+}
+
+sub GoState_e8 ($self) { $self->StartScan; return $self }
+sub GoState_e9 ($self) { $self->DoScan;    return $self }
+
+sub GoState_e10 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        if ( $self->_state_anchor ) {
+            $self->anchor ( 'set', @ent );
+        }
+        if ( $self->selection ( 'includes', @ent ) ) {
+            $self->selection ( 'clear', @ent );
+        }
+        else {
+            $self->selection ( 'set', @ent );
+        }
+        $self->_state_browse (@ent);
+    }
+    return $self->GoState ('e2');
+}
+
+sub GoState_xe7 ( $self, $x = undef, $y = undef ) {
+    my @ent = $self->_state_nearest ( $x, $y );
+    if (@ent) {
+        $self->selection      ('clear');
+        $self->selection      ( 'set', @ent );
+        $self->_state_command (@ent);
+    }
+    return $self->GoState ('e0');
+}
+
+sub GoState_12 ( $self, $x = undef, $y = undef ) {
+    $self->_cancel_scan;
+    $self->CancelRepeat;
+    return $self->GoState ( 5, $x, $y );
+}
+
+sub IndicatorCmd ( $self, $event, @ent ) {
+    $self->{_indicator_event} = $event;
+    push @{ $self->{_indicator_events} //= [] }, [ $event, @ent ];
+    return $self;
+}
+
+sub _tix_data ($self) {
+    return $self->MainWindow->privateData ('Tix');
+}
+
+sub _indicator_data ($self) {
+    my $data      = $self->_tix_data;
+    my $indicator = $self->{_indicator}     // $data->{indicator} // [];
+    my $old       = $self->{_indicator_old} // $data->{oldEntry}  // [];
+    return ( $indicator, $old );
+}
+
+sub InsideArmedIndicator ( $self, $x, $y ) {
+    my ($indicator) = $self->_indicator_data;
+    return 0 unless ref($indicator) eq 'ARRAY' && @{$indicator} >= 2;
+    my @cell = $self->_state_nearest ( $x, $y );
+    return 0 unless @cell >= 2;
+    return $cell[0] == $indicator->[0] && $cell[1] == $indicator->[1] ? 1 : 0;
+}
+
+sub GoState_13 ( $self, @args ) {
+    my @ent     = @args >= 2 ? @args[ 0, 1 ] : ();
+    my @old_ent = @args >= 4 ? @args[ 2, 3 ] : ();
+    $self->{_indicator}     = \@ent;
+    $self->{_indicator_old} = \@old_ent;
+    my $data = $self->_tix_data;
+    $data->{indicator} = \@ent;
+    $data->{oldEntry}  = \@old_ent;
+    $self->IndicatorCmd ( '<Arm>', @ent );
+    return $self;
+}
+
+sub GoState_14 ( $self, $x = undef, $y = undef ) {
+    my ($indicator) = $self->_indicator_data;
+    if ( $self->InsideArmedIndicator ( $x, $y ) ) {
+        $self->anchor       ( 'set', @{$indicator} );
+        $self->selection    ('clear');
+        $self->selection    ( 'set', @{$indicator} );
+        $self->IndicatorCmd ( '<Activate>', @{$indicator} );
+    }
+    else {
+        $self->IndicatorCmd ( '<Disarm>', @{$indicator} );
+    }
+    delete $self->{_indicator};
+    delete $self->_tix_data->{indicator};
+    return $self->GoState (0);
+}
+
+sub GoState_16 ( $self, @ent ) {
+    return $self unless @ent >= 2;
+    if ( ( $self->cget ('-selectmode') // 'single' ) ne 'single' ) {
+        $self->Select        (@ent);
+        $self->_state_browse (@ent);
+    }
+    return $self;
+}
+
+sub GoState_18 ($self) {
+    $self->_cancel_scan;
+    $self->CancelRepeat;
+    return $self->GoState ( 6, $self->{_scan_x}, $self->{_scan_y} );
+}
+
+sub GoState_20 ( $self, $x = undef, $y = undef ) {
+    my ($indicator) = $self->_indicator_data;
+    if ( $self->InsideArmedIndicator ( $x, $y ) ) {
+        $self->IndicatorCmd ( '<Arm>', @{$indicator} );
+    }
+    else {
+        $self->GoState ( 21, $x, $y );
+    }
+    return $self;
+}
+
+sub GoState_21 ( $self, $x = undef, $y = undef ) {
+    my ($indicator) = $self->_indicator_data;
+    if ( $self->InsideArmedIndicator ( $x, $y ) ) {
+        $self->GoState ( 20, $x, $y );
+    }
+    else {
+        $self->IndicatorCmd ( '<Disarm>', @{$indicator} );
+    }
+    return $self;
+}
+
+sub GoState_22 ($self) {
+    my ( undef, $old ) = $self->_indicator_data;
+    if ( @{$old} >= 2 ) {
+        $self->anchor ( 'set', @{$old} );
+    }
+    else {
+        $self->anchor ('clear');
+    }
+    return $self->GoState (0);
 }
 
 sub split_s2a ( $self, $method, @args ) {
@@ -1256,13 +1767,30 @@ sub _selection_add ( $self, @keys ) {
 
 sub selection ( $self, $operation, @args ) {
     if ( $operation eq 'clear' ) {
-        $self->{_selection} = {};
+        if ( @args >= 2 ) {
+            my ( $x1, $y1, $x2, $y2 ) = @args;
+            $x2 = $x1 unless defined($x2);
+            $y2 = $y1 unless defined($y2);
+            delete $self->{_selection}{$_}
+                for $self->_range_keys ( $x1, $y1, $x2, $y2 );
+        }
+        else {
+            $self->{_selection} = {};
+        }
     }
-    elsif ( $operation eq 'set' || $operation eq 'adjust' ) {
+    elsif ( $operation eq 'set' ) {
         my ( $x1, $y1, $x2, $y2 ) = @args;
         Carp::croak ('TixGrid selection set requires x and y') unless @args >= 2;
         $x2 = $x1 unless defined($x2);
         $y2 = $y1 unless defined($y2);
+        $self->_selection_add ( $self->_range_keys ( $x1, $y1, $x2, $y2 ) );
+    }
+    elsif ( $operation eq 'adjust' ) {
+        my ( $x1, $y1, $x2, $y2 ) = @args;
+        Carp::croak ('TixGrid selection adjust requires x and y') unless @args >= 2;
+        $x2                 = $x1 unless defined($x2);
+        $y2                 = $y1 unless defined($y2);
+        $self->{_selection} = {};
         $self->_selection_add ( $self->_range_keys ( $x1, $y1, $x2, $y2 ) );
     }
     elsif ( $operation eq 'toggle' ) {
@@ -2179,6 +2707,12 @@ sub _sync_xdnd ($self) {
 }
 
 sub destroy ($self) {
+    $self->_cancel_scan;
+    delete @{$self}{qw(_tixgrid_pending _editor _indicator _indicator_old)};
+    eval {
+        my $data = $self->MainWindow->privateData ('Tix');
+        delete @{$data}{qw(indicator oldEntry)};
+    };
     if ( $self->{_grid_canvas} && $self->{_grid_canvas}->Exists ) {
         if ( $self->{_xdnd_active} ) {
             eval { $self->{_grid_canvas}->XDNDCancel };
@@ -2439,6 +2973,15 @@ sub _update_margin_canvases ( $self, $left_margin, $top_margin,
     return;
 }
 
+sub _call_sizecmd ($self) {
+    return if $self->{_in_sizecmd};
+    my $callback = $self->{_options}{-sizecmd};
+    return unless defined $callback;
+    local $self->{_in_sizecmd} = 1;
+    $self->_call ($callback);
+    return;
+}
+
 sub _draw ($self) {
     my $canvas = $self->{_grid_canvas};
     $self->_close_editor (0);
@@ -2473,15 +3016,16 @@ sub _draw ($self) {
     $self->_sync_xdnd;
     $self->_sync_margin_views;
     $self->_draw_drag_feedback;
+    $self->_call_sizecmd;
     return;
 }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
-    qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded -editclass
+    qw( -selectunit -selectmode -selectbackground -selectforeground -selectborderwidth -state -gridded -editclass
         -bordercolor -format -formatcmd -font -foreground -height -width -leftmargin -topmargin -browsecmd -command
-        -dragcmd -dragcommand -dropcmd -dropcommand
+        -dragcmd -dragcommand -dropcmd -dropcommand -itemtype -floatingcols -floatingrows -sizecmd
         -editnotifycmd -editstartcmd -editdonecmd -xdndcommand -xdndexport )
 );
 
@@ -2590,6 +3134,18 @@ C<Tk86::TixGrid>는 Tix 스타일의 2차원 셀 그리드다. 셀 값 설정·�
 =item C<-selectunit>
 
 C<cell>, C<column>, C<row> 중 하나.
+
+=item C<-itemtype>
+
+셀을 만들 때 C<-itemtype>을 생략하면 사용할 기본 아이템 타입. 기본값은 C<text>다.
+
+=item C<-floatingcols>, C<-floatingrows>
+
+실제 그리드 바깥에 스크롤로 노출할 빈 열·행의 수.
+
+=item C<-sizecmd>
+
+그리드 크기와 스크롤 영역을 다시 계산한 뒤 호출되는 콜백.
 
 =item C<-selectmode>
 

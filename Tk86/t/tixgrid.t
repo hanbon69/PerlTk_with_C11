@@ -1158,5 +1158,343 @@ $event_grid->ChgState ( [ 's1' => 0 ] );
 is ( $event_grid->GetState, 0, 'TixGrid ChgState returns to state 0' );
 $event_grid->destroy;
 
+# Legacy GoState_* state machine handlers
+my @state_handlers = (
+    ( map { "GoState_$_" } 0, 1, 2, 3, 4, 5, 12, 13, 14, 16, 18, 20, 21, 22 ),
+    ( map { "GoState_s$_" } 5 .. 10 ),
+    ( map { "GoState_b$_" } 0 .. 10 ),
+    ( map { "GoState_m$_" } 0 .. 9 ),
+    'GoState_xm7',
+    ( map { "GoState_e$_" } 0 .. 10 ),
+    'GoState_xe7',
+);
+is ( scalar @state_handlers, 54, 'GoState handler inventory has 54 names' );
+is_deeply ( [ grep { !Tk86::TixGrid->can ($_) } @state_handlers ],
+    [], 'TixGrid exposes every legacy GoState_* handler' );
+
+my ( @state_browse, @state_command, @state_sizecmd );
+my $state_api = $mw->TixGrid (
+    -selectmode   => 'extended',
+    -itemtype     => 'text',
+    -floatingcols => 2,
+    -floatingrows => 1,
+    -sizecmd      => sub { push @state_sizecmd, $_[0] },
+    -browsecmd    => sub { push @state_browse,  [ @_[ 1, 2 ] ] },
+    -command      => sub { push @state_command, [ @_[ 1, 2 ] ] },
+);
+$state_api->pack;
+$state_api->set ( 0, 0, -text => 'a' );
+$state_api->set ( 1, 0, -text => 'b' );
+$state_api->set ( 0, 1, -text => 'c' );
+$state_api->set ( 1, 1, -text => 'd' );
+$mw->update;
+is ( $state_api->cget ('-itemtype'),          'text', 'TixGrid itemtype option' );
+is ( $state_api->cget ('-floatingcols'),      2,      'TixGrid floatingcols option' );
+is ( $state_api->cget ('-floatingrows'),      1,      'TixGrid floatingrows option' );
+is ( ref( $state_api->cget ('-sizecmd') ),    'CODE', 'TixGrid sizecmd option' );
+is ( $state_api->cget ('-selectborderwidth'), 0,      'TixGrid selectborderwidth option' );
+ok ( scalar @state_sizecmd, 'TixGrid sizecmd callback runs on redraw' );
+$state_api->configure ( -selectborderwidth => 2 );
+is ( $state_api->cget ('-selectborderwidth'), 2, 'TixGrid selectborderwidth can be reconfigured' );
+$state_api->configure ( -selectborderwidth => 0 );
+$state_api->configure ( -itemtype          => 'imagetext', -floatingcols => 1 );
+is ( $state_api->cget ('-itemtype'),     'imagetext', 'TixGrid itemtype can be reconfigured' );
+is ( $state_api->cget ('-floatingcols'), 1,           'TixGrid floatingcols can be reconfigured' );
+$state_api->set ( 2, 2, -text => 'default type' );
+is ( $state_api->get ( 2, 2, '-itemtype' ),
+    'imagetext', 'TixGrid set records the configured default itemtype' );
+$state_api->configure ( -itemtype => 'text', -floatingcols => 2 );
+
+my $state_canvas = $state_api->Subwidget ('canvas');
+my $state_x0     = 40 - $state_canvas->canvasx (0);
+my $state_y0     = 10 - $state_canvas->canvasy (0);
+my $state_x1     = 120 - $state_canvas->canvasx (0);
+my $state_y1     = 30 - $state_canvas->canvasy (0);
+my $reset_state  = sub {
+    $state_api->selection ('clear');
+    $state_api->anchor    ('clear');
+    $state_api->editCancel;
+    $state_api->SetState (0);
+    @state_browse                   = ();
+    @state_command                  = ();
+    $state_api->{_indicator_events} = [];
+    return;
+};
+
+$reset_state-> ();
+$state_api->selection ( 'set', 0, 0 );
+$state_api->selection ( 'set', 1, 1 );
+$state_api->selection ( 'adjust', 0, 0, 1, 0 );
+ok ( $state_api->selection ( 'includes', 0, 0 ), 'selection adjust keeps the range start' );
+ok ( $state_api->selection ( 'includes', 1, 0 ), 'selection adjust keeps the range end' );
+ok ( !$state_api->selection ( 'includes', 1, 1 ), 'selection adjust replaces the old range' );
+$state_api->selection ( 'clear', 0, 0 );
+ok ( !$state_api->selection ( 'includes', 0, 0 ), 'selection clear removes one cell' );
+ok ( $state_api->selection ( 'includes', 1, 0 ), 'selection clear keeps other cells' );
+
+$reset_state-> ();
+$state_api->GoState ( 1, $state_x0, $state_y0 );
+is        ( $state_api->GetState, 2, 'GoState 1 enters state 2' );
+is_deeply ( [ $state_api->anchor ], [ 0, 0 ], 'GoState 1 sets the anchor' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState 1 selects in extended mode' );
+is_deeply ( \@state_browse, [ [ 0, 0 ] ], 'GoState 1 invokes browsecmd' );
+
+$state_api->GoState ( 4, $state_x1, $state_y1 );
+is ( $state_api->GetState, 4, 'GoState 4 stays in drag state' );
+ok ( $state_api->selection ( 'includes', 0, 0 ), 'GoState 4 drag range includes the anchor' );
+ok ( $state_api->selection ( 'includes', 1, 1 ), 'GoState 4 drag range includes the target' );
+
+$state_api->GoState ( 3, $state_x1, $state_y1 );
+is ( $state_api->GetState, 0, 'GoState 3 returns to state 0' );
+ok ( $state_api->selection ( 'includes', 1, 1 ), 'GoState 3 selects the release cell' );
+
+$reset_state-> ();
+$state_api->GoState ( 5, $state_x0, $state_y0 );
+is ( $state_api->GetState, 0, 'GoState 5 returns to state 0' );
+ok ( $state_api->selection ( 'includes', 0, 0 ), 'GoState 5 selects the click cell' );
+ok ( $state_api->{_editor},                      'GoState 5 opens the cell editor' );
+$state_api->editCancel;
+
+$reset_state-> ();
+$state_api->GoState ( 12, $state_x1, $state_y1 );
+is ( $state_api->GetState, 0, 'GoState 12 completes through state 5' );
+ok ( $state_api->selection ( 'includes', 1, 1 ), 'GoState 12 selects the cell' );
+ok ( $state_api->{_editor},                      'GoState 12 opens the cell editor' );
+$state_api->editCancel;
+
+$reset_state-> ();
+$state_api->GoState ( 16, 1, 0 );
+ok        ( $state_api->selection ( 'includes', 1, 0 ), 'GoState 16 selects coordinates' );
+is_deeply ( \@state_browse, [ [ 1, 0 ] ], 'GoState 16 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->B1_Leave ( -10, $state_canvas->Height + 10 );
+ok ( $state_api->{_tixgrid_scan}, 'B1_Leave creates a scan before GoState 18' );
+$state_api->GoState (18);
+is ( $state_api->GetState, 6, 'GoState 18 transitions to scan state 6' );
+ok ( !$state_api->{_tixgrid_scan}, 'GoState 18 cancels the repeat scan' );
+
+$reset_state-> ();
+$state_api->GoState ( 13, 0, 0, 1, 0 );
+is_deeply ( $state_api->{_indicator}, [ 0, 0 ], 'GoState 13 stores the indicator' );
+is_deeply ( $state_api->{_indicator_old}, [ 1, 0 ], 'GoState 13 stores the old entry' );
+is_deeply (
+    $mw->privateData ('Tix')->{indicator},
+    [ 0, 0 ],
+    'GoState 13 mirrors the indicator in MainWindow Tix data'
+);
+is_deeply (
+    $mw->privateData ('Tix')->{oldEntry},
+    [ 1, 0 ],
+    'GoState 13 mirrors the old entry in MainWindow Tix data'
+);
+ok (
+    $state_api->InsideArmedIndicator ( $state_x0, $state_y0 ),
+    'InsideArmedIndicator matches the indicator cell'
+);
+ok ( !$state_api->InsideArmedIndicator ( $state_x1, $state_y1 ),
+    'InsideArmedIndicator rejects another cell' );
+is ( $state_api->{_indicator_events}[-1][0], '<Arm>', 'GoState 13 arms the indicator' );
+$state_api->GoState ( 20, $state_x0, $state_y0 );
+is ( $state_api->{_indicator_events}[-1][0], '<Arm>', 'GoState 20 arms inside the indicator' );
+$state_api->GoState ( 20, $state_x1, $state_y1 );
+is ( $state_api->{_indicator_events}[-1][0],
+    '<Disarm>', 'GoState 20/21 disarms outside the indicator' );
+$state_api->GoState ( 14, $state_x0, $state_y0 );
+is ( $state_api->GetState, 0, 'GoState 14 returns to state 0' );
+ok ( $state_api->selection ( 'includes', 0, 0 ), 'GoState 14 selects the indicator cell' );
+is ( $state_api->{_indicator_events}[-1][0], '<Activate>', 'GoState 14 activates the indicator' );
+$state_api->GoState ( 13, 0, 0, 1, 0 );
+$state_api->GoState (22);
+is        ( $state_api->GetState, 0, 'GoState 22 returns to state 0' );
+is_deeply ( [ $state_api->anchor ], [ 1, 0 ], 'GoState 22 restores the old anchor' );
+$state_api->GoState ( 13, 0,         0 );
+$state_api->GoState ( 14, $state_x1, $state_y1 );
+is ( $state_api->{_indicator_events}[-1][0],
+    '<Disarm>', 'GoState 14 disarms outside the indicator' );
+
+$reset_state-> ();
+$state_api->GoState ( 's7', $state_x0, $state_y0 );
+is        ( $state_api->GetState, 's0', 'GoState_s7 returns to s0' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_s7 selects the cell' );
+is_deeply ( \@state_command, [ [ 0, 0 ] ], 'GoState_s7 invokes command' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 0, 0 );
+$state_api->GoState ( 's8', 'right' );
+is        ( $state_api->GetState, 's0', 'GoState_s8 returns to s0' );
+is_deeply ( [ $state_api->anchor ], [ 1, 0 ], 'GoState_s8 moves the anchor' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 1, 0 );
+$state_api->GoState ('s9');
+is        ( $state_api->GetState, 's0', 'GoState_s9 returns to s0' );
+ok        ( $state_api->selection ( 'includes', 1, 0 ), 'GoState_s9 selects the anchor' );
+is_deeply ( \@state_command, [ [ 1, 0 ] ], 'GoState_s9 invokes command' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 1, 0 );
+$state_api->GoState ('s10');
+is        ( $state_api->GetState, 's0', 'GoState_s10 returns to s0' );
+ok        ( $state_api->selection ( 'includes', 1, 0 ), 'GoState_s10 selects the anchor' );
+is_deeply ( \@state_browse, [ [ 1, 0 ] ], 'GoState_s10 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->GoState_s5;
+ok ( $state_api->{_tixgrid_scan}, 'GoState_s5 starts scanning' );
+$state_api->GoState_s6;
+$state_api->_cancel_scan;
+
+$reset_state-> ();
+$state_api->GoState ( 'b1', $state_x0, $state_y0 );
+is        ( $state_api->GetState, 'b2', 'GoState_b1 enters b2' );
+is_deeply ( [ $state_api->anchor ], [ 0, 0 ], 'GoState_b1 sets the anchor' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_b1 selects the cell' );
+is_deeply ( \@state_browse, [ [ 0, 0 ] ], 'GoState_b1 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 1, 0 );
+$state_api->GoState ('b3');
+is        ( $state_api->GetState, 'b0', 'GoState_b3 returns to b0' );
+ok        ( $state_api->selection ( 'includes', 1, 0 ), 'GoState_b3 selects the anchor' );
+is_deeply ( \@state_browse, [ [ 1, 0 ] ], 'GoState_b3 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->GoState ( 'b4', $state_x1, $state_y1 );
+is_deeply ( [ $state_api->anchor ], [ 1, 1 ], 'GoState_b4 moves the anchor' );
+ok        ( $state_api->selection ( 'includes', 1, 1 ), 'GoState_b4 selects the cell' );
+is_deeply ( \@state_browse, [ [ 1, 1 ] ], 'GoState_b4 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->GoState ( 'b7', $state_x0, $state_y0 );
+is        ( $state_api->GetState, 'b0', 'GoState_b7 returns to b0' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_b7 selects the cell' );
+is_deeply ( \@state_command, [ [ 0, 0 ] ], 'GoState_b7 invokes command' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 0, 0 );
+$state_api->GoState ( 'b8', 'right' );
+is        ( $state_api->GetState, 'b0', 'GoState_b8 returns to b0' );
+is_deeply ( [ $state_api->anchor ], [ 1, 0 ], 'GoState_b8 moves the anchor' );
+ok        ( $state_api->selection ( 'includes', 1, 0 ), 'GoState_b8 selects the moved cell' );
+is_deeply ( \@state_browse, [ [ 1, 0 ] ], 'GoState_b8 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 1, 0 );
+$state_api->GoState ('b9');
+is        ( $state_api->GetState, 'b0', 'GoState_b9 returns to b0' );
+ok        ( $state_api->selection ( 'includes', 1, 0 ), 'GoState_b9 selects the anchor' );
+is_deeply ( \@state_command, [ [ 1, 0 ] ], 'GoState_b9 invokes command' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 1, 0 );
+$state_api->GoState ('b10');
+is        ( $state_api->GetState, 'b0', 'GoState_b10 returns to b0' );
+ok        ( $state_api->selection ( 'includes', 1, 0 ), 'GoState_b10 selects the anchor' );
+is_deeply ( \@state_browse, [ [ 1, 0 ] ], 'GoState_b10 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->GoState_b5;
+ok ( $state_api->{_tixgrid_scan}, 'GoState_b5 starts scanning' );
+$state_api->GoState_b6;
+$state_api->_cancel_scan;
+
+$reset_state-> ();
+$state_api->GoState ( 'm1', $state_x0, $state_y0 );
+is        ( $state_api->GetState, 'm2', 'GoState_m1 enters m2' );
+is_deeply ( [ $state_api->anchor ], [ 0, 0 ], 'GoState_m1 sets the anchor' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_m1 selects the cell' );
+is_deeply ( \@state_browse, [ [ 0, 0 ] ], 'GoState_m1 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 0, 0 );
+$state_api->GoState ( 'm4', $state_x1, $state_y1 );
+is        ( $state_api->GetState, 'm5', 'GoState_m4 enters m5' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_m4 range includes the anchor' );
+ok        ( $state_api->selection ( 'includes', 1, 1 ), 'GoState_m4 range includes the target' );
+is_deeply ( \@state_browse, [ [ 1, 1 ] ], 'GoState_m4 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->GoState ( 'm7', $state_x0, $state_y0 );
+is        ( $state_api->GetState, 'm5', 'GoState_m7 enters m5' );
+is_deeply ( [ $state_api->anchor ], [ 0, 0 ], 'GoState_m7 initializes the anchor' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_m7 selects the range' );
+
+$reset_state-> ();
+$state_api->GoState ( 'm6', $state_x1, $state_y1 );
+is        ( $state_api->GetState, 'm0', 'GoState_m6 returns to m0' );
+is_deeply ( \@state_browse, [ [ 1, 1 ] ], 'GoState_m6 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 1, 0 );
+$state_api->GoState ('m3');
+is        ( $state_api->GetState, 'm0', 'GoState_m3 returns to m0' );
+is_deeply ( \@state_browse, [ [ 1, 0 ] ], 'GoState_m3 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->GoState ( 'xm7', $state_x0, $state_y0 );
+is        ( $state_api->GetState, 'm0', 'GoState_xm7 returns to m0' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_xm7 selects the cell' );
+is_deeply ( \@state_browse, [ [ 0, 0 ] ], 'GoState_xm7 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->GoState_m8;
+ok ( $state_api->{_tixgrid_scan}, 'GoState_m8 starts scanning' );
+$state_api->GoState_m9;
+$state_api->_cancel_scan;
+
+$reset_state-> ();
+$state_api->GoState ( 'e1', $state_x0, $state_y0 );
+is        ( $state_api->GetState, 'e2', 'GoState_e1 enters e2' );
+is_deeply ( [ $state_api->anchor ], [ 0, 0 ], 'GoState_e1 sets the anchor' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_e1 selects the cell' );
+is_deeply ( \@state_browse, [ [ 0, 0 ] ], 'GoState_e1 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 0, 0 );
+$state_api->GoState ( 'e4', $state_x1, $state_y1 );
+is        ( $state_api->GetState, 'e5', 'GoState_e4 enters e5' );
+ok        ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_e4 range includes the anchor' );
+ok        ( $state_api->selection ( 'includes', 1, 1 ), 'GoState_e4 range includes the target' );
+is_deeply ( \@state_browse, [ [ 1, 1 ] ], 'GoState_e4 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 0, 0 );
+$state_api->GoState ( 'e7', $state_x1, $state_y1 );
+is ( $state_api->GetState, 'e5', 'GoState_e7 enters e5' );
+ok ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_e7 range includes the anchor' );
+ok ( $state_api->selection ( 'includes', 1, 1 ), 'GoState_e7 range includes the target' );
+
+$reset_state-> ();
+$state_api->GoState ( 'e10', $state_x0, $state_y0 );
+is ( $state_api->GetState, 'e2', 'GoState_e10 enters e2' );
+ok ( $state_api->selection ( 'includes', 0, 0 ), 'GoState_e10 adds an unselected cell' );
+$state_api->GoState ( 'e10', $state_x0, $state_y0 );
+ok ( !$state_api->selection ( 'includes', 0, 0 ), 'GoState_e10 toggles a selected cell out' );
+
+$reset_state-> ();
+$state_api->GoState ( 'e6', $state_x1, $state_y1 );
+is        ( $state_api->GetState, 'e0', 'GoState_e6 returns to e0' );
+is_deeply ( \@state_browse, [ [ 1, 1 ] ], 'GoState_e6 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->anchor  ( 'set', 1, 0 );
+$state_api->GoState ('e3');
+is        ( $state_api->GetState, 'e0', 'GoState_e3 returns to e0' );
+is_deeply ( \@state_browse, [ [ 1, 0 ] ], 'GoState_e3 invokes browsecmd' );
+
+$reset_state-> ();
+$state_api->GoState ( 'xe7', $state_x1, $state_y1 );
+is        ( $state_api->GetState, 'e0', 'GoState_xe7 returns to e0' );
+ok        ( $state_api->selection ( 'includes', 1, 1 ), 'GoState_xe7 selects the cell' );
+is_deeply ( \@state_command, [ [ 1, 1 ] ], 'GoState_xe7 invokes command' );
+
+$reset_state-> ();
+$state_api->GoState_e8;
+ok ( $state_api->{_tixgrid_scan}, 'GoState_e8 starts scanning' );
+$state_api->GoState_e9;
+$state_api->_cancel_scan;
+$state_api->destroy;
+
 $mw->destroy;
 done_testing ();
