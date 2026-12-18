@@ -1,8 +1,42 @@
 package Tk86::Tiler;
 use v5.44;
 use parent 'Tk86::Frame';
-use Carp ();
-use Tk86 ();
+use Carp     ();
+use Tk86     ();
+use Tk86::Ev ();
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    my @bindings = (
+        [ '<Configure>', 'QueueLayout', 8 ],
+        [ '<FocusIn>',   'FocusIn', () ],
+        [ '<Up>',        'scroll', -1, 'units' ],
+        [ '<Down>',      'scroll',  1, 'units' ],
+        [ '<Prior>',     'scroll', -1, 'pages' ],
+        [ '<Next>',      'scroll',  1, 'pages' ],
+    );
+    for my $spec (@bindings) {
+        my ( $sequence, $method, @args ) = @{$spec};
+        $mw->bindClass (
+            $class,
+            $sequence,
+            [
+                sub {
+                    my ( $command, $path ) = @_;
+                    my $widget = $mw->_find_widget ($path);
+                    $widget->$method (@args) if $widget && $widget->can ($method);
+                    return;
+                },
+                Tk86::Ev->new ('W'),
+            ]
+        );
+    }
+    return $class;
+}
+
+sub FocusIn ($self) {
+    return $self;
+}
 
 sub new ( $class, $parent, %args ) {
     my $rows = delete $args{-rows}    // 10;
@@ -21,6 +55,7 @@ sub new ( $class, $parent, %args ) {
         -propagate      => 1,
         -yscrollcommand => undef,
     };
+    $class->ClassInit ( $self->MainWindow );
     return $self;
 }
 

@@ -125,7 +125,18 @@ my $events_list = $events->Subwidget ('listbox');
 my @event_rows;
 for my $index ( 0 .. 2 ) {
     my @bbox = Tk86::splitList ( $events_list->bbox ($index) );
-    $event_rows[$index] = @bbox >= 4 ? int( $bbox[1] + $bbox[3] / 2 ) : 10 + $index * 20;
+    if ( @bbox >= 4 && $bbox[3] > 0 ) {
+        $event_rows[$index] = int( $bbox[1] + $bbox[3] / 2 );
+        next;
+    }
+    $event_rows[$index] = 10 + $index * 20;
+    for my $y ( 0 .. 2000 ) {
+        my $row = eval { $events_list->nearest ($y) };
+        if ( defined($row) && $row == $index ) {
+            $event_rows[$index] = $y;
+            last;
+        }
+    }
 }
 my ( $event_browse, $event_command ) = ( 0, 0 );
 $events->configure (

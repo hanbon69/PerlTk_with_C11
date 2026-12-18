@@ -10,9 +10,14 @@ my @READ_ONLY_EVENTS = qw(
     <ButtonPress-2> <ButtonRelease-2>
 );
 
+sub ClassInit ( $class, $mw ) {
+    return $class->bindRdOnly ($mw);
+}
+
 sub new ( $class, $parent, %args ) {
     my $self = $class->_create ( $parent, 'text', 'rotext', %args );
-    $self->bind ( $_, 'break' ) for @READ_ONLY_EVENTS;
+    $class->ClassInit ( $self->MainWindow );
+    $self->bind       ( $_, 'break' ) for @READ_ONLY_EVENTS;
     return $self;
 }
 

@@ -183,6 +183,25 @@ sub _dispatch ( $self, $method, @args ) {
     return $self->SUPER::_dispatch ( $method, @args );
 }
 
+sub bindRdOnly ( $class, $mw ) {
+    return $class unless defined($mw);
+    for my $sequence (
+        qw(
+        <Meta-B1-Motion> <Meta-1> <Alt-KeyPress> <Meta-KeyPress>
+        <BackSpace> <Delete> <Control-h> <Control-d> <Control-k>
+        <Control-o> <Control-t> <Control-v> <Control-x> <Shift-Insert>
+        <ButtonPress-2> <ButtonRelease-2>
+        )
+        )
+    {
+        $mw->bindClass ( $class, $sequence, 'break' );
+    }
+    $mw->bindClass ( $class, '<Escape>',            '%W tag remove sel 1.0 end' );
+    $mw->bindClass ( $class, '<Control-slash>',     '%W tag add sel 1.0 end' );
+    $mw->bindClass ( $class, '<Control-backslash>', '%W tag remove sel 1.0 end' );
+    return $class;
+}
+
 sub _text_raw_insert ( $self, @args ) {
     $self->_require_alive;
     return Tk86::invoke ( $self->{_path}, 'insert', map { Tk86::Widget::_tcl_value ($_) } @args );

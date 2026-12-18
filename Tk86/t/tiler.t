@@ -7,6 +7,12 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 my $mw    = Tk86::MainWindow->new;
 my $tiler = $mw->Tiler ( -rows => 2, -columns => 2 );
 isa_ok ( $tiler, 'Tk86::Tiler' );
+is     ( Tk86::Tiler->ClassInit ($mw), 'Tk86::Tiler', 'Tiler ClassInit returns the class' );
+is     ( $tiler->FocusIn,              $tiler,        'Tiler FocusIn returns the tiler' );
+ok     ( length( Tk86::invoke ( 'bind', 'Tk86::Tiler', '<Configure>' ) ),
+    'Tiler ClassInit binds Configure' );
+ok ( length( Tk86::invoke ( 'bind', 'Tk86::Tiler', '<Next>' ) ),
+    'Tiler ClassInit binds Next paging' );
 
 my @labels = map { $tiler->Label ( -text => "item $_" ) } 1 .. 6;
 $tiler->Manage (@labels);

@@ -140,6 +140,22 @@ $readOnly->Insert ( 'end', 'read only' );
 is ( $readOnly->Get ( '1.0', 'end-1c' ), 'read only', 'ROText supports programmatic insert' );
 is ( Tk86::invoke ( 'bind', $readOnly->PathName, '<BackSpace>' ),
     'break', 'ROText blocks editing key bindings' );
+is ( Tk86::ROText->ClassInit ($mw), 'Tk86::ROText', 'ROText ClassInit returns the class' );
+is (
+    Tk86::invoke ( 'bind', 'Tk86::ROText', '<BackSpace>' ),
+    'break',
+    'ROText ClassInit blocks BackSpace on the class tag'
+);
+ok ( length( Tk86::invoke ( 'bind', 'Tk86::ROText', '<Escape>' ) ),
+    'ROText ClassInit binds Escape' );
+$readOnly->pack;
+$mw->update;
+$readOnly->tagAdd ( 'sel', '1.0', '1.4' );
+Tk86::invoke ( 'focus', '-force', $readOnly->PathName );
+$mw->update;
+$readOnly->eventGenerate ( '<Escape>', -when => 'now' );
+is_deeply ( [ Tk86::splitList ( $readOnly->tagRanges ('sel') ) ],
+    [], 'ROText Escape clears the selection' );
 
 my $undoText = $mw->TextUndo ( -width => 20, -height => 3 );
 isa_ok ( $undoText, 'Tk86::TextUndo' );
