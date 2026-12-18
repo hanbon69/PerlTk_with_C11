@@ -209,7 +209,7 @@ sub _layout ($self) {
         $self->_pack_scrollbar ('x');
         $widget->configure (
             -xscrollcommand => $autohide
-            ? sub { my ( $callback, @args ) = @_; $self->_scrollbar_set ( 'x', @args ) }
+            ? sub { my (@args) = @_; $self->_scrollbar_set ( 'x', @args ) }
             : [ 'set', $xsb ]
         );
     }
@@ -220,7 +220,7 @@ sub _layout ($self) {
         $self->_pack_scrollbar ('y');
         $widget->configure (
             -yscrollcommand => $autohide
-            ? sub { my ( $callback, @args ) = @_; $self->_scrollbar_set ( 'y', @args ) }
+            ? sub { my (@args) = @_; $self->_scrollbar_set ( 'y', @args ) }
             : [ 'set', $ysb ]
         );
     }

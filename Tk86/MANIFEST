@@ -283,6 +283,7 @@ lib/Tk86/Widget.pm
 lib/Tk86/WidgetOptions.pm
 lib/Tk86/Wm.pm
 lib/Tk86/X11Font.pm
+lib/Tk86/XEvent.pm
 lib/Tk86/Xrm.pm
 lib/Tk86/widgets.pm
 lib/TkBackendGuard.pm
@@ -364,6 +365,7 @@ t/stage9-tix-parity.t
 t/stage10-compat.t
 t/stage11-compat.t
 t/stage12-compat.t
+t/stage13-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

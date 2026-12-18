@@ -272,6 +272,7 @@ static SV *TclObjToListSV(pTHX_ Tcl_Obj *obj, int depth) {
     return TclObjToSV(aTHX_ obj);
 }
 
+
 static int IsBinarySV(SV *sv) {
     return sv_isobject(sv) && SvROK(sv) &&
         sv_derived_from(sv, "Tk86::Binary");
@@ -1985,8 +1986,32 @@ SV *
 invoke(command, ...)
     SV *command
 CODE:
-    RequireInterp(aTHX);
-    RETVAL = EvalCommand(aTHX_ command, &ST(0), 1, items, 0);
+    {
+        STRLEN length = 0;
+        const char *text;
+        RequireInterp(aTHX);
+        text = SvPV(command, length);
+        if (items == 1 && length > 14
+            && strncmp(text, "::perlCallback", 14) == 0
+            && memchr(text, ' ', (size_t) length) != NULL) {
+            int code;
+            Tcl_Obj *result;
+            tk86EvalDepth++;
+            code = Tcl_EvalEx(tk86Interp, text, (int) length, 0);
+            tk86EvalDepth--;
+            result = Tcl_GetObjResult(tk86Interp);
+            if (code != TCL_OK) {
+                SV *error = TclObjToSV(aTHX_ result);
+                FinishDeferredDestroy();
+                sv_2mortal(error);
+                croak("Tcl error: %s", SvPV_nolen(error));
+            }
+            RETVAL = TclObjToSV(aTHX_ result);
+            FinishDeferredDestroy();
+        } else {
+            RETVAL = EvalCommand(aTHX_ command, &ST(0), 1, items, 0);
+        }
+    }
 OUTPUT:
     RETVAL
 

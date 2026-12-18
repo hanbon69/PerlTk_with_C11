@@ -113,7 +113,7 @@ sub _wire_scrollbars ($self) {
     elsif ( $self->_autohide ) {
         $canvas->configure (
             -xscrollcommand => sub {
-                my ( $callback, @args ) = @_;
+                my (@args) = @_;
                 $self->_scrollbar_set ( 'x', @args );
                 return;
             }
@@ -128,7 +128,7 @@ sub _wire_scrollbars ($self) {
     elsif ( $self->_autohide ) {
         $canvas->configure (
             -yscrollcommand => sub {
-                my ( $callback, @args ) = @_;
+                my (@args) = @_;
                 $self->_scrollbar_set ( 'y', @args );
                 return;
             }

@@ -133,7 +133,7 @@ sub new ( $class, $parent, %args ) {
         ]
     );
     $canvas->bind ( '<Double-Button-1>',
-        [ sub { return $self->_double1 ( $_[0] ) }, Tk86::Ev->new ('y') ] );
+        [ sub { my ( $widget, $y ) = @_; return $self->_double1 ($y) }, Tk86::Ev->new ('y') ] );
     $canvas->bind ( '<Configure>',
         sub { $self->_call_callback ( $self->_option ('-sizecmd') ); return } );
 
@@ -679,8 +679,12 @@ sub _event_coords ( $self, $x = undef, $y = undef ) {
     return ( $x, $y ) if defined($x) && defined($y);
     my $event = $self->XEvent;
     if ($event) {
-        $x = eval { $event->x } if !defined($x);
-        $y = eval { $event->y } if !defined($y);
+        my $type    = eval { $event->Info ('T') };
+        my %pointer = map { $_ => 1 } 4, 5, 6, 7, 8, 35;
+        if ( !defined($type) || $pointer{$type} ) {
+            $x = eval { $event->x } if !defined($x);
+            $y = eval { $event->y } if !defined($y);
+        }
     }
     return ( $x, $y );
 }

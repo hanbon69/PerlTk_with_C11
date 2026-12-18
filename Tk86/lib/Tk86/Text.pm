@@ -86,7 +86,25 @@ sub dlineinfo ( $self, @args ) {
 }
 
 sub dump ( $self, @args ) {
-    return Tk86::list_result ( scalar $self->_dispatch ( 'dump', @args ) );
+    $self->_require_alive;
+    my @cleanup;
+    for ( my $index = 0 ; $index + 1 < @args ; $index++ ) {
+        next unless !ref( $args[$index] ) && $args[$index] eq '-command';
+        my $callback = $args[ $index + 1 ];
+        next
+            unless ref($callback) eq 'CODE'
+            || ref($callback) eq 'ARRAY'
+            || ( blessed ($callback) && $callback->can ('Call') );
+        my ( $command, $value ) = $self->_option_callback_command ( '-command', $callback );
+        push @cleanup, $command;
+        $args[ $index + 1 ] = $value;
+        $index++;
+    }
+    my $result = eval { scalar $self->_dispatch ( 'dump', @args ) };
+    my $error  = $@;
+    $self->_delete_callback ($_) for @cleanup;
+    die $error if $error;
+    return Tk86::list_result ($result);
 }
 
 sub edit ( $self, @args ) {

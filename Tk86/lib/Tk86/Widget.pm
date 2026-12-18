@@ -17,6 +17,7 @@ my %WIDGETS = map { $_ => 1 } qw(
     Panedwindow Radiobutton Scale Scrollbar Spinbox Text
 );
 our $AUTOLOAD;
+my @BIND_EVENT_FIELDS = split //, '#abcdfhikmopstvxyABDEKNPRSTWXY';
 
 sub _tcl_value ($value) {
     return $value->Name
@@ -65,25 +66,196 @@ sub _delete_callback ( $self, $command ) {
     return;
 }
 
-sub _bind_command ( $self, $callback, $cleanup ) {
+sub _expand_ev_format ( $self, $ev, $event ) {
+    return undef unless defined($event);
+    my $format = $ev->format;
+    return undef unless defined($format);
+    if ( length($format) == 1 ) {
+        return $event->Info ($format);
+    }
+    my $out    = '';
+    my $index  = 0;
+    my $length = length($format);
+    while ( $index < $length ) {
+        my $percent = index( $format, '%', $index );
+        if ( $percent < 0 ) {
+            $out .= substr( $format, $index );
+            last;
+        }
+        $out .= substr( $format, $index, $percent - $index );
+        my $code = substr( $format, $percent + 1, 1 );
+        if ( length($code) ) {
+            my $value = $event->Info ($code);
+            $out .= defined($value) ? "$value" : '';
+            $index = $percent + 2;
+        }
+        else {
+            $out .= '%';
+            $index = $percent + 1;
+        }
+    }
+    return $out;
+}
+
+sub _expand_bind_arg ( $self, $arg, $widget, $event ) {
+    if ( blessed ($arg) && $arg->isa ('Tk86::Ev') ) {
+        if ( $arg->kind eq 'callback' ) {
+            return $self->_invoke_bind_parts ( $arg->parts, $widget, $event );
+        }
+        return ( $self->_expand_ev_format ( $arg, $event ) );
+    }
+    return ($arg);
+}
+
+sub _expand_bind_args ( $self, $args, $widget, $event ) {
+    my @expanded;
+    for my $arg ( @{$args} ) {
+        push @expanded, $self->_expand_bind_arg ( $arg, $widget, $event );
+    }
+    return @expanded;
+}
+
+sub _invoke_bind_parts ( $self, $parts, $widget, $event, @tcl_args ) {
+    my @parts = @{$parts};
+    return unless @parts;
+    my $first = $parts[0];
+    if ( ref($first) eq 'CODE' ) {
+        shift @parts;
+        my @args = $self->_expand_bind_args ( \@parts, $widget, $event );
+        return $first-> ( $widget, @args, @tcl_args );
+    }
+    if ( blessed ($first) && !$first->isa ('Tk86::Ev') ) {
+        if ( @parts >= 2 && !ref( $parts[1] ) && length( $parts[1] // '' ) ) {
+            my ( $target, $method, @extra ) = @parts;
+            my @args = $self->_expand_bind_args ( \@extra, $widget, $event );
+            return $target->$method ( @args, @tcl_args );
+        }
+        if ( $first->can ('Call') ) {
+            my @extra = @parts[ 1 .. $#parts ];
+            my @args  = $self->_expand_bind_args ( \@extra, $widget, $event );
+            return $first->Call ( @args, @tcl_args );
+        }
+    }
+    if ( !ref($first) ) {
+        my $method = shift @parts;
+        my @args   = $self->_expand_bind_args ( \@parts, $widget, $event );
+        return $widget->$method ( @args, @tcl_args );
+    }
+    return;
+}
+
+sub _invoke_bind_callback ( $self, $callback, $widget, $event, @tcl_args ) {
+    if ( ref($callback) eq 'CODE' ) {
+        return $callback-> ( $widget, @tcl_args );
+    }
+    if ( ref($callback) eq 'ARRAY' ) {
+        return $self->_invoke_bind_parts ( $callback, $widget, $event, @tcl_args );
+    }
+    if ( blessed ($callback) && $callback->can ('Call') ) {
+        return $callback->Call ( $widget, @tcl_args );
+    }
+    return;
+}
+
+sub _invoke_option_callback ( $self, $callback, @args ) {
+    if ( ref($callback) eq 'CODE' ) {
+        return $callback-> (@args);
+    }
+    if ( blessed ($callback) && $callback->can ('Call') ) {
+        return $callback->Call (@args);
+    }
+    if ( ref($callback) eq 'ARRAY' ) {
+        my @parts = @{$callback};
+        return unless @parts;
+        my $first = $parts[0];
+        if ( ref($first) eq 'CODE' ) {
+            my $code = shift @parts;
+            return $code-> ( @parts, @args );
+        }
+        if ( blessed ($first) ) {
+            if ( @parts >= 2 && !ref( $parts[1] ) && length( $parts[1] // '' ) ) {
+                my ( $target, $method, @extra ) = @parts;
+                return $target->$method ( @extra, @args );
+            }
+            if ( $first->can ('Call') ) {
+                return $first->Call ( @parts[ 1 .. $#parts ], @args );
+            }
+        }
+        if ( !ref($first) && @parts >= 2 && blessed ( $parts[1] ) ) {
+            my ( $method, $target, @extra ) = @parts;
+            return $target->$method ( @extra, @args );
+        }
+        if ( !ref($first) ) {
+            my $method = shift @parts;
+            return $self->$method ( @parts, @args );
+        }
+    }
+    return;
+}
+
+sub _option_callback_command ( $self, $name, $callback ) {
+    my $validate = $name eq '-validatecommand' || $name eq '-invalidcommand';
+    my $wrapper  = sub {
+        my ( $command, @args ) = @_;
+        if ( $validate && @args >= 5 ) {
+            my $type = $args[4];
+            $args[4] = 8 if defined($type) && $type eq '1';
+            $args[4] = 7 if defined($type) && $type eq '0';
+            $args[4] = 6 if defined($type) && $type eq '-1';
+        }
+        return $self->_invoke_option_callback ( $callback, @args );
+    };
+    my $command = Tk86::callback ($wrapper);
+    if ($validate) {
+        return ( $command, "$command %P %S %s %i %d" );
+    }
+    if ( $name eq '-command' && $self->isa ('Tk86::Spinbox') ) {
+        return ( $command, "$command %s %d" );
+    }
+    return ( $command, $command );
+}
+
+sub _bind_command ( $self, $callback, $cleanup, $for_bind = 1 ) {
     my $command = '';
     my $delete;
     if ( defined($callback) ) {
-        if ( ref($callback) eq 'CODE' ) {
-            $command = Tk86::callback ($callback);
-            $delete  = $command;
-        }
-        elsif ( ref($callback) eq 'ARRAY' ) {
-            if ( @{$callback} && ref( $callback->[0] ) eq 'CODE' ) {
-                my ( $code, @rest ) = @{$callback};
-                $delete  = Tk86::callback ($code);
-                $command = $delete;
-                $command .= ' ' . Tk86::list ( map { _tcl_value ($_) } @rest )
-                    if @rest;
+        if (   ref($callback) eq 'CODE'
+            || ref($callback) eq 'ARRAY'
+            || ( blessed ($callback) && $callback->can ('Call') ) )
+        {
+            my $wrapper = $for_bind
+                ? sub {
+                my ( $command_name, @values ) = @_;
+                my %fields;
+                @fields{@BIND_EVENT_FIELDS} = @values;
+                for my $code ( keys %fields ) {
+                    $fields{$code} = undef
+                        if defined( $fields{$code} )
+                        && !ref( $fields{$code} )
+                        && $fields{$code} eq '??';
+                }
+                require Tk86::XEvent;
+                my $event  = Tk86::XEvent->new ( \%fields, $self->MainWindow );
+                my $widget = $event->Info ('W');
+                $widget = $self unless blessed ($widget) && eval { $widget->Exists };
+                if ( eval { $widget->can ('PassEvent') } ) {
+                    $widget->PassEvent ($event);
+                }
+                my $result = $self->_invoke_bind_callback ( $callback, $widget, $event );
+                return defined($result) ? $result : '';
+                }
+                : sub {
+                my ( $command_name, @args ) = @_;
+                return $self->_invoke_option_callback ( $callback, @args );
+                };
+            my $callback_command = Tk86::callback ($wrapper);
+            if ($for_bind) {
+                $command = join( ' ', $callback_command, map { "%$_" } @BIND_EVENT_FIELDS );
             }
             else {
-                $command = _tcl_callback_value ($callback);
+                $command = $callback_command;
             }
+            $delete = $callback_command;
         }
         elsif ( ref($callback) && $callback->can ('as_string') ) {
             $command = $callback->as_string;
@@ -128,10 +300,11 @@ sub _clear_callbacks ($self) {
     for my $stored ( values %{ $self->{_selection_handlers} // {} } ) {
         $self->_delete_callback ( _callback_cleanup ($stored) );
     }
-    $self->{_option_callbacks}   = {};
-    $self->{_bind_callbacks}     = {};
-    $self->{_tag_bindings}       = {};
-    $self->{_selection_handlers} = {};
+    $self->{_option_callbacks}     = {};
+    $self->{_option_callback_defs} = {};
+    $self->{_bind_callbacks}       = {};
+    $self->{_tag_bindings}         = {};
+    $self->{_selection_handlers}   = {};
     return;
 }
 
@@ -142,23 +315,28 @@ sub _clear_variables ($self) {
     return;
 }
 
-sub _prepare_options ( $self, $newCallbacks, $newVariables, %args ) {
+sub _prepare_options ( $self, $newCallbacks, $newVariables, $newDefs, %args ) {
     my @options;
     my $ok = eval {
         for my $name ( sort keys %args ) {
             my $value = $args{$name};
-            if ( ref($value) eq 'CODE' ) {
-                my $command = Tk86::callback ($value);
+            if (
+                   ref($value) eq 'CODE'
+                || ( ref($value) eq 'ARRAY' && $name =~ /(?:command|cmd)\z/i )
+                || (   blessed ($value)
+                    && $value->can ('Call')
+                    && $name =~ /(?:command|cmd)\z/i )
+                )
+            {
+                my ( $command, $tcl_value ) = $self->_option_callback_command ( $name, $value );
                 $newCallbacks->{$name} = $command;
-                push @options, $name, $command;
+                $newDefs->{$name}      = $value;
+                push @options, $name, $tcl_value;
             }
             elsif ( $name =~ /variable\z/i && ref($value) =~ /^(?:SCALAR|REF|ARRAY|HASH)$/ ) {
                 my $variable = Tk86::variable ($value);
                 $newVariables->{$name} = $variable;
                 push @options, $name, $variable->Name;
-            }
-            elsif ( ref($value) eq 'ARRAY' && $name =~ /(?:command|cmd)\z/i ) {
-                push @options, $name, _tcl_callback_value ($value);
             }
             else {
                 push @options, $name, _tcl_value ($value);
@@ -213,19 +391,21 @@ sub _create ( $class, $parent, $command, $pathName, %args ) {
     my $name = delete $args{Name};
     my $path = _unique_path ( $parent, $command, $pathName, $name );
     my $self = bless {
-        _parent           => $parent,
-        _path             => $path,
-        _command          => $command,
-        _destroyed        => 0,
-        _option_callbacks => {},
-        _bind_callbacks   => {},
-        _tag_bindings     => {},
-        _variables        => {},
+        _parent               => $parent,
+        _path                 => $path,
+        _command              => $command,
+        _destroyed            => 0,
+        _option_callbacks     => {},
+        _option_callback_defs => {},
+        _bind_callbacks       => {},
+        _tag_bindings         => {},
+        _variables            => {},
     }, $class;
 
     my %newCallbacks;
     my %newVariables;
-    my @options = $self->_prepare_options ( \%newCallbacks, \%newVariables, %args );
+    my %newDefs;
+    my @options = $self->_prepare_options ( \%newCallbacks, \%newVariables, \%newDefs, %args );
     my $ok      = eval { Tk86::invoke ( $command, $path, @options ); 1 };
     if ( !$ok ) {
         my $error = $@;
@@ -233,8 +413,9 @@ sub _create ( $class, $parent, $command, $pathName, %args ) {
         $_->Release for values %newVariables;
         croak ($error);
     }
-    $self->{_option_callbacks} = \%newCallbacks;
-    $self->{_variables}        = \%newVariables;
+    $self->{_option_callbacks}     = \%newCallbacks;
+    $self->{_option_callback_defs} = \%newDefs;
+    $self->{_variables}            = \%newVariables;
     $self->_set_bindtags;
     $self->InitObject ( \%args ) if $self->isa ('Tk86::Derived');
     $parent->{_children}{$path} = $self;
@@ -573,7 +754,8 @@ sub configure ( $self, @args ) {
     }
     my %newCallbacks;
     my %newVariables;
-    my @options = $self->_prepare_options ( \%newCallbacks, \%newVariables, %args );
+    my %newDefs;
+    my @options = $self->_prepare_options ( \%newCallbacks, \%newVariables, \%newDefs, %args );
     my $ok      = eval { Tk86::invoke ( $self->{_path}, 'configure', @options ); 1 };
     if ( !$ok ) {
         my $error = $@;
@@ -585,6 +767,12 @@ sub configure ( $self, @args ) {
         $self->_delete_callback ( delete $self->{_option_callbacks}{$name} );
         $self->{_option_callbacks}{$name} = $newCallbacks{$name}
             if exists $newCallbacks{$name};
+        if ( exists $newDefs{$name} ) {
+            $self->{_option_callback_defs}{$name} = $newDefs{$name};
+        }
+        else {
+            delete $self->{_option_callback_defs}{$name};
+        }
         if ( my $oldVariable = delete $self->{_variables}{$name} ) {
             $oldVariable->Release;
         }
@@ -616,6 +804,14 @@ sub _find_image_wrapper ( $self, $name ) {
 }
 
 sub _convert_option_value ( $self, $option, $value ) {
+    if ( defined($value) && !ref($value) && length($value) ) {
+        my $def     = $self->{_option_callback_defs}{$option};
+        my $command = $self->{_option_callbacks}{$option};
+        if ( defined($def) && defined($command) && $value =~ /^\Q$command\E(?:\s|\z)/ ) {
+            require Tk86::Callback;
+            return Tk86::Callback->new ($def);
+        }
+    }
     return $value unless defined($value) && !ref($value) && length($value);
     if ( $option =~ /font\z/i ) {
         require Tk86::Font;
@@ -1425,7 +1621,7 @@ sub SelectionGet ( $self, @args ) {
 sub SelectionHandle ( $self, $selection, $target, $callback ) {
     $self->_require_alive;
     my @cleanup;
-    my $command = $self->_bind_command ( $callback, \@cleanup );
+    my $command = $self->_bind_command ( $callback, \@cleanup, 0 );
     my $old     = $self->{_selection_handlers}{$selection};
     $self->_delete_callback ( _callback_cleanup ($old) ) if $old;
     my $ok = eval {
@@ -1554,7 +1750,9 @@ sub MainWindow ($self) {
 }
 
 sub _find_widget ( $self, $path ) {
-    return $self if $self->{_path} eq $path;
+    return $path if blessed ($path) && $path->isa ('Tk86::Widget');
+    return undef unless defined($path);
+    return $self if defined( $self->{_path} ) && $self->{_path} eq $path;
     for my $child ( values %{ $self->{_children} // {} } ) {
         my $found = $child->_find_widget ($path);
         return $found if $found;
@@ -2393,24 +2591,117 @@ sub ForwardEvent ( $self, $target ) {
     return $self;
 }
 
+sub _find_tag_callback ( $self, $tag, $binding, $script ) {
+    my $key    = "$tag\0$binding";
+    my $stored = $self->{_tag_bindings}{$key};
+    if ( $stored && defined( $stored->[0] ) && defined($script) && $stored->[0] eq $script ) {
+        return $stored->[1];
+    }
+    for my $entry ( values %{ $self->{_tag_bindings} // {} } ) {
+        if ( $entry && defined( $entry->[0] ) && defined($script) && $entry->[0] eq $script ) {
+            return $entry->[1];
+        }
+    }
+    for my $child ( values %{ $self->{_children} // {} } ) {
+        my $found = $child->_find_tag_callback ( $tag, $binding, $script );
+        return $found if defined($found);
+    }
+    return;
+}
+
+sub _bind_dump_callback ( $self, $tag, $binding, $script ) {
+    if ( defined($tag) && defined($script) && defined( $self->{_path} ) && $tag eq $self->{_path} )
+    {
+        my $stored = $self->{_bind_callbacks}{$binding};
+        if ( $stored && defined( $stored->[0] ) && $stored->[0] eq $script ) {
+            return $stored->[1];
+        }
+        for my $entry ( values %{ $self->{_bind_callbacks} // {} } ) {
+            if ( $entry && defined( $entry->[0] ) && $entry->[0] eq $script ) {
+                return $entry->[1];
+            }
+        }
+    }
+    my $found = $self->_find_tag_callback ( $tag, $binding, $script );
+    return $found if defined($found);
+    my $main = $self->MainWindow;
+    if ( $main && $main != $self ) {
+        my $in_main = $main->_find_tag_callback ( $tag, $binding, $script );
+        return $in_main if defined($in_main);
+    }
+    return;
+}
+
+sub _bind_dump_arg_text ($arg) {
+    return $arg unless ref($arg);
+    if ( blessed ($arg) && $arg->isa ('Tk86::Ev') ) {
+        return $arg->as_string;
+    }
+    return "$arg";
+}
+
 sub bindDump ($self) {
     $self->_require_alive;
-    my @out    = ( "## Binding information for '" . $self->PathName . "' ##" );
+    my @bindtags = $self->bindtags;
+    my $digits   = length( scalar @bindtags );
+    my $format1  = "%${digits}d.";
+    my $format2  = ' ' x ( $digits + 2 );
+    my ( $spc1, $spc2 ) = ( $digits + 33, $digits + 35 );
     my $number = 0;
-    for my $tag ( $self->bindtags ) {
+    my @out;
+    push @out, sprintf( "\n## Binding information for '%s', %s ##", $self->PathName, ref($self) );
+
+    for my $tag (@bindtags) {
         $number++;
         my @bindings = Tk86::splitList ( Tk86::invoke ( 'bind', $tag ) );
         if ( !@bindings ) {
-            push @out, "$number. Binding tag '$tag' has no bindings.";
+            push @out, sprintf( "\n$format1 Binding tag '$tag' has no bindings.\n", $number );
             next;
         }
-        push @out, "$number. Binding tag '$tag' has these bindings:";
+        push @out, sprintf( "\n$format1 Binding tag '$tag' has these bindings:\n", $number );
         for my $binding (@bindings) {
             my $script = eval { Tk86::invoke ( 'bind', $tag, $binding ) };
             $script = '' unless defined($script);
-            push @out, "   $binding : $script";
+            my $callback = $self->_bind_dump_callback ( $tag, $binding, $script );
+            push @out, sprintf( "$format2%27s : %-40s\n", $binding, $script );
+            my @parts;
+            if ( ref($callback) eq 'ARRAY' ) {
+                @parts = @{$callback};
+            }
+            elsif ( ref($callback) eq 'CODE' ) {
+                @parts = ($callback);
+            }
+            elsif ( blessed ($callback) && $callback->isa ('Tk86::Callback') ) {
+                @parts = ($callback);
+            }
+            next unless @parts;
+            my $first = shift @parts;
+            if ( ref($first) ) {
+                push @out, sprintf( "%s %s\n", ' ' x $spc1, _bind_dump_arg_text ($first) );
+            }
+            else {
+                push @out, sprintf( "%s '%s'\n", ' ' x $spc1, $first );
+            }
+            for my $arg (@parts) {
+                if ( ref($arg) ) {
+                    push @out, sprintf( "%s %-40s", ' ' x $spc2, _bind_dump_arg_text ($arg) );
+                }
+                else {
+                    push @out, sprintf( "%s '%s'", ' ' x $spc2, $arg );
+                }
+                if ( blessed ($arg) && $arg->isa ('Tk86::Ev') ) {
+                    if ( $arg->kind eq 'format' ) {
+                        push @out, sprintf( ": '%s'", $arg->format );
+                    }
+                    else {
+                        push @out, sprintf( ": '%s'", join( "' '", @{ $arg->parts } ) );
+                    }
+                }
+                push @out, "\n";
+            }
         }
     }
+    push @out, "\n";
     return @out;
 }
 

@@ -44,8 +44,7 @@ sub binary ($value) {
 sub Ev {
     require Tk86::Ev;
     return 'Tk86::Ev' unless @_;
-    my $arg = shift;
-    return Tk86::Ev->new ($arg);
+    return Tk86::Ev->new (@_);
 }
 
 sub Exists ($widget) {

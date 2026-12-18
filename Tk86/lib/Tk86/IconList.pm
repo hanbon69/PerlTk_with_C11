@@ -55,20 +55,24 @@ sub _bind_events ( $self, $canvas ) {
     my $xy = sub ($code) {
         return [ $code, Tk86::Ev->new ('x'), Tk86::Ev->new ('y') ];
     };
-    $canvas->bind ( '<Configure>',        sub { $self->Arrange } );
-    $canvas->bind ( '<Button-1>',         $xy-> ( sub { $self->Btn1 (@_) } ) );
-    $canvas->bind ( '<B1-Motion>',        $xy-> ( sub { $self->Motion1 (@_) } ) );
-    $canvas->bind ( '<ButtonRelease-1>',  sub { $self->BtnRelease } );
-    $canvas->bind ( '<Control-Button-1>', $xy-> ( sub { $self->CtrlBtn1 (@_) } ) );
-    $canvas->bind ( '<Shift-Button-1>',   $xy-> ( sub { $self->ShiftBtn1 (@_) } ) );
-    $canvas->bind ( '<Double-Button-1>',  sub { $self->Invoke } );
-    $canvas->bind ( '<Return>',           sub { $self->Invoke } );
-    $canvas->bind ( '<Up>',               sub { $self->UpDown (-1) } );
-    $canvas->bind ( '<Down>',             sub { $self->UpDown (1) } );
-    $canvas->bind ( '<Left>',             sub { $self->LeftRight (-1) } );
-    $canvas->bind ( '<Right>',            sub { $self->LeftRight (1) } );
-    $canvas->bind ( '<Home>',             sub { $self->See (0) } );
-    $canvas->bind ( '<End>',              sub { $self->See ('end') } );
+    $canvas->bind ( '<Configure>', sub { $self->Arrange } );
+    $canvas->bind ( '<Button-1>',
+        $xy-> ( sub { my ( $widget, @args ) = @_; $self->Btn1 (@args) } ) );
+    $canvas->bind ( '<B1-Motion>',
+        $xy-> ( sub { my ( $widget, @args ) = @_; $self->Motion1 (@args) } ) );
+    $canvas->bind ( '<ButtonRelease-1>', sub { $self->BtnRelease } );
+    $canvas->bind ( '<Control-Button-1>',
+        $xy-> ( sub { my ( $widget, @args ) = @_; $self->CtrlBtn1 (@args) } ) );
+    $canvas->bind ( '<Shift-Button-1>',
+        $xy-> ( sub { my ( $widget, @args ) = @_; $self->ShiftBtn1 (@args) } ) );
+    $canvas->bind ( '<Double-Button-1>', sub { $self->Invoke } );
+    $canvas->bind ( '<Return>',          sub { $self->Invoke } );
+    $canvas->bind ( '<Up>',              sub { $self->UpDown (-1) } );
+    $canvas->bind ( '<Down>',            sub { $self->UpDown (1) } );
+    $canvas->bind ( '<Left>',            sub { $self->LeftRight (-1) } );
+    $canvas->bind ( '<Right>',           sub { $self->LeftRight (1) } );
+    $canvas->bind ( '<Home>',            sub { $self->See (0) } );
+    $canvas->bind ( '<End>',             sub { $self->See ('end') } );
     $canvas->bind ( '<KeyPress>',
         [ sub { my ( $widget, $char ) = @_; $self->KeyPress ($char) }, Tk86::Ev->new ('A') ] );
     return;

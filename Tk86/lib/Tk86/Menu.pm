@@ -39,17 +39,11 @@ sub InitObject ( $self, $args ) {
 
 sub _command_callback ( $self, $callback ) {
     return $callback if !ref($callback);
-    if ( ref($callback) eq 'CODE' ) {
-        return [ Tk86::callback ($callback), $callback ];
-    }
-    if ( ref($callback) eq 'ARRAY' ) {
-        my ( $target, $method, @extra ) = @{$callback};
-        my $command = Tk86::callback ( sub { return $target->$method (@extra) } );
-        return [ $command, $callback ];
-    }
-    if ( $callback->can ('Call') ) {
-        my $target  = $callback;
-        my $command = Tk86::callback ( sub { return $target->Call } );
+    if (   ref($callback) eq 'CODE'
+        || ref($callback) eq 'ARRAY'
+        || ( blessed ($callback) && $callback->can ('Call') ) )
+    {
+        my ($command) = $self->_option_callback_command ( '-command', $callback );
         return [ $command, $callback ];
     }
     croak ('invalid Tk86 menu command callback');
