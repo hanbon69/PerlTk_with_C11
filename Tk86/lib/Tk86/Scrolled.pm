@@ -41,6 +41,7 @@ sub new ( $class, $parent, $type, %args ) {
     $self->{_hide_after}   = { x => undef, y => undef };
     $self->{_in_layout}    = 0;
     $self->Advertise ( 'scrolled'   => $widget );
+    $self->Advertise ( lc($type)    => $widget );
     $self->Advertise ( 'xscrollbar' => $xscrollbar );
     $self->Advertise ( 'yscrollbar' => $yscrollbar );
     $self->Advertise ( 'corner'     => $corner );

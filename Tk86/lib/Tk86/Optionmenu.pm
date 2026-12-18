@@ -22,7 +22,7 @@ sub new ( $class, $parent, %args ) {
         ( $textRef, $valueRef ) = ( $textvariable, $variable );
     }
     elsif ( defined($variable) ) {
-        $textRef  = \$self->{_internal_text};
+        $textRef  = $variable;
         $valueRef = $variable;
     }
     elsif ( defined($textvariable) ) {
@@ -64,6 +64,14 @@ sub setOption ( $self, $label, $value = $label ) {
 
 sub addOptions ( $self, @options ) {
     $self->_require_alive;
+    if ( grep { ref($_) eq 'ARRAY' } @options ) {
+        my $text_ref  = $self->{_option_text_ref};
+        my $value_ref = $self->{_option_value_ref};
+        if ( defined($text_ref) && defined($value_ref) && $text_ref == $value_ref ) {
+            my $new = ${$text_ref};
+            $self->configure ( -textvariable => \$new );
+        }
+    }
     my $menu = $self->menu;
     my $text = ${ $self->{_option_text_ref} };
     my %values;
@@ -105,6 +113,7 @@ sub options ( $self, $options = undef ) {
 sub cget ( $self, $option ) {
     return $self->options             if $option eq '-options';
     return $self->{_option_command}   if $option eq '-command';
+    return $self->{_option_text_ref}  if $option eq '-textvariable';
     return $self->{_option_value_ref} if $option eq '-variable';
     return $self->SUPER::cget ($option);
 }

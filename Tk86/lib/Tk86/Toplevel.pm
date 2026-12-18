@@ -312,6 +312,8 @@ sub updateIdletasks ($self) {
     return $self;
 }
 
+Tk86::Wm::install_methods (__PACKAGE__);
+
 1;
 
 use Tk86::WidgetOptions ();

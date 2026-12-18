@@ -79,4 +79,9 @@ sub Button1Release ( $self, $x = undef, $y = undef ) {
     return $self;
 }
 
+sub identify         { my $self = shift; return $self->_dispatch ( 'identify',  @_ ); }
+sub invoke           { my $self = shift; return $self->_dispatch ( 'invoke',    @_ ); }
+sub set              { my $self = shift; return $self->_dispatch ( 'set',       @_ ); }
+sub selectionElement { my $self = shift; return $self->_dispatch ( 'selection', 'element', @_ ); }
+
 1;

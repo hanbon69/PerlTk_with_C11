@@ -4,13 +4,21 @@ use parent 'Tk86::Widget';
 use Tk86 ();
 
 my %ALIASES = (
+    bbox             => ['bbox'],
     Delete           => ['delete'],
+    delete           => ['delete'],
     Get              => ['get'],
+    get              => ['get'],
     ICursor          => ['icursor'],
+    icursor          => ['icursor'],
     Index            => ['index'],
+    index            => ['index'],
     Insert           => ['insert'],
-    scanDragTo       => [ 'scan',      'dragto' ],
-    scanMark         => [ 'scan',      'mark' ],
+    insert           => ['insert'],
+    scan             => ['scan'],
+    scanDragTo       => [ 'scan', 'dragto' ],
+    scanMark         => [ 'scan', 'mark' ],
+    selection        => ['selection'],
     selectionAdjust  => [ 'selection', 'adjust' ],
     selectionAnchor  => [ 'selection', 'anchor' ],
     selectionClear   => [ 'selection', 'clear' ],
@@ -18,7 +26,11 @@ my %ALIASES = (
     selectionPresent => [ 'selection', 'present' ],
     selectionRange   => [ 'selection', 'range' ],
     selectionTo      => [ 'selection', 'to' ],
+    validate         => ['validate'],
     XView            => ['xview'],
+    xview            => ['xview'],
+    xviewMoveto      => [ 'xview', 'moveto' ],
+    xviewScroll      => [ 'xview', 'scroll' ],
 );
 
 sub wordstart ( $self, $position = undef ) {

@@ -229,4 +229,9 @@ sub ScrlTopBottom ( $self, $x = undef, $y = undef ) {
     return $self;
 }
 
+sub activate { my $self = shift; return $self->_dispatch ( 'activate', @_ ); }
+sub delta    { my $self = shift; return $self->_dispatch ( 'delta',    @_ ); }
+sub fraction { my $self = shift; return $self->_dispatch ( 'fraction', @_ ); }
+sub identify { my $self = shift; return $self->_dispatch ( 'identify', @_ ); }
+
 1;

@@ -486,4 +486,6 @@ sub formats ($self) {
     return qw(JPEG PNG GIF PPM);
 }
 
+use Tk86::Submethods ( 'transparency' => [qw(get set)] );
+
 1;

@@ -10,7 +10,9 @@ sub import ( $class, @spec ) {
         for my $sub ( @{$subs} ) {
             my ($suffix) = $sub =~ /(\w+)\z/;
             no strict 'refs';
-            *{ $full . ucfirst($suffix) } = sub { shift->$full ( $sub, @_ ) };
+            my $generated = $full . ucfirst($suffix);
+            next if defined &{$generated};
+            *{$generated} = sub { shift->$full ( $sub, @_ ) };
         }
     }
     return;
@@ -24,7 +26,9 @@ sub Direct ( $class, @spec ) {
         my $full   = $package . '::' . $method;
         for my $sub ( @{$subs} ) {
             no strict 'refs';
-            *{ $package . '::' . $sub } = sub { shift->$full ( $sub, @_ ) };
+            my $generated = $package . '::' . $sub;
+            next if defined &{$generated};
+            *{$generated} = sub { shift->$full ( $sub, @_ ) };
         }
     }
     return;

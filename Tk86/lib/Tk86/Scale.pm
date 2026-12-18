@@ -127,4 +127,9 @@ sub Increment ( $self, $dir, $big, $repeat = undef ) {
     return $self;
 }
 
+sub coords   { my $self = shift; return $self->_dispatch ( 'coords',   @_ ); }
+sub get      { my $self = shift; return $self->_dispatch ( 'get',      @_ ); }
+sub identify { my $self = shift; return $self->_dispatch ( 'identify', @_ ); }
+sub set      { my $self = shift; return $self->_dispatch ( 'set',      @_ ); }
+
 1;

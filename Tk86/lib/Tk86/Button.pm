@@ -118,4 +118,9 @@ sub AmpWidgetPostHook ($self) {
     return $self;
 }
 
+sub deselect { my $self = shift; return $self->_dispatch ( 'deselect', @_ ); }
+sub flash    { my $self = shift; return $self->_dispatch ( 'flash',    @_ ); }
+sub select   { my $self = shift; return $self->_dispatch ( 'select',   @_ ); }
+sub toggle   { my $self = shift; return $self->_dispatch ( 'toggle',   @_ ); }
+
 1;

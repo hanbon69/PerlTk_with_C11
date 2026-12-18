@@ -6,6 +6,7 @@ use Tk86 ();
 my @SUBCOMMANDS = qw(
     aspect attributes client colormapwindows command deiconify focusmodel forget
     frame geometry grid group iconbitmap iconify iconimage iconmask iconname
+    capture release
     iconphoto iconposition iconwindow manage maxsize minsize overrideredirect
     positionfrom protocol resizable sizefrom stackorder state title tracing
     transient withdraw wrapper
@@ -32,6 +33,53 @@ sub wm {
 }
 
 *Tk86::Widget::wm = \&wm;
+
+install_methods (__PACKAGE__);
+
+sub protocol ( $self, $name, $callback = undef ) {
+    $self->_require_alive;
+    my $callbacks = $self->{_protocol_callbacks} //= {};
+    if ( !defined($callback) ) {
+        return $callbacks->{$name}[1] if $callbacks->{$name};
+        return Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name );
+    }
+    my $command =
+        ref($callback) eq 'CODE'
+        ? Tk86::callback ($callback)
+        : $callback;
+    my $ok = eval {
+        Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name, $command );
+        1;
+    };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->_delete_callback ($command) if ref($callback) eq 'CODE';
+        croak ($error);
+    }
+    if ( my $old = delete $callbacks->{$name} ) {
+        $self->_delete_callback ( $old->[0] );
+    }
+    if ( ref($callback) eq 'CODE' ) {
+        $callbacks->{$name} = [ $command, $callback ];
+    }
+    return;
+}
+
+sub install_methods ( $package = __PACKAGE__ ) {
+    no strict 'refs';
+    for my $subcommand (@SUBCOMMANDS) {
+        my $method = $package . '::' . $subcommand;
+        next if defined &{$method};
+        next if $package ne __PACKAGE__ && $package->can ($subcommand);
+        *{$method} = sub {
+            my $self = shift;
+            return $self->wm ( $subcommand, @_ );
+        };
+    }
+    my $protocol = $package . '::protocol';
+    *{$protocol} = \&protocol if !defined &{$protocol};
+    return;
+}
 
 sub Populate ( $cw, $args = undef ) {
     if ( ref($cw) && $cw->can ('ConfigSpecs') ) {

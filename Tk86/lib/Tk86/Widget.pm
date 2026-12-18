@@ -108,6 +108,9 @@ sub _clear_callbacks ($self) {
     $_->_clear_callbacks for values %{ $self->{_children}      // {} };
     $_->cancel           for values %{ $self->{_after_objects} // {} };
     $self->{_after_objects} = {};
+    if ( my $protocols = delete $self->{_protocol_callbacks} ) {
+        $self->_delete_callback ( $_->[0] ) for values %{$protocols};
+    }
     $self->_delete_callback ($_) for values %{ $self->{_option_callbacks} // {} };
     for my $stored ( values %{ $self->{_bind_callbacks} // {} } ) {
         my $cleanup = _callback_cleanup ($stored);
@@ -621,6 +624,10 @@ sub _convert_option_value ( $self, $option, $value ) {
     if ( $option =~ /image\z/i ) {
         my $image = $self->_find_image_wrapper ($value);
         return defined($image) ? $image : $value;
+    }
+    if ( $option eq '-menu' ) {
+        my $menu = eval { $self->MainWindow->_find_widget ($value) };
+        return $menu if $menu && eval { $menu->isa ('Tk86::Menu') };
     }
     return $value;
 }
@@ -2438,6 +2445,18 @@ sub imageTypes ($self) {
 sub Exists ($self) {
     return 0 if $self->{_destroyed};
     return Tk86::invoke ( 'winfo', 'exists', $self->{_path} );
+}
+
+sub exists ($self) { return $self->Exists }
+
+sub image ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'image', map { _tcl_value ($_) } @args );
+}
+
+sub fontSubfonts ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'font', 'subfonts', map { _tcl_value ($_) } @args );
 }
 
 sub x ($self) {

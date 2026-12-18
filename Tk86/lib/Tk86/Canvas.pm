@@ -6,6 +6,9 @@ use Tk86 ();
 
 my %ALIASES = (
     AddTag          => ['addtag'],
+    canvasx         => ['canvasx'],
+    canvasy         => ['canvasy'],
+    create          => ['create'],
     createArc       => [ 'create', 'arc' ],
     createBitmap    => [ 'create', 'bitmap' ],
     createImage     => [ 'create', 'image' ],
@@ -20,6 +23,7 @@ my %ALIASES = (
     Find            => ['find'],
     GetTags         => ['gettags'],
     IMove           => ['imove'],
+    index           => ['index'],
     itemCget        => ['itemcget'],
     itemConfigure   => ['itemconfigure'],
     itemcget        => ['itemcget'],
@@ -28,7 +32,9 @@ my %ALIASES = (
     moveTo          => ['moveto'],
     raise           => ['raise'],
     rChars          => ['rchars'],
+    scan            => ['scan'],
     scanDrag        => [ 'scan',   'dragto' ],
+    scanDragto      => [ 'scan',   'dragto' ],
     scanMark        => [ 'scan',   'mark' ],
     selectClear     => [ 'select', 'clear' ],
     selectFrom      => [ 'select', 'from' ],
@@ -383,6 +389,14 @@ sub scanDrag ( $self, @args ) {
     return $result;
 }
 
+sub scanDragto ( $self, @args ) {
+    return $self->scanDrag (@args);
+}
+
+sub scanDragTo ( $self, @args ) {
+    return $self->scanDrag (@args);
+}
+
 sub select ( $self, @args ) {
     return $self->_dispatch ( 'select', @args );
 }
@@ -450,10 +464,26 @@ sub xview ( $self, @args ) {
     return $result;
 }
 
+sub xviewMoveto ( $self, @args ) {
+    return $self->xview ( 'moveto', @args );
+}
+
+sub xviewScroll ( $self, @args ) {
+    return $self->xview ( 'scroll', @args );
+}
+
 sub yview ( $self, @args ) {
     my $result = $self->_dispatch ( 'yview', @args );
     $self->_compat_redraw_grids;
     return $result;
+}
+
+sub yviewMoveto ( $self, @args ) {
+    return $self->yview ( 'moveto', @args );
+}
+
+sub yviewScroll ( $self, @args ) {
+    return $self->yview ( 'scroll', @args );
 }
 
 sub _compat_state ($self) {

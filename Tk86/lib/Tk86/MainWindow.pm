@@ -325,4 +325,6 @@ sub destroy ($self) {
     return;
 }
 
+Tk86::Wm::install_methods (__PACKAGE__);
+
 1;

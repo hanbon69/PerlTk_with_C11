@@ -3,6 +3,11 @@ use v5.44;
 use utf8;
 use Carp;
 use parent 'Tk86::Widget';
+use Scalar::Util qw(refaddr);
+use overload
+    '""'     => sub { $_[0]->PathName },
+    '0+'     => sub { refaddr ( $_[0] ) },
+    fallback => 1;
 use Tk86 ();
 
 sub CreateArgs {
@@ -943,5 +948,8 @@ sub _clear_callbacks ($self) {
     }
     return $self->SUPER::_clear_callbacks;
 }
+
+sub index       { my $self = shift; return $self->_dispatch ( 'index',       @_ ); }
+sub postcascade { my $self = shift; return $self->_dispatch ( 'postcascade', @_ ); }
 
 1;

@@ -87,4 +87,55 @@ sub dialog ( $class, $window, $title, $text, $bitmap, $default, @buttons ) {
     return Tk86::invoke ( 'tk_dialog', $window, $title, $text, $bitmap, $default, @buttons );
 }
 
+sub clipboardClear ($class) {
+    Tk86::invoke ( 'clipboard', 'clear' );
+    return;
+}
+
+sub clipboardAppend ( $class, @data ) {
+    shift @data if @data && $data[0] eq '--';
+    Tk86::invoke ( 'clipboard', 'append', map { Tk86::Widget::_tcl_value ($_) } @data );
+    return;
+}
+
+sub clipboardGet ( $class, @args ) {
+    return Tk86::invoke ( 'selection', 'get', '-selection', 'CLIPBOARD',
+        map { Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub optionAdd ( $class, @args ) {
+    return Tk86::invoke ( 'option', 'add', map { Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub optionGet ( $class, $name, $class_name = undef ) {
+    return Tk86::invoke ( 'option', 'get', '.', $name, defined($class_name) ? $class_name : $name );
+}
+
+sub optionClear ($class) {
+    return Tk86::invoke ( 'option', 'clear' );
+}
+
+sub optionReadfile ( $class, $file, $priority = 'interactive' ) {
+    return Tk86::invoke (
+        'option',                         'readfile',
+        Tk86::Widget::_tcl_value ($file), Tk86::Widget::_tcl_value ($priority)
+    );
+}
+
+sub mwmDecorations ( $class, @args ) {
+    return Tk86::invoke ( 'mwm', 'decorations', map { Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub mwmIsmwmrunning ($class) {
+    return Tk86::invoke ( 'mwm', 'ismwmrunning' );
+}
+
+sub mwmProtocol ( $class, @args ) {
+    return Tk86::invoke ( 'mwm', 'protocol', map { Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub mwmTransientfor ( $class, @args ) {
+    return Tk86::invoke ( 'mwm', 'transientfor', map { Tk86::Widget::_tcl_value ($_) } @args );
+}
+
 1;

@@ -37,13 +37,19 @@ my $ppm_data = $photo->data ( -format => 'ppm' );
 like ( $ppm_data, qr/^P6/, 'Photo data ppm' );
 
 my @photo_config = $photo->configure;
-ok ( ( grep { /^-width\b/ } @photo_config ),
-    'image configure without options returns the option list' );
-ok ( ( grep { /^-height\b/ } @photo_config ), 'image configuration includes height' );
+ok (
+    ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-width' } @photo_config ),
+    'image configure without options returns option rows'
+);
+ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-height' } @photo_config ),
+    'image configuration includes height' );
 my $sized      = $mw->Photo ( -width => 2, -height => 2 );
-my @width_spec = Tk86::splitList ( $sized->configure ('-width') );
+my @width_spec = $sized->configure ('-width');
 is ( $width_spec[0], '-width', 'image configure single option returns its spec' );
 is ( $width_spec[4], 2,        'image configure spec contains the value' );
+my $width_ref = $sized->configure ('-width');
+is ( ref($width_ref),      'ARRAY', 'image configure single option scalar returns an array ref' );
+is ( scalar @{$width_ref}, 5,       'image configure scalar spec has five fields' );
 ok ( ( grep { $_ eq 'Photo' } Tk86::Image->types ), 'Image class types contains Photo' );
 $sized->configure ( -width => 3, -height => 4 );
 is ( $sized->width,  3, 'image configure updates width' );

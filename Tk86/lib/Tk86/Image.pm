@@ -113,10 +113,15 @@ sub _dispatch ( $self, $method, @args ) {
 
 sub configure ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::splitList ( Tk86::invoke ( $self->{_name}, 'configure' ) )
-        if !@args;
-    return Tk86::invoke ( $self->{_name}, 'configure', $args[0] )
-        if @args == 1;
+    if ( !@args ) {
+        my @rows = map { [ Tk86::splitList ($_) ] }
+            Tk86::splitList ( Tk86::invoke ( $self->{_name}, 'configure' ) );
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        my @row = Tk86::splitList ( Tk86::invoke ( $self->{_name}, 'configure', $args[0] ) );
+        return wantarray ? @row : \@row;
+    }
     Carp::croak ('Tk86 image configure requires option/value pairs')
         if @args % 2;
     Tk86::invoke ( $self->{_name}, 'configure', map { _image_value ($_) } @args );
@@ -142,6 +147,16 @@ sub types ($class) {
 
 sub Name ($self) { return $self->{_name} }
 sub type ($self) { return $self->{_type} }
+
+sub image ( $self, $subcommand, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'image', $subcommand, $self->{_name}, map { _image_value ($_) } @args );
+}
+
+sub inuse ($self) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'image', 'inuse', $self->{_name} );
+}
 
 sub width ($self) {
     $self->_require_alive;

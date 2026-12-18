@@ -897,11 +897,40 @@ sub delete ( $self, $operation, @args ) {
         $self->_draw;
         return;
     }
-    my $target = $operation eq 'entry' ? $args[0] : $operation;
+    my $mode =
+          $operation =~ /\A(?:entry|offsprings|siblings)\z/
+        ? $operation
+        : 'entry';
+    my $target = $mode eq 'entry' && $operation ne 'entry' ? $operation : $args[0];
     my $entry  = $self->_entry ($target) or return;
-    my $prefix = $entry->{name} . $self->_option ('-separator');
-    my %remove = map { $_ => 1 } $entry->{name},
-        grep { index( $_, $prefix ) == 0 } keys %{ $self->{_index} };
+    my $sep    = $self->_option ('-separator');
+    my $prefix = $entry->{name} . $sep;
+    my %remove;
+    if ( $mode eq 'offsprings' ) {
+        %remove = map { $_ => 1 } grep { index( $_, $prefix ) == 0 } keys %{ $self->{_index} };
+    }
+    elsif ( $mode eq 'siblings' ) {
+        my $parent = $self->_parent_name ( $entry->{name} );
+        my @siblings =
+            grep { $_->{name} ne $entry->{name} && $self->_parent_name ( $_->{name} ) eq $parent }
+            @{ $self->{_entries} };
+        my %sibling_names = map { $_->{name} => 1 } @siblings;
+        my @prefixes      = map { $_->{name} . $sep } @siblings;
+        for my $candidate ( @{ $self->{_entries} } ) {
+            next                              if $candidate->{name} eq $entry->{name};
+            $remove{ $candidate->{name} } = 1 if $sibling_names{ $candidate->{name} };
+            for my $sibling_prefix (@prefixes) {
+                if ( index( $candidate->{name}, $sibling_prefix ) == 0 ) {
+                    $remove{ $candidate->{name} } = 1;
+                    last;
+                }
+            }
+        }
+    }
+    else {
+        %remove = map { $_ => 1 } $entry->{name},
+            grep { index( $_, $prefix ) == 0 } keys %{ $self->{_index} };
+    }
     $self->{_entries} = [ grep { !$remove{ $_->{name} } } @{ $self->{_entries} } ];
     delete $self->{_index}{$_} for keys %remove;
     $self->{_selection} = [ grep { !$remove{ $_->{name} } } @{ $self->{_selection} } ];
@@ -1443,9 +1472,42 @@ sub GetNearest ( $self, $y, $undefafterend = 0 ) {
     return;
 }
 
+sub select ( $self, @args ) {
+    return $self->selection (@args);
+}
+
 sub selection ( $self, $operation, @args ) {
     if ( $operation eq 'clear' ) {
-        $self->{_selection} = [];
+        if (@args) {
+            my %remove;
+            if ( @args == 1 ) {
+                my $entry = $self->_entry ( $args[0] );
+                $remove{ $entry->{name} } = 1 if $entry;
+            }
+            else {
+                my $from = $self->_entry ( $args[0] );
+                my $to   = $self->_entry ( $args[1] );
+                if ( $from && $to ) {
+                    my ( $from_index, $to_index ) = ( undef, undef );
+                    for my $index ( 0 .. $#{ $self->{_entries} } ) {
+                        $from_index = $index if $self->{_entries}[$index] == $from;
+                        $to_index   = $index if $self->{_entries}[$index] == $to;
+                    }
+                    if ( defined($from_index) && defined($to_index) ) {
+                        ( $from_index, $to_index ) = ( $to_index, $from_index )
+                            if $to_index < $from_index;
+                        for my $index ( $from_index .. $to_index ) {
+                            $remove{ $self->{_entries}[$index]{name} } = 1;
+                        }
+                    }
+                }
+            }
+            $self->{_selection} =
+                [ grep { !$remove{ $_->{name} } } @{ $self->{_selection} } ];
+        }
+        else {
+            $self->{_selection} = [];
+        }
     }
     elsif ( $operation eq 'set' ) {
         $self->{_selection} = [];
@@ -1803,6 +1865,83 @@ sub cget ( $self, $option ) {
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
     qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -drawbranch -gap -padx -pady -selectborderwidth -sizecmd -wideselection -indicator -indicatorcmd -font -foreground -indent -width -height -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
+);
+
+sub column ( $self, @args ) {
+    $self->_require_alive;
+    if ( @args && defined( $args[0] ) && $args[0] eq 'width' ) {
+        shift @args;
+    }
+    my $column = @args ? shift @args : 0;
+    $column = 0 unless defined($column) && $column =~ /\A\d+\z/;
+    if ( !@args ) {
+        my $header = $self->{_headers}{$column};
+        return $header && defined( $header->{-width} ) ? $header->{-width} : 100;
+    }
+    my $width = shift @args;
+    if ( defined($width) && $width eq '-char' ) {
+        my $chars = shift @args // 0;
+        $width = $chars * 8;
+    }
+    if ( !defined($width) || $width eq '' ) {
+        delete $self->{_headers}{$column}{-width};
+    }
+    else {
+        $self->{_headers}{$column} //= {};
+        $self->{_headers}{$column}{-width} = $width;
+    }
+    $self->_draw;
+    return $width;
+}
+
+sub item ( $self, $operation, @args ) {
+    return $self->itemCget      (@args) if defined($operation) && $operation eq 'cget';
+    return $self->itemConfigure (@args) if defined($operation) && $operation eq 'configure';
+    return $self->itemCreate    (@args) if defined($operation) && $operation eq 'create';
+    return $self->itemDelete    (@args) if defined($operation) && $operation eq 'delete';
+    return $self->itemExists    (@args) if defined($operation) && $operation eq 'exists';
+    Carp::croak ('HList item option must be cget, configure, create, delete or exists');
+}
+
+sub dragsite ( $self, @args ) {
+    if (@args) {
+        my $entry = shift @args;
+        return defined($entry) && length($entry)
+            ? $self->dragsiteSet ($entry)
+            : $self->dragsiteClear;
+    }
+    return scalar $self->info ('dragsite');
+}
+
+sub dropsite ( $self, @args ) {
+    if (@args) {
+        my $entry = shift @args;
+        return defined($entry) && length($entry)
+            ? $self->dropsiteSet ($entry)
+            : $self->dropsiteClear;
+    }
+    return scalar $self->info ('dropsite');
+}
+
+sub geometryinfo ( $self, @args ) {
+    my $canvas = $self->Subwidget ('canvas');
+    return unless $canvas;
+    my ( $width, $height ) = ( $canvas->Width, $canvas->Height );
+    return wantarray ? ( $width, $height ) : [ $width, $height ];
+}
+
+use Tk86::Submethods (
+    'delete'    => [qw(all entry offsprings siblings)],
+    'header'    => [qw(configure cget create delete exists size)],
+    'indicator' => [qw(configure cget create delete exists size)],
+    'info'      => [
+        qw(anchor bbox children data dragsite
+            dropsite exists hidden item next parent prev selection)
+    ],
+    'item'      => [qw(configure cget create delete exists)],
+    'selection' => [qw(clear get includes set)],
+    'anchor'    => [qw(clear set)],
+    'column'    => [qw(width)],
 );
 
 1;

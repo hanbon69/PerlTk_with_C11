@@ -3088,6 +3088,16 @@ Tk86::WidgetOptions::register (
     };
 }
 
+use Tk86::Submethods (
+    'anchor'    => [qw(get set)],
+    'delete'    => [qw(column row)],
+    'info'      => [qw(bbox exists anchor)],
+    'move'      => [qw(column row)],
+    'selection' => [qw(adjust clear includes set)],
+    'size'      => [qw(column row)],
+    'format'    => [qw(grid border)],
+);
+
 1;
 
 __END__

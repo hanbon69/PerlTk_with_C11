@@ -395,6 +395,41 @@ sub delete ( $self, $operation, @args ) {
         $self->{_visible} = [];
         return;
     }
+    if ( $operation eq 'offsprings' || $operation eq 'siblings' ) {
+        my $entry = $self->_entry ( $args[0] ) or return;
+        my $sep   = $self->_option ('-separator') // '.';
+        if ( $operation eq 'offsprings' ) {
+            my $prefix = $entry->{path} . $sep;
+            $self->{_entries} =
+                [ grep { index( $_->{path}, $prefix ) != 0 } @{ $self->{_entries} } ];
+        }
+        else {
+            my $parent   = $entry->{parent};
+            my @siblings = grep { $_->{parent} eq $parent && $_->{path} ne $entry->{path} }
+                @{ $self->{_entries} };
+            my %remove   = map { $_->{path} => 1 } @siblings;
+            my @prefixes = map { $_->{path} . $sep } @siblings;
+            $self->{_entries} = [
+                grep {
+                    my $path = $_->{path};
+                    my $drop = $remove{$path};
+                    if ( !$drop ) {
+                        for my $prefix (@prefixes) {
+                            if ( index( $path, $prefix ) == 0 ) {
+                                $drop = 1;
+                                last;
+                            }
+                        }
+                    }
+                    !$drop;
+                } @{ $self->{_entries} }
+            ];
+        }
+        $self->{_anchor} = undef;
+        $self->{_list}->selectionClear ( 0, 'end' );
+        $self->_refresh;
+        return;
+    }
     my $index =
           $operation eq 'entry'
         ? $self->_entry_index ( $args[0] )
@@ -1318,5 +1353,57 @@ sub XView ( $self, @args ) {
 sub YView ( $self, @args ) {
     return $self->{hlist}->Subwidget ('canvas')->yview (@args);
 }
+
+package Tk86::TList;
+
+sub index ( $self, $what = undef ) {
+    my $size = scalar @{ $self->{_entries} };
+    return 0 if !$size;
+    if ( defined($what) && $what eq 'end' ) {
+        return $size - 1;
+    }
+    if ( defined($what) && !ref($what) && $what !~ /\A-?\d+\z/ ) {
+        for my $index ( 0 .. $#{ $self->{_entries} } ) {
+            return $index if $self->{_entries}[$index]{path} eq $what;
+        }
+    }
+    my $index = $self->_entry_index ($what);
+    return 0         if !defined($index);
+    return $size - 1 if $index >= $size;
+    return $index < 0 ? 0 : $index;
+}
+
+sub dragsite ( $self, @args ) {
+    if (@args) {
+        my $first = shift @args;
+        return $self->dragsiteClear                      if $first eq 'clear';
+        return $self->dragsiteSet ( $args[0] // $first ) if $first eq 'set';
+        return defined($first) && $first ne ''
+            ? $self->dragsiteSet ($first)
+            : $self->dragsiteClear;
+    }
+    return scalar $self->info ('dragsite');
+}
+
+sub dropsite ( $self, @args ) {
+    if (@args) {
+        my $first = shift @args;
+        return $self->dropsiteClear                      if $first eq 'clear';
+        return $self->dropsiteSet ( $args[0] // $first ) if $first eq 'set';
+        return defined($first) && $first ne ''
+            ? $self->dropsiteSet ($first)
+            : $self->dropsiteClear;
+    }
+    return scalar $self->info ('dropsite');
+}
+
+use Tk86::Submethods (
+    'delete'    => [qw(all entry offsprings siblings)],
+    'info'      => [qw(anchor dragsite dropsite selection)],
+    'selection' => [qw(clear get includes set)],
+    'anchor'    => [qw(clear set)],
+    'dragsite'  => [qw(clear set)],
+    'dropsite'  => [qw(clear set)],
+);
 
 1;

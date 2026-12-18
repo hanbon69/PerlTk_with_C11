@@ -117,4 +117,17 @@ sub Leave ($self) {
     return $self;
 }
 
+sub add         { my $self = shift; return $self->_dispatch ( 'add',      @_ ); }
+sub forget      { my $self = shift; return $self->_dispatch ( 'forget',   @_ ); }
+sub identify    { my $self = shift; return $self->_dispatch ( 'identify', @_ ); }
+sub panes       { my $self = shift; return $self->_dispatch ( 'panes',    @_ ); }
+sub proxy       { my $self = shift; return $self->_dispatch ( 'proxy',    @_ ); }
+sub sash        { my $self = shift; return $self->_dispatch ( 'sash',     @_ ); }
+sub proxyCoord  { my $self = shift; return $self->proxy ( 'coord',  @_ ); }
+sub proxyForget { my $self = shift; return $self->proxy ( 'forget', @_ ); }
+sub proxyPlace  { my $self = shift; return $self->proxy ( 'place',  @_ ); }
+sub sashCoord   { my $self = shift; return $self->sash ( 'coord', @_ ); }
+sub sashMark    { my $self = shift; return $self->sash ( 'mark',  @_ ); }
+sub sashPlace   { my $self = shift; return $self->sash ( 'place', @_ ); }
+
 1;
