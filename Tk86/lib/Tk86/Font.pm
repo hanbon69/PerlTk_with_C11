@@ -58,6 +58,16 @@ sub new ( $class, $parent, @args ) {
     }, $class;
 }
 
+sub new_named ( $class, $parent, $name ) {
+    return bless {
+        _parent     => $parent,
+        _name       => $name,
+        _existing   => 1,
+        _generation => $Tk86::BACKEND_GENERATION,
+        _deleted    => 0,
+    }, $class;
+}
+
 sub Name ( $self, $maximum = undef ) {
     $self->_require_alive;
     return $self->{_name} unless wantarray;

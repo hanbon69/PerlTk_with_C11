@@ -9,9 +9,15 @@ sub scaling ( $class, $factor = undef ) {
     return Tk86::invoke ( 'tk', 'scaling' );
 }
 
+our $APPNAME;
+
 sub appname ( $class, $name = undef ) {
-    return Tk86::invoke ( 'tk', 'appname' ) if !defined($name);
-    return Tk86::invoke ( 'tk', 'appname', $name );
+    if ( defined($name) ) {
+        $APPNAME = $name;
+        return $APPNAME;
+    }
+    return $APPNAME if defined $APPNAME;
+    return Tk86::invoke ( 'tk', 'appname' );
 }
 
 sub windowingsystem ($class) {

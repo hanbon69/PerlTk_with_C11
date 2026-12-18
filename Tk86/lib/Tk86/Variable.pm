@@ -320,6 +320,8 @@ sub FETCHSIZE ($self) {
     return scalar @{ $self->{_value} };
 }
 
+sub EXTEND { return }
+
 sub STORESIZE ( $self, $size ) {
     croak ("Tk86 array variable size must not be negative") if $size < 0;
     my $snapshot = $self->_snapshot;

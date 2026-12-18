@@ -398,8 +398,8 @@ is ( $clip_entry->get, 'clipboard text', 'clipboardKeysyms pastes the clipboard'
 
 my $path_frame = $mw->Frame->pack;
 $mw->update;
-my $path_widget = $mw->pathname ( $path_frame->id );
-is ( $path_widget->PathName, $path_frame->PathName, 'pathname resolves an X window id' );
+my $path_name = $mw->pathname ( $path_frame->id );
+is ( $path_name, $path_frame->PathName, 'pathname resolves an X window id' );
 my $scrolled_list = $mw->ScrlListbox;
 isa_ok ( $scrolled_list, 'Tk86::Scrolled', 'ScrlListbox builds a Scrolled widget' );
 isa_ok ( $scrolled_list->Subwidget ('scrolled'), 'Tk86::Listbox', 'ScrlListbox wraps a Listbox' );

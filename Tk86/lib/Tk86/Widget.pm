@@ -539,6 +539,11 @@ sub configure ( $self, @args ) {
         }
         my %seen;
         @items = grep { ref($_) eq 'ARRAY' ? !$seen{ $_->[0] // '' }++ : 1 } @items;
+        for my $row (@items) {
+            next unless ref($row) eq 'ARRAY' && @{$row} >= 5;
+            next if $self->_custom_option_registered ( $row->[0] // '' );
+            $row->[4] = $self->_convert_option_value ( $row->[0], $row->[4] );
+        }
         @items = $self->_merge_custom_option_rows (@items);
         return wantarray ? @items : \@items;
     }
@@ -548,6 +553,8 @@ sub configure ( $self, @args ) {
         }
         my $raw  = Tk86::invoke ( $self->{_path}, 'configure', $args[0] );
         my @item = Tk86::splitList ($raw);
+        $item[4] = $self->_convert_option_value ( $args[0], $item[4] )
+            if @item >= 5;
         return \@item;
     }
     croak ('odd number of arguments to configure') if @args % 2;
@@ -584,6 +591,40 @@ sub configure ( $self, @args ) {
     return $self;
 }
 
+sub _find_image_wrapper ( $self, $name ) {
+    my $main  = $self->MainWindow;
+    my @stack = ($main);
+    my %seen;
+    while (@stack) {
+        my $widget = shift @stack;
+        next unless ref($widget);
+        my $key = "$widget";
+        next if $seen{$key}++;
+        if ( my $image = $widget->{_images}{$name} ) {
+            return $image
+                if ref($image)
+                && !$image->{_destroyed}
+                && eval { $image->_image_exists };
+        }
+        push @stack, values %{ $widget->{_children} // {} };
+    }
+    require Tk86::Image;
+    return Tk86::Image->new_existing ( $self, $name );
+}
+
+sub _convert_option_value ( $self, $option, $value ) {
+    return $value unless defined($value) && !ref($value) && length($value);
+    if ( $option =~ /font\z/i ) {
+        require Tk86::Font;
+        return Tk86::Font->new_named ( $self, $value );
+    }
+    if ( $option =~ /image\z/i ) {
+        my $image = $self->_find_image_wrapper ($value);
+        return defined($image) ? $image : $value;
+    }
+    return $value;
+}
+
 sub cget ( $self, $option ) {
     $self->_require_alive;
     if ( $self->_custom_option_registered ($option) ) {
@@ -598,7 +639,12 @@ sub cget ( $self, $option ) {
             return $variable->Ref;
         }
     }
-    return $value;
+    if ( $option eq '-cursor' && defined($value) && !ref($value) ) {
+        if ( $value =~ /\A(\@\S+)\s+(.+)\z/ ) {
+            return [ $1, $2 ];
+        }
+    }
+    return $self->_convert_option_value ( $option, $value );
 }
 
 sub pack ( $self, @args ) {
@@ -1127,14 +1173,37 @@ sub doOneEvent ( $self, $flags = Tk86::ALL_EVENTS ) {
     return Tk86::doOneEvent ($flags);
 }
 
-sub after ( $self, $milliseconds, $callback ) {
+sub after ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::after ( $milliseconds, sub { return $callback-> (@_) } );
+    my $milliseconds = shift @args;
+    if ( !@args ) {
+        return Tk86::after ($milliseconds);
+    }
+    if ( defined($milliseconds) && $milliseconds eq 'cancel' ) {
+        $self->afterCancel ($_) for @args;
+        return;
+    }
+    my $callback = shift @args;
+    if ( ref($callback) eq 'ARRAY' ) {
+        return Tk86::after ( $milliseconds,
+            sub { return Tk86::_after_callback ( $self, $callback, @args ) } );
+    }
+    if ( ref($callback) && eval { $callback->can ('Call') } ) {
+        return Tk86::after ( $milliseconds, sub { return $callback->Call (@args) } );
+    }
+    if ( !ref($callback) && defined($callback) ) {
+        return Tk86::after ( $milliseconds, sub { return $self->$callback (@args) } );
+    }
+    Carp::croak ('invalid Tk86 after callback') if ref($callback) ne 'CODE';
+    return Tk86::after ( $milliseconds, sub { return $callback-> (@args) } );
 }
 
-sub afterIdle ( $self, $callback ) {
+sub afterIdle ( $self, $callback, @args ) {
     $self->_require_alive;
-    return Tk86::afterIdle ( sub { return $callback-> (@_) } );
+    if ( ref($callback) eq 'CODE' ) {
+        return Tk86::afterIdle ( sub { return $callback-> (@args) } );
+    }
+    return Tk86::afterIdle ( sub { return Tk86::_after_callback ( $self, $callback, @args ) } );
 }
 
 sub repeat ( $self, $milliseconds, $callback ) {
@@ -1168,6 +1237,9 @@ sub RepeatId ( $self, $id ) {
 
 sub afterCancel ( $self, $id ) {
     $self->_require_alive;
+    if ( ref($id) && eval { $id->can ('cancel') } ) {
+        return $id->cancel;
+    }
     return Tk86::afterCancel ($id);
 }
 
@@ -2103,8 +2175,7 @@ sub clipboardKeysyms ( $self, @keys ) {
 
 sub pathname ( $self, $id ) {
     $self->_require_alive;
-    my $path = Tk86::invoke ( 'winfo', 'pathname', '-displayof', $self->{_path}, $id );
-    return $self->MainWindow->_find_widget ($path) // $path;
+    return Tk86::invoke ( 'winfo', 'pathname', '-displayof', $self->{_path}, $id );
 }
 
 sub ScrlListbox ( $self, @args ) {
@@ -2299,15 +2370,21 @@ sub ForwardEvent ( $self, $target ) {
 
 sub bindDump ($self) {
     $self->_require_alive;
-    my @out = ( "Binding information for " . $self->PathName );
+    my @out    = ( "## Binding information for '" . $self->PathName . "' ##" );
+    my $number = 0;
     for my $tag ( $self->bindtags ) {
+        $number++;
         my @bindings = Tk86::splitList ( Tk86::invoke ( 'bind', $tag ) );
         if ( !@bindings ) {
-            push @out, "Binding tag '$tag' has no bindings.";
+            push @out, "$number. Binding tag '$tag' has no bindings.";
             next;
         }
-        push @out, "Binding tag '$tag':";
-        push @out, map { "  $_" } @bindings;
+        push @out, "$number. Binding tag '$tag' has these bindings:";
+        for my $binding (@bindings) {
+            my $script = eval { Tk86::invoke ( 'bind', $tag, $binding ) };
+            $script = '' unless defined($script);
+            push @out, "   $binding : $script";
+        }
     }
     return @out;
 }

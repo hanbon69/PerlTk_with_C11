@@ -123,10 +123,11 @@ sub _option_row ( $self, $option ) {
 sub configure ( $self, @args ) {
     $self->_require_alive;
     if ( !@args ) {
-        my $rows = $self->SUPER::configure;
-        my @rows = ref($rows) eq 'ARRAY' ? @{$rows} : ();
-        my %have = map { $_->[0] => 1 } @rows;
-        push @rows, $self->_option_row ($_) for grep { !$have{$_} } qw(
+        my $rows   = $self->SUPER::configure;
+        my @rows   = ref($rows) eq 'ARRAY' ? @{$rows} : ();
+        my %custom = map { $_ => 1 } qw(-command -options -textvariable -variable);
+        @rows = grep { !$custom{ $_->[0] // '' } } @rows;
+        push @rows, $self->_option_row ($_) for qw(
             -command -options -textvariable -variable
         );
         return wantarray ? @rows : \@rows;
@@ -139,6 +140,13 @@ sub configure ( $self, @args ) {
     }
     croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
+    for my $name (qw(-textvariable -variable)) {
+        next unless exists $args{$name};
+        next if ref( $args{$name} );
+        require Tk86::Variable;
+        my $variable = Tk86::Variable->Lookup ( $args{$name} );
+        $args{$name} = $variable->Ref if $variable;
+    }
     $self->{_option_command}   = $args{-command}      if exists $args{-command};
     $self->{_option_text_ref}  = $args{-textvariable} if exists $args{-textvariable};
     $self->{_option_value_ref} = $args{-variable}     if exists $args{-variable};

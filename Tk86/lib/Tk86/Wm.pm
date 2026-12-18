@@ -7,8 +7,8 @@ my @SUBCOMMANDS = qw(
     aspect attributes client colormapwindows command deiconify focusmodel forget
     frame geometry grid group iconbitmap iconify iconimage iconmask iconname
     iconphoto iconposition iconwindow manage maxsize minsize overrideredirect
-    positionfrom protocol resizable sizefrom stackorder state title transient
-    withdraw wrapper
+    positionfrom protocol resizable sizefrom stackorder state title tracing
+    transient withdraw wrapper
 );
 
 for my $subcommand (@SUBCOMMANDS) {
@@ -24,6 +24,9 @@ for my $subcommand (@SUBCOMMANDS) {
 sub wm {
     my $self       = shift;
     my $subcommand = shift;
+    if ( defined($subcommand) && $subcommand eq 'tracing' ) {
+        return Tk86::invoke ( 'wm', 'tracing', map { Tk86::Widget::_tcl_value ($_) } @_ );
+    }
     return Tk86::invoke ( 'wm', $subcommand, $self->PathName,
         map { Tk86::Widget::_tcl_value ($_) } @_ );
 }

@@ -252,13 +252,49 @@ sub _prune_after_callbacks () {
     return;
 }
 
-sub after ( $milliseconds, $callback ) {
+sub _after_callback ( $widget, $callback, @args ) {
+    return $callback-> (@args) if ref($callback) eq 'CODE';
+    if ( ref($callback) eq 'ARRAY' ) {
+        my @callback = @{$callback};
+        return unless @callback;
+        if ( @callback >= 2 && ref( $callback[0] ) && eval { $callback[0]->can ( $callback[1] ) } )
+        {
+            my ( $target, $method, @extra ) = @callback;
+            return $target->$method ( @extra, @args );
+        }
+        my $method = shift @callback;
+        if ( ref($method) eq 'CODE' ) {
+            return $method-> ( @callback, @args );
+        }
+        if ( @callback && ref( $callback[0] ) && eval { $callback[0]->can ($method) } ) {
+            my ( $target, @extra ) = @callback;
+            return $target->$method ( @extra, @args );
+        }
+        if ( ref($widget) && eval { $widget->can ($method) } ) {
+            return $widget->$method ( @callback, @args );
+        }
+        return;
+    }
+    if ( ref($callback) && eval { $callback->can ('Call') } ) {
+        return $callback->Call (@args);
+    }
+    return;
+}
+
+sub after ( $milliseconds, $callback = undef, @args ) {
     _prune_after_callbacks ();
+    if ( !defined($callback) ) {
+        return invoke ( 'after', $milliseconds );
+    }
+    if ( !ref($callback) && defined($callback) && $callback eq 'cancel' ) {
+        afterCancel ($_) for @args;
+        return;
+    }
     my $id;
     my $command;
     my $wrapped = sub {
         delete $AFTER_CALLBACKS{$id} if defined($id);
-        return $callback-> (@_);
+        return _after_callback ( undef, $callback, @args );
     };
     $command = callbackOnce ($wrapped);
     my $ok = eval { $id = invoke ( 'after', $milliseconds, $command ); 1 };
@@ -292,6 +328,10 @@ sub afterIdle ($callback) {
 
 sub afterCancel ($id) {
     _prune_after_callbacks ();
+    if ( ref($id) && eval { $id->can ('cancel') } ) {
+        $id->cancel;
+        return;
+    }
     if ( afterInfo ($id) ne '' ) {
         invoke ( 'after', 'cancel', $id );
     }

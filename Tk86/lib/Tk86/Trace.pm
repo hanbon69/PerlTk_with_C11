@@ -35,9 +35,21 @@ sub _same_callback ( $stored, $callback ) {
 }
 
 sub traceVdelete ( $parent, $vref, $operation = undef, $callback = undef ) {
-    my $key        = "$vref";
-    my $entry      = $TRACE{$key} or return;
-    my $variable   = $entry->{variable};
+    my $key      = "$vref";
+    my $entry    = $TRACE{$key} or return;
+    my $variable = $entry->{variable};
+    if ( !defined($operation) && !defined($callback) ) {
+        my $value = $variable->{_value};
+        $value = $variable->_run_trace ( 'w', undef, $value );
+        $variable->{_value} = $value;
+        $variable->_run_trace ( 'u', undef, $value );
+        delete $entry->{callbacks};
+        $variable->RemoveTrace ('rwu');
+        delete $entry->{variable};
+        $variable->Release;
+        delete $TRACE{$key};
+        return;
+    }
     my @operations = defined($operation) ? split( //, $operation ) : qw(r w u);
     my $code =
         defined($callback)

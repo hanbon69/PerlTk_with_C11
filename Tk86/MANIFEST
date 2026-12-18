@@ -361,6 +361,7 @@ t/table-lazy.t
 t/table.t
 t/stage8-compat.t
 t/stage9-tix-parity.t
+t/stage10-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

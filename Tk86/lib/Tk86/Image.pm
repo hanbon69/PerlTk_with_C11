@@ -2,6 +2,7 @@ package Tk86::Image;
 use v5.44;
 use utf8;
 use Carp;
+use overload '""' => sub { $_[0]->Name }, fallback => 1;
 use Tk86 ();
 
 my $AUTO_NAME = 0;
@@ -42,6 +43,29 @@ sub new ( $class, $parent, %args ) {
         _destroyed  => 0,
     }, $class;
     $parent->{_images}{$name} = $self;
+    return $self;
+}
+
+sub new_existing ( $class, $parent, $name ) {
+    return unless defined($name) && length($name);
+    my $type = eval { Tk86::invoke ( 'image', 'type', $name ) };
+    return unless defined($type) && length($type);
+    my %type_class = (
+        photo     => 'Tk86::Photo',
+        bitmap    => 'Tk86::Bitmap',
+        pixmap    => 'Tk86::Pixmap',
+        tixpixmap => 'Tk86::TixPixmap',
+    );
+    my $implementation = $type_class{$type} // 'Tk86::Image';
+    eval "require $implementation; 1" or $implementation = 'Tk86::Image';
+    my $self = bless {
+        _parent     => $parent,
+        _name       => $name,
+        _type       => $type,
+        _generation => $Tk86::BACKEND_GENERATION,
+        _destroyed  => 0,
+    }, $implementation;
+    $parent->{_images}{$name} //= $self;
     return $self;
 }
 

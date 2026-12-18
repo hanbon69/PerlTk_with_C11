@@ -21,11 +21,25 @@ sub new ( $class, %args ) {
         _children     => {},
         _images       => {},
     }, $class;
+    if ( defined($0) && length($0) && $0 ne '-' && $0 !~ /\A-/ ) {
+        my $name = $0;
+        $name =~ s{.*[/\\]}{};
+        $name =~ s/\.[^.]*\z//;
+        if ( length($name) ) {
+            require Tk86::Tk;
+            Tk86::Tk->appname ($name);
+        }
+    }
     $self->title    ( $args{-title} )    if exists $args{-title};
     $self->geometry ( $args{-geometry} ) if exists $args{-geometry};
     push @WINDOWS, $self;
     weaken ( $WINDOWS[-1] );
     return $self;
+}
+
+sub name ($self) {
+    require Tk86::Tk;
+    return Tk86::Tk->appname;
 }
 
 sub Existing {
