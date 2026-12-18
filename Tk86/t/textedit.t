@@ -143,6 +143,13 @@ ok ( $edit->IndicesLookGood ( '1.4',  '1.8' ), 'ordered indices look good' );
 ok ( !$edit->IndicesLookGood ( '1.8', '1.4' ), 'reversed indices are rejected' );
 ok ( !$edit->IndicesLookGood ( '1.4', '2.0', 1 ), 'single-line pair across lines is rejected' );
 
+is ( $edit->InitObject, $edit, 'TextEdit InitObject returns the widget' );
+$edit->{INDENT_STRING} = '  ';
+$edit->InitObject;
+is ( $edit->{INDENT_STRING}, "\t", 'TextEdit InitObject resets defaults' );
+ok ( !defined $edit->debug_code_f1, 'TextEdit debug_code_f1 stub completes' );
+ok ( !defined $edit->debug_code_f2, 'TextEdit debug_code_f2 stub completes' );
+
 $edit->Delete ( '1.0', 'end' );
 $edit->Insert ( '1.0', "alpha\nbeta" );
 $edit->tagAdd ( 'sel', '1.0', '2.0' );

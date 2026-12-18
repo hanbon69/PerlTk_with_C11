@@ -34,6 +34,12 @@ sub ClassInit ( $class, $mw = undef ) {
 sub new ( $class, $parent, %args ) {
     my $self = $class->SUPER::new ( $parent, %args );
     $class->ClassInit ( $self->MainWindow );
+    $self->InitObject;
+    return $self;
+}
+
+sub InitObject ($self) {
+    $self->SUPER::InitObject;
     $self->{INDENT_STRING}               = "\t";
     $self->{LINE_COMMENT_STRING}         = '#';
     $self->{GUI_CALLBACK_ARRAY_REF}      = [];
@@ -61,6 +67,14 @@ sub new ( $class, $parent, %args ) {
             unless $existing{$tag};
     }
     return $self;
+}
+
+sub debug_code_f1 ($self) {
+    return;
+}
+
+sub debug_code_f2 ($self) {
+    return;
 }
 
 sub _selected_lines ($self) {
