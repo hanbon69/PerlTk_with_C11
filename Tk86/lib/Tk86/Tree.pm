@@ -16,6 +16,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_pending_open_after}    = {};
     $self->{_options}{-openwait}    = $tree_options{-openwait}    // 0;
     $self->{_options}{-loadingtext} = $tree_options{-loadingtext} // '...';
+    $self->{_options}{-indicatorcmd} //= [ $self, 'IndicatorCmd' ];
     my $canvas = $self->Subwidget ('canvas');
     $canvas->bind ( '<Up>',     sub { $self->UpDown (-1) } );
     $canvas->bind ( '<Down>',   sub { $self->UpDown (1) } );
@@ -319,9 +320,24 @@ sub destroy ($self) {
     return $self->SUPER::destroy;
 }
 
-sub _open        { shift->_set_indicator ( shift, 'open' ) }
-sub _close       { shift->_set_indicator ( shift, 'close' ) }
-sub IndicatorCmd { return }
+sub _open  { shift->_set_indicator ( shift, 'open' ) }
+sub _close { shift->_set_indicator ( shift, 'close' ) }
+
+sub IndicatorCmd ( $self, $ent, $event = undef ) {
+    return unless defined($ent) && $self->infoExists ($ent);
+    my $mode = $self->getmode ($ent);
+    if ( defined($event) && $event eq '<Activate>' ) {
+        $self->Activate       ( $ent, $mode ) if $self->indicatorExists ($ent);
+        $self->_call_callback ( $self->_option ('-browsecmd'), $ent );
+    }
+    elsif ( defined($event) && $event eq '<Arm>' ) {
+        $self->_set_indicator ( $ent, $mode eq 'open' ? 'close' : 'open' );
+    }
+    elsif ( defined($event) && $event eq '<Disarm>' ) {
+        $self->_set_indicator ( $ent, $mode );
+    }
+    return;
+}
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,

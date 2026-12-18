@@ -687,7 +687,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Balloon screen motion/cancel 테스트가 매핑·표시 상태를 기다린 뒤 이벤트를 보내도록 안정화했다.
 - P3 공개 호환: Widget 명시 생성자·Scrl*·Construct/Delegates, Derived Subconfigure/helper, MainWindow InitBindings/WMSaveYourself, Tk.pm 공개 편의 API 32개, Clipboard/ProgressBar/ReindexedText/Animation/Balloon/Canvas/Image/ItemStyle/MsgBox/Wm 호환 helper 회귀 `t/p3-compat.t` 149건을 추가했다.
 - P3 잔여 구현: 22개 위젯 `Tk_cmd`, `form` geometry manager(attachment·formInfo/Forget/Slaves/Grid/Check·LabFrame 위임), X11 `property`/`propertyRoot` XS 브리지(format 8/16/32·ATOM·STRING·root·명시 window id), `Trace` fetch/store/destroy 호환 메서드와 회귀 `t/stage8-compat.t` 77건을 추가했다. 모듈·Tk.pm 공개 API 기계적 잔여 0개.
-- 현재 8.6.18 빌드에서 Tk86 **100개 프로그램·7494건 통과**. 8.6.17·8.6.0에서도 전체 통과(7494·7491건).
+- Tix 코어·Tixish 패리티: HList 원본 옵션·indicator 이벤트 상태 머신·`info item` 판별·`sizecmd`, Tree `IndicatorCmd`, TList 옵션·disabled 상태, NBFrame 위젯/탭 옵션·스타일, Balloon arrow 이미지·pointer·postcommand·statusbar textvariable·client 수명, BrowseEntry colorstate/buttontakefocus/choices, DirTree 경로 계층·이미지·`-value`·`dircmd` 보강과 회귀 `t/stage9-tix-parity.t` 134건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **101개 프로그램·7957건 통과**. 8.6.17·8.6.0에서도 전체 통과(7957·7954건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -709,9 +710,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **100개 프로그램·7494건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **100개 프로그램·7494건 통과**
-- 번들 JPEG 6b: **100개 프로그램·7494건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **101개 프로그램·7957건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **101개 프로그램·7957건 통과**
+- 번들 JPEG 6b: **101개 프로그램·7957건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

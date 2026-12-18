@@ -16,19 +16,21 @@ sub ButtonWidget   { return 'Button' }
 sub ListboxWidget  { return 'Listbox' }
 
 sub new ( $class, $parent, %args ) {
-    my $choices       = delete $args{-choices} // delete $args{-options};
-    my $listcmd       = delete $args{-listcmd};
-    my $browsecmd     = delete $args{-browsecmd} // delete $args{-command};
-    my $browse2cmd    = delete $args{-browse2cmd};
-    my $state         = delete $args{-state} // 'normal';
-    my $style         = delete $args{-style} // 'unix';
-    my $listwidth     = delete $args{-listwidth};
-    my $listheight    = delete $args{-listheight};
-    my $autolistwidth = delete $args{-autolistwidth};
-    my $autolimit     = delete $args{-autolimitheight};
-    my $label         = delete $args{-label};
-    my $labelPack     = delete $args{-labelPack};
-    my $arrowimage    = delete $args{-arrowimage};
+    my $choices         = delete $args{-choices} // delete $args{-options};
+    my $listcmd         = delete $args{-listcmd};
+    my $browsecmd       = delete $args{-browsecmd} // delete $args{-command};
+    my $browse2cmd      = delete $args{-browse2cmd};
+    my $state           = delete $args{-state} // 'normal';
+    my $style           = delete $args{-style} // 'unix';
+    my $listwidth       = delete $args{-listwidth};
+    my $listheight      = delete $args{-listheight};
+    my $autolistwidth   = delete $args{-autolistwidth};
+    my $autolimit       = delete $args{-autolimitheight};
+    my $label           = delete $args{-label};
+    my $labelPack       = delete $args{-labelPack};
+    my $arrowimage      = delete $args{-arrowimage};
+    my $colorstate      = delete $args{-colorstate}      // 0;
+    my $buttontakefocus = delete $args{-buttontakefocus} // 1;
 
     my %label_options;
     my %label_map = (
@@ -40,10 +42,9 @@ sub new ( $class, $parent, %args ) {
         $label_options{ $label_map{$key} } = delete $args{$key}
             if exists $args{$key};
     }
-    delete $args{-buttontakefocus};
-    delete $args{-colorstate};
 
-    my $self      = $class->_create ( $parent, 'frame', 'browseEntry' );
+    my $self = $class->_create ( $parent, 'frame', 'browseEntry' );
+    $self->{_base_background} = eval { $self->cget ('-background') } // '#d9d9d9';
     my %entryArgs = %args;
     $entryArgs{-label}     = $label     if defined($label);
     $entryArgs{-labelPack} = $labelPack if defined($labelPack);
@@ -77,24 +78,27 @@ sub new ( $class, $parent, %args ) {
     $self->Advertise ( choices  => $top );
     $self->Advertise ( slistbox => $sl );
 
-    $self->{_entry}         = $entry;
-    $self->{_arrow}         = $arrow;
-    $self->{_top}           = $top;
-    $self->{_scrolled}      = $sl;
-    $self->{_listbox}       = $list;
-    $self->{_listcmd}       = $listcmd;
-    $self->{_browsecmd}     = $browsecmd;
-    $self->{_browse2cmd}    = $browse2cmd;
-    $self->{_listwidth}     = $listwidth;
-    $self->{_listheight}    = $listheight;
-    $self->{_autolistwidth} = $autolistwidth;
-    $self->{_autolimit}     = $autolimit;
-    $self->{_style}         = $style;
-    $self->{_arrowimage}    = $arrowimage;
-    $self->{_label_options} = \%label_options;
-    $self->{_popped}        = 0;
-    $self->{_state}         = $state;
-    $arrow->configure ( -command => sub { $self->BtnDown } );
+    $self->{_entry}           = $entry;
+    $self->{_arrow}           = $arrow;
+    $self->{_top}             = $top;
+    $self->{_scrolled}        = $sl;
+    $self->{_listbox}         = $list;
+    $self->{_listcmd}         = $listcmd;
+    $self->{_browsecmd}       = $browsecmd;
+    $self->{_browse2cmd}      = $browse2cmd;
+    $self->{_listwidth}       = $listwidth;
+    $self->{_listheight}      = $listheight;
+    $self->{_autolistwidth}   = $autolistwidth;
+    $self->{_autolimit}       = $autolimit;
+    $self->{_style}           = $style;
+    $self->{_arrowimage}      = $arrowimage;
+    $self->{_colorstate}      = $colorstate;
+    $self->{_buttontakefocus} = $buttontakefocus;
+    $self->{_label_options}   = \%label_options;
+    $self->{_popped}          = 0;
+    $self->{_state}           = $state;
+    $arrow->configure ( -command   => sub { $self->BtnDown } );
+    $arrow->configure ( -takefocus => $buttontakefocus );
     $self->_set_state ($state);
     $self->SetBindings;
     $self->choices ($choices) if ref($choices) eq 'ARRAY';
@@ -105,6 +109,14 @@ sub _set_state ( $self, $state ) {
     $self->{_state} = $state;
     $self->{_entry}->configure ( -state => $state );
     $self->{_arrow}->configure ( -state => $state eq 'disabled' ? 'disabled' : 'normal' );
+    if ( $self->{_colorstate} ) {
+        my $inner = eval { $self->{_entry}->Subwidget ('entry') } // $self->{_entry};
+        my $color =
+            $state eq 'normal'
+            ? 'gray95'
+            : ( $self->{_base_background} // 'lightgray' );
+        eval { $inner->configure ( -background => $color ); 1 };
+    }
     return;
 }
 
@@ -137,6 +149,7 @@ sub SetBindings ($self) {
     $self->_bind_listbox;
     $self->{_top}->bind   ( '<ButtonRelease-1>', sub { $self->ButtonHack; return } );
     $self->{_arrow}->bind ( '<space>',           sub { $self->space;      return } );
+    $self->bind ( '<1>', sub { $self->BtnDown; return } );
     return $self;
 }
 
@@ -171,6 +184,14 @@ sub choices ( $self, $values = undef ) {
         Carp::croak ('choices requires an array reference') unless ref($values) eq 'ARRAY';
         $self->{_listbox}->delete ( 0, 'end' );
         $self->{_listbox}->insert ( 'end', @{$values} ) if @{$values};
+        my $variable = eval { $self->{_entry}->cget ('-textvariable') };
+        if ( ref($variable) eq 'SCALAR' ) {
+            my $old     = $$variable;
+            my %present = map { defined($_) ? ( $_ => 1 ) : () } @{$values};
+            if ( defined($old) && !$present{$old} && @{$values} && defined( $values->[0] ) ) {
+                $$variable = $values->[0];
+            }
+        }
         $self->_limit_height   if $self->{_autolimit};
         $self->updateListWidth if $self->{_autolistwidth};
     }
@@ -195,8 +216,10 @@ sub delete ( $self, @args ) {
 sub limitheight ( $self, $choices_number = undef ) {
     $choices_number = $self->{_listbox}->Size unless defined($choices_number);
     $choices_number = 10 if $choices_number > 10;
-    $self->{_listbox}->configure ( -height => $choices_number )
-        if $choices_number > 0;
+    if ( $choices_number > 0 ) {
+        $self->{_listheight} = $choices_number;
+        $self->{_listbox}->configure ( -height => $choices_number );
+    }
     return $self;
 }
 
@@ -286,6 +309,7 @@ sub PopupChoices ($self) {
     $top->geometry ( sprintf( '%dx%d+%d+%d', $width, $height, $x, $y ) );
     $top->deiconify;
     $top->lift;
+    eval { $self->{_entry}->focus };
     $self->{_grab_save} = $self->grabSave;
     eval { $self->grabGlobal };
     $self->{_popped} = 1;
@@ -417,20 +441,22 @@ sub configure ( $self, @args ) {
         my $choices = delete $args{-choices};
         my $options = delete $args{-options};
         $choices = $options if !defined($choices) && defined($options);
-        my $has_listcmd    = exists $args{-listcmd};
-        my $listcmd        = delete $args{-listcmd};
-        my $has_browsecmd  = exists $args{-browsecmd} || exists $args{-command};
-        my $browsecmd      = delete $args{-browsecmd} // delete $args{-command};
-        my $has_browse2cmd = exists $args{-browse2cmd};
-        my $browse2cmd     = delete $args{-browse2cmd};
-        my $state          = delete $args{-state};
-        my $variable       = delete $args{-variable};
-        my $arrowimage     = delete $args{-arrowimage};
-        my $style          = delete $args{-style};
-        my $listwidth      = delete $args{-listwidth};
-        my $listheight     = delete $args{-listheight};
-        my $autolimit      = delete $args{-autolimitheight};
-        my $autowidth      = delete $args{-autolistwidth};
+        my $has_listcmd     = exists $args{-listcmd};
+        my $listcmd         = delete $args{-listcmd};
+        my $has_browsecmd   = exists $args{-browsecmd} || exists $args{-command};
+        my $browsecmd       = delete $args{-browsecmd} // delete $args{-command};
+        my $has_browse2cmd  = exists $args{-browse2cmd};
+        my $browse2cmd      = delete $args{-browse2cmd};
+        my $state           = delete $args{-state};
+        my $variable        = delete $args{-variable};
+        my $arrowimage      = delete $args{-arrowimage};
+        my $style           = delete $args{-style};
+        my $listwidth       = delete $args{-listwidth};
+        my $listheight      = delete $args{-listheight};
+        my $autolimit       = delete $args{-autolimitheight};
+        my $autowidth       = delete $args{-autolistwidth};
+        my $colorstate      = delete $args{-colorstate};
+        my $buttontakefocus = delete $args{-buttontakefocus};
         my %label_changes;
         my %label_map = (
             -labelFont       => '-font',
@@ -455,11 +481,23 @@ sub configure ( $self, @args ) {
         $self->{_browse2cmd} = $browse2cmd if $has_browse2cmd;
         $self->{_state}      = $state      if defined($state);
         $self->_set_state ($state) if defined($state);
-        $self->{_style}         = $style      if defined($style);
-        $self->{_listwidth}     = $listwidth  if defined($listwidth);
-        $self->{_listheight}    = $listheight if defined($listheight);
-        $self->{_autolimit}     = $autolimit  if defined($autolimit);
-        $self->{_autolistwidth} = $autowidth  if defined($autowidth);
+        $self->{_style}     = $style     if defined($style);
+        $self->{_listwidth} = $listwidth if defined($listwidth);
+
+        if ( defined($listheight) ) {
+            $self->{_listheight} = $listheight;
+            $self->{_listbox}->configure ( -height => $listheight );
+        }
+        $self->{_autolimit}     = $autolimit if defined($autolimit);
+        $self->{_autolistwidth} = $autowidth if defined($autowidth);
+        if ( defined($colorstate) ) {
+            $self->{_colorstate} = $colorstate;
+            $self->_set_state ( $self->{_state} );
+        }
+        if ( defined($buttontakefocus) ) {
+            $self->{_buttontakefocus} = $buttontakefocus;
+            $self->{_arrow}->configure ( -takefocus => $buttontakefocus );
+        }
 
         if ( defined($arrowimage) ) {
             $self->{_arrowimage} = $arrowimage;
@@ -473,17 +511,19 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
-    return $self->choices          if $option eq '-choices' || $option eq '-options';
-    return $self->{_state}         if $option eq '-state';
-    return $self->{_listcmd}       if $option eq '-listcmd';
-    return $self->{_browsecmd}     if $option eq '-browsecmd' || $option eq '-command';
-    return $self->{_browse2cmd}    if $option eq '-browse2cmd';
-    return $self->{_listwidth}     if $option eq '-listwidth';
-    return $self->{_listheight}    if $option eq '-listheight';
-    return $self->{_autolistwidth} if $option eq '-autolistwidth';
-    return $self->{_autolimit}     if $option eq '-autolimitheight';
-    return $self->{_style}         if $option eq '-style';
-    return $self->{_arrowimage}    if $option eq '-arrowimage';
+    return $self->choices            if $option eq '-choices' || $option eq '-options';
+    return $self->{_state}           if $option eq '-state';
+    return $self->{_listcmd}         if $option eq '-listcmd';
+    return $self->{_browsecmd}       if $option eq '-browsecmd' || $option eq '-command';
+    return $self->{_browse2cmd}      if $option eq '-browse2cmd';
+    return $self->{_listwidth}       if $option eq '-listwidth';
+    return $self->{_listheight}      if $option eq '-listheight';
+    return $self->{_autolistwidth}   if $option eq '-autolistwidth';
+    return $self->{_autolimit}       if $option eq '-autolimitheight';
+    return $self->{_style}           if $option eq '-style';
+    return $self->{_arrowimage}      if $option eq '-arrowimage';
+    return $self->{_colorstate}      if $option eq '-colorstate';
+    return $self->{_buttontakefocus} if $option eq '-buttontakefocus';
 
     if ( $option eq '-labelFont' ) {
         return $self->{_label_options}{-font};
@@ -510,7 +550,7 @@ sub DESTROY ($self) { return }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -font -listwidth -listheight -listcmd -autolistwidth -autolimitheight -browsecmd -browse2cmd -choices -state -arrowimage -variable -colorstate -command -options -label -labelPack -labelFont -labelForeground -labelBackground )
+    qw( -font -listwidth -listheight -listcmd -autolistwidth -autolimitheight -browsecmd -browse2cmd -choices -state -arrowimage -variable -colorstate -buttontakefocus -command -options -label -labelPack -labelFont -labelForeground -labelBackground )
 );
 
 # Tk86 option exposure wrapper

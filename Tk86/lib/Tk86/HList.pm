@@ -10,38 +10,63 @@ use Tk86::Ev        ();
 use Tk86::Scrollbar ();
 
 my %DEFAULT = (
-    -separator        => '.',
-    -indent           => 20,
-    -indicator        => 1,
-    -selectmode       => 'browse',
-    -selectbackground => '#a0a0ff',
-    -selectforeground => '',
-    -header           => 0,
-    -itemtype         => 'text',
-    -width            => 300,
-    -height           => 160,
-    -columns          => 1,
-    -browsecmd        => undef,
-    -command          => undef,
-    -dragcommand      => undef,
-    -deselect         => 1,
-    -draws            => 1,
-    -dropcommand      => undef,
-    -ignoreinvoke     => 0,
-    -opencmd          => undef,
-    -closecmd         => undef,
-    -indicatorcmd     => undef,
-    -xdndcommand      => undef,
-    -xdndexport       => 0,
-    -foreground       => undef,
-    -xscrollcommand   => undef,
-    -yscrollcommand   => undef,
+    -separator         => '.',
+    -indent            => 20,
+    -indicator         => 1,
+    -selectmode        => 'browse',
+    -selectbackground  => '#a0a0ff',
+    -selectforeground  => '',
+    -header            => 0,
+    -itemtype          => 'text',
+    -width             => 300,
+    -height            => 160,
+    -columns           => 1,
+    -browsecmd         => undef,
+    -command           => undef,
+    -dragcommand       => undef,
+    -dragcmd           => undef,
+    -deselect          => 1,
+    -draws             => 1,
+    -drawbranch        => 1,
+    -dropcommand       => undef,
+    -dropcmd           => undef,
+    -gap               => 0,
+    -padx              => 0,
+    -pady              => 0,
+    -selectborderwidth => 0,
+    -sizecmd           => undef,
+    -wideselection     => 0,
+    -ignoreinvoke      => 0,
+    -opencmd           => undef,
+    -closecmd          => undef,
+    -indicatorcmd      => undef,
+    -xdndcommand       => undef,
+    -xdndexport        => 0,
+    -font              => undef,
+    -foreground        => undef,
+    -xscrollcommand    => undef,
+    -yscrollcommand    => undef,
 );
 
 sub _options_from_args ($args) {
     my %options = %DEFAULT;
+    my %provided;
     for my $name ( keys %DEFAULT ) {
-        $options{$name} = delete $args->{$name} if exists $args->{$name};
+        if ( exists $args->{$name} ) {
+            $options{$name} = $provided{$name} = delete $args->{$name};
+        }
+    }
+    if ( $provided{-dragcmd} && !$provided{-dragcommand} ) {
+        $options{-dragcommand} = $options{-dragcmd};
+    }
+    elsif ( $provided{-dragcommand} && !$provided{-dragcmd} ) {
+        $options{-dragcmd} = $options{-dragcommand};
+    }
+    if ( $provided{-dropcmd} && !$provided{-dropcommand} ) {
+        $options{-dropcommand} = $options{-dropcmd};
+    }
+    elsif ( $provided{-dropcommand} && !$provided{-dropcmd} ) {
+        $options{-dropcmd} = $options{-dropcommand};
     }
     return \%options;
 }
@@ -109,6 +134,8 @@ sub new ( $class, $parent, %args ) {
     );
     $canvas->bind ( '<Double-Button-1>',
         [ sub { return $self->_double1 ( $_[0] ) }, Tk86::Ev->new ('y') ] );
+    $canvas->bind ( '<Configure>',
+        sub { $self->_call_callback ( $self->_option ('-sizecmd') ); return } );
 
     for my $binding (
         [ '<<Copy>>',      'clipboardCopy' ],
@@ -470,6 +497,16 @@ sub _button1 ( $self, $x, $y = undef, $state = 0 ) {
         }
         return;
     }
+    delete $self->{tixindicator};
+    my @item = $self->_item_info ( $x, $y );
+    if ( @item && $item[1] eq 'indicator' ) {
+        my $entry = $self->_entry ( $item[0] );
+        if ($entry) {
+            $self->{tixindicator} = $entry;
+            $self->_call_callback ( $self->_option ('-indicatorcmd'), $item[0], '<Arm>' );
+        }
+        return;
+    }
     my $entry = $self->_row_at_y ($y) or return;
     $self->{_drag_entry}    = $entry;
     $self->{_drag_happened} = 0;
@@ -540,6 +577,15 @@ sub _header_divider_at ( $self, $x ) {
 sub _motion1 ( $self, $x, $y = undef ) {
     $x = 0  unless defined($x);
     $y = $x unless defined($y);
+    if ( my $indicator = $self->{tixindicator} ) {
+        my @item = $self->_item_info ( $x, $y );
+        my $event =
+            ( @item && $item[0] eq $indicator->{name} && $item[1] eq 'indicator' )
+            ? '<Arm>'
+            : '<Disarm>';
+        $self->_call_callback ( $self->_option ('-indicatorcmd'), $indicator->{name}, $event );
+        return;
+    }
     if ( my $resize = $self->{_resize} ) {
         my $width = $resize->{width} + $x - $resize->{start};
         $width = 20 if $width < 20;
@@ -581,6 +627,15 @@ sub _xdnd_motion ( $self, $x, $y, $source ) {
 }
 
 sub _release1 ( $self, $x = undef, $y = undef ) {
+    if ( my $indicator = delete $self->{tixindicator} ) {
+        my @item = $self->_item_info ( defined($x) ? $x : -1, defined($y) ? $y : -1 );
+        my $event =
+            ( @item && $item[0] eq $indicator->{name} && $item[1] eq 'indicator' )
+            ? '<Activate>'
+            : '<Disarm>';
+        $self->_call_callback ( $self->_option ('-indicatorcmd'), $indicator->{name}, $event );
+        return;
+    }
     if ( $self->{_resize} ) {
         delete $self->{_resize};
         return;
@@ -748,7 +803,7 @@ sub KeyboardBrowse ($self) {
     my $anchor = $self->info ('anchor');
     return $self unless defined($anchor) && length($anchor);
     if ( $self->indicatorExists ($anchor) ) {
-        $self->_call_callback ( $self->_option ('-indicatorcmd'), $anchor );
+        $self->_call_callback ( $self->_option ('-indicatorcmd'), $anchor, '<Activate>' );
     }
     if ( defined( $self->_option ('-selectmode') ) ) {
         $self->selection ('clear');
@@ -1152,6 +1207,34 @@ sub _prev_entry_name ( $self, $name ) {
     return length($parent) ? $parent : undef;
 }
 
+sub _item_info ( $self, $x, $y ) {
+    return unless defined($x) && defined($y);
+    my $entry  = $self->_row_at_y ($y) or return;
+    my $name   = $entry->{name};
+    my $depth  = $self->_depth ($name);
+    my $indent = $self->_option ('-indent') // 20;
+    if (   $self->_option ('-indicator')
+        && $entry->{indicator}
+        && $x >= $depth * $indent
+        && $x < $depth * $indent + $indent )
+    {
+        my $image = $entry->{indicator}{-image};
+        my $type  = defined($image) ? 'image' : 'text';
+        return ( $name, 'indicator', $type, 'center' );
+    }
+    my $offsets = $self->{_column_offsets} || [ 0, 100 ];
+    my $column  = 0;
+    for my $index ( 0 .. $#{$offsets} - 1 ) {
+        if ( $x >= $offsets->[$index] && $x < $offsets->[ $index + 1 ] ) {
+            $column = $index;
+            last;
+        }
+    }
+    my $item = $entry->{items}{$column};
+    my $type = defined( $item && $item->{-image} ) ? 'image' : 'text';
+    return ( $name, "$column", $type, 'center' );
+}
+
 sub info ( $self, $what, @args ) {
     if ( $what eq 'bbox' ) {
         my $entry  = $self->_entry ( $args[0] ) or return;
@@ -1171,11 +1254,9 @@ sub info ( $self, $what, @args ) {
         return ( 4 + $indent, $header + $index * 20, 200, $header + $index * 20 + 18 );
     }
     if ( $what eq 'item' ) {
-        my $header  = $self->{_header} && %{ $self->{_headers} } ? 20 : 0;
-        my $index   = int( ( $args[1] - $header ) / 20 );
-        my @visible = $self->_visible_entries;
-        return unless $index >= 0 && $index < @visible;
-        return $visible[$index]{name};
+        my @item = $self->_item_info ( $args[0], $args[1] );
+        return unless @item;
+        return wantarray ? @item : $item[0];
     }
     if ( $what eq 'anchor' ) {
         return $self->{_anchor} ? $self->{_anchor}{name} : '';
@@ -1537,9 +1618,10 @@ sub _draw ($self) {
                 my @options = (
                     -text   => $header->{-text} // '',
                     -anchor => $anchor,
-                    -fill   => $header->{-foreground} // $style->{-foreground} // 'black',
+                    -fill   => $header->{-foreground} // $style->{-foreground}
+                        // $self->_option ('-foreground') // 'black',
                 );
-                my $font = $header->{-font} // $style->{-font};
+                my $font = $header->{-font} // $style->{-font} // $self->_option ('-font');
                 push @options, ( -font => $font ) if defined($font);
                 my $justify = $header->{-justify} // $style->{-justify};
                 push @options, ( -justify => $justify ) if defined($justify);
@@ -1612,7 +1694,7 @@ sub _draw ($self) {
                     -anchor => $anchor,
                 );
                 $entry->{item} = $image_id if $column == 0;
-                $x += 18;
+                $x += 18 + ( $self->_option ('-gap') // 0 );
             }
             if ( $has_text || !$has_image ) {
                 my @options = ( -text => $item->{-text} // '', -anchor => $anchor );
@@ -1620,12 +1702,14 @@ sub _draw ($self) {
                       exists( $item->{-foreground} ) ? $item->{-foreground}
                     : exists( $item->{-fg} )         ? $item->{-fg}
                     :                                  $style_options->{-foreground};
+                $fill = $self->_option ('-foreground')
+                    if !defined($fill) && defined( $self->_option ('-foreground') );
                 $fill = $selectfg
                     if $selected{ $entry->{name} }
                     && defined($selectfg)
                     && length($selectfg);
                 push @options, ( -fill => $fill ) if defined($fill) && length($fill);
-                my $font = $item->{-font} // $style_options->{-font};
+                my $font = $item->{-font} // $style_options->{-font} // $self->_option ('-font');
                 push @options, ( -font => $font ) if defined($font);
                 my $justify = $item->{-justify} // $style_options->{-justify};
                 push @options, ( -justify => $justify ) if defined($justify);
@@ -1683,6 +1767,18 @@ sub configure ( $self, @args ) {
     for my $name ( keys %args ) {
         $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
     }
+    if ( exists $custom{-dragcmd} ) {
+        $custom{-dragcommand} = $custom{-dragcmd};
+    }
+    elsif ( exists $custom{-dragcommand} ) {
+        $custom{-dragcmd} = $custom{-dragcommand};
+    }
+    if ( exists $custom{-dropcmd} ) {
+        $custom{-dropcommand} = $custom{-dropcmd};
+    }
+    elsif ( exists $custom{-dropcommand} ) {
+        $custom{-dropcmd} = $custom{-dropcommand};
+    }
     $self->{_options}{$_} = $custom{$_} for keys %custom;
     if ( exists $custom{-width} ) {
         $self->Subwidget ('canvas')->configure ( -width => $custom{-width} );
@@ -1706,7 +1802,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -dragcommand -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
+    qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -drawbranch -gap -padx -pady -selectborderwidth -sizecmd -wideselection -indicator -indicatorcmd -font -foreground -indent -width -height -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
 );
 
 1;

@@ -117,7 +117,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Animation`은 Photo 프레임·재생·주기·중지와 GIF 다중 프레임 자동 분해(`add_gif`·`load_gif`·`clear_frames`)를 제공한다. GIF frame별 Graphic Control Extension의 delay·disposal·offset을 파싱하고, disposal 2/3·partial frame을 이전 frame 위에 over copy로 합성한다. NETSCAPE loop도 해석하며 partial-frame fixture 회귀를 포함한다.
 - `Scrolled`와 `AddScrollbars`는 `o` 자동 숨김·재표시·배치 변경과 두 스크롤바가 동시에 보일 때의 코너 위젯을 지원한다. 코너 배경은 내부 scrolled 위젯 배경을 상속하고 `cornerBackground`·`sync_corner_color`로 갱신할 수 있다. `-autohidetime`은 자동 숨김 지연(ms)을 지정하며 지연 중 스크롤바가 다시 필요해지면 예약된 숨김을 취소한다.
 - Canvas `group`/`grid`는 업스트림 Tcl/Tk 8.6에 없는 기존 Tk 사용자 정의 아이템이다. Tk86은 투명 앵커 아이템, 부품 추적, `type`/`coords`/`bbox`/`itemconfigure`/`find`/`move`/`scale`/`delete` 위임으로 호환 계층을 제공한다. compat item의 PostScript는 실제 부품 아이템으로 출력되고, `-autoscrollregion`·AutoScrollRegion·updateScrollRegion으로 스크롤 영역을 자동/수동 재계산할 수 있다.
-- Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle)와 Tixish 계열(Tree·DirTree·Balloon·NBFrame 등)은 기본 모듈·생성 경로를 제공한다. TixGrid는 GoState 상태 머신과 원본 옵션·선택·수명 의미를 보강했으며, 나머지 Tixish 위젯의 원본 옵션·이미지·drag/drop·수명 의미는 계속 보완 대상이다.
+- Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle)와 Tixish 계열(Tree·DirTree·Balloon·NBFrame 등)은 기본 모듈·생성 경로를 제공한다. TixGrid는 GoState 상태 머신과 원본 옵션·선택·수명 의미를 보강했고, 9단계에서 HList·Tree·TList·DirTree·Balloon·BrowseEntry·NBFrame의 원본 옵션·이미지·상호작용·수명 의미를 추가 보강했다.
 - 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
 - Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름은 필수 호환 항목이다.
 - callback 명령의 외부 rename/delete는 command token 기반 삭제와 Tcl deleteProc로 dangling 없이 정리되고, 외부 Tcl after 취소는 registry prune으로 회수된다. 위젯 자동·외부 파괴와 Canvas·Text tagBind·배열 bind 정리, 외부 Tcl bind 교체·해제 감지와 stale callback 정리, Image·Font generation/reference 정리도 제공한다. Event::IO의 read/readline/getc는 PerlIO 버퍼를 공유해 혼합 읽기에서 데이터를 보존한다. `Tk86::IO` linecommand 예외는 Tcl channel·fileevent callback·pending 버퍼·child pid·Perl pipe handle을 정리하고 child TERM 후 wait 상태를 보존한다.
@@ -160,6 +160,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - **Derived 호환**: `Advertise`·`Subconfigure`·`_makelist`·`_alias`·`_cget`·`_configure`·`_callback`를 구현하고 `Configure`의 옵션 인자 정규화로 `PASSIVE`/`CALLBACK`/`METHOD`/`SETMETHOD`/`SELF`/`CHILDREN`/`ADVERTISED` 대상을 조회·설정할 수 있게 했다.
 - **MainWindow·Tk 편의 API**: `command`·`CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`과 `TraverseToMenu`·`FirstMenu`를 구현했다. 기존 Tk.pm의 공개 편의 API 32개(`SplitString`, `TranslateFileName`, `findINC`, `getEncoding`, `ImageNames`/`ImageTypes`, `FocusOK`·focus 순회, `InitClass`, `Methods`, `Selection*`, `DialogWrapper`·`FDialog`·`ColorDialog`·`DirDialog`·`MessageBox`·`messageBox`, 파일·색상 대화상자 래퍼, `BackTrace`·`backtrace`·`die_with_trace` 등)를 Tk86 패키지와 위젯 메서드로 제공한다.
 - **지원 계층 호환**: `After::_cancelAll`/`submit`, `Animation` GIF helper, `Balloon::_destroyed`와 OnDestroy 정리, `Canvas::CreatePostscriptEncoding`, `Clipboard` 클래스 메서드, `ColorSelect::_rgbTxtPath`, `DummyEncode` 최상위 encode/decode, `Event::IO::PrintArgs`, `Font::_xonly`, `Frame::ConfigDelegate`, `Image`/`ItemStyle` ClassInit/Install/Construct, `MsgBox::_tk_messageBox`, `ProgressBar` layout/ConfigChanged/Destroyed, `Reindex` helper와 `ReindexedText` 인덱스 변환, `Tree::_get_childinfos`, `Wm::Populate`를 구현했다.
+- **9단계 Tix 코어·Tixish 패리티 보강(2026-12-18)**: HList에 원본 옵션(`-dragcmd`/`-dropcmd`·`-drawbranch`·`-gap`·`-padx`/`-pady`·`-selectborderwidth`·`-sizecmd`·`-wideselection`·`-font`/`-foreground`)과 `info item`의 indicator/column 판별, indicator `<Arm>`/`<Disarm>`/`<Activate>` 콜백 상태 머신, `-sizecmd` Configure 호출을 추가했다. Tree는 기본 `IndicatorCmd`와 지연 indicator 활성화를 연결했고, TList는 원본 옵션·drag/drop 별칭·disabled 상태 차단·`-sizecmd`를, NBFrame은 페이지/탭 옵션(`-anchor`·`-bitmap`·`-image`·`-justify`·`-state`·`-underline`·`-wraplength`)과 위젯 옵션(`-backpagecolor`·`-disabledforeground`·`-focuscolor`·`-foreground`·`-inactivebackground`·`-slave`·`-tabpadx`/`-tabpady`)을 지원한다. Balloon은 arrow 이미지·pointer 배치·postcommand 위치/중단·statusbar textvariable·attach 시 client OnDestroy detach·Deactivate/Subclient 정리를, BrowseEntry는 `-colorstate`·`-buttontakefocus`·choices textvariable 보정·listheight/listbox 동기화·popup focus를, DirTree는 slash separator 경로 계층·`-image` 적용·`-value` 별칭·`chdir`/`opencmd`·`-dircmd` 콜백·showhidden/dircmd 재로드를 구현했다. 회귀 `t/stage9-tix-parity.t` 134건을 추가했다.
 - **8단계 P3 잔여 구현(2026-12-18)**: 22개 위젯 `Tk_cmd`를 공통 위젯 생성 팩토리로 제공하고, `form` geometry manager를 `place` 기반 attachment 계산·`formConfigure`/`formCheck`/`formForget`/`formGrid`/`formInfo`/`formSlaves`·`LabFrame` 위임과 함께 구현했다. `property`/`propertyRoot`는 Xlib `XListProperties`·`XGetWindowProperty`·`XChangeProperty`·`XDeleteProperty`를 사용하는 XS 브리지로 format 8/16/32·ATOM·STRING·root/명시 window id를 지원한다. `Trace`의 `fetch`/`store`/`destroy`도 Tie::Watch 호환 메서드로 제공한다. 모듈 감사와 Tk.pm 공개 API 감사 모두 잔여 0개 이름이다.
 
 ### P1 런타임·수명 검증 완료 (2026-12-18)
@@ -196,16 +197,17 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 5. **(완료) P2-3 geometry manager·Derived 호환**: Table/Pane/NoteBook의 geometry 관리 훅 28개와 Widget geometry 보조 계층을 구현했다.
 6. **(완료) P3 내부·공개 호환 정리**: 7단계에서 P3 후보 112개 중 84개와 Tk.pm 공개 편의 API 32개를, 8단계에서 남은 `Tk_cmd` 22개·`form` 2개·`propertyRoot`·`Trace` 3개를 구현해 기계적 잔여 0개를 달성했다.
 7. **(완료) 최종 검증**: 8.6.18·8.6.17·8.6.0·ASan/UBSan·`make distcheck`/`disttest`·Tk 8.4 기준선·DESTDIR 설치/병행 스모크를 실행하고 문서·MANIFEST를 갱신했다.
+8. **(완료) Tix 코어·Tixish 패리티 보강**: HList·Tree·TList·DirTree·Balloon·BrowseEntry·NBFrame의 원본 옵션·이미지·상호작용·수명 의미를 보강하고 `t/stage9-tix-parity.t` 134건을 추가했다.
 
 ## 검증
 
-- Tcl/Tk 8.6.18 참조 빌드: **100개 프로그램·7494건 통과**
-- 시스템 Tcl/Tk 8.6.17 런타임(`LD_LIBRARY_PATH` 분리): **100개 프로그램·7494건 통과**
-- Tcl/Tk 8.6.0 최소 목표 런타임(분리 실행): **100개 프로그램·7491건 통과** (버전별 선택 테스트 3건 차이)
-- Tk86 ASan/UBSan: **100개 프로그램·7494건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **100개 프로그램·7494건 통과**
+- Tcl/Tk 8.6.18 참조 빌드: **101개 프로그램·7957건 통과**
+- 시스템 Tcl/Tk 8.6.17 런타임(`LD_LIBRARY_PATH` 분리): **101개 프로그램·7957건 통과**
+- Tcl/Tk 8.6.0 최소 목표 런타임(분리 실행): **101개 프로그램·7954건 통과** (버전별 선택 테스트 3건 차이)
+- Tk86 ASan/UBSan: **101개 프로그램·7957건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **101개 프로그램·7957건 통과**
 - Tk86 `make distcheck`: MANIFEST 검사 통과
-- 번들 JPEG 6b(`TK86_BUNDLED_JPEG=1`) 시스템 JPEG 비활성 폴백: **100개 프로그램·7494건 통과**, 동적 `libjpeg` 의존성 없음
+- 번들 JPEG 6b(`TK86_BUNDLED_JPEG=1`) 시스템 JPEG 비활성 폴백: **101개 프로그램·7957건 통과**, 동적 `libjpeg` 의존성 없음
 - prefix 이동 검증: 8.6.0 prefix를 다른 경로로 이동한 뒤 `LD_LIBRARY_PATH`·`TCL_LIBRARY`·`TK_LIBRARY` 명시 실행으로 `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 - 런타임 라이브러리 분리: 8.6.0으로 빌드한 모듈을 8.6.18 런타임에서 `basic.t`·`ttk-options.t` 746건 통과
 - fork 검증: `t/basic.t`에서 자식 `_exit` 후 부모 Tcl interpreter·callback·종료 정상 동작 확인

@@ -563,11 +563,13 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **100개 프로그램·7494건 통과**, 8.6.0에서 **100개 프로그램·7491건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **101개 프로그램·7957건 통과**, 8.6.0에서 **101개 프로그램·7954건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
 8단계 P3 잔여 구현에서는 22개 위젯 `Tk_cmd` 공통 팩토리, `place` 기반 `form` geometry manager(`formConfigure`/`Check`/`Forget`/`Grid`/`Info`/`Slaves`, `LabFrame` 위임), Xlib 기반 XS `property`/`propertyRoot`(format 8/16/32·ATOM·STRING, root·명시 window id), `Trace` `fetch`/`store`/`destroy` 호환 메서드를 추가했다. 모듈 및 Tk.pm 공개 API 기계적 잔여는 0개다.
+
+9단계 Tix 코어·Tixish 패리티 보강에서는 HList 원본 옵션·`info item` component 판별·indicator `<Arm>`/`<Disarm>`/`<Activate>` 상태 머신·`-sizecmd`, Tree 기본 `IndicatorCmd`, TList 원본 옵션·disabled 상태·drag/drop 별칭, NBFrame 위젯/탭 옵션·스타일, Balloon arrow 이미지·pointer 배치·postcommand 위치/중단·statusbar textvariable·client OnDestroy detach, BrowseEntry `-colorstate`·`-buttontakefocus`·choices textvariable 보정, DirTree slash 경로 계층·`-image`·`-value` 별칭·`dircmd` 콜백을 보강했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -653,6 +655,11 @@ man page를 함께 설치한다.
   - After·Animation·Balloon·Canvas·Clipboard·ColorSelect·DummyEncode·Event::IO·Font·Frame·Image·ItemStyle·MsgBox·ProgressBar·Reindex/ReindexedText·Tree·Wm 호환 helper
   - X11 `property`/`propertyRoot` XS 브리지, `form` geometry manager, `Trace` Tie::Watch 호환 메서드
   - 모듈 감사 및 Tk.pm 공개 API 감사 잔여 0개
+- **(완료) Tix 코어·Tixish 패리티 보강**
+  - HList 원본 옵션·`info item` indicator/column 판별·indicator 이벤트 상태 머신·`sizecmd`
+  - Tree `IndicatorCmd`, TList 원본 옵션·disabled 상태, NBFrame 위젯/탭 옵션과 스타일
+  - Balloon arrow 이미지·pointer·postcommand·statusbar textvariable·client 수명, BrowseEntry colorstate/buttontakefocus/choices, DirTree 경로 계층·이미지·`-value`·`dircmd`
+  - 회귀 `t/stage9-tix-parity.t` 134건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

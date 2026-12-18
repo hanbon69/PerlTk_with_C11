@@ -6,11 +6,35 @@ use Tk86         ();
 use Tk86::Button ();
 use Tk86::Frame  ();
 
+my %DEFAULT = (
+    -font               => undef,
+    -gap                => 1,
+    -underline          => undef,
+    -dynamiclayout      => 0,
+    -tabscroll          => 0,
+    -takefocus          => 1,
+    -backpagecolor      => undef,
+    -disabledforeground => undef,
+    -focuscolor         => undef,
+    -foreground         => undef,
+    -inactivebackground => undef,
+    -slave              => 1,
+    -tabpadx            => 6,
+    -tabpady            => 5,
+);
+
+my @TAB_OPTIONS = qw(-label -underline -state -anchor -bitmap -image -justify -wraplength);
+
 sub new ( $class, $parent, %args ) {
+    my %custom;
+    for my $name ( keys %DEFAULT ) {
+        $custom{$name} = delete $args{$name} if exists $args{$name};
+    }
     my %frame_args;
     for my $name ( keys %args ) {
         $frame_args{$name} = delete $args{$name}
-            if $name =~ /\A-(?:background|borderwidth|relief|width|height)\z/;
+            if $name =~
+            /\A-(?:background|borderwidth|relief|width|height|cursor|highlightbackground|highlightcolor|highlightthickness)\z/;
     }
     my $self = $class->_create ( $parent, 'frame', 'nbFrame', %frame_args );
     my $tabs = Tk86::Frame->new ($self);
@@ -41,40 +65,76 @@ sub new ( $class, $parent, %args ) {
     $self->{_pages}       = {};
     $self->{_order}       = [];
     $self->{_active}      = undef;
-    $self->{_options}     = {
-        -font          => undef,
-        -gap           => 1,
-        -underline     => undef,
-        -dynamiclayout => 0,
-        -tabscroll     => 0,
-        -takefocus     => 0,
-    };
+    $self->{_options}     = { %DEFAULT, %custom };
     $self->{_options}{$_} = $args{$_} for keys %args;
+    $self->_apply_style;
     $tabs->bind ( '<Configure>', sub { $self->_layout_tabs } );
     return $self;
+}
+
+sub _configure_tab ( $self, $tab, %args ) {
+    return unless $tab;
+    for my $name ( keys %args ) {
+        next unless defined( $args{$name} );
+        eval { $tab->configure ( $name => $args{$name} ); 1 };
+    }
+    return;
+}
+
+sub _apply_style ($self) {
+    my $body = $self->{_body} or return;
+    if ( defined( $self->{_options}{-backpagecolor} ) ) {
+        $body->configure ( -background => $self->{_options}{-backpagecolor} );
+    }
+    for my $name ( @{ $self->{_order} // [] } ) {
+        my $tab = $self->{_pages}{$name}{tab} or next;
+        my %args;
+        $args{-font}       = $self->{_options}{-font} if defined( $self->{_options}{-font} );
+        $args{-foreground} = $self->{_options}{-foreground}
+            if defined( $self->{_options}{-foreground} );
+        $args{-disabledforeground} = $self->{_options}{-disabledforeground}
+            if defined( $self->{_options}{-disabledforeground} );
+        $args{-background} = $self->{_options}{-inactivebackground}
+            if defined( $self->{_options}{-inactivebackground} );
+        $args{-highlightcolor} = $self->{_options}{-focuscolor}
+            if defined( $self->{_options}{-focuscolor} );
+        $args{-padx} = $self->{_options}{-tabpadx}
+            if defined( $self->{_options}{-tabpadx} );
+        $args{-pady} = $self->{_options}{-tabpady}
+            if defined( $self->{_options}{-tabpady} );
+        $self->_configure_tab ( $tab, %args );
+    }
+    return;
 }
 
 sub add ( $self, $name, %args ) {
     Carp::croak ("page $name already exists") if exists $self->{_pages}{$name};
     my $label    = delete $args{-label} // $name;
+    my $state    = delete $args{-state} // 'normal';
     my $page     = Tk86::Frame->new ( $self->{_body}, -relief => 'raised' );
     my %tab_args = (
         -text      => $label,
-        -underline => ( defined $self->{_options}{-underline} ? $self->{_options}{-underline} : 0 ),
-        -command   => sub { $self->activate ($name) },
+        -underline =>
+            ( defined( $self->{_options}{-underline} ) ? $self->{_options}{-underline} : 0 ),
+        -command => sub { $self->activate ($name) },
+        -state   => $state eq 'disabled' ? 'disabled' : 'normal',
     );
-    $tab_args{-font} = $self->{_options}{-font}
-        if defined $self->{_options}{-font};
+    $tab_args{-font} = $self->{_options}{-font} if defined( $self->{_options}{-font} );
     my $tab = Tk86::Button->new ( $self->{_tabs}, %tab_args );
     $tab->pack ( -side => 'left', -padx => $self->{_options}{-gap} );
     $self->{_pages}{$name} = {
         page  => $page,
         tab   => $tab,
         label => $label,
-        state => 'normal',
+        state => $state,
         args  => {%args},
     };
+    my %tab_options = %args;
+    delete $tab_options{-label};
+    delete $tab_options{-state};
+    $self->_configure_tab ( $tab, %tab_options ) if %tab_options;
     push @{ $self->{_order} }, $name;
+    $self->_apply_style;
     $self->_layout_tabs;
     $self->activate ($name) unless defined $self->{_active};
     return $page;
@@ -105,30 +165,24 @@ sub delete ( $self, $name, $destroy = 0 ) {
 
 sub pagecget ( $self, $name, $option ) {
     my $entry = $self->{_pages}{$name} or return;
-    $option =~ s/\A-//;
-    return $entry->{state} if $option eq 'state';
-    return $entry->{$option};
+    my $key   = $option =~ s/\A-//r;
+    return $entry->{state} if $key eq 'state';
+    return $entry->{label} if $key eq 'label';
+    my $tab_option = $key eq 'label' ? '-text' : $option;
+    my $value      = eval { $entry->{tab}->cget ($tab_option) };
+    return $value if defined($value) && !$@;
+    return $entry->{args}{$option};
 }
 
 sub _page_option_row ( $self, $name, $option ) {
     my $entry = $self->{_pages}{$name} or return;
     my $key   = $option =~ s/\A-//r;
-    my $value;
-    if ( $key eq 'label' || $key eq 'state' ) {
-        $value = $entry->{$key};
-    }
-    elsif ( $key eq 'underline' ) {
-        $value = $entry->{tab}->cget ('-underline');
-    }
-    else {
-        $value = $entry->{args}{$option};
-    }
-    return [ $option, $key, ucfirst($key), undef, $value ];
+    return [ $option, $key, ucfirst($key), undef, $self->pagecget ( $name, $option ) ];
 }
 
 sub pageconfigure ( $self, $name, @args ) {
     my $entry = $self->{_pages}{$name} or return $self;
-    return map { $self->_page_option_row ( $name, $_ ) } qw(-label -underline -state)
+    return map { $self->_page_option_row ( $name, $_ ) } @TAB_OPTIONS
         if !@args;
     return $self->_page_option_row ( $name, $args[0] ) if @args == 1;
     Carp::croak ('odd number of arguments to pageconfigure') if @args % 2;
@@ -138,14 +192,13 @@ sub pageconfigure ( $self, $name, @args ) {
         $entry->{tab}->configure ( -text => $args{-label} );
         $self->_layout_tabs;
     }
-    if ( exists $args{-underline} ) {
-        $entry->{tab}->configure ( -underline => $args{-underline} );
-    }
     if ( exists $args{-state} ) {
         $entry->{state} = $args{-state};
-        my $state = $args{-state} eq 'disabled' ? 'disabled' : 'normal';
-        $entry->{tab}->configure ( -state => $state );
+        $entry->{tab}->configure ( -state => $args{-state} eq 'disabled' ? 'disabled' : 'normal' );
     }
+    my %tab_args = %args;
+    delete @tab_args{qw(-label -state)};
+    $self->_configure_tab ( $entry->{tab}, %tab_args ) if %tab_args;
     @{ $entry->{args} }{ keys %args } = values %args;
     return $self;
 }
@@ -371,8 +424,10 @@ sub configure ( $self, @args ) {
         $tab->configure ( -underline => $custom{-underline} )
             if exists $custom{-underline};
     }
+    $self->_apply_style if %custom;
     $self->_layout_tabs
-        if grep { exists $custom{$_} } qw(-font -gap -underline -dynamiclayout -tabscroll);
+        if grep { exists $custom{$_} }
+        qw(-font -gap -underline -dynamiclayout -tabscroll -tabpadx -tabpady);
     Tk86::Widget::configure ( $self, %args ) if %args;
     return $self;
 }
@@ -384,6 +439,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -font -gap -underline -dynamiclayout -tabscroll -takefocus ) );
+    qw( -font -gap -underline -dynamiclayout -tabscroll -takefocus -backpagecolor -disabledforeground -focuscolor -foreground -inactivebackground -slave -tabpadx -tabpady )
+);
 
 1;

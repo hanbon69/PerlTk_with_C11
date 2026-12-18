@@ -51,7 +51,7 @@ LabEntry·LabFrame·LabRadiobutton은 생성·옵션 위임·이벤트/수명 �
 - `MainWindow`/`MainLoop` 진입점과 `Tk86::Wm`·`winfo` 편의 API
 - 컨텍스트별 리스트·배열 참조·위젯 객체 반환 기반
 
-`ConfigSpecs` 조합·`ConfigChanged` 계약·callback widget-first 경계·외부 bind 교체 통지·P3 공개 호환 helper와 8단계 잔여 P3(`Tk_cmd`·`form`·`propertyRoot`·`Trace`)까지 완료했다. 상세 근거는 `TK86-PARITY.md`에 있다.
+`ConfigSpecs` 조합·`ConfigChanged` 계약·callback widget-first 경계·외부 bind 교체 통지·P3 공개 호환 helper와 8단계 잔여 P3(`Tk_cmd`·`form`·`propertyRoot`·`Trace`), 9단계 Tix/Tixish 옵션·이미지·상호작용·수명 보강까지 완료했다. 상세 근거는 `TK86-PARITY.md`에 있다.
 
 ## 3. 우선순위 1 완료
 
@@ -85,7 +85,7 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 ## 5. 공통 지원 모듈
 
 - `Tk86::Configure`, `Submethods` — 기본형 추가
-- `Tk86::Derived`, `ConfigSpecs`, `Delegates`, `Component` — `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`Configured`까지 추가, 전체 수명 의미 미완
+- `Tk86::Derived`, `ConfigSpecs`, `Delegates`, `Component` — `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`Configured`와 P1 수명 계약 검증 완료
 - `Tk86::Wm`, `Trace`, `Region`(configure 전체/단일 옵션 행), `X11Font`(Clone/elem), `Xrm`
 - `Tk86::AddScrollbars`, `widgets`
 - `Tk86::After` 객체, `Tk86::Callback`, `Tk86::Ev`
@@ -100,6 +100,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **100개 프로그램·7494건 통과**
-- 시스템 Tcl/Tk 8.6.17: **100개 프로그램·7494건 통과**
+- Tcl/Tk 8.6.18: **101개 프로그램·7957건 통과**
+- 시스템 Tcl/Tk 8.6.17: **101개 프로그램·7957건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

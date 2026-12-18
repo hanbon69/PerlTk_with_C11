@@ -7,16 +7,21 @@ use File::Spec ();
 use parent 'Tk86::Tree';
 
 sub new ( $class, $parent, %args ) {
-    my $directory    = delete $args{-directory}  // '.';
+    my $directory = delete $args{-directory};
+    my $value     = delete $args{-value};
+    $directory //= $value // '.';
     my $showhidden   = delete $args{-showhidden} // 0;
     my $dircmd       = delete $args{-dircmd};
+    my $image        = delete $args{-image}        // 'folder';
     my $sort         = delete $args{-sort}         // 'name';
     my $showsymlinks = delete $args{-showsymlinks} // 0;
-    delete $args{-image};
+    $args{-separator} = '/'         unless exists $args{-separator};
+    $args{-itemtype}  = 'imagetext' unless exists $args{-itemtype};
     my $self = $class->SUPER::new ( $parent, %args );
     $self->{_directory}       = $directory;
     $self->{_showhidden}      = $showhidden;
     $self->{_dircmd_callback} = $dircmd;
+    $self->{_image}           = $image;
     $self->{_sort}            = $sort;
     $self->{_showsymlinks}    = $showsymlinks;
     $self->set_dir ($directory);
@@ -70,8 +75,8 @@ sub _sort_names ( $self, $dir, @names ) {
 
 sub dirnames ( $self, $dir ) {
     my @names;
-    if ( ref( $self->{_dircmd_callback} ) eq 'CODE' ) {
-        @names = $self->{_dircmd_callback}-> ( $dir, $self->{_showhidden} );
+    if ( defined( $self->{_dircmd_callback} ) ) {
+        @names = $self->_call_callback ( $self->{_dircmd_callback}, $dir, $self->{_showhidden} );
     }
     else {
         @names = $self->DirCmd ( $dir, $self->{_showhidden} );
@@ -96,10 +101,22 @@ sub has_subdir ( $self, $dir ) {
     return 0;
 }
 
+sub _resolve_image ( $self, $image ) {
+    return unless defined($image);
+    return $image if ref($image) && eval { $image->isa ('Tk86::Image') };
+    my @names = eval { Tk86::splitList ( Tk86::invoke ( 'image', 'names' ) ) };
+    return $image if grep { $_ eq $image } @names;
+    my $resolved = eval { $self->Getimage ($image) };
+    return defined($resolved) ? $resolved : $image;
+}
+
 sub add_to_tree ( $self, $dir, $name = undef, $parent = undef ) {
     return $dir if $self->infoExists ($dir);
     $name //= $dir;
-    $self->add     ( $dir, -text => $name );
+    my %args  = ( -text => $name );
+    my $image = $self->_resolve_image ( $self->{_image} );
+    $args{-image} = $image if defined($image);
+    $self->add     ( $dir, %args );
     $self->setmode ( $dir, 'close' ) if $self->has_subdir ($dir);
     return $dir;
 }
@@ -110,8 +127,27 @@ sub set_dir ( $self, $value ) {
     $self->{_directory} = $full;
     $self->delete ('all');
     $self->{_tree_mode} = {};
-    $self->add_to_tree ( $full, $full );
-    $self->OpenCmd     ($full);
+    my @parts = grep { length } split m{/}, $full;
+    if ( !@parts ) {
+        $self->add_to_tree ( '/', '/' );
+        $self->OpenCmd     ('/');
+        return $full;
+    }
+    my $parent = '';
+    my @chain;
+    for my $part (@parts) {
+        my $dir = "$parent/$part";
+        $self->add_to_tree ( $dir, $part, $parent );
+        push @chain, $dir;
+        $parent = $dir;
+    }
+    for my $index ( 0 .. $#chain - 1 ) {
+        my $dir = $chain[$index];
+        $self->{_tree_mode}{$dir} = 'open';
+        $self->_set_indicator ( $dir, 'open' );
+        $self->show           ( 'entry', $chain[ $index + 1 ] );
+    }
+    $self->OpenCmd ( $chain[-1] );
     return $full;
 }
 
@@ -120,18 +156,37 @@ sub directory ( $self, $value = undef ) {
     return $self->{_directory};
 }
 
+sub chdir ( $self, $value = undef ) {
+    return $self->set_dir ($value) if defined($value);
+    return $self->{_directory};
+}
+
+sub opencmd ( $self, @args ) {
+    return $self->OpenCmd (@args);
+}
+
 sub OpenCmd ( $self, $dir ) {
-    for my $name ( $self->dirnames ($dir) ) {
-        my $subdir = File::Spec->catfile ( $dir, $name );
-        next unless -d $subdir;
-        $self->add_to_tree ( $subdir, $self->_display_name ( $subdir, $name ) );
-    }
-    $self->SUPER::OpenCmd ($dir);
+    $self->suspendDraw;
+    my $ok = eval {
+        for my $name ( $self->dirnames ($dir) ) {
+            my $subdir = File::Spec->catfile ( $dir, $name );
+            next unless -d $subdir;
+            $self->add_to_tree ( $subdir, $self->_display_name ( $subdir, $name ) );
+        }
+        $self->SUPER::OpenCmd ($dir);
+        1;
+    };
+    my $error = $@;
+    $self->resumeDraw;
+    Carp::croak ($error) unless $ok;
     return;
 }
 
 sub configure ( $self, @args ) {
     if ( @args == 1 && !ref( $args[0] ) ) {
+        if ( $args[0] eq '-value' ) {
+            return [ '-value', '-directory', 'Directory', undef, $self->{_directory} ];
+        }
         if ( $args[0] =~ /\A-(?:directory|showhidden|dircmd|image|sort|showsymlinks)\z/ ) {
             return [
                 $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
@@ -144,23 +199,42 @@ sub configure ( $self, @args ) {
     my %args            = @args;
     my $symlink_changed = exists $args{-showsymlinks}
         && ( $args{-showsymlinks} ? 1 : 0 ) != ( $self->{_showsymlinks} ? 1 : 0 );
-    $self->directory ( delete $args{-directory} ) if exists $args{-directory};
+    my $showhidden_changed = exists $args{-showhidden}
+        && ( $args{-showhidden} ? 1 : 0 ) != ( $self->{_showhidden} ? 1 : 0 );
+    my $dircmd_changed = exists $args{-dircmd};
+    my $image_changed  = exists $args{-image};
+    if ( !exists $args{-directory} && exists $args{-value} ) {
+        $args{-directory} = delete $args{-value};
+    }
+    else {
+        delete $args{-value};
+    }
     $self->{_showhidden}      = delete $args{-showhidden} if exists $args{-showhidden};
     $self->{_dircmd_callback} = delete $args{-dircmd}     if exists $args{-dircmd};
+    $self->{_image}           = delete $args{-image}      if exists $args{-image};
     $self->sortmode ( delete $args{-sort} )              if exists $args{-sort};
     $self->{_showsymlinks} = delete $args{-showsymlinks} if exists $args{-showsymlinks};
-    delete $args{-image};
-    $self->set_dir ( $self->{_directory} )
-        if $symlink_changed && defined( $self->{_directory} );
+    if ($image_changed) {
+        my $image = $self->_resolve_image ( $self->{_image} );
+        for my $entry ( @{ $self->{_entries} } ) {
+            $self->itemConfigure ( $entry->{name}, 0, -image => $image );
+        }
+    }
+    if ( exists $args{-directory} ) {
+        $self->directory ( delete $args{-directory} );
+    }
+    elsif ( $symlink_changed || $showhidden_changed || $dircmd_changed ) {
+        $self->set_dir ( $self->{_directory} ) if defined( $self->{_directory} );
+    }
     $self->SUPER::configure (%args) if %args;
     return $self;
 }
 
 sub cget ( $self, $option ) {
-    return $self->{_directory}       if $option eq '-directory';
+    return $self->{_directory}       if $option eq '-directory' || $option eq '-value';
     return $self->{_showhidden}      if $option eq '-showhidden';
     return $self->{_dircmd_callback} if $option eq '-dircmd';
-    return $self->{_directory}       if $option eq '-image';
+    return $self->{_image}           if $option eq '-image';
     return $self->{_sort}            if $option eq '-sort';
     return $self->{_showsymlinks}    if $option eq '-showsymlinks';
     return $self->SUPER::cget ($option);
@@ -168,7 +242,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -dircmd -directory -showhidden -image -sort -showsymlinks ) );
+    qw( -dircmd -directory -value -showhidden -image -sort -showsymlinks ) );
 
 # Tk86 option exposure wrapper
 {

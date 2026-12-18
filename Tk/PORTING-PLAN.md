@@ -869,7 +869,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Table·Pane·NoteBook geometry manager/Derived 호환 훅과 Widget geometry 보조 메서드를 추가했다.
 - DialogBox/Dialog/MsgBox 옵션·색상·focus/grab·global grab·버튼/키보드 세부 호환을 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **100개 프로그램·7494건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **101개 프로그램·7957건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

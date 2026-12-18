@@ -9,29 +9,55 @@ use Tk86::Listbox   ();
 use Tk86::Scrollbar ();
 
 my %DEFAULT = (
-    -selectmode       => 'browse',
-    -selectbackground => undef,
-    -selectforeground => undef,
-    -font             => undef,
-    -foreground       => undef,
-    -height           => undef,
-    -width            => undef,
-    -itemtype         => 'text',
-    -separator        => '.',
-    -indent           => 2,
-    -indicator        => 1,
-    -browsecmd        => undef,
-    -command          => undef,
-    -dragcommand      => undef,
-    -dropcommand      => undef,
-    -xdndcommand      => undef,
-    -xdndexport       => 0,
+    -selectmode        => 'browse',
+    -selectbackground  => undef,
+    -selectforeground  => undef,
+    -font              => undef,
+    -foreground        => undef,
+    -height            => undef,
+    -width             => undef,
+    -itemtype          => 'text',
+    -separator         => '.',
+    -indent            => 2,
+    -indicator         => 1,
+    -browsecmd         => undef,
+    -command           => undef,
+    -dragcommand       => undef,
+    -dragcmd           => undef,
+    -dropcommand       => undef,
+    -dropcmd           => undef,
+    -orient            => 'vertical',
+    -state             => 'normal',
+    -selectborderwidth => 0,
+    -padx              => 0,
+    -pady              => 0,
+    -sizecmd           => undef,
+    -data              => undef,
+    -xscrollcommand    => undef,
+    -yscrollcommand    => undef,
+    -xdndcommand       => undef,
+    -xdndexport        => 0,
 );
 
 sub _options_from_args ($args) {
     my %options = %DEFAULT;
+    my %provided;
     for my $name ( keys %DEFAULT ) {
-        $options{$name} = delete $args->{$name} if exists $args->{$name};
+        if ( exists $args->{$name} ) {
+            $options{$name} = $provided{$name} = delete $args->{$name};
+        }
+    }
+    if ( $provided{-dragcmd} && !$provided{-dragcommand} ) {
+        $options{-dragcommand} = $options{-dragcmd};
+    }
+    elsif ( $provided{-dragcommand} && !$provided{-dragcmd} ) {
+        $options{-dragcmd} = $options{-dragcommand};
+    }
+    if ( $provided{-dropcmd} && !$provided{-dropcommand} ) {
+        $options{-dropcommand} = $options{-dropcmd};
+    }
+    elsif ( $provided{-dropcommand} && !$provided{-dropcmd} ) {
+        $options{-dropcmd} = $options{-dropcommand};
     }
     return \%options;
 }
@@ -110,9 +136,13 @@ sub new ( $class, $parent, %args ) {
         $self->_sync_xdnd;
         $canvas->bind ( '<<HListDrag>>', sub { $canvas->eventGenerate ('<<TListDrag>>') } );
         $canvas->bind ( '<<HListDrop>>', sub { $canvas->eventGenerate ('<<TListDrop>>') } );
+        $self->bind   ( '<Configure>',
+            sub { $self->_call_callback ( $self->_option ('-sizecmd') ); return } );
         return $self;
     }
-    my $list = Tk86::Listbox->new   ( $self, %list_options );
+    my $list = Tk86::Listbox->new ( $self, %list_options );
+    $list->configure ( -state => $options->{-state} )
+        if defined( $options->{-state} );
     my $sbar = Tk86::Scrollbar->new ( $self, -orient => 'vertical' );
     $list->pack      ( -side => 'left',  -expand => 1, -fill => 'both' );
     $sbar->pack      ( -side => 'right', -fill   => 'y' );
@@ -162,11 +192,25 @@ sub new ( $class, $parent, %args ) {
     $list->bind ( '<<Cut>>',            sub { return $self->clipboardCut } );
     $list->bind ( '<<Paste>>',          sub { return $self->clipboardPaste } );
     $list->bind ( '<<Clear>>',          sub { return $self->deleteSelected } );
+    $self->bind ( '<Configure>',
+        sub { $self->_call_callback ( $self->_option ('-sizecmd') ); return } );
     return $self;
 }
 
 sub _option ( $self, $name ) {
     return $self->{_options}{$name};
+}
+
+sub _disabled ($self) {
+    return ( $self->_option ('-state') // 'normal' ) eq 'disabled';
+}
+
+sub _apply_state ($self) {
+    return unless $self->{_list} && !$self->{_image_mode};
+    my $state = $self->_option ('-state') // 'normal';
+    $state = 'normal' unless $state eq 'disabled';
+    eval { $self->{_list}->configure ( -state => $state ); 1 };
+    return;
 }
 
 sub _call_callback ( $self, $callback, @args ) {
@@ -549,6 +593,7 @@ sub _site_marks_apply ($self) {
 }
 
 sub _button_press ( $self, $x, $y ) {
+    return if $self->_disabled;
     my $entry = $self->_entry_at_y ($y) or return;
     $self->{_drag_entry}    = $entry;
     $self->{_drag_happened} = 0;
@@ -556,6 +601,7 @@ sub _button_press ( $self, $x, $y ) {
 }
 
 sub _drag_motion ( $self, $x, $y ) {
+    return if $self->_disabled;
     my $source = $self->{_drag_entry}    or return;
     my $target = $self->_entry_at_y ($y) or return;
     $self->{_drag_happened} = 1;
@@ -572,6 +618,7 @@ sub _drag_motion ( $self, $x, $y ) {
 }
 
 sub _release_selection ( $self, $x, $y ) {
+    return $self if $self->_disabled;
     my $source   = delete $self->{_drag_entry};
     my $happened = delete $self->{_drag_happened};
     if ( $source && $happened ) {
@@ -664,6 +711,7 @@ sub clipboardPaste ($self) {
 }
 
 sub _sync_keyboard_selection ($self) {
+    return $self if $self->_disabled;
     my @rows = $self->{_list}->curselection;
     return unless @rows;
     my $row = $self->{_list}->index ('active');
@@ -690,6 +738,7 @@ sub _move_to_visible_row ( $self, $row ) {
 }
 
 sub _browse_selection ($self) {
+    return $self if $self->_disabled;
     my @selected = $self->_selected_entries;
     return unless @selected;
     my $index = $selected[0];
@@ -724,6 +773,7 @@ sub _browse_entry ( $self, $index ) {
 }
 
 sub Button1 ( $self, $x = undef, $y = undef ) {
+    return $self if $self->_disabled;
     ( $x, $y ) = $self->_event_coords ( $x, $y );
     if ( !defined($y) && defined($x) ) {
         $y = $x;
@@ -753,6 +803,7 @@ sub Button1 ( $self, $x = undef, $y = undef ) {
 }
 
 sub ShiftButton1 ( $self, $x = undef, $y = undef ) {
+    return $self if $self->_disabled;
     ( $x, $y ) = $self->_event_coords ( $x, $y );
     if ( !defined($y) && defined($x) ) {
         $y = $x;
@@ -777,6 +828,7 @@ sub ShiftButton1 ( $self, $x = undef, $y = undef ) {
 }
 
 sub CtrlButton1 ( $self, $x = undef, $y = undef ) {
+    return $self if $self->_disabled;
     ( $x, $y ) = $self->_event_coords ( $x, $y );
     if ( !defined($y) && defined($x) ) {
         $y = $x;
@@ -798,6 +850,7 @@ sub CtrlButton1 ( $self, $x = undef, $y = undef ) {
 }
 
 sub Button1Motion ( $self, $x = undef, $y = undef ) {
+    return $self if $self->_disabled;
     ( $x, $y ) = $self->_event_coords ( $x, $y );
     if ( !defined($y) && defined($x) ) {
         $y = $x;
@@ -829,6 +882,7 @@ sub Button1Motion ( $self, $x = undef, $y = undef ) {
 }
 
 sub ButtonRelease1 ( $self, $x = undef, $y = undef ) {
+    return $self if $self->_disabled;
     ( $x, $y ) = $self->_event_coords ( $x, $y );
     if ( defined($y) && ( $self->{_drag_entry} || $self->{_drag_happened} ) ) {
         return $self->_release_selection ( $x // 0, $y );
@@ -904,6 +958,7 @@ sub AutoScan ( $self, $x = undef, $y = undef ) {
 }
 
 sub Double1 ( $self, $x = undef, $y = undef ) {
+    return $self if $self->_disabled;
     ( $x, $y ) = $self->_event_coords ( $x, $y );
     if ( !defined($y) && defined($x) ) {
         $y = $x;
@@ -940,6 +995,7 @@ sub GetNearest ( $self, @args ) {
 }
 
 sub KeyboardBrowse ($self) {
+    return $self if $self->_disabled;
     my $index = $self->{_anchor};
     $index = 0 unless defined($index);
     my $entry = $self->{_entries}[$index] or return;
@@ -948,10 +1004,12 @@ sub KeyboardBrowse ($self) {
 }
 
 sub KeyboardActivate ($self) {
+    return $self if $self->_disabled;
     return $self->_invoke_selection;
 }
 
 sub _invoke_selection ($self) {
+    return $self if $self->_disabled;
     my $index =
         @{ [ $self->_selected_entries ] } ? ( $self->_selected_entries )[0] : $self->{_anchor};
     return unless defined($index);
@@ -1040,16 +1098,36 @@ sub configure ( $self, @args ) {
     for my $name ( keys %args ) {
         $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
     }
+    if ( exists $custom{-dragcmd} ) {
+        $custom{-dragcommand} = $custom{-dragcmd};
+    }
+    elsif ( exists $custom{-dragcommand} ) {
+        $custom{-dragcmd} = $custom{-dragcommand};
+    }
+    if ( exists $custom{-dropcmd} ) {
+        $custom{-dropcommand} = $custom{-dropcmd};
+    }
+    elsif ( exists $custom{-dropcommand} ) {
+        $custom{-dropcmd} = $custom{-dropcommand};
+    }
     $self->{_options}{$_} = $custom{$_} for keys %custom;
     $self->{_browsecmd}   = $custom{-browsecmd} if exists $custom{-browsecmd};
     $self->{_command}     = $custom{-command}   if exists $custom{-command};
     my %list_options;
     for my $name (
-        qw(-selectmode -selectbackground -selectforeground -font -foreground -height -width))
+        qw(-selectmode -selectbackground -selectforeground -font -foreground -height -width
+        -selectborderwidth -takefocus)
+        )
     {
         $list_options{$name} = $custom{$name} if exists $custom{$name};
     }
+    if ( $self->{_image_mode} ) {
+        for my $name (qw(-padx -pady -selectborderwidth)) {
+            $list_options{$name} = $custom{$name} if exists $custom{$name};
+        }
+    }
     $self->{_list}->configure (%list_options) if %list_options;
+    $self->_apply_state                       if exists $custom{-state};
     $self->_sync_xdnd
         if $self->{_image_mode}
         && grep { exists $custom{$_} } qw(-xdndcommand -xdndexport);
@@ -1071,7 +1149,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -selectmode -selectbackground -selectforeground -font -foreground -height -width -itemtype -separator -indent -indicator -xdndcommand -xdndexport )
+    qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -selectmode -selectbackground -selectforeground -selectborderwidth -font -foreground -height -width -padx -pady -orient -state -data -sizecmd -takefocus -xscrollcommand -yscrollcommand -itemtype -separator -indent -indicator -xdndcommand -xdndexport )
 );
 
 sub _sync_xdnd ($self) {
