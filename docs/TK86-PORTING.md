@@ -26,7 +26,7 @@
 - 8.5.x와 9.x는 별도 포팅 대상으로 한다.
 - 현재 빌드는 `USE_TCL_STUBS`/`USE_TK_STUBS` 없이 외부 `libtcl8.6`/`libtk8.6`에 직접 링크한다.
 - `Tcl_InitStubs`/`Tk_InitStubs` 호출은 비stub 모드에서 패키지 버전 검사로 치환되며, stub table dispatch는 사용하지 않는다.
-- 8.6.x 지원은 8.6.0·8.6.17·8.6.18 실제 실행 매트릭스와 심볼·런타임 경로 검증으로 입증해야 한다.
+- 8.6.x 지원은 8.6.0·8.6.17·8.6.18 실제 실행 매트릭스와 심볼·런타임 경로 검증으로 입증했다.
 - 이후 마이너 버전에서 추가된 API는 기능 검출로 처리하고, 필요한 최소 버전을 조용히 올리지 않는다.
 
 참조용 8.6.18 소스의 SHA-256:
@@ -138,9 +138,38 @@ Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/
 
 - 런타임 버전 검사는 비stub 모드의 `Tcl_PkgInitStubsCheck`/`Tk_PkgInitStubsCheck` 경로로 수행
 - 현재 XS는 외부 Tcl/Tk 8.6 심볼에 직접 링크하므로 stub table 기반 패치 호환성은 사용하지 않는다
-- 참조 8.6.18과 시스템 8.6.17에서 각각 검증 통과
-- 최소 목표 8.6.0의 직접 실행 검증과 prefix 이동·런타임 라이브러리 분리 정책은 별도 과제로 남긴다
+- 참조 8.6.18과 시스템 8.6.17, 최소 목표 8.6.0에서 각각 전체 회귀 검증 통과
 - 8.5/9.x는 지원 대상이 아님
+
+### 직접 링크·prefix 이동·런타임 분리·fork/thread 정책
+
+- `Tk86/Makefile.PL`은 `TK86_PREFIX/lib`를 `DT_RUNPATH`에 기록하고
+  `-ltk8.6 -ltcl8.6`에 직접 링크한다. Tcl/Tk stubs는 사용하지 않으며
+  `Tcl_InitStubs`/`Tk_InitStubs`는 비stub 패키지 버전 검사 경로로만 호출한다.
+- `TK86_PREFIX`는 빌드 시 헤더·라이브러리·RUNPATH를 결정한다. 빌드 후 prefix를
+  이동했다면 `LD_LIBRARY_PATH=<new>/lib`, `TCL_LIBRARY=<new>/lib/tcl8.6`,
+  `TK_LIBRARY=<new>/lib/tk8.6`을 지정하거나 새 prefix로 다시 빌드한다. 환경을
+  지정하지 않고 기존 prefix가 사라지면 동적 로더가 시스템의 ABI 호환 8.6 런타임으로
+  폴백할 수 있으므로 재현성을 위해 런타임 경로를 고정한다.
+- **검증 결과**: 8.6.0 설치 prefix를 다른 경로로 이동한 뒤 위 환경 변수로
+  `basic.t`·`ttk-options.t` 746건이 통과했고, 환경 없이 실행하면 시스템 8.6.17로
+  폴백해 기동함을 확인했다. 8.6.0 헤더로 빌드한 모듈을 8.6.18 런타임에서 실행한
+  `basic.t`·`ttk-options.t` 746건도 통과했다.
+- **런타임 라이브러리 분리**: 8.6.18 헤더로 빌드한 모듈을 시스템 8.6.17 런타임과
+  이동한 8.6.0 런타임에서 각각 전체 회귀 실행해 통과했다. `libtcl8.6.so`/
+  `libtk8.6.so` SONAME은 ABI 호환 8.6 제품군이지만 재배포 시에는 대상 런타임으로
+  전체 회귀를 다시 확인한다.
+- **fork/thread 정책**: 공식 Perl 5.44 빌드는 ithreads가 꺼져 있고(`useithreads`
+  미설정), Tcl/Tk는 thread-enabled 빌드이지만 Tk86은 단일 Tcl 인터프리터에
+  스레드 친화적이지 않다. 모든 Tk86/Tk 호출은 생성 스레드에서만 수행하며 다른
+  스레드에서의 사용은 지원하지 않는다. `fork` 이후 자식 프로세스는 Tcl/Tk/Perl
+  이벤트 상태를 건드리지 말고 즉시 `exec` 또는 `POSIX::_exit`로 종료해야 한다.
+  부모 프로세스는 자식 종료 후 `update`·callback·종료가 계속 동작함을
+  `Tk86/t/basic.t`에서 검증한다.
+- **8.6.0 호환 보정**: 업스트림 8.6.0 `ttk::label`은 `-anchor`/`-justify` 조회가
+  빈 값을 반환하는 알려진 문제가 있다. `Tk86::Ttk::Label`은 이 빈 값을 각각
+  기본값 `w`/`left`로 정규화해 8.6.0에서도 `configure`/`cget` 왕복이 8.6.x
+  이후와 같은 값을 유지하도록 한다.
 
 ## 6. Phase 2 결과
 
@@ -534,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **98개 프로그램·7203건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **98개 프로그램·7265건 통과**, 8.6.0에서 **98개 프로그램·7262건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -601,9 +630,9 @@ man page를 함께 설치한다.
 
 2026-12-18 기준으로 기존 Tk 804.036 각 모듈의 최상위 `sub` 이름을 Tk86 클래스의 `can()`으로 대조해 **51개 모듈·235개 이름**의 기계적 잔여 목록을 재분류했다. 상세 분류와 근거는 [`TK86-PARITY.md`](TK86-PARITY.md)의 “잔여 메서드 격차 분류” 절에 기록했다.
 
-- **P1 런타임·수명 검증**
-  - `Derived` 복잡한 `ConfigSpecs` 조합·파괴 수명·`ConfigChanged` 전체 계약
-  - 외부 Tcl `bind` 교체 통지와 Perl callback registry 정리
+- **(완료) P1 런타임·수명 검증**
+  - `Derived` ConfigSpecs·파괴 수명·`ConfigChanged` 계약과 callback array 위젯 우선 인자
+  - 외부 Tcl `bind` 교체 감지와 Widget·Canvas·Text stale callback 정리
   - `Tk86::IO` `linecommand` 예외 시 채널·callback·버퍼·자식 프로세스 정리
   - Binary/bytearray·invalid UTF-8·NUL·non-BMP·taint 경계의 callback/bind/variable trace 전파
   - 직접 링크 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책

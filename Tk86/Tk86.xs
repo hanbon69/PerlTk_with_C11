@@ -229,14 +229,23 @@ static int Tk86ParsePpm(const unsigned char *data, size_t length, JDIMENSION *wi
 
 static SV *TclStringToSV(pTHX_ const char *value, int length) {
     SV *sv = newSVpvn(value, length);
-    SvUTF8_on(sv);
+    if (is_utf8_string((const U8 *) value, (STRLEN) length)) {
+        SvUTF8_on(sv);
+    }
     return sv;
 }
 
 static SV *TclObjToSV(pTHX_ Tcl_Obj *obj) {
+    const Tcl_ObjType *byteType = Tcl_GetObjType("bytearray");
     int length = 0;
-    const char *value = Tcl_GetStringFromObj(obj, &length);
-    return TclStringToSV(aTHX_ value, length);
+    if (byteType != NULL && obj->typePtr == byteType) {
+        const unsigned char *bytes = Tcl_GetByteArrayFromObj(obj, &length);
+        return newSVpvn((const char *) bytes, length);
+    }
+    {
+        const char *value = Tcl_GetStringFromObj(obj, &length);
+        return TclStringToSV(aTHX_ value, length);
+    }
 }
 
 static int IsBinarySV(SV *sv) {
@@ -276,6 +285,13 @@ static Tcl_Obj *SVToTclObj(pTHX_ SV *sv) {
     if (IsBinarySV(sv)) {
         value = SvPV(valueSV, length);
         return Tcl_NewByteArrayObj((const unsigned char *) value, (int) length);
+    }
+    value = SvPV(sv, length);
+    if (!is_utf8_string((const U8 *) value, length)) {
+        return Tcl_NewByteArrayObj((const unsigned char *) value, (int) length);
+    }
+    if (SvUTF8(sv)) {
+        return Tcl_NewStringObj(value, (int) length);
     }
     value = SvPVutf8(sv, length);
     return Tcl_NewStringObj(value, (int) length);

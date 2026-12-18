@@ -138,8 +138,12 @@ $balloon->Subclient (undef);
     );
     $balloon->{_client} = $client;
     $balloon->show;
-    $mw->update;
-    $client->eventGenerate ( '<Motion>', -x => 7, -y => 9 );
+    for ( 1 .. 40 ) {
+        $mw->update;
+        last if $client->IsMapped && $balloon->{_shown};
+        select undef, undef, undef, 0.002;
+    }
+    $client->eventGenerate ( '<Motion>', -x => 7, -y => 9, -when => 'now' );
     $mw->update;
     is ( $motion_x, 7, 'Balloon motioncommand receives pointer x' );
     is ( $motion_y, 9, 'Balloon motioncommand receives pointer y' );

@@ -49,7 +49,13 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
     sub ConfigChanged ( $self, $args, $changed ) {
         $self->{_config_changed_count}++;
         $self->{_last_changed} = { %{$changed} };
+        $self->{_last_args}    = { %{$args} };
         return;
+    }
+
+    sub callback_target ( $self, @args ) {
+        $self->{callback_args} = [@args];
+        return 'array-called';
     }
 }
 
@@ -74,6 +80,26 @@ is ( $box->Callback ( -command, 'one', 'two' ), 'called', 'Callback invokes the 
 is_deeply ( $callback_seen, [ $box, 'one', 'two' ], 'Callback receives widget-first arguments' );
 $box->configure ( -alias => sub { 'alias-called' } );
 is ( $box->Callback ( -alias ), 'alias-called', 'CALLBACK alias can be set through its alias' );
+$box->configure ( -command => [ $box, 'callback_target', 'extra' ] );
+is ( $box->Callback ( -command, 'one', 'two' ),
+    'array-called', 'CALLBACK array target/method form runs' );
+is_deeply (
+    $box->{callback_args},
+    [ 'extra', $box, 'one', 'two' ],
+    'CALLBACK array target/method receives widget-first arguments'
+);
+$box->configure ( -command => [ 'callback_target', $box, 'method-first' ] );
+is ( $box->Callback ( -command, 'three' ),
+    'array-called', 'CALLBACK method/target array form runs' );
+is_deeply (
+    $box->{callback_args},
+    [ 'method-first', $box, 'three' ],
+    'CALLBACK method/target array receives widget-first arguments'
+);
+require Tk86::Callback;
+my $object_callback = Tk86::Callback->new ( sub { 'object-called' }, 'stored' );
+$box->configure ( -command => $object_callback );
+is ( $box->Callback ( -command ), 'object-called', 'CALLBACK object form runs' );
 $box->configure ( -command => $callback );
 
 $box->configure ( -passive => 'p1' );
@@ -99,15 +125,30 @@ $mw->update;
 $box->{_config_changed_count} = 0;
 $box->configure ( -passive => 'p2', -value => 'v2' );
 $box->configure ( -method  => 'm2' );
+$box->configure ( -passive => 'p2-latest' );
 $mw->update;
 is ( $box->{_config_changed_count}, 1, 'ConfigChanged is coalesced per idle batch' );
 ok ( $box->{_last_changed}{-passive}, 'ConfigChanged receives changed options' );
+is ( $box->{_last_args}{-passive},
+    'p2-latest', 'ConfigChanged receives the latest coalesced option value' );
+
+my $container = $mw->Frame;
+my $child     = Local::RichBox->new ($container);
+$child->{_config_changed_count} = 0;
+$child->configure ( -passive => 'parent-pending' );
+$container->destroy;
+$mw->update;
+is ( $child->{_config_changed_count}, 0, 'parent destroy cancels pending child ConfigChanged' );
+ok ( !exists $child->{_config_specs},               'parent destroy clears child ConfigSpecs' );
+ok ( !exists $child->{_derived_cleanup_registered}, 'parent destroy clears child cleanup marker' );
+ok ( !exists $child->{_pending_args},               'parent destroy clears pending child args' );
 
 my $before_destroy = $box->{_config_changed_count};
 $box->configure ( -passive => 'p3' );
 $box->destroy;
 $mw->update;
 is ( $box->{_config_changed_count}, $before_destroy, 'destroy cancels pending ConfigChanged' );
+ok ( !exists $box->{_derived_cleanup_registered}, 'destroy clears Derived cleanup marker' );
 
 $mw->destroy;
 done_testing;

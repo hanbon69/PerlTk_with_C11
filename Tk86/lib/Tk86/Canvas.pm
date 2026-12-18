@@ -400,15 +400,31 @@ sub tagBind ( $self, $tag, @args ) {
         return Tk86::splitList ( $self->_dispatch ( 'bind', $tag ) );
     }
     if ( @args == 1 ) {
-        my $entry = $self->{_tag_bind_callbacks}{"$key\0$args[0]"};
-        return $entry->[1] if ref($entry) eq 'ARRAY';
-        return $self->_dispatch ( 'bind', $tag, $args[0] );
+        my $stored_key = "$key\0$args[0]";
+        my $entry      = $self->{_tag_bind_callbacks}{$stored_key};
+        my $current    = eval { $self->_dispatch ( 'bind', $tag, $args[0] ) };
+        $current = '' unless defined $current;
+        if ( ref($entry) eq 'ARRAY' ) {
+            return $entry->[1] if defined( $entry->[0] ) && $current eq $entry->[0];
+            delete $self->{_tag_bind_callbacks}{$stored_key};
+            $self->_delete_callback ( Tk86::Widget::_callback_cleanup ($entry) );
+        }
+        return $current;
     }
     my $sequence   = $args[0];
     my $callback   = $args[1];
     my $stored_key = "$key\0$sequence";
     my $old        = $self->{_tag_bind_callbacks}{$stored_key};
     my $old_delete = Tk86::Widget::_callback_cleanup ($old);
+    if ( ref($old) eq 'ARRAY' ) {
+        my $current = eval { $self->_dispatch ( 'bind', $tag, $sequence ) };
+        $current = '' unless defined $current;
+        if ( !defined( $old->[0] ) || $current ne $old->[0] ) {
+            delete $self->{_tag_bind_callbacks}{$stored_key};
+            $self->_delete_callback ($old_delete);
+            undef $old_delete;
+        }
+    }
     my @cleanup;
     my $command = $self->_bind_command ( $callback, \@cleanup );
     my $ok      = eval { $self->_dispatch ( 'bind', $tag, $sequence, $command ); 1 };

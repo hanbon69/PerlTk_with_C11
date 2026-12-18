@@ -78,11 +78,42 @@ sub _invoke_callback ( $fh, $key, @args ) {
     croak ("invalid Tk86 IO callback: $key");
 }
 
+sub _cleanup_failed_read ( $fh, $error ) {
+    my $channel     = delete ${*$fh}{-channel};
+    my $commandName = delete ${*$fh}{-channelcommand};
+    my $pid         = delete ${*$fh}{-pid};
+    delete ${*$fh}{_readable};
+    ${*$fh} = '';
+    Tk86::callbackDelete ($commandName) if defined($commandName);
+    if ( defined($channel) ) {
+        eval { Tk86::invoke ( 'fileevent', $channel, 'readable', '' ) };
+        eval { Tk86::invoke ( 'close', $channel ) };
+    }
+    if ( defined($pid) ) {
+        CORE::kill( 'TERM', $pid );
+        my $waited = CORE::waitpid( $pid, 0 );
+        ${*$fh}{-status} = $? if $waited == $pid;
+    }
+    if ( defined fileno($fh) ) {
+        eval { CORE::close($fh) };
+    }
+    $fh->_forget;
+    return;
+}
+
 sub _dispatch_lines ($fh) {
-    while ( ( my $eol = index( ${*$fh}, "\n" ) ) >= 0 ) {
-        my $line = substr( ${*$fh}, 0, $eol + 1 );
-        substr( ${*$fh}, 0, $eol + 1 ) = '';
-        $fh->_invoke_callback ( '-linecommand', $line );
+    my $ok = eval {
+        while ( ( my $eol = index( ${*$fh}, "\n" ) ) >= 0 ) {
+            my $line = substr( ${*$fh}, 0, $eol + 1 );
+            substr( ${*$fh}, 0, $eol + 1 ) = '';
+            $fh->_invoke_callback ( '-linecommand', $line );
+        }
+        1;
+    };
+    if ( !$ok ) {
+        my $error = $@;
+        $fh->_cleanup_failed_read ($error);
+        die $error;
     }
     return;
 }

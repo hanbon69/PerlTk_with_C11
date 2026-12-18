@@ -297,4 +297,56 @@ is ( $staleValue, 'second 값', 'reused variable receives Tcl writes' );
 $mw2->destroy;
 ok ( !tied($staleValue), 'new interpreter destroy releases reused variable' );
 
+$mw2 = Tk86::MainWindow->new;
+my $edgeScalar = "edge\0A\x{1F600}";
+my $edgeVar    = Tk86::variable ( \$edgeScalar );
+Tk86::variableSet ( $edgeVar->Name, "next\0B\x{1F600}" );
+is ( $edgeScalar, "next\0B\x{1F600}",
+    'scalar variable trace propagates NUL and non-BMP characters Tcl to Perl' );
+$edgeScalar = "perl\0C\x{1F600}";
+is ( Tk86::variableGet ( $edgeVar->Name ),
+    "perl\0C\x{1F600}", 'scalar variable trace propagates NUL and non-BMP characters Perl to Tcl' );
+$edgeVar->Release;
+
+my $invalidScalar = "bad\xFF\x80";
+my $invalidVar    = Tk86::variable ( \$invalidScalar );
+Tk86::variableSet ( $invalidVar->Name, "tcl\xFF\x80" );
+is ( unpack( 'H*', $invalidScalar ),
+    '74636cff80', 'scalar variable trace propagates invalid UTF-8 Tcl to Perl' );
+$invalidScalar = "perl\xFF\x80";
+is (
+    Tk86::invoke ( 'binary', 'encode', 'hex', Tk86::variableGet ( $invalidVar->Name ) ),
+    '7065726cff80',
+    'scalar variable trace propagates invalid UTF-8 Perl to Tcl'
+);
+$invalidVar->Release;
+
+my @edgeArray = ( "one\0\1", "\x{1F600}" );
+my $edgeList  = Tk86::variable ( \@edgeArray );
+Tk86::variableSet ( $edgeList->Name, Tk86::list ( "two\0", "\x{1F600}two" ) );
+is_deeply (
+    \@edgeArray,
+    [ "two\0", "\x{1F600}two" ],
+    'array variable trace preserves NUL and non-BMP list values'
+);
+push @edgeArray, "three\0\x{1F600}";
+is (
+    Tk86::splitList ( Tk86::variableGet ( $edgeList->Name ) )->[2],
+    "three\0\x{1F600}",
+    'array variable push preserves mixed edge values'
+);
+$edgeList->Release;
+
+my %edgeHash = ( "key\0A" => "value\0B" );
+my $edgeDict = Tk86::variable ( \%edgeHash );
+Tk86::variableSet ( $edgeDict->Name, Tk86::dict ( "key\0C", "value\0D", "emoji", "\x{1F600}" ) );
+is_deeply (
+    \%edgeHash,
+    { "key\0C" => "value\0D", emoji => "\x{1F600}" },
+    'hash variable trace preserves NUL keys and non-BMP values'
+);
+$edgeDict->Release;
+
+$mw2->destroy;
+
 done_testing;

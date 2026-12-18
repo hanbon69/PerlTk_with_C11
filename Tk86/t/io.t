@@ -1,7 +1,7 @@
 use v5.44;
 use utf8;
 use Test::More;
-use Fcntl               qw(F_GETFL F_SETFL O_NONBLOCK);
+use Fcntl           qw(F_GETFL F_SETFL O_NONBLOCK);
 use Tk86::Event::IO qw(READABLE WRITABLE);
 use Tk86::IO;
 use Tk86::MainWindow;
@@ -79,7 +79,7 @@ isa_ok ( tied(*$reader), 'Tk86::Event::IO' );
 is ( Tk86::Event::IO::fileevent ( $mw, $reader, 'writable' ),
     $modeWriteCallback, 'cancelling one mode preserves another mode' );
 Tk86::Event::IO::fileevent ( $mw, $reader, 'writable', '' );
-ok                             ( !tied(*$reader), 'cancelling the last Event::IO mode unties' );
+ok                         ( !tied(*$reader), 'cancelling the last Event::IO mode unties' );
 close($reader);
 close($writer);
 
@@ -89,8 +89,8 @@ nonblocking ($writer);
 my $compatHits     = 0;
 my $compatCallback = sub { $compatHits++ };
 Tk86::Event::IO::fileevent ( $mw, $reader, 'readable', $compatCallback );
-isa_ok                         ( tied(*$reader), 'Tk86::Event::IO' );
-is                             ( Tk86::Event::IO::fileevent ( $mw, $reader, 'readable' ),
+isa_ok                     ( tied(*$reader), 'Tk86::Event::IO' );
+is                         ( Tk86::Event::IO::fileevent ( $mw, $reader, 'readable' ),
     $compatCallback, 'Event::IO query returns the original callback' );
 syswrite( $writer, 'compat' );
 $mw->doOneEvent (Tk86::FILE_EVENTS);
@@ -256,4 +256,35 @@ $reuseWindow->fileeventCancel ($reuseReader);
 close($reuseReader);
 close($reuseWriter);
 $reuseWindow->destroy;
+
+my $errorWindow = Tk86::MainWindow->new;
+my @errorLines;
+my $failingIO = Tk86::IO->new (
+    -linecommand => sub {
+        push @errorLines, shift;
+        die "line callback boom\n";
+    }
+);
+my $failingPid = $failingIO->exec ( $^X, '-E', '$|=1; print "first\nsecond\n"; sleep 5' );
+cmp_ok ( $failingPid, '>', 0, 'Tk::IO exception test starts a child' );
+for ( 1 .. 800 ) {
+    $errorWindow->doOneEvent ( Tk86::FILE_EVENTS | Tk86::DONT_WAIT );
+    last if !defined( $failingIO->channel ) && !defined( $failingIO->pid );
+    select undef, undef, undef, 0.005;
+}
+is ( scalar @errorLines, 1,         'linecommand exception stops further line dispatch' );
+is ( $errorLines[0],     "first\n", 'linecommand saw the first line before dying' );
+ok ( !defined( $failingIO->channel ), 'linecommand exception closes the Tcl channel' );
+ok ( !defined( $failingIO->pid ),     'linecommand exception reaps and clears the child pid' );
+ok ( !defined fileno($failingIO),     'linecommand exception closes the Perl pipe handle' );
+is ( $failingIO->pending, '', 'linecommand exception clears the pending buffer' );
+is ( callback_count (),   0,  'linecommand exception releases the fileevent callback' );
+my $failingStatus = $failingIO->wait;
+ok (
+    defined($failingStatus) && $failingStatus != 0,
+    'linecommand exception leaves a recordable child status'
+);
+is ( $failingIO->wait, $failingStatus, 'linecommand exception wait status is repeatable' );
+$errorWindow->destroy;
+
 done_testing;

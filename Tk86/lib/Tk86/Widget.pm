@@ -732,20 +732,36 @@ sub focusLastfor ( $self, $window = undef ) {
         defined($window) ? _tcl_value ($window) : $self->{_path} );
 }
 
+sub _prune_bind_callback ( $self, $sequence ) {
+    my $stored  = $self->{_bind_callbacks}{$sequence};
+    my $current = eval { Tk86::invoke ( 'bind', $self->{_path}, $sequence ) };
+    $current = '' unless defined $current;
+    if ( ref($stored) eq 'ARRAY' ) {
+        if ( defined( $stored->[0] ) && $current eq $stored->[0] ) {
+            return ( 1, $current );
+        }
+        delete $self->{_bind_callbacks}{$sequence};
+        $self->_delete_callback ( _callback_cleanup ($stored) );
+    }
+    return ( 0, $current );
+}
+
 sub bind {
     my ( $self, $sequence, @args ) = @_;
     $self->_require_alive;
     if ( !@args ) {
-        my $original = $self->{_bind_callbacks}{$sequence};
-        return $original->[1] if ref($original) eq 'ARRAY';
-        return Tk86::invoke ( 'bind', $self->{_path}, $sequence );
+        my ( $tracked, $current ) = $self->_prune_bind_callback ($sequence);
+        return $self->{_bind_callbacks}{$sequence}[1] if $tracked;
+        return $current;
     }
+    $self->_prune_bind_callback ($sequence);
     my $callback   = $args[0];
     my $old        = $self->{_bind_callbacks}{$sequence};
     my $oldCommand = _callback_cleanup ($old);
     my @cleanup;
     my $command = $self->_bind_command ( $callback, \@cleanup );
     my $ok      = eval { Tk86::invoke ( 'bind', $self->{_path}, $sequence, $command ); 1 };
+
     if ( !$ok ) {
         my $error = $@;
         $self->_delete_callback ($_) for @cleanup;
@@ -810,6 +826,7 @@ sub unbindAll ( $self, $sequence ) {
 
 sub unbind ( $self, $sequence ) {
     $self->_require_alive;
+    $self->_prune_bind_callback ($sequence);
     Tk86::invoke ( 'bind', $self->{_path}, $sequence, '' );
     my $stored = delete $self->{_bind_callbacks}{$sequence};
     $self->_delete_callback ( _callback_cleanup ($stored) ) if $stored;

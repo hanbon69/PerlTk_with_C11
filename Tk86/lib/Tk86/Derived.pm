@@ -8,6 +8,10 @@ sub InitObject ( $self, $args ) {
     $self->Populate      ($args)  if $self->can ('Populate');
     $self->ConfigDefault ($args)  if $self->can ('ConfigDefault');
     $self->configure     (%$args) if %$args;
+    if ( !$self->{_derived_cleanup_registered} ) {
+        $self->{_derived_cleanup_registered} = 1;
+        $self->OnDestroy ( sub { $self->_cleanup_derived_state; return } );
+    }
     return;
 }
 
@@ -309,6 +313,27 @@ sub ConfigChanged ( $self, $args, $changed ) {
     return;
 }
 
+sub _callback_array ( $self, $callback, @args ) {
+    my @parts = @{$callback};
+    my $head  = shift @parts;
+    return $head-> ( $self, @parts, @args ) if ref($head) eq 'CODE';
+    if ( blessed ($head) && $head->can ('Call') ) {
+        return $head->Call ( @parts, $self, @args );
+    }
+    if ( ref($head) ) {
+        my $method = shift @parts;
+        return $head->$method ( @parts, $self, @args );
+    }
+    if ( defined($head) ) {
+        if ( @parts && blessed ( $parts[0] ) && $parts[0]->can ($head) ) {
+            my $target = shift @parts;
+            return $target->$head ( @parts, $self, @args );
+        }
+        return $self->$head ( @parts, @args ) if $self->can ($head);
+    }
+    Carp::croak ('invalid Tk86 Derived callback');
+}
+
 sub Callback ( $self, $option, @args ) {
     my $spec = $self->_config_spec ($option);
     return unless defined($spec) && ref($spec) eq 'ARRAY' && $spec->[0] eq 'CALLBACK';
@@ -318,23 +343,29 @@ sub Callback ( $self, $option, @args ) {
         return $callback-> ( $self, @args );
     }
     if ( ref($callback) eq 'ARRAY' ) {
-        my ( $target, $method, @extra ) = @{$callback};
-        return $target->$method ( @extra, @args );
+        return $self->_callback_array ( $callback, @args );
     }
     if ( ref($callback) && $callback->can ('Call') ) {
         return $callback->Call ( $self, @args );
     }
+    return $self->$callback (@args) if !ref($callback) && $self->can ($callback);
     return Tk86::call ( $callback, @args );
 }
 
-sub destroy ($self) {
+sub _cleanup_derived_state ($self) {
     if ( my $after = delete $self->{_config_changed_after} ) {
-        eval { $self->afterCancel ($after) };
+        eval { Tk86::afterCancel ($after) };
     }
     delete @{$self}{
         qw(_pending_args _pending_changed _delegates _passive_config _callback_config
-            _config_specs _config_values _advertised _config_defaults)
+            _config_specs _config_values _advertised _config_defaults
+            _derived_cleanup_registered)
     };
+    return;
+}
+
+sub destroy ($self) {
+    $self->_cleanup_derived_state;
     return Tk86::Widget::destroy ($self);
 }
 

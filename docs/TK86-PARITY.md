@@ -78,14 +78,14 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 알려진 격차
 
-- `Tk86::Derived`는 `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·`DESCENDANTS`·`ADVERTISED`·`CALLBACK`·다중 대상·해시 대상·`ConfigDefault`·`ConfigAlias`·`Configured`를 지원한다. `ConfigChanged`는 idle 단위로 병합되고 파괴 시 취소되며, 파괴 시 ConfigSpecs·값·advertised subwidget 상태를 정리한다. DESCENDANTS는 중첩 child까지 재귀 순회하며, 다중 대상·중첩 배열·다중 키 해시 대상·ADVERTISED·alias chain 조합을 검증했다. 원본의 모든 특수 ConfigSpecs 조합은 추가 검증 대상이다.
+- `Tk86::Derived`는 `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·`DESCENDANTS`·`ADVERTISED`·`CALLBACK`·다중 대상·해시 대상·`ConfigDefault`·`ConfigAlias`·`Configured`를 지원한다. `ConfigChanged`는 idle 단위로 병합되고 파괴 시 취소되며, 파괴 시 ConfigSpecs·값·advertised subwidget 상태를 정리한다. DESCENDANTS는 중첩 child까지 재귀 순회하며, 다중 대상·중첩 배열·다중 키 해시 대상·ADVERTISED·alias chain 조합을 검증했다. 복잡한 ConfigSpecs 조합과 부모·직접 파괴 시 cleanup, callback array의 CODE·객체·메서드 대상 위젯 우선 인자 전달을 검증했다.
 - `Menu`는 방향키 탐색(`UpArrow`/`DownArrow`/`LeftArrow`/`RightArrow`)과 `NextMenu`, `Enter`/`Leave`/`Motion`/`ButtonDown`/`Invoke`/`Escape`, `RestoreOldGrab`, `tearOffMenu` 공개 래퍼를 제공한다. `tkMenuDup`은 메뉴 옵션·항목·cascade 하위 메뉴·변수/콜백 공유·bindtags를 재귀적으로 복제한다. `NextEntry`는 menubar의 cascade 항목에서 하위 메뉴를 게시하고 첫 항목을 활성화한다.
 - `Menu::add`와 `Menu::insert`는 Tcl 숫자 인덱스를 반환한다. Perl 스타일 항목은 `Command`·`Cascade` 등만 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 label·accelerator·state·image·compound·variable·value/onvalue/offvalue·menu·색상/폰트와 command callback을 복사한다. clone과 원본은 같은 Perl variable·callback을 공유하며, `Menu::Item` wrapper는 invoke/configure/cget/delete/type을 제공한다.
 - `DialogBox`·`Dialog`는 기본/취소 버튼·버튼별 Return·`-global` grab·Popup 위치 옵션·이전 focus/grab 저장·복원, `-focus`, `-title`, `-foreground`/`-background`의 하위 위젯 전파, CODE/ARRAY/Callback 명령 콜백을 제공한다. Dialog는 `iconname`과 message label의 `-justify`/`-wraplength`/`-anchor` 옵션을 제공한다. 잘못된 default/cancel 버튼 이름은 경고한다.
 - `ColorSelect`는 named color 팔레트·palette 선택 동기화·RGB/HSB/CMY·미리보기·hex 변환·scale 변경 반영을 제공한다. `ColorDialog`는 color space를 전달하고 `ColorEditor`는 ApplyDefault·키 바인딩을 제공한다. palette Add/Delete 버튼과 `-palette`·`add_color`·`delete_color`·`set_palette` API를 제공한다. 중복 추가는 기존 항목을 선택하고, `set_palette`는 중복과 무효 색상을 걸러낸다.
 - `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인, `FDialog` 래퍼를 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes`·`-type`·`-force`·`-sortcmd` 옵션과 getOpenFile/getSaveFile/getExistingDirectory, 공개 UI·콜백 메서드 29개를 제공한다. filetype 선택 Optionmenu와 typevariable 동기화도 제공한다.
-- `Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. 외부 bind 교체 통지는 추가 검증 대상이다.
+- `Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. Widget bind/unbind와 Canvas·Text tagBind는 실제 Tcl bind 스크립트를 조회해 외부 교체·해제를 감지하고 stale Perl callback 명령을 해제한다.
 - 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다. `Text::bindRdOnly`는 편집 차단·Escape/Control-slash/Control-backslash 선택 조작을 클래스 태그에 등록한다.
 - `TextUndo`는 텍스트 스냅샷 기반 undo/redo와 함께 태그 범위·마크 위치를 보존·복원하고 Undo/Redo가 포함된 `EditMenuItems`를 제공한다. Push/PopUndo·Redo, ShiftRedo, OperationMode, AddOperation, FileName, PerlIO_layers, EmptyDocument, Load, Save, IncludeFile, FileMenuItems, ConfirmDiscard, ConfirmEmptyDocument, ConfirmExit, MarkSelectionsSavePositions, RestoreSelectionsMarkedSaved, GetMarkedSelectedLineNumbers, insertStringAtStartOfSelectedLines, deleteStringAtStartOfSelectedLines, lowercase insert/delete, InsertKeypress, clipboardCut/Paste, Column_Copy_or_Cut, clipboardColumnCut/Paste, GlobCount, addGlobStart, addGlobEnd, TextUndoFileProgress, CloseFileProgress도 지원한다. `GlobStart`/`GlobEnd`·`GlobStart_UNDO`/`GlobEnd_UNDO`·`insert_UNDO`/`delete_UNDO` 역연산·`ClassInit`·`<<Undo>>`/`<<Redo>>` 바인딩도 제공한다.
@@ -120,8 +120,8 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle)와 Tixish 계열(Tree·DirTree·Balloon·NBFrame 등)은 기본 모듈·생성 경로를 제공한다. TixGrid는 GoState 상태 머신과 원본 옵션·선택·수명 의미를 보강했으며, 나머지 Tixish 위젯의 원본 옵션·이미지·drag/drop·수명 의미는 계속 보완 대상이다.
 - 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
 - Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름은 필수 호환 항목이다.
-- callback 명령의 외부 rename/delete는 command token 기반 삭제와 Tcl deleteProc로 dangling 없이 정리되고, 외부 Tcl after 취소는 registry prune으로 회수된다. 위젯 자동·외부 파괴와 Canvas·Text tagBind·배열 bind 정리, Image·Font generation/reference 정리도 제공한다. Event::IO의 read/readline/getc는 PerlIO 버퍼를 공유해 혼합 읽기에서 데이터를 보존한다. linecommand 예외 정리는 추가 회귀 대상이다.
-- 현재 Tk86은 Tcl/Tk stubs가 아니라 외부 8.6 라이브러리에 직접 링크하므로, 8.6.x 간 이동·재배포 정책을 명시해야 한다.
+- callback 명령의 외부 rename/delete는 command token 기반 삭제와 Tcl deleteProc로 dangling 없이 정리되고, 외부 Tcl after 취소는 registry prune으로 회수된다. 위젯 자동·외부 파괴와 Canvas·Text tagBind·배열 bind 정리, 외부 Tcl bind 교체·해제 감지와 stale callback 정리, Image·Font generation/reference 정리도 제공한다. Event::IO의 read/readline/getc는 PerlIO 버퍼를 공유해 혼합 읽기에서 데이터를 보존한다. `Tk86::IO` linecommand 예외는 Tcl channel·fileevent callback·pending 버퍼·child pid·Perl pipe handle을 정리하고 child TERM 후 wait 상태를 보존한다.
+- 현재 Tk86은 Tcl/Tk stubs가 아니라 외부 8.6 라이브러리에 직접 링크하며 `DT_RUNPATH`로 빌드 시 `TK86_PREFIX/lib`를 가리킨다. prefix 이동·런타임 라이브러리 분리·fork/thread 정책과 8.6.0/8.6.17/8.6.18 검증 결과는 `TK86-PORTING.md`에 기록한다.
 
 ## 잔여 메서드 격차 분류 (2026-12-18)
 
@@ -129,7 +129,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 | 등급 | 영역 | 규모 | 판단 |
 |---|---|---|---|
-| P1 | 런타임·의미·수명 검증 | 메서드 이름 수와 무관 | `Derived` 복잡한 `ConfigSpecs`/`ConfigChanged` 계약, 외부 `bind` 교체 통지, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크·버전·prefix·fork/thread 검증 |
+| P1 | 런타임·의미·수명 검증(완료) | 메서드 이름 수와 무관 | `Derived` 계약, 외부 `bind` 교체, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크·버전·prefix·fork/thread 검증 완료 |
 | P2 | 공개 API·동작 보완 후보(잔여) | 0개 이름 | 남은 기계적 P2 이름 없음 |
 | P3 | 내부·Tcl 브리지·범위 제외 후보 | 116개 이름 | `Tk_cmd`/`Tk`, Widget AUTOLOAD 생성자, Derived/MainWindow/Reindex/ProgressBar/Animation/Clipboard/Trace 등의 내부·mixin 이름 |
 
@@ -152,7 +152,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ### P2 공개 호환 잔여 후보
 
-- 없음. P2 공개 API 항목과 DialogBox/Dialog/MsgBox 세부 공개 호환까지 완료했다. 남은 작업은 P1 런타임·수명 검증, P3 내부 helper 선별 대응, 최종 검증이다.
+- 없음. P2 공개 API 항목과 DialogBox/Dialog/MsgBox 세부 공개 호환까지 완료했다. P1 런타임·수명 검증도 완료했으며, 남은 작업은 P3 내부 helper 선별 대응과 최종 검증이다.
 
 ### P3 내부·범위 제외 후보
 
@@ -161,48 +161,54 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - **내부 helper**: `Derived` 7개(`Advertise`, `Subconfigure`, `_alias`, `_callback`, `_cget`, `_configure`, `_makelist`), `MainWindow` 3개(`CmdLine`, `InitBindings`, `WMSaveYourself`), `Reindex` 6개, `ProgressBar` 4개, `Animation` 4개, `Trace` 4개, `Event::IO::PrintArgs`, `DummyEncode` 2개, `ColorSelect::_rgbTxtPath`, `Font::_xonly`, `MsgBox::_tk_messageBox`, `Wm::Populate`, `Image`/`ItemStyle` 생성 훅은 공개 호환 문제가 재현될 때만 개별 대응한다.
 - **Clipboard(9)**: `Tk86::Clipboard`는 mixin 패키지이며 `clipboardCopy`/`Cut`/`Paste`/`Get`/`Set`/`getSelected`/`deleteSelected`/`clipEvents`는 Widget API에 이미 있다. 클래스 직접 호출 호환이 필요한 경우에만 forwarder를 추가한다.
 
-### P1 런타임·수명 검증 백로그
+### P1 런타임·수명 검증 완료 (2026-12-18)
 
-- `Derived`의 복잡한 `ConfigSpecs` 조합·파괴 수명·`ConfigChanged` 전체 계약
-- 외부 Tcl `bind` 교체 통지와 Perl callback registry 정리
-- `Tk86::IO` `linecommand` 예외 시 채널·callback·버퍼·자식 프로세스 정리
-- Binary/bytearray·invalid UTF-8·NUL·non-BMP·taint 경계의 callback/bind/variable trace 전파
-- Tcl/Tk 직접 링크 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책
-- 번들 JPEG 6b 폴백 경로의 최신 전체 회귀 재검증
-- 간헐적 GUI 이벤트 플레이크 테스트 안정화
+- **Derived 계약**: `InitObject`가 `OnDestroy` cleanup hook을 등록하고 `_cleanup_derived_state`가 pending `ConfigChanged` after를 취소·상태 삭제한다. `ConfigChanged`는 idle 병합 시 최신 옵션 값을 전달하고 부모/직접 파괴에서 취소된다. `Callback` array는 CODE head, `Call` 객체, 대상-메서드·메서드-대상·위젯 메서드·Tcl 명령 form을 지원하고 위젯을 첫 인자로 전달한다.
+- **외부 bind 교체**: `Widget::bind`/`unbind`와 Canvas·Text `tagBind`가 실제 Tcl bind 스크립트와 registry를 대조해 외부 교체·해제·실패 시 stale callback 명령을 정리한다.
+- **IO linecommand 예외**: `Tk86::IO::_dispatch_lines`가 예외 시 channel/fileevent/callback/pending buffer/child pid/Perl handle을 정리하고 child TERM·wait 상태를 보존해 재조회 가능하게 한다.
+- **경계 변환**: XS `TclObjToSV`는 bytearray를 unflagged raw bytes로, Tcl string은 유효 UTF-8일 때만 `SvUTF8_on`으로 반환한다. `SVToTclObj`는 비UTF-8 바이트를 bytearray로 전달한다. NUL·non-BMP·invalid UTF-8·bytearray·taint(`perl -T`) 경계를 callback·bind·variable trace에서 검증했다.
+- **직접 링크·버전**: 8.6.0·8.6.17·8.6.18 실행 매트릭스, prefix 이동과 런타임 라이브러리 분리, `DT_RUNPATH` 정책, fork/thread 정책을 문서화·검증했다.
+- **Tk 8.6.0 호환**: 업스트림 8.6.0 `ttk::label`의 `-anchor`/`-justify` `cget` 빈 값 문제를 `Tk86::Ttk::Label`이 기본값 `w`/`left`로 정규화해 옵션 왕복을 맞춘다.
+- **번들 JPEG 6b**: `TK86_BUNDLED_JPEG=1` 전체 회귀를 최신 기준으로 재검증했고 동적 `libjpeg` 의존성이 없음을 확인했다.
+- **GUI 플레이크**: `t/balloon-screen.t`의 motion/cancel 테스트가 위젯 매핑·표시 상태를 기다린 뒤 `-when now` 이벤트를 보내도록 동기화했고 반복 실행에서 통과했다.
 
 ## 런타임 호환성 필수 검증
 
 - callback 명령의 외부 rename/delete와 저수준 `callbackDelete` 조합에서 token 기반 삭제로 dangling `ClientData`가 없음을 검증했다.
-- 마지막 Perl 참조 해제·외부 Tcl `destroy`·부모 파괴 경로에서 위젯·callback·variable·자식 훅이 일관되게 정리되어야 한다.
+- 마지막 Perl 참조 해제·외부 Tcl `destroy`·부모 파괴 경로에서 위젯·callback·variable·자식 훅이 일관되게 정리됨을 검증했다.
 - widget별 `after`는 위젯 파괴 시 취소되고, 외부 Tcl 취소 시 Perl callback registry도 정리됨을 검증했다.
-- `tagBind`·item callback은 위젯 파괴 시 추적·정리되어야 한다.
+- `tagBind`·item callback은 위젯 파괴 시 추적·정리됨을 검증했다.
 - `Event::IO`의 read/readline/getc 혼합 읽기는 PerlIO 버퍼를 공유해 데이터를 보존함을 검증했다.
-- `Tk86::IO`의 linecommand 예외는 채널·callback·버퍼·자식 프로세스 상태를 정리해야 한다.
+- `Tk86::IO`의 linecommand 예외는 채널·callback·버퍼·자식 프로세스 상태를 정리함을 검증했다.
 - 배열·해시 변수 동기화 실패 시 Perl/Tcl 상태가 일치해야 한다. 배열·해시의 STORE·PUSH·Set·Clear 등에서 Perl 상태 롤백을 구현했고, Tcl write trace 오류 뒤 값 객체 참조계수를 안전하게 정리했다. 중첩 컨테이너를 직접 수정하면 Tcl에 자동 반영되지 않으며, `Sync`를 호출해 현재 Perl 상태를 명시적으로 푸시한다.
-- Binary·bytearray·invalid UTF-8·NUL·non-BMP·taint 경계를 callback·bind·variable trace까지 검증해야 한다.
+- Binary·bytearray·invalid UTF-8·NUL·non-BMP·taint 경계를 callback·bind·variable trace까지 검증했다.
 - Image·Font wrapper는 백엔드 generation을 기록해 이전 세대 자원 접근을 거부한다. 외부 Tcl `image delete`·`font delete`도 감지하고 `delete`는 idempotent하게 동작한다.
-- Tcl/Tk 직접 링크 방식에서 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책을 검증해야 한다.
+- Tcl/Tk 직접 링크 방식에서 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책을 검증했다.
 - Text/Canvas 계열의 `-xscrollcommand`·`-yscrollcommand` 설정 후 `update`/`update idletasks`가 멈추던 문제는 `invoke`의 배열 인자 변환과 callback 배열 순서를 수정해 해결했다. 회귀 방지를 위해 `AddScrollbars`와 `Scrolled`의 실제 `update` 테스트를 포함한다.
 
 ## 후속 일정 및 우선순위 (2026-12-18)
 
 1. **(완료) 잔여 격차 재분류·문서 최신화**: 위 기계적 gap audit를 공개/레거시/범위 제외로 분류하고 테스트 수치·로드맵을 현재 기준으로 정리.
-2. **(P1) 런타임·수명 안전성 검증**: `Derived` 계약, 외부 bind 교체, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크/버전·prefix·fork/thread 매트릭스, 번들 JPEG 재검증, GUI 플레이크 안정화.
+2. **(완료) P1 런타임·수명 안전성 검증**: `Derived` 계약, 외부 bind 교체, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크/버전·prefix·fork/thread 매트릭스, 번들 JPEG 재검증, GUI 플레이크 안정화까지 완료했다.
 3. **(완료) P2-1 대화상자·메뉴 공개 호환**: FBox/FDialog 공개 메서드 29개, `FileSelect::FDialog`, `Menu::Cascade` `pack`·편의 메서드, DialogBox/Dialog/MsgBox의 옵션·색상 전파·focus/grab 복원·global grab·버튼/키보드 세부를 완료했다.
 4. **(완료) P2-2 TixGrid·Tix 의미 보완**: 레거시 `GoState_*` 상태 머신 핸들러 54개와 Tix 원본 옵션·선택·수명 의미를 보완했다.
 5. **(완료) P2-3 geometry manager·Derived 호환**: Table/Pane/NoteBook의 geometry 관리 훅 28개와 Widget geometry 보조 계층을 구현했다.
 6. **(P3) 내부·범위 제외 항목 정리**: `Tk_cmd`/`Tk`, AUTOLOAD 생성자, 순수 내부 helper는 계속 비대상으로 두고, 재현 가능한 공개 호환 문제가 있을 때만 개별 구현한다. `form`/`propertyRoot`는 별도 설계 과제로 문서화한다.
-7. **최종 검증**: 8.6.18·8.6.17·ASan/UBSan·`make distcheck`/`disttest`·Tk 8.4 기준선·DESTDIR 설치/병행 스모크를 순차 실행하고 문서·MANIFEST를 갱신한다.
+7. **(완료) 최종 검증**: 8.6.18·8.6.17·8.6.0·ASan/UBSan·`make distcheck`/`disttest`·Tk 8.4 기준선·DESTDIR 설치/병행 스모크를 실행하고 문서·MANIFEST를 갱신했다.
 
 ## 검증
 
-- Tcl/Tk 8.6.18: **98개 프로그램·7203건 통과**
-- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·7203건 통과**
-- Tk86 ASan/UBSan: **98개 프로그램·7203건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **98개 프로그램·7203건 통과**
+- Tcl/Tk 8.6.18 참조 빌드: **98개 프로그램·7265건 통과**
+- 시스템 Tcl/Tk 8.6.17 런타임(`LD_LIBRARY_PATH` 분리): **98개 프로그램·7265건 통과**
+- Tcl/Tk 8.6.0 최소 목표 런타임(분리 실행): **98개 프로그램·7262건 통과** (버전별 선택 테스트 3건 차이)
+- Tk86 ASan/UBSan: **98개 프로그램·7265건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **98개 프로그램·7265건 통과**
+- Tk86 `make distcheck`: MANIFEST 검사 통과
+- 번들 JPEG 6b(`TK86_BUNDLED_JPEG=1`) 시스템 JPEG 비활성 폴백: **98개 프로그램·7265건 통과**, 동적 `libjpeg` 의존성 없음
+- prefix 이동 검증: 8.6.0 prefix를 다른 경로로 이동한 뒤 `LD_LIBRARY_PATH`·`TCL_LIBRARY`·`TK_LIBRARY` 명시 실행으로 `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
+- 런타임 라이브러리 분리: 8.6.0으로 빌드한 모듈을 8.6.18 런타임에서 `basic.t`·`ttk-options.t` 746건 통과
+- fork 검증: `t/basic.t`에서 자식 `_exit` 후 부모 Tcl interpreter·callback·종료 정상 동작 확인
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건
-- 번들 JPEG 6b 경로는 Phase 17 검증 기록을 유지하며, 최신 전체 회귀 기준 재검증은 P1 백로그에 포함

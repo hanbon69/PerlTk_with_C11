@@ -233,5 +233,23 @@ $lifecycle->_Destroyed;
 is ( $destroy_hits, 1, 'Widget _Destroyed runs destruction callbacks' );
 $lifecycle->destroy;
 
+my $edge_button = $mw->Button->pack;
+$mw->update;
+my $edge_payload = "bound\x{1F600}";
+my $edge_seen;
+Tk86::invoke ( 'event', 'add', '<<PerlEdgePayload>>', '<Control-Key-y>' );
+$edge_button->bind ( '<<PerlEdgePayload>>',
+    [ sub { $edge_seen = $_[1]; return }, Tk86::Ev->new ('d') ] );
+$edge_button->eventGenerate ( '<<PerlEdgePayload>>', -data => $edge_payload );
+$mw->update;
+is ( $edge_seen, $edge_payload, 'bind callback receives non-BMP virtual event payload' );
+my $invalid_payload = "edge\xFF\x80";
+$edge_button->eventGenerate ( '<<PerlEdgePayload>>', -data => $invalid_payload );
+$mw->update;
+is ( unpack( 'H*', $edge_seen ),
+    '65646765ff80', 'bind callback receives invalid UTF-8 virtual event payload as raw bytes' );
+Tk86::invoke ( 'event', 'delete', '<<PerlEdgePayload>>' );
+$edge_button->destroy;
+
 $mw->destroy;
 done_testing ();

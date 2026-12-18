@@ -10,6 +10,7 @@
 - Tcl/Tk 8.6.x 개발 프리픽스 (`TK86_PREFIX`)
 - X11 개발 헤더
 - 시스템 libjpeg (없으면 번들 JPEG로 폴백)
+- 검증 매트릭스: Tcl/Tk 8.6.18·8.6.17·8.6.0, Unix/X11
 
 ## 빌드
 
@@ -19,6 +20,13 @@ TK86_PREFIX=/path/to/tcltk-8.6.18 perl Makefile.PL
 TK86_PREFIX=/path/to/tcltk-8.6.18 make
 DISPLAY=:0 TK86_PREFIX=/path/to/tcltk-8.6.18 make test
 ```
+
+빌드 결과는 `TK86_PREFIX/lib`를 `DT_RUNPATH`에 기록합니다. Tcl/Tk prefix를
+이동한 뒤에는 `LD_LIBRARY_PATH=<new>/lib`, `TCL_LIBRARY=<new>/lib/tcl8.6`,
+`TK_LIBRARY=<new>/lib/tk8.6`을 지정하거나 새 prefix로 다시 빌드하세요.
+Tk86은 단일 Tcl 인터프리터를 사용하므로 생성 스레드에서만 호출해야 하며,
+`fork` 자식은 Tcl/Tk를 건드리지 말고 즉시 `exec` 또는 `POSIX::_exit`로
+종료해야 합니다. 자세한 정책은 `../docs/TK86-PORTING.md`를 본다.
 
 ## 설치
 
