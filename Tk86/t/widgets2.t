@@ -50,6 +50,29 @@ my $mw = Tk86::MainWindow->new;
 }
 
 {
+    my $delegate_frame = $mw->Frame;
+    $delegate_frame->pack;
+    my $delegate_inner = $delegate_frame->Frame;
+    is ( $delegate_frame->Default ( 'inner', $delegate_inner ),
+        $delegate_frame, 'Frame Default returns the frame' );
+    is ( $delegate_frame->Subwidget ('inner'),
+        $delegate_inner, 'Frame Default advertises the default widget' );
+    is ( $delegate_inner->manager, 'pack', 'Frame Default packs the default widget' );
+    $delegate_frame->bind ( '<Button-1>', sub { return } );
+    ok ( length( Tk86::invoke ( 'bind', $delegate_inner->PathName, '<Button-1>' ) ),
+        'Frame bind delegates to the default widget' );
+    ok ( !length( Tk86::invoke ( 'bind', $delegate_frame->PathName, '<Button-1>' ) ),
+        'Frame bind leaves the container unbound when delegated' );
+    my $delegate_menu = $delegate_frame->menu;
+    isa_ok ( $delegate_menu, 'Tk86::Menu', 'Frame menu delegates to the default widget' );
+    $mw->update;
+    $delegate_frame->focus;
+    is ( $delegate_frame->focusCurrent,
+        $delegate_inner, 'Frame focus delegates to the default widget' );
+    $delegate_frame->destroy;
+}
+
+{
     my $helper_frame = $mw->Frame;
     $helper_frame->pack;
     is ( $helper_frame->freeze_on_map, $helper_frame, 'Frame freeze_on_map returns the frame' );

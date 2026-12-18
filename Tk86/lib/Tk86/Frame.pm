@@ -77,6 +77,43 @@ sub sbset ( $self, $scrollbar, $reference, @args ) {
     return $self;
 }
 
+sub Default ( $self, $name, $widget ) {
+    confess 'No name' unless defined($name);
+    croak 'No widget' unless defined($widget);
+    $self->{_default_widget} = $widget;
+    $widget->pack    ( -expand => 1, -fill => 'both' ) unless $widget->manager;
+    $self->Advertise ( $name, $widget );
+    return $self;
+}
+
+sub bind ( $self, @args ) {
+    if ( my $widget = $self->{_default_widget} ) {
+        return $widget->bind (@args);
+    }
+    return $self->SUPER::bind (@args);
+}
+
+sub focus ($self) {
+    if ( my $widget = $self->{_default_widget} ) {
+        return $widget->focus;
+    }
+    return $self->SUPER::focus;
+}
+
+sub menu ( $self, @args ) {
+    if ( my $widget = $self->{_default_widget} ) {
+        return $widget->menu (@args);
+    }
+    return $self->SUPER::menu (@args);
+}
+
+sub selection ( $self, @args ) {
+    if ( my $widget = $self->{_default_widget} ) {
+        return $widget->_dispatch ( 'selection', @args );
+    }
+    return $self->_dispatch ( 'selection', @args );
+}
+
 sub Menubar ( $self, @args ) {
     $self->_require_alive;
     my $menu = $self->{_menubar};
