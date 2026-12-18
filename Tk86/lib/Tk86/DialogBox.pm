@@ -2,7 +2,8 @@ package Tk86::DialogBox;
 use v5.44;
 use utf8;
 use Carp;
-use Time::HiRes qw(sleep);
+use Scalar::Util qw(blessed);
+use Time::HiRes  qw(sleep);
 use parent 'Tk86::Toplevel';
 use Tk86 ();
 
@@ -15,7 +16,12 @@ sub new ( $class, $parent, %args ) {
     my $command     = delete $args{-command};
     my $showCommand = delete $args{-showcommand};
     my $focus       = delete $args{-focus};
+    my $foreground  = delete $args{-foreground};
+    my $background  = delete $args{-background};
     my $self        = $class->_create ( $parent, 'toplevel', 'dialog', %args );
+    $self->{_dialog_title}      = $title;
+    $self->{_dialog_foreground} = defined($foreground) ? $foreground : 'black';
+    $self->{_dialog_background} = $background;
     $self->title ($title);
     $self->{_dialog_command}      = $command;
     $self->{_show_command}        = $showCommand;
@@ -25,6 +31,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_buttons}             = [ @{$buttons} ];
     $self->{_default_button_name} = $defaultButton;
     $self->{_cancel_button_name}  = $cancelButton;
+    $self->{_button_widgets}      = {};
 
     my $top    = $self->Frame ( -relief => 'raised', -bd => 1 );
     my $bottom = $self->Frame ( -relief => 'raised', -bd => 1 );
@@ -33,17 +40,26 @@ sub new ( $class, $parent, %args ) {
     $self->Advertise ( 'top'    => $top );
     $self->Advertise ( 'bottom' => $bottom );
 
+    my %known = map { $_ => 1 } @{$buttons};
+    warn "Default button `$defaultButton' does not exist.\n"
+        if defined($defaultButton) && !$known{$defaultButton};
+    warn "Cancel button `$cancelButton' does not exist.\n"
+        if defined($cancelButton) && !$known{$cancelButton};
+
     for my $label ( @{$buttons} ) {
         my $button = $bottom->Button (
             -text    => $label,
+            -default => $label eq ( $defaultButton // '' ) ? 'active' : 'normal',
             -command => sub { return $self->SelectButton ($label) }
         );
+        $button->bind    ( '<Return>', sub { return $button->invoke } );
         $button->pack    ( -side => 'left', -expand => 1, -padx => 1, -pady => 1 );
         $self->Advertise ( "B_$label" => $button );
-        $self->{_default_button} = $button if $label eq $defaultButton;
-        $self->{_cancel_button}  = $button if defined($cancelButton) && $label eq $cancelButton;
+        $self->{_button_widgets}{$label} = $button;
+        $self->{_default_button} = $button if defined($defaultButton) && $label eq $defaultButton;
+        $self->{_cancel_button}  = $button if defined($cancelButton)  && $label eq $cancelButton;
     }
-    $self->bind ( '<Return>', sub { return $self->{_default_button}->invoke } )
+    $self->bind ( '<Return>', sub { return $self->_invoke_default_button } )
         if $self->{_default_button};
     $self->bind     ( '<Escape>', sub { return $self->Cancel } );
     $self->protocol ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
@@ -56,7 +72,44 @@ sub new ( $class, $parent, %args ) {
     );
     $self->transient ( $parent->PathName );
     $self->withdraw;
+    $self->_apply_dialog_colors;
     return $self;
+}
+
+sub _apply_widget_colors ( $self, $widget ) {
+    return unless blessed ($widget) && eval { $widget->Exists };
+    my $foreground = $self->{_dialog_foreground};
+    my $background = $self->{_dialog_background};
+    eval { $widget->configure ( -foreground => $foreground ) } if defined $foreground;
+    eval { $widget->configure ( -background => $background ) } if defined $background;
+    for my $child ( $widget->children ) {
+        $self->_apply_widget_colors ($child);
+    }
+    return;
+}
+
+sub _apply_dialog_colors ($self) {
+    my $top    = $self->Subwidget ('top');
+    my $bottom = $self->Subwidget ('bottom');
+    $self->_apply_widget_colors ($_) for grep { defined } ( $top, $bottom );
+    if ( defined $self->{_dialog_background} ) {
+        eval { Tk86::Widget::configure ( $self, -background => $self->{_dialog_background} ) };
+    }
+    if ( defined $self->{_dialog_foreground} ) {
+        eval { Tk86::Widget::configure ( $self, -foreground => $self->{_dialog_foreground} ) };
+    }
+    return $self;
+}
+
+sub _invoke_default_button ($self) {
+    my $focus = eval { $self->focusCurrent };
+    if ( blessed ($focus) && $focus->isa ('Tk86::Button') ) {
+        for my $button ( values %{ $self->{_button_widgets} // {} } ) {
+            return $button->invoke if $button == $focus;
+        }
+    }
+    return $self->{_default_button}->invoke if $self->{_default_button};
+    return;
 }
 
 sub Advertise ( $self, $name, $widget = undef ) {
@@ -72,7 +125,8 @@ sub Subwidget ( $self, $name ) {
 
 sub add ( $self, $type, @args ) {
     my $widget = $self->Subwidget ('top')->$type (@args);
-    $self->Advertise ( lc($type) => $widget );
+    $self->Advertise            ( lc($type) => $widget );
+    $self->_apply_widget_colors ($widget);
     return $widget;
 }
 
@@ -100,15 +154,31 @@ sub _invoke_dialog_callback ( $self, $key, @args ) {
     return unless defined($callback);
     return $callback-> (@args) if ref($callback) eq 'CODE';
     if ( ref($callback) eq 'ARRAY' ) {
-        my ( $target, $method, @extra ) = @{$callback};
-        return $target->$method ( @extra, @args );
+        my @parts = @{$callback};
+        my $head  = shift @parts;
+        return $head-> ( @parts, @args ) if ref($head) eq 'CODE';
+        if ( blessed ($head) && $head->can ('Call') ) {
+            return $head->Call ( @parts, @args );
+        }
+        if ( ref($head) ) {
+            my $method = shift @parts;
+            return $head->$method ( @parts, @args );
+        }
+        if ( defined($head) ) {
+            if ( @parts && blessed ( $parts[0] ) && $parts[0]->can ($head) ) {
+                my $target = shift @parts;
+                return $target->$head ( @parts, @args );
+            }
+            return $self->$head ( @parts, @args ) if $self->can ($head);
+        }
     }
-    return $callback->Call (@args) if $callback->can ('Call');
+    return $callback->Call (@args) if blessed ($callback) && $callback->can ('Call');
     croak ("invalid Tk86 dialog callback: $key");
 }
 
 sub Wait ($self) {
     $self->_require_alive;
+    $self->_invoke_dialog_callback ( '_show_command', $self );
     my $flags = Tk86::WINDOW_EVENTS | Tk86::FILE_EVENTS | Tk86::TIMER_EVENTS | Tk86::IDLE_EVENTS |
         Tk86::DONT_WAIT;
     while ( !$self->{_dialog_done} ) {
@@ -124,29 +194,81 @@ sub Wait ($self) {
 }
 
 sub Show ( $self, @args ) {
-    $self->configure (@args) if @args;
+    my $grab;
+    if ( @args && defined( $args[0] ) && !ref( $args[0] ) && $args[0] =~ /global/ ) {
+        $grab = shift @args;
+    }
     $self->_require_alive;
-    $self->deiconify;
-    $self->safeGrab;
-    $self->_invoke_dialog_callback ( '_show_command', $self );
-    if ( $self->{_dialog_focus} ) {
-        $self->{_dialog_focus}->focus;
+    my $old_focus = $self->focusSave;
+    my $old_grab  = $self->grabSave;
+    if ( $self->can ('Popup') ) {
+        $self->Popup (@args);
     }
-    elsif ( $self->{_default_button} ) {
-        $self->{_default_button}->focus;
+    else {
+        $self->configure (@args) if @args;
+        $self->deiconify;
     }
-    return $self->Wait;
+    my ( $result, $error );
+    my $ok = eval {
+        if ( $self->Exists ) {
+            if ( defined($grab) && $grab =~ /global/ ) {
+                my $grab_ok = eval { $self->grabGlobal; 1 };
+                $self->safeGrab unless $grab_ok;
+            }
+            else {
+                $self->safeGrab;
+            }
+            my $focus = $self->{_dialog_focus};
+            if ( defined($focus) && !ref($focus) ) {
+                $focus = $self->MainWindow->_find_widget ("$focus") // $focus;
+            }
+            if ( blessed ($focus) && $focus->can ('focus') ) {
+                eval { $focus->focus };
+            }
+            elsif ( $self->{_default_button} ) {
+                $self->{_default_button}->focus;
+            }
+            else {
+                eval { $self->focus };
+            }
+            $result = $self->Wait;
+        }
+        else {
+            $result = $self->{_selected_button};
+        }
+        1;
+    };
+    $error = $@ unless $ok;
+    eval { $old_focus-> () } if ref($old_focus) eq 'CODE';
+    eval { $old_grab-> () }  if ref($old_grab) eq 'CODE';
+    die $error unless $ok;
+    return $result;
 }
 
 sub configure ( $self, @args ) {
     return $self->SUPER::configure ( $args[0] ) if @args == 1;
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
-    $self->{_dialog_command} = $args{-command}     if exists $args{-command};
-    $self->{_show_command}   = $args{-showcommand} if exists $args{-showcommand};
-    $self->{_dialog_focus}   = $args{-focus}       if exists $args{-focus};
-    delete @args{qw(-command -showcommand -focus)};
-    return $self->SUPER::configure (%args);
+    if ( exists $args{-title} ) {
+        my $title = delete $args{-title};
+        $self->{_dialog_title} = $title;
+        $self->title ($title) if $self->Exists;
+    }
+    my $colors_changed = 0;
+    if ( exists $args{-foreground} ) {
+        $self->{_dialog_foreground} = delete $args{-foreground};
+        $colors_changed = 1;
+    }
+    if ( exists $args{-background} ) {
+        $self->{_dialog_background} = delete $args{-background};
+        $colors_changed = 1;
+    }
+    $self->{_dialog_command} = delete $args{-command}     if exists $args{-command};
+    $self->{_show_command}   = delete $args{-showcommand} if exists $args{-showcommand};
+    $self->{_dialog_focus}   = delete $args{-focus}       if exists $args{-focus};
+    $self->SUPER::configure (%args) if %args;
+    $self->_apply_dialog_colors     if $colors_changed;
+    return $self;
 }
 
 sub cget ( $self, $option ) {
@@ -156,12 +278,16 @@ sub cget ( $self, $option ) {
     return $self->{_dialog_command}      if $option eq '-command';
     return $self->{_show_command}        if $option eq '-showcommand';
     return $self->{_dialog_focus}        if $option eq '-focus';
+    return $self->{_dialog_title}        if $option eq '-title';
+    return $self->{_dialog_foreground}   if $option eq '-foreground';
+    return $self->{_dialog_background}   if $option eq '-background';
     return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -buttons -cancel_button -command -default_button -focus -showcommand -title ) );
+    qw( -buttons -cancel_button -command -default_button -focus -showcommand -title -foreground -background )
+);
 
 # Tk86 option exposure wrapper
 {

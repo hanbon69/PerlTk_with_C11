@@ -30,7 +30,7 @@
 | Menu | 부분 구현 | `Menu::Item` wrapper invoke/configure/cget/delete/type, entryconfigure 전체/단일 옵션, 항목 추가·삽입(index 반환)·삭제·콜백·variable·invoke·post/unpost/Post·Unpost·PostOverPoint(global grab·focus 복원)·activate·xposition/yposition·GenerateMenuSelect, image/compound/menu clone·FindName/FirstEntry/NextEntry/typeIS/FindMenu/TraverseWithinMenu·cascade -menuitems·BalloonInfo·AmpArgs·MasterMenu·UpArrow/DownArrow/LeftArrow/RightArrow/NextMenu·Enter/Leave/Motion/ButtonDown/Invoke/Escape/RestoreOldGrab·tearOffMenu·tkMenuDup·CreateArgs·InitObject·Menubutton·command -button |
 | Menubutton·Optionmenu | 부분 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체. Optionmenu는 단일 옵션·전체 configure 조회와 native 옵션 위임 지원. Menubutton은 Post·Unpost·PostFirst·ButtonDown·ButtonUp·Motion·Enter·Leave·FindMenu와 Enter/Leave/Button/B1-Motion 인스턴스 바인딩, menu command/cascade/checkbutton/radiobutton/entryconfigure/entrycget 편의 API 지원. 파괴 시 전역 추적 menubutton 정리 |
 | Scrolled | 부분 구현 | 파생 프레임, configure 전체/단일 옵션, 가로·세로 스크롤바, `o` 자동 숨김·`-autohidetime` 지연, 코너 위젯·corner 배경 상속/raised relief/sync_corner_color, 배치 변경, 내부 위젯 메서드 위임 |
-| DialogBox·Dialog | 부분 구현 | 버튼·메시지·bitmap/image/font·grab·선택 대기·명령 콜백·buttons/default/cancel cget·configure 전체/단일 옵션(커스텀 옵션 행 포함)·Escape |
+| DialogBox·Dialog | 부분 구현 | 버튼·메시지·bitmap/image/font·grab/global grab·focus 저장/복원·Popup 옵션·선택 대기·명령/showcommand 콜백·buttons/default/cancel cget·configure 전체/단일 옵션(커스텀 옵션 행 포함)·-title/-foreground/-background 전파·기본 버튼 active 표시·버튼 Return·Escape·Dialog message justify/wraplength/anchor·iconname |
 | ErrorDialog | 부분 구현 | 오류 대화상자·스택 추적·싱글톤·정리 콜백·appendtraceback 재설정 |
 | Spinbox | 부분 구현 | Tcl 8.6 Spinbox 명령, Entry 상속 API, Invoke 반복·Button1·Motion·Button1Release |
 | Scale | 부분 구현 | Tcl 8.6 Scale 명령, get/set/identify/coords 위임, Increment(big/little)·Activate·Enter/Leave·ButtonDown/Drag/ButtonUp·ControlPress·EndDrag |
@@ -39,7 +39,7 @@
 | FileSelect | 부분 구현 | 디렉터리·파일 목록, configure 전체/단일 옵션, 다중 선택, filetypes·typevariable·filetype Optionmenu UI, 기본 확장자, overwrite 확인, 글로브/정규식 필터, 다중 선택, 생성·검증·모달 선택, `FDialog` 래퍼 |
 | BrowseEntry | 부분 구현 | LabEntry·Button·popup Listbox, choices·insert/get·listcmd·browsecmd/browse2cmd·variable·state·readonly·arrowimage·autolimit/autowidth·labelFont/labelForeground/labelBackground·목록 키/클릭 바인딩·popup global grab/restore·MSWin32 style popup 위치·solid/raised relief·hover 선택·space/Return/LbCopySelection/LbIndex/ButtonHack·LabEntryWidget/ButtonWidget/ListboxWidget·shrinkwrap/updateListWidth/limitheight/_max·SetBindings |
 | ProgressBar | 부분 구현 | Canvas 기반 값·variable trace·from/to·길이/폭 화면 단위·0 크기 자동 계산·색상 구간·블록/gap·resolution·방향 anchor·anchor/variable 접근자 |
-| MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 type·message/detail/title·default 검증·modal Show·Subwidget 버튼·Return/Escape·underline·separator/justify/wraplength |
+| MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 대소문자 무시 type·message/detail/title·default 검증/active 표시·modal Show·focus/grab 복원·transient·Subwidget 버튼·버튼 순서·Return/Escape/Alt-Key·파괴 중 cancel 반환·underline·separator/justify/wraplength |
 | Table | 부분 구현 | Canvas viewport+place 셀, put/get·totalRows/Columns·Posn·see·clear·x/y view·방향별 지연 스크롤바·고정 행/열 mask·viewport 밖 셀 unmapped·visibleCells·-lazycells proxy 셀·rows/columns 축소 시 범위 밖 셀 정리·Create·scrollbars/fixedrows/fixedcolumns·sizeN/total/constrain 유틸리티·FocusChildren/QueueLayout/Layout/SlaveGeometryRequest/LostSlave/_init/_view/상수 |
 | NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure 전체/단일 옵션/raise/delete, underline/state, createcmd 1회·raisecmd, Next/Prev·Control-Tab·FindMenu, 탭 폭 자동 축소·drag 재배치·move_page, -dynamicgeometry 본문 크기 정책·raised 활성 페이지 조회·identify/MouseDown/MouseUp/FocusNext/SetFocusByKey/BalloonInfo·ClassInit/NoteBookFind·MasterGeomProc/SlaveGeometryRequest/LostSlave/ClientGeomProc/QueueResize/Resize/InitTabSize/TraverseToNoteBook |
 | TextEdit | 부분 구현 | TextUndo 상속, EditMenuItems·FileMenuItems, Push/PopUndo·Redo·OperationMode·Load/Save(SaveAs 폴백)/IncludeFile·ConfirmDiscard·MarkSelectionsSavePositions/Restore·GetMarkedSelectedLineNumbers·insert/deleteStringAtStartOfSelectedLines·clipboardCut/Paste·Column_Copy_or_Cut/clipboardColumnCut/Paste·lowercase insert/delete·InsertKeypress merge·GlobCount/addGlobStart/addGlobEnd, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, KeyRelease/ButtonRelease 자동 강조, GUI callback queue와 Increment/Set/Get·schedule/cancel/restart·SetCursor/insert/delete/OverstrikeMode 콜백 재시작·ClassInit F5-F8 클래스 바인딩·InitObject·debug_code_f1/f2·searchForBaseCharacterInPair |
@@ -82,7 +82,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Menu`는 방향키 탐색(`UpArrow`/`DownArrow`/`LeftArrow`/`RightArrow`)과 `NextMenu`, `Enter`/`Leave`/`Motion`/`ButtonDown`/`Invoke`/`Escape`, `RestoreOldGrab`, `tearOffMenu` 공개 래퍼를 제공한다. `tkMenuDup`은 메뉴 옵션·항목·cascade 하위 메뉴·변수/콜백 공유·bindtags를 재귀적으로 복제한다. `NextEntry`는 menubar의 cascade 항목에서 하위 메뉴를 게시하고 첫 항목을 활성화한다.
 - `Menu::add`와 `Menu::insert`는 Tcl 숫자 인덱스를 반환한다. Perl 스타일 항목은 `Command`·`Cascade` 등만 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 label·accelerator·state·image·compound·variable·value/onvalue/offvalue·menu·색상/폰트와 command callback을 복사한다. clone과 원본은 같은 Perl variable·callback을 공유하며, `Menu::Item` wrapper는 invoke/configure/cget/delete/type을 제공한다.
-- `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
+- `DialogBox`·`Dialog`는 기본/취소 버튼·버튼별 Return·`-global` grab·Popup 위치 옵션·이전 focus/grab 저장·복원, `-focus`, `-title`, `-foreground`/`-background`의 하위 위젯 전파, CODE/ARRAY/Callback 명령 콜백을 제공한다. Dialog는 `iconname`과 message label의 `-justify`/`-wraplength`/`-anchor` 옵션을 제공한다. 잘못된 default/cancel 버튼 이름은 경고한다.
 - `ColorSelect`는 named color 팔레트·palette 선택 동기화·RGB/HSB/CMY·미리보기·hex 변환·scale 변경 반영을 제공한다. `ColorDialog`는 color space를 전달하고 `ColorEditor`는 ApplyDefault·키 바인딩을 제공한다. palette Add/Delete 버튼과 `-palette`·`add_color`·`delete_color`·`set_palette` API를 제공한다. 중복 추가는 기존 항목을 선택하고, `set_palette`는 중복과 무효 색상을 걸러낸다.
 - `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인, `FDialog` 래퍼를 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes`·`-type`·`-force`·`-sortcmd` 옵션과 getOpenFile/getSaveFile/getExistingDirectory, 공개 UI·콜백 메서드 29개를 제공한다. filetype 선택 Optionmenu와 typevariable 동기화도 제공한다.
 - `Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. 외부 bind 교체 통지는 추가 검증 대상이다.
@@ -92,7 +92,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Frame`은 `-label`·`-labelVariable`·`-labelPack`으로 라벨 서브위젯을 생성·배치하고 `label`/`labelVariable`/`labelPack` 접근자를 제공한다. Frame 파생 위젯도 동일 옵션을 상속한다. `CreateOptions`/`CreateArgs`로 생성 시 전용 옵션을 분리한다.
 - `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state(readonly 포함)·arrowimage·autolimitheight·autolistwidth·팝업 현재 값 선택·Return/Escape/클릭 바인딩·팝업 global grab과 이전 grab 복원을 제공한다. MSWin32 style 팝업 위치와 solid/raised relief, hover에 따른 목록 선택을 지원한다.
 - `ProgressBar`는 값·variable write trace·길이/폭·색상 구간·블록/gap·resolution·e/s 방향 채움·음수 범위를 제공한다. `-length`/`-width`의 화면 단위(`i`/`c`/`m` 등)를 픽셀로 변환하고, 0 크기는 값 범위와 기본 두께로 자동 계산한다.
-- `MsgBox`는 builtin bitmap과 Image 아이콘·type·message/detail·default 검증·modal Show·버튼 Subwidget·Return/Escape·underline을 제공한다. 표시 후 기본 버튼 focus와 안전한 grab을 사용한다. 플랫폼별 버튼 순서 세부는 추가 검증 대상이다.
+- `MsgBox`는 builtin bitmap과 Image 아이콘·대소문자 무시 type·message/detail·default 검증과 active 표시·modal Show·이전 focus/grab 복원·viewable parent transient·버튼 Subwidget·타입별 버튼 순서·Return/Escape/Alt-Key·underline·separator/justify/wraplength를 제공한다. Show 중 파괴되면 cancel 동작을 반환한다. Unix/X11 범위에서 검증했으며 Windows/aqua 네이티브 스타일은 범위 제외다.
 - `Table`은 Canvas viewport+inner Frame에 셀을 `place`로 배치하고 `xview`/`yview`·`see`·방향별 scrollbar·`-fixedrows`/`-fixedcolumns` 실제 freeze mask를 제공한다. 셀 크기는 현재 ReqWidth/ReqHeight에서 매 레이아웃마다 재계산하고, viewport 밖 셀은 `place`에서 제외해 mapped window 수를 제한하며 `visibleCells`로 현재 배치된 셀을 조회한다. `rows`/`columns`를 줄이면 범위 밖 셀을 파괴하고, `Create`·`scrollbars`·`fixedrows`·`fixedcolumns` 편의 메서드를 제공한다. 기본 모드에서는 셀 위젯을 eager 생성하고, `-lazycells` 모드에서는 문자열 셀을 `Tk86::Table::Cell` proxy로 저장해 viewport에 들어올 때 실제 Label을 생성·퇴장 시 unrealize한다.
 - `NoteBook`은 탭 버튼·페이지 전환·underline/state·createcmd 1회 실행·raisecmd·Next/Prev·Control-Tab·FindPage/FindMenu·활성 페이지 삭제 후 자동 선택을 제공한다. 탭 위치 기반 `identify`, `MouseDown`/`MouseUp`, `FocusNext`, `SetFocusByKey`, 페이지별 `BalloonInfo`, `ClassInit` 클래스 바인딩과 `NoteBookFind`를 제공한다. 탭 폭은 탭 바 폭에 맞춰 자동 축소되고, 탭 버튼 drag로 순서를 재배치하거나 `move_page`로 이동할 수 있다. `-dynamicgeometry`가 꺼져 있으면(기본값) 가장 큰 페이지 크기를 예약하고, 켜져 있으면 현재 페이지만큼 본문 크기를 요청한다.
 - `TextEdit`은 들여쓰기·주석·GUI callback queue, `EditMenuItems`, 커서 주변 `()`·`{}`·`[]`·`""`·`''` 쌍 highlight tag를 제공한다. `insert`/`delete`/`OverstrikeMode` 변경 시 GUI 콜백 큐를 재시작한다. `KeyRelease`·`ButtonRelease-1`에서 자동으로 쌍을 강조한다.
@@ -152,7 +152,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ### P2 공개 호환 잔여 후보
 
-- 없음. 남은 공개 API 항목은 DialogBox/Dialog/MsgBox의 세부 옵션·포커스·grab 검증과 P3 내부 helper 선별 대응이다.
+- 없음. P2 공개 API 항목과 DialogBox/Dialog/MsgBox 세부 공개 호환까지 완료했다. 남은 작업은 P1 런타임·수명 검증, P3 내부 helper 선별 대응, 최종 검증이다.
 
 ### P3 내부·범위 제외 후보
 
@@ -189,7 +189,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 1. **(완료) 잔여 격차 재분류·문서 최신화**: 위 기계적 gap audit를 공개/레거시/범위 제외로 분류하고 테스트 수치·로드맵을 현재 기준으로 정리.
 2. **(P1) 런타임·수명 안전성 검증**: `Derived` 계약, 외부 bind 교체, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크/버전·prefix·fork/thread 매트릭스, 번들 JPEG 재검증, GUI 플레이크 안정화.
-3. **(부분 완료) P2-1 대화상자·메뉴 공개 호환**: FBox/FDialog 공개 메서드 29개, `FileSelect::FDialog`, `Menu::Cascade` `pack`·편의 메서드 호환을 완료했다. DialogBox/Dialog/MsgBox의 옵션·포커스·grab·플랫폼 버튼 순서 세부는 남은 검증 항목이다.
+3. **(완료) P2-1 대화상자·메뉴 공개 호환**: FBox/FDialog 공개 메서드 29개, `FileSelect::FDialog`, `Menu::Cascade` `pack`·편의 메서드, DialogBox/Dialog/MsgBox의 옵션·색상 전파·focus/grab 복원·global grab·버튼/키보드 세부를 완료했다.
 4. **(완료) P2-2 TixGrid·Tix 의미 보완**: 레거시 `GoState_*` 상태 머신 핸들러 54개와 Tix 원본 옵션·선택·수명 의미를 보완했다.
 5. **(완료) P2-3 geometry manager·Derived 호환**: Table/Pane/NoteBook의 geometry 관리 훅 28개와 Widget geometry 보조 계층을 구현했다.
 6. **(P3) 내부·범위 제외 항목 정리**: `Tk_cmd`/`Tk`, AUTOLOAD 생성자, 순수 내부 helper는 계속 비대상으로 두고, 재현 가능한 공개 호환 문제가 있을 때만 개별 구현한다. `form`/`propertyRoot`는 별도 설계 과제로 문서화한다.
@@ -197,10 +197,10 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 검증
 
-- Tcl/Tk 8.6.18: **98개 프로그램·7162건 통과**
-- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·7162건 통과**
-- Tk86 ASan/UBSan: **98개 프로그램·7162건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **98개 프로그램·7162건 통과**
+- Tcl/Tk 8.6.18: **98개 프로그램·7203건 통과**
+- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·7203건 통과**
+- Tk86 ASan/UBSan: **98개 프로그램·7203건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **98개 프로그램·7203건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증

@@ -90,5 +90,29 @@ $styled->configure ( -separator => 0, -justify => 'left' );
 is ( $styled->cget ('-separator'), 0,      'separator can be reconfigured' );
 is ( $styled->cget ('-justify'),   'left', 'justify can be reconfigured' );
 
+# MsgBox button details, case normalization, accelerators and lifecycle
+my $upper = $mw->MsgBox ( -type => 'OKCANCEL', -message => 'Upper' );
+is ( $upper->cget ('-type'), 'okcancel', 'MsgBox type is case-insensitive' );
+$mw->after ( 1, sub { $upper->Subwidget ('ok')->invoke } );
+is ( $upper->Show, 'ok', 'MsgBox normalized uppercase type runs' );
+$upper->configure ( -type => 'YESNO' );
+is ( $upper->cget ('-type'), 'yesno', 'MsgBox configure type is case-insensitive' );
+$mw->after ( 1, sub { $upper->Subwidget ('no')->invoke } );
+is ( $upper->Show, 'no', 'MsgBox reconfigured uppercase type runs' );
+$upper->destroy;
+
+is ( $default_box->Subwidget ('no')->cget ('-default'),
+    'active', 'MsgBox default button is marked active' );
+is ( $default_box->Subwidget ('yes')->cget ('-default'),
+    'normal', 'MsgBox non-default button is marked normal' );
+ok ( length( Tk86::invoke ( 'bind', $default_box->PathName, '<Alt-Key>' ) ),
+    'MsgBox binds Alt-Key accelerators' );
+ok ( length( Tk86::invoke ( 'bind', $default_box->Subwidget ('no')->PathName, '<Return>' ) ),
+    'MsgBox buttons bind Return' );
+
+my $closing = $mw->MsgBox ( -type => 'okcancel', -message => 'Closing' );
+$mw->after ( 1, sub { $closing->destroy } );
+is ( $closing->Show, 'cancel', 'MsgBox destroyed during Show returns the cancel action' );
+
 $mw->destroy;
 done_testing ();

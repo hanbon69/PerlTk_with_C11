@@ -46,6 +46,29 @@ $mw->after ( 1, sub { $dialog->Subwidget ('B_Yes')->invoke } );
 is ( $dialog->Show,  'Yes', 'button invoke selects its label' );
 is ( $command_value, 'Yes', 'button invoke runs the command' );
 
+# Dialog icon and message layout options
+is ( $dialog->iconname, 'Dialog', 'Dialog sets the default icon name' );
+my $layout_dialog = $mw->Dialog (
+    -title      => 'Layout',
+    -text       => 'Wrapped message',
+    -justify    => 'center',
+    -wraplength => '2i',
+    -anchor     => 'n',
+    -buttons    => ['OK'],
+);
+is ( $layout_dialog->cget ('-justify'),    'center', 'Dialog justify option' );
+is ( $layout_dialog->cget ('-wraplength'), '2i',     'Dialog wraplength option' );
+is ( $layout_dialog->cget ('-anchor'),     'n',      'Dialog anchor option' );
+is ( $layout_dialog->Subwidget ('message')->cget ('-justify'),
+    'center', 'Dialog justify reaches the message label' );
+is ( $layout_dialog->Subwidget ('message')->cget ('-wraplength'),
+    '2i', 'Dialog wraplength reaches the message label' );
+$layout_dialog->configure ( -justify => 'right', -wraplength => '3i', -anchor => 's' );
+is ( $layout_dialog->cget ('-justify'),    'right', 'Dialog justify can be reconfigured' );
+is ( $layout_dialog->cget ('-wraplength'), '3i',    'Dialog wraplength can be reconfigured' );
+is ( $layout_dialog->cget ('-anchor'),     's',     'Dialog anchor can be reconfigured' );
+$layout_dialog->destroy;
+
 $dialog->destroy;
 $mw->destroy;
 done_testing ();

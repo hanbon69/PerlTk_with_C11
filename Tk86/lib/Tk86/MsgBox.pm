@@ -7,6 +7,7 @@ use Tk86         ();
 use Tk86::Frame  ();
 use Tk86::Label  ();
 use Tk86::Button ();
+use Tk86::Ev     ();
 
 my %TYPES = (
     abortretryignore => [ [ abort => 'Abort' ], [ retry => 'Retry' ], [ ignore => 'Ignore' ] ],
@@ -40,8 +41,8 @@ sub _check_default ( $type, $default ) {
 }
 
 sub new ( $class, $parent, %args ) {
-    my $icon       = delete $args{-icon}    // 'info';
-    my $type       = delete $args{-type}    // 'ok';
+    my $icon       = delete $args{-icon} // 'info';
+    my $type       = lc( delete $args{-type} // 'ok' );
     my $message    = delete $args{-message} // '';
     my $detail     = delete $args{-detail}  // '';
     my $title      = delete $args{-title}   // ' ';
@@ -66,8 +67,26 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub _invoke_named_button ( $self, $name ) {
+    my $button = $self->{_buttons}{$name};
+    return $button->invoke if $button;
+    $self->{_selected} = $name;
+    return;
+}
+
+sub _invoke_default_button ($self) {
+    my $focus = eval { $self->focusCurrent };
+    if ( blessed ($focus) && $focus->isa ('Tk86::Button') ) {
+        for my $button ( values %{ $self->{_buttons} // {} } ) {
+            return $button->invoke if $button == $focus;
+        }
+    }
+    return $self->_invoke_named_button ( $self->{_default} );
+}
+
 sub _build ($self) {
     $_->destroy for $self->children;
+    $self->{_buttons} = {};
     my $top = Tk86::Frame->new ( $self, -relief => 'raised', -bd => 1 );
     my $bot = Tk86::Frame->new ( $self, -relief => 'raised', -bd => 1 );
     $top->pack ( -side => 'top', -expand => 1, -fill => 'both' );
@@ -114,35 +133,68 @@ sub _build ($self) {
             $bot,
             -text      => $label,
             -underline => 0,
+            -default   => $name eq $self->{_default} ? 'active' : 'normal',
         );
         $button->configure ( -command => sub { $self->{_selected} = $name } );
-        $button->bind    ( '<Return>', sub { $self->{_selected} = $name } );
-        $button->bind    ( '<Escape>', sub { $self->{_selected} = $self->{_cancel} } );
+        $button->bind      ( '<Return>', sub { return $button->invoke } );
+        $button->bind      ( '<Escape>',
+            sub { return $self->_invoke_named_button ( $self->{_cancel} ) } );
         $button->pack    ( -side => 'left', -expand => 1, -fill => 'x', -padx => 4, -pady => 4 );
         $self->Advertise ( $name => $button );
+        $self->{_buttons}{$name} = $button;
     }
-    $self->protocol ( 'WM_DELETE_WINDOW', sub { $self->{_selected} = $self->{_cancel} } );
-    $self->bind     ( '<Escape>', sub { $self->{_selected} = $self->{_cancel} } );
-    $self->bind     ( '<Return>', sub { $self->{_selected} = $self->{_default} } );
+    $self->protocol ( 'WM_DELETE_WINDOW',
+        sub { return $self->_invoke_named_button ( $self->{_cancel} ) } );
+    $self->bind ( '<Escape>', sub { return $self->_invoke_named_button ( $self->{_cancel} ) } );
+    $self->bind ( '<Return>', sub { return $self->_invoke_default_button } );
+    $self->bind (
+        '<Alt-Key>',
+        [
+            sub { my ( $widget, $char ) = @_; $self->AltKeyInDialog ($char); return },
+            Tk86::Ev->new ('A')
+        ]
+    );
+    $self->bind (
+        '<Destroy>',
+        sub {
+            $self->{_selected} //= $self->{_cancel} if $self->{_cancel};
+            return;
+        }
+    );
     return;
 }
 
 sub Show ($self) {
     $self->_build;
     $self->{_selected} = undef;
-    $self->deiconify;
-    $self->update;
-    my $default = $self->Subwidget ( $self->{_default} );
-    $default->focus if $default;
-    $self->safeGrab;
-    $self->lift;
-
-    while ( !defined( $self->{_selected} ) && $self->Exists ) {
-        Tk86::doOneEvent (Tk86::ALL_EVENTS);
+    my $old_focus = $self->focusSave;
+    my $old_grab  = $self->grabSave;
+    if ( $self->Parent && eval { $self->Parent->winfo ('viewable') } ) {
+        eval { $self->transient ( $self->Parent->toplevel->PathName ) };
     }
-    $self->withdraw if $self->Exists;
-    $self->safeGrabRelease;
-    return $self->{_selected};
+    if ( $self->can ('Popup') ) {
+        $self->Popup;
+    }
+    else {
+        $self->deiconify;
+        $self->update;
+    }
+    if ( $self->Exists ) {
+        my $default = $self->Subwidget ( $self->{_default} );
+        $default->focus if $default;
+        $self->safeGrab;
+        $self->lift;
+
+        while ( !defined( $self->{_selected} ) && $self->Exists ) {
+            Tk86::doOneEvent (Tk86::ALL_EVENTS);
+        }
+        $self->withdraw if $self->Exists;
+        $self->safeGrabRelease;
+    }
+    my $result = defined( $self->{_selected} ) ? $self->{_selected} : $self->{_cancel};
+    eval { $old_focus-> () } if ref($old_focus) eq 'CODE';
+    eval { $old_grab-> () }  if ref($old_grab) eq 'CODE';
+    return $result;
 }
 
 sub configure ( $self, @args ) {
@@ -157,8 +209,9 @@ sub configure ( $self, @args ) {
             $self->{_icon} = $args{-icon};
         }
         if ( exists $args{-type} ) {
-            Carp::croak ("bad -type value \"$args{-type}\"") unless exists $TYPES{ $args{-type} };
-            $self->{_type}    = $args{-type};
+            my $type = lc( $args{-type} // '' );
+            Carp::croak ("bad -type value \"$args{-type}\"") unless exists $TYPES{$type};
+            $self->{_type}    = $type;
             $self->{_default} = $TYPES{ $self->{_type} }[0][0]
                 unless grep { $_ eq $self->{_default} } _button_names ( $self->{_type} );
         }

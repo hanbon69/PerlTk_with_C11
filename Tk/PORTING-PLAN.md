@@ -867,8 +867,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - FBox/FDialog 공개 UI·콜백 메서드 29개와 FileSelect::FDialog, Menu::Cascade pack 호환을 추가했다.
 - TixGrid GoState_* 상태 머신 핸들러 54개와 Tix 원본 옵션·selection 의미·수명 정리를 추가했다.
 - Table·Pane·NoteBook geometry manager/Derived 호환 훅과 Widget geometry 보조 메서드를 추가했다.
+- DialogBox/Dialog/MsgBox 옵션·색상·focus/grab·global grab·버튼/키보드 세부 호환을 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·7162건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **98개 프로그램·7203건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 
