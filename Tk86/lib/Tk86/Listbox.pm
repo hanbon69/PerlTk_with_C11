@@ -54,13 +54,14 @@ sub new ( $class, $parent, %args ) {
 }
 
 sub curselection ($self) {
-    return Tk86::splitList ( $self->_invoke_parts ('curselection') );
+    my @values = Tk86::splitList ( $self->_invoke_parts ('curselection') );
+    return Tk86::list_result ( \@values );
 }
 
 sub get ( $self, @indices ) {
     my $value = $self->_invoke_parts ( 'get', @indices );
     return $value if @indices == 1;
-    return Tk86::splitList ($value);
+    return Tk86::list_result ($value);
 }
 
 sub SetList ( $self, @items ) {
@@ -515,10 +516,25 @@ sub SPLICE {
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;
-        return Tk86::invoke ( $self->{_path}, @{$command},
+        return Tk86::invoke_list ( $self->{_path}, @{$command},
             map { Tk86::Widget::_tcl_value ($_) } @args );
     }
     return $self->SUPER::_dispatch ( $method, @args );
+}
+
+sub bbox {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'bbox', @_ ) );
+}
+
+sub xview {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'xview', @_ ) );
+}
+
+sub yview {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'yview', @_ ) );
 }
 
 Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );

@@ -163,8 +163,8 @@ is ( $tag_object->cget ('-foreground'), 'red',  'Text Tag cget reads the tag opt
 $tag_object->configure ( -foreground => 'blue' );
 is ( $tag_object->cget ('-foreground'), 'blue', 'Text Tag configure updates the tag' );
 $tag_object->add ( '1.0', '1.2' );
-is ( $text->tag ( 'ranges', 'mark' ), '1.0 1.2',   'Text Tag add tags a range' );
-is ( $text->Tag ('mark'),             $tag_object, 'Text Tag caches tag objects' );
+is_deeply ( [ $text->tag ( 'ranges', 'mark' ) ], [ '1.0', '1.2' ], 'Text Tag add tags a range' );
+is        ( $text->Tag ('mark'), $tag_object, 'Text Tag caches tag objects' );
 my @all_tags = $text->Tags;
 ok ( ( grep { "$_" eq 'mark' } @all_tags ), 'Text Tags returns tag objects' );
 

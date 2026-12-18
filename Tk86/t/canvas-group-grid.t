@@ -5,7 +5,8 @@ use Tk86::MainWindow;
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 sub nums {
-    return [ map { $_ + 0 } Tk86::splitList ( $_[0] ) ];
+    my @values = @_ == 1 ? Tk86::splitList ( $_[0] ) : @_;
+    return [ map { $_ + 0 } @values ];
 }
 
 my $mw     = Tk86::MainWindow->new ( -title => 'Tk86 canvas group and grid' );

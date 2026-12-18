@@ -22,14 +22,20 @@ for my $subcommand (@SUBCOMMANDS) {
     *{"Tk86::Widget::$method"} = \&{$method};
 }
 
+my %WM_LIST_QUERY = map { $_ => 1 } qw(stackorder iconposition client colormapwindows grid);
+
 sub wm {
     my $self       = shift;
     my $subcommand = shift;
     if ( defined($subcommand) && $subcommand eq 'tracing' ) {
         return Tk86::invoke ( 'wm', 'tracing', map { Tk86::Widget::_tcl_value ($_) } @_ );
     }
-    return Tk86::invoke ( 'wm', $subcommand, $self->PathName,
+    my $result = Tk86::invoke_list ( 'wm', $subcommand, $self->PathName,
         map { Tk86::Widget::_tcl_value ($_) } @_ );
+    if ( defined($subcommand) && $WM_LIST_QUERY{$subcommand} ) {
+        return Tk86::list_result ($result);
+    }
+    return $result;
 }
 
 *Tk86::Widget::wm = \&wm;

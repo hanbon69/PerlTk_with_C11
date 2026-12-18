@@ -100,7 +100,7 @@ sub configure ( $self, @args ) {
         return wantarray ? @rows : \@rows;
     }
     if ( @args == 1 ) {
-        return $self->_custom_option_row ( $args[0] )
+        return Tk86::list_result ( $self->_custom_option_row ( $args[0] ) )
             if $args[0] eq '-value' || $args[0] eq '-command';
         return Tk86::Widget::configure ( $self, $args[0] );
     }
@@ -108,7 +108,7 @@ sub configure ( $self, @args ) {
     my %args = @args;
     $self->value ( delete $args{-value} )            if exists $args{-value};
     $self->{_float_command} = delete $args{-command} if exists $args{-command};
-    Tk86::Widget::configure ( $self, %args )     if %args;
+    Tk86::Widget::configure ( $self, %args )         if %args;
     return $self;
 }
 

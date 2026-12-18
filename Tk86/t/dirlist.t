@@ -121,7 +121,7 @@ else {
     $lazy->destroy;
 
     my $eager = $mw->Dirlist ( -directory => $lazy_dir, -batchsize => 10 );
-    is ( scalar( $eager->info ( 'children', $eager->fullpath ($lazy_dir) ) ),
+    is ( scalar( @{ [ $eager->info ( 'children', $eager->fullpath ($lazy_dir) ) ] } ),
         25, 'lazyload off loads the whole directory immediately' );
 
     my $toggle = $mw->Dirlist (
@@ -130,7 +130,7 @@ else {
         -batchsize => 5,
     );
     $toggle->configure ( -lazyload => 0 );
-    is ( scalar( $toggle->info ( 'children', $toggle->fullpath ($lazy_dir) ) ),
+    is ( scalar( @{ [ $toggle->info ( 'children', $toggle->fullpath ($lazy_dir) ) ] } ),
         25, 'disabling lazyload flushes pending names' );
 
     my $gone = $mw->Dirlist (

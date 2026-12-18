@@ -319,7 +319,7 @@ sub InsertSelection ($self) {
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;
-        return Tk86::invoke ( $self->{_path}, @{$command},
+        return Tk86::invoke_list ( $self->{_path}, @{$command},
             map { Tk86::Widget::_tcl_value ($_) } @args );
     }
     return $self->SUPER::_dispatch ( $method, @args );

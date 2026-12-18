@@ -145,9 +145,13 @@ sub addtag ( $self, @args ) {
 
 sub bbox ( $self, @args ) {
     my $entry = $self->_compat_entry ( $args[0] );
-    return $self->_dispatch ( 'bbox', @args ) unless $entry;
+    if ( !$entry ) {
+        my $result = scalar $self->_dispatch ( 'bbox', @args );
+        return Tk86::list_result ($result);
+    }
     if ( $entry->{type} eq 'grid' ) {
-        return Tk86::list ( $self->_compat_grid_region );
+        my @region = $self->_compat_grid_region;
+        return Tk86::list_result ( \@region );
     }
     my @box;
     my $seen = {};
@@ -168,16 +172,23 @@ sub bbox ( $self, @args ) {
     }
     @box = ( $entry->{coords}[0], $entry->{coords}[1], $entry->{coords}[0], $entry->{coords}[1] )
         unless @box;
-    return Tk86::list (@box);
+    return Tk86::list_result ( \@box );
 }
 
 sub coords ( $self, @args ) {
     my $entry = $self->_compat_entry ( $args[0] );
-    return $self->_dispatch ( 'coords', @args ) unless $entry;
+    if ( !$entry ) {
+        if ( @args == 1 ) {
+            my $result = scalar $self->_dispatch ( 'coords', @args );
+            return Tk86::list_result ($result);
+        }
+        return $self->_dispatch ( 'coords', @args );
+    }
 
     my @value = @args[ 1 .. $#args ];
     if ( !@value ) {
-        return Tk86::list ( @{ $entry->{coords} } );
+        my @coords = @{ $entry->{coords} };
+        return Tk86::list_result ( \@coords );
     }
     @value = @{ $value[0] } if @value == 1 && ref( $value[0] ) eq 'ARRAY';
     if ( @value == 1 && !ref( $value[0] ) ) {
@@ -229,10 +240,13 @@ sub configure ( $self, @args ) {
         return $self->SUPER::configure;
     }
     if ( @args == 1 && $args[0] eq '-autoscrollregion' ) {
-        return [
-            '-autoscrollregion', 'autoScrollRegion', 'AutoScrollRegion',
-            undef, $self->{_autoscrollregion} // 0
-        ];
+        return Tk86::list_result (
+            [
+                '-autoscrollregion', 'autoScrollRegion',
+                'AutoScrollRegion',  undef,
+                $self->{_autoscrollregion} // 0
+            ]
+        );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args     = @args;
@@ -295,7 +309,7 @@ sub find ( $self, @args ) {
         next if $seen{$mapped}++;
         push @mapped, $mapped;
     }
-    return Tk86::list (@mapped);
+    return Tk86::list_result ( \@mapped );
 }
 
 sub focusItem ( $self, @args ) {
@@ -304,8 +318,11 @@ sub focusItem ( $self, @args ) {
 
 sub gettags ( $self, @args ) {
     my $entry = $self->_compat_entry ( $args[0] );
-    return $self->_dispatch ( 'gettags', $entry->{anchor} ) if $entry;
-    return $self->_dispatch ( 'gettags', @args );
+    my $result =
+        $entry
+        ? scalar $self->_dispatch ( 'gettags', $entry->{anchor} )
+        : scalar $self->_dispatch ( 'gettags', @args );
+    return Tk86::list_result ($result);
 }
 
 sub icursor ( $self, @args ) {
@@ -332,23 +349,41 @@ sub itemcget ( $self, $id, $option ) {
     return $self->_dispatch ( 'itemcget', $entry->{anchor}, $option );
 }
 
+sub _item_option_row ( $self, $entry, $option ) {
+    my $name  = $option =~ s/\A-//r;
+    my $value = $entry->{options}{$option};
+    $value = Tk86::list ( @{ $entry->{members} // [] } )
+        if $entry->{type} eq 'group' && $option eq '-members';
+    return [ $option, $name, ucfirst($name), undef, $value ];
+}
+
 sub itemconfigure ( $self, $id, @args ) {
     my $entry = $self->_compat_entry ($id);
-    return $self->_dispatch ( 'itemconfigure', $id, @args ) unless $entry;
+    if ( !$entry ) {
+        if ( !@args ) {
+            my $raw  = scalar $self->_dispatch ( 'itemconfigure', $id );
+            my @rows = map { [ Tk86::splitList ($_) ] } Tk86::splitList ($raw);
+            return Tk86::list_result ( \@rows );
+        }
+        if ( @args == 1 ) {
+            my $raw = scalar $self->_dispatch ( 'itemconfigure', $id, $args[0] );
+            my @row = Tk86::splitList ($raw);
+            return Tk86::list_result ( \@row );
+        }
+        return $self->_dispatch ( 'itemconfigure', $id, @args );
+    }
 
     if ( !@args ) {
-        my @flat;
-        for my $option ( sort keys %{ $entry->{options} } ) {
-            push @flat, $option, $entry->{options}{$option};
-        }
-        return Tk86::list (@flat);
+        my @rows = map { $self->_item_option_row ( $entry, $_ ) }
+            sort keys %{ $entry->{options} };
+        return Tk86::list_result ( \@rows );
     }
     if ( @args == 1 ) {
         my $option = $self->_compat_option ( $args[0] );
         $option = '-color' if $entry->{type} eq 'grid' && $option eq '-fill';
-        return Tk86::list ( @{ $entry->{members} // [] } )
-            if $entry->{type} eq 'group' && $option eq '-members';
-        return $entry->{options}{$option} if exists $entry->{options}{$option};
+        return Tk86::list_result ( $self->_item_option_row ( $entry, $option ) )
+            if exists $entry->{options}{$option}
+            || ( $entry->{type} eq 'group' && $option eq '-members' );
         return $self->_dispatch ( 'itemconfigure', $entry->{anchor}, $option );
     }
     $self->_compat_configure ( $entry, @args );
@@ -459,6 +494,12 @@ sub tagBind ( $self, $tag, @args ) {
 }
 
 sub xview ( $self, @args ) {
+    my $want = wantarray;
+    if ($want) {
+        my @result = $self->_dispatch ( 'xview', @args );
+        $self->_compat_redraw_grids;
+        return @result;
+    }
     my $result = $self->_dispatch ( 'xview', @args );
     $self->_compat_redraw_grids;
     return $result;
@@ -473,6 +514,12 @@ sub xviewScroll ( $self, @args ) {
 }
 
 sub yview ( $self, @args ) {
+    my $want = wantarray;
+    if ($want) {
+        my @result = $self->_dispatch ( 'yview', @args );
+        $self->_compat_redraw_grids;
+        return @result;
+    }
     my $result = $self->_dispatch ( 'yview', @args );
     $self->_compat_redraw_grids;
     return $result;
@@ -965,7 +1012,7 @@ sub _clear_callbacks ($self) {
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;
-        return Tk86::invoke ( $self->{_path}, @{$command},
+        return Tk86::invoke_list ( $self->{_path}, @{$command},
             map { Tk86::Widget::_tcl_value ($_) } @args );
     }
     return $self->SUPER::_dispatch ( $method, @args );

@@ -66,7 +66,7 @@ my %ALIASES = (
 );
 
 sub bbox ( $self, @args ) {
-    return $self->_dispatch ( 'bbox', @args );
+    return Tk86::list_result ( scalar $self->_dispatch ( 'bbox', @args ) );
 }
 
 sub compare ( $self, @args ) {
@@ -82,11 +82,11 @@ sub debug ( $self, @args ) {
 }
 
 sub dlineinfo ( $self, @args ) {
-    return $self->_dispatch ( 'dlineinfo', @args );
+    return Tk86::list_result ( scalar $self->_dispatch ( 'dlineinfo', @args ) );
 }
 
 sub dump ( $self, @args ) {
-    return $self->_dispatch ( 'dump', @args );
+    return Tk86::list_result ( scalar $self->_dispatch ( 'dump', @args ) );
 }
 
 sub edit ( $self, @args ) {
@@ -201,17 +201,17 @@ sub window ( $self, @args ) {
 }
 
 sub xview ( $self, @args ) {
-    return $self->_dispatch ( 'xview', @args );
+    return Tk86::list_result ( scalar $self->_dispatch ( 'xview', @args ) );
 }
 
 sub yview ( $self, @args ) {
-    return $self->_dispatch ( 'yview', @args );
+    return Tk86::list_result ( scalar $self->_dispatch ( 'yview', @args ) );
 }
 
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;
-        return Tk86::invoke ( $self->{_path}, @{$command},
+        return Tk86::invoke_list ( $self->{_path}, @{$command},
             map { Tk86::Widget::_tcl_value ($_) } @args );
     }
     return $self->SUPER::_dispatch ( $method, @args );
@@ -1193,6 +1193,56 @@ sub EditMenuItems ($self) {
         [ 'command', 'Select All',   -command => [ $self, 'selectAll' ] ],
         [ 'command', 'Unselect All', -command => [ $self, 'unselectAll' ] ];
     return \@items;
+}
+
+sub tagNextrange {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'tagNextrange', @_ ) );
+}
+
+sub tagNextRange {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'tagNextrange', @_ ) );
+}
+
+sub tagPrevrange {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'tagPrevrange', @_ ) );
+}
+
+sub tagPrevRange {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'tagPrevrange', @_ ) );
+}
+
+sub tagRanges {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'tagRanges', @_ ) );
+}
+
+sub tagNames {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'tagNames', @_ ) );
+}
+
+sub markNames {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'markNames', @_ ) );
+}
+
+sub imageNames {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'imageNames', @_ ) );
+}
+
+sub windowNames {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'windowNames', @_ ) );
+}
+
+sub peerNames {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'peerNames', @_ ) );
 }
 
 Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );

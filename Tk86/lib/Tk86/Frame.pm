@@ -479,7 +479,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__, qw( -scrollbars -label -labelVariab
         }
         if ( @args == 1 ) {
             if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
-                return $row;
+                return Tk86::list_result ($row);
             }
         }
         if ( @args % 2 ) {

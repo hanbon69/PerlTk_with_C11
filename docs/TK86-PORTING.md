@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **103개 프로그램·8468건 통과**, 8.6.0에서 **103개 프로그램·8465건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **104개 프로그램·9003건 통과**, 8.6.0에서 **104개 프로그램·9000건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -573,6 +573,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **103개 프로그램·84
 
 10단계 업스트림 Tk 동작·반환형 패리티 보강에서는 원본 Tk 8.4 테스트 시나리오를 기준으로 `cget`/`configure`의 font/image 객체 반환, `Image` 문자열화, `pathname` 문자열 반환, `bindDump` 상세 형식, `after`/`afterIdle`/`afterCancel`의 bare delay·추가 인자·배열/객체 콜백(Widget afterIdle 포함), `ListVariable::EXTEND`, `Trace` 전체 삭제 semantics, `-cursor` 배열 반환, `wmTracing`, `Labelframe::CreateOptions`, `Optionmenu` configure 행, Checkbutton/Radiobutton 기본 Perl 변수·`{Value}`, 스크립트 기반 `appname`을 보강했다.
 11단계 업스트림 Tk 생성 메서드·옵션·반환형 패리티 보강에서는 원본 `Tk::Methods`/`Tk::Submethods` 공개 alias를 Button·Canvas·Entry·Listbox·Text·Menu·Scale·Scrollbar·Spinbox·Panedwindow·HList·TList·TixGrid·Wm·Tk에 보강하고 `Submethods`가 기존 custom 메서드를 덮어쓰지 않도록 했다. Optionmenu `-variable` 스칼라 ref 공유와 배열 옵션 textvariable 분리·초기 값 보존, Menu PathName 문자열화와 `0+` refaddr identity·`-menu` Menu 객체 반환, Photo configure 5필드 행·단일 옵션 list/arrayref, Image/Photo `inuse`·`image`·`transparencyGet`/`Set`, Widget `exists`/`image`/`fontSubfonts`, Scrolled 소문자 Subwidget alias, Wm mixin unprefixed 메서드·protocol callback 정리, Tk clipboard/option/mwm helper, HList/TList `select`·`index`·delete variants·selectionClear 범위를 보강했다. 회귀 `t/stage11-compat.t` 454건을 추가했다.
+12단계 컨텍스트별 Tcl 리스트·옵션 행 반환 패리티 보강에서는 XS `invoke_list_obj`와 Perl `invoke_list`/`list_result`로 Tcl list 객체를 scalar context arrayref·list context 목록·빈 목록 undef/empty semantics로 변환하고 `splitList`를 문자열·arrayref·다중 인자·undef 수용으로 확장했다. Widget `_invoke_parts`와 Entry·Listbox·Text·Canvas·Image dispatch를 list 반환 기반으로 전환하고 Widget/Canvas/Text/Listbox/Image/Menu/Panedwindow/Tix 계열의 목록·geometry·winfo·font·wm 조회와 단일 옵션 `configure`/`entryconfigure`/`pageconfigure`/`itemconfigure`/`tagConfigure` 5필드 행 반환을 list/arrayref 양쪽에서 통일했다. 파생 위젯 `_custom_option_row`도 `list_result`를 사용하도록 정리하고 회귀 `t/stage12-compat.t` 535건을 추가했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -673,6 +674,10 @@ man page를 함께 설치한다.
   - Optionmenu 변수 공유/분리, Menu 문자열화·`-menu` 객체 반환, Photo configure 행·inuse/image/transparency
   - Widget exists/image/fontSubfonts, Scrolled 소문자 Subwidget alias, Wm unprefixed 메서드·protocol 정리, Tk clipboard/option/mwm helper
   - HList/TList select·index·delete variants·selectionClear 범위 보강 및 회귀 `t/stage11-compat.t` 454건 추가
+- **(완료) 컨텍스트별 Tcl 리스트·옵션 행 반환 패리티 보강**
+  - XS `invoke_list_obj`와 `invoke_list`/`list_result`·`splitList` 확장으로 scalar/list context·빈 목록·중첩 리스트 반환 통일
+  - Widget/Entry/Listbox/Text/Canvas/Image/Menu/Panedwindow/Tix 계열의 목록·geometry·winfo·font·wm 조회와 단일 옵션 5필드 행 반환 보강
+  - 파생 위젯 `_custom_option_row`의 list/arrayref 반환 통일 및 회귀 `t/stage12-compat.t` 535건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

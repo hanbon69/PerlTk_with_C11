@@ -483,11 +483,11 @@ sub _entry_option_row ( $self, $index, $entry, $option ) {
 sub entryconfigure ( $self, $index, @args ) {
     my $entry = $self->_entry ($index) or return;
     if ( !@args ) {
-        return
-            map { $self->_entry_option_row ( $index, $entry, $_ ) }
+        my @rows = map { $self->_entry_option_row ( $index, $entry, $_ ) }
             ( '-text', sort keys %{ $entry->{item_options} } );
+        return Tk86::list_result ( \@rows );
     }
-    return $self->_entry_option_row ( $index, $entry, $args[0] )
+    return Tk86::list_result ( $self->_entry_option_row ( $index, $entry, $args[0] ) )
         if @args == 1;
     Carp::croak ('TList entryconfigure requires option pairs') if @args % 2;
     my %args = @args;
@@ -566,7 +566,8 @@ sub selection ( $self, $operation, @args ) {
         $self->{_list}->selectionAnchor ( $rows[0] ) if @rows;
     }
     elsif ( $operation eq 'get' ) {
-        return $self->_selected_entries;
+        my @entries = $self->_selected_entries;
+        return Tk86::list_result ( \@entries );
     }
     elsif ( $operation eq 'includes' ) {
         my $index = $self->_entry_index ( $args[0] );
@@ -1055,7 +1056,8 @@ sub _invoke_selection ($self) {
 
 sub info ( $self, $what, @args ) {
     if ( $what eq 'selection' ) {
-        return $self->_selected_entries;
+        my @entries = $self->_selected_entries;
+        return Tk86::list_result ( \@entries );
     }
     if ( $what eq 'anchor' ) {
         return $self->{_anchor} if defined $self->{_anchor};
@@ -1123,7 +1125,7 @@ sub configure ( $self, @args ) {
     }
     if ( @args == 1 ) {
         my $option = $args[0];
-        return $self->_custom_option_row ($option)
+        return Tk86::list_result ( $self->_custom_option_row ($option) )
             if exists $self->{_options}{$option};
         return Tk86::Widget::configure ( $self, $option );
     }

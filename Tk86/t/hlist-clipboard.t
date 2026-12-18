@@ -41,9 +41,9 @@ $canvas->eventGenerate ('<<Cut>>');
 ok ( !$list->infoExists ('three'), 'canvas <<Cut>> invokes clipboardCut' );
 
 $canvas->eventGenerate ('<<SelectAll>>');
-ok ( scalar( $list->infoSelection ), 'canvas <<SelectAll>> selects entries' );
+is ( scalar( @{ [ $list->infoSelection ] } ), 2, 'canvas <<SelectAll>> selects entries' );
 $canvas->eventGenerate ('<<Clear>>');
-is ( scalar( $list->infoSelection ), 0, 'canvas <<Clear>> deletes selection' );
+is ( scalar( @{ [ $list->infoSelection ] } ), 0, 'canvas <<Clear>> deletes selection' );
 
 $mw->destroy;
 done_testing ();

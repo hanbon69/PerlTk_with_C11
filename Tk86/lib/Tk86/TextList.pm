@@ -39,7 +39,8 @@ sub cget ( $self, $option ) {
 
 sub configure ( $self, @args ) {
     if ( @args == 1 && $args[0] eq '-selectmode' ) {
-        return [ '-selectmode', 'selectMode', 'SelectMode', 'browse', $self->{_selectmode} ];
+        return Tk86::list_result (
+            [ '-selectmode', 'selectMode', 'SelectMode', 'browse', $self->{_selectmode} ] );
     }
     if ( @args > 1 && @args % 2 == 0 ) {
         my %args = @args;
@@ -192,7 +193,7 @@ sub tagNextRange ( $self, $tag, $element1, $element2 = undef ) {
         defined($element2)
         ? ( $self->index ($element2) + 1 ) . '.0 lineend +1c'
         : "$start lineend +1c";
-    my $index = $self->_text ( 'tag', 'nextrange', $tag, $start, $end );
+    my ($index) = $self->_text ( 'tag', 'nextrange', $tag, $start, $end );
     return unless defined($index) && length($index);
     my ($line) = split /\./, $index;
     return $line - 1;
@@ -204,7 +205,7 @@ sub tagPrevRange ( $self, $tag, $element1, $element2 = undef ) {
         defined($element2)
         ? ( $self->index ($element2) + 1 ) . '.0'
         : '1.0';
-    my $index = $self->_text ( 'tag', 'prevrange', $tag, $start, $end );
+    my ($index) = $self->_text ( 'tag', 'prevrange', $tag, $start, $end );
     return unless defined($index) && length($index);
     my ($line) = split /\./, $index;
     return $line - 1;

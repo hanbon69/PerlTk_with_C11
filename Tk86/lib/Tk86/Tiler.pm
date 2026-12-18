@@ -252,7 +252,7 @@ sub configure ( $self, @args ) {
         return wantarray ? @rows : \@rows;
     }
     if ( @args == 1 && !ref( $args[0] ) ) {
-        return $self->_custom_option_row ( $args[0] )
+        return Tk86::list_result ( $self->_custom_option_row ( $args[0] ) )
             if exists $self->{_options}{ $args[0] };
         return $self->SUPER::configure ( $args[0] );
     }

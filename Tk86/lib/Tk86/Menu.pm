@@ -164,12 +164,13 @@ sub entryconfigure ( $self, $index, @args ) {
     }
     if ( @args == 1 ) {
         my $option = $args[0];
-        return [
+        my $row    = [
             $option,
             $option =~ s/\A-//r,
             ucfirst( $option =~ s/\A-//r ),
             undef, $self->entrycget ( $index, $option )
         ];
+        return Tk86::list_result ($row);
     }
     Carp::croak ('Menu entryconfigure requires option pairs') if @args % 2;
     my %args = @args;

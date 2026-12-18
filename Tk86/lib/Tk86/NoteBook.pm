@@ -405,11 +405,12 @@ sub _page_option_row ( $self, $name, $option ) {
 
 sub pageconfigure ( $self, $name, @args ) {
     my $meta = $self->{_meta}{$name} or return;
-    return
-        map { $self->_page_option_row ( $name, $_ ) }
-        qw(-label -underline -state -createcmd -raisecmd)
-        if !@args;
-    return $self->_page_option_row ( $name, $args[0] ) if @args == 1;
+    if ( !@args ) {
+        my @rows = map { $self->_page_option_row ( $name, $_ ) }
+            qw(-label -underline -state -createcmd -raisecmd);
+        return Tk86::list_result ( \@rows );
+    }
+    return Tk86::list_result ( $self->_page_option_row ( $name, $args[0] ) ) if @args == 1;
     Carp::croak ('odd number of arguments to pageconfigure') if @args % 2;
     my %args = @args;
     if ( exists $args{-label} ) {

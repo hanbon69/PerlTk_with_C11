@@ -468,7 +468,7 @@ sub _require_alive ($self) {
 
 sub _invoke_parts ( $self, $subcommand, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( $self->{_path}, $subcommand, map { _tcl_value ($_) } @args );
+    return Tk86::invoke_list ( $self->{_path}, $subcommand, map { _tcl_value ($_) } @args );
 }
 
 sub _dispatch ( $self, $method, @args ) {
@@ -552,13 +552,13 @@ sub configure ( $self, @args ) {
     }
     if ( @args == 1 ) {
         if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
-            return $row;
+            return Tk86::list_result ($row);
         }
         my $raw  = Tk86::invoke ( $self->{_path}, 'configure', $args[0] );
         my @item = Tk86::splitList ($raw);
         $item[4] = $self->_convert_option_value ( $args[0], $item[4] )
             if @item >= 5;
-        return \@item;
+        return Tk86::list_result ( \@item );
     }
     croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
@@ -727,8 +727,9 @@ sub placeConfigure ( $self, @args ) {
 
 sub gridBbox ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::splitList (
+    my @values = Tk86::splitList (
         Tk86::invoke ( 'grid', 'bbox', $self->{_path}, map { _tcl_value ($_) } @args ) );
+    return Tk86::list_result ( \@values );
 }
 
 sub gridColumnconfigure ( $self, @args ) {
@@ -744,8 +745,9 @@ sub gridConfigure ( $self, @args ) {
 
 sub gridLocation ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::splitList (
+    my @values = Tk86::splitList (
         Tk86::invoke ( 'grid', 'location', $self->{_path}, map { _tcl_value ($_) } @args ) );
+    return Tk86::list_result ( \@values );
 }
 
 sub gridRemove ( $self, @args ) {
@@ -760,8 +762,9 @@ sub gridRowconfigure ( $self, @args ) {
 
 sub gridSize ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::splitList (
+    my @values = Tk86::splitList (
         Tk86::invoke ( 'grid', 'size', $self->{_path}, map { _tcl_value ($_) } @args ) );
+    return Tk86::list_result ( \@values );
 }
 
 sub eventAdd ( $self, @args ) {
@@ -918,14 +921,18 @@ sub fontActual ( $self, $font, @args ) {
     $self->_require_alive;
     my $result =
         Tk86::invoke ( 'font', 'actual', _tcl_value ($font), map { _tcl_value ($_) } @args );
-    return wantarray ? Tk86::splitList ($result) : $result;
+    return @args
+        ? ( wantarray ? Tk86::splitList ($result) : $result )
+        : Tk86::list_result ( scalar Tk86::splitList ($result) );
 }
 
 sub fontConfigure ( $self, $font, @args ) {
     $self->_require_alive;
     my $result =
         Tk86::invoke ( 'font', 'configure', _tcl_value ($font), map { _tcl_value ($_) } @args );
-    return @args ? $result : ( wantarray ? Tk86::splitList ($result) : $result );
+    return @args
+        ? ( wantarray ? Tk86::splitList ($result) : $result )
+        : Tk86::list_result ( scalar Tk86::splitList ($result) );
 }
 
 sub fontCreate ( $self, @args ) {
@@ -941,7 +948,7 @@ sub fontDelete ( $self, @args ) {
 sub fontFamilies ($self) {
     $self->_require_alive;
     my $result = Tk86::invoke ( 'font', 'families' );
-    return wantarray ? Tk86::splitList ($result) : $result;
+    return Tk86::list_result ( scalar Tk86::splitList ($result) );
 }
 
 sub fontMeasure ( $self, $font, $text ) {
@@ -953,13 +960,15 @@ sub fontMetrics ( $self, $font, @args ) {
     $self->_require_alive;
     my $result =
         Tk86::invoke ( 'font', 'metrics', _tcl_value ($font), map { _tcl_value ($_) } @args );
-    return @args ? $result : ( wantarray ? Tk86::splitList ($result) : $result );
+    return @args
+        ? ( wantarray ? Tk86::splitList ($result) : $result )
+        : Tk86::list_result ( scalar Tk86::splitList ($result) );
 }
 
 sub fontNames ($self) {
     $self->_require_alive;
     my $result = Tk86::invoke ( 'font', 'names' );
-    return wantarray ? Tk86::splitList ($result) : $result;
+    return Tk86::list_result ( scalar Tk86::splitList ($result) );
 }
 
 sub scaling ( $self, $factor = undef ) {
@@ -1615,23 +1624,32 @@ sub children ($self) {
     my @children =
         sort { $a->{_path} cmp $b->{_path} }
         grep { $_->Exists } values %{ $self->{_children} // {} };
-    return wantarray ? @children : \@children;
-}
-
-sub winfo ( $self, $subcommand, @args ) {
-    $self->_require_alive;
-    return Tk86::invoke ( 'winfo', $subcommand, $self->{_path}, map { _tcl_value ($_) } @args );
+    return Tk86::list_result ( \@children );
 }
 
 my %WINFO_LIST = map { $_ => 1 } qw(cells pointerxy rgb visualsavailable);
+
+sub winfo ( $self, $subcommand, @args ) {
+    $self->_require_alive;
+    return $self->children if $subcommand eq 'children';
+    my $result =
+        Tk86::invoke ( 'winfo', $subcommand, $self->{_path}, map { _tcl_value ($_) } @args );
+    if ( $WINFO_LIST{$subcommand} ) {
+        my @values = Tk86::splitList ($result);
+        return Tk86::list_result ( \@values );
+    }
+    return $result;
+}
 
 sub _winfo_value ( $self, $subcommand, @args ) {
     $self->_require_alive;
     my $result =
         Tk86::invoke ( 'winfo', $subcommand, $self->{_path}, map { _tcl_value ($_) } @args );
-    return $WINFO_LIST{$subcommand}
-        ? ( wantarray ? Tk86::splitList ($result) : $result )
-        : $result;
+    if ( $WINFO_LIST{$subcommand} ) {
+        my @values = Tk86::splitList ($result);
+        return Tk86::list_result ( \@values );
+    }
+    return $result;
 }
 
 BEGIN {
@@ -1692,14 +1710,14 @@ sub _geometry_info ( $self, $manager ) {
         my $master = $self->MainWindow->_find_widget ( $values[ $i + 1 ] );
         $values[ $i + 1 ] = $master if $master;
     }
-    return wantarray ? @values : \@values;
+    return Tk86::list_result ( \@values );
 }
 
 sub _geometry_slaves ( $self, $manager ) {
     $self->_require_alive;
     my @slaves = map { $self->MainWindow->_find_widget ($_) // $_ }
         Tk86::splitList ( Tk86::invoke ( $manager, 'slaves', $self->{_path} ) );
-    return wantarray ? @slaves : \@slaves;
+    return Tk86::list_result ( \@slaves );
 }
 
 sub _geometry_forget ( $self, $manager ) {

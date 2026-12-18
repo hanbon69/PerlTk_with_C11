@@ -182,9 +182,11 @@ sub _page_option_row ( $self, $name, $option ) {
 
 sub pageconfigure ( $self, $name, @args ) {
     my $entry = $self->{_pages}{$name} or return $self;
-    return map { $self->_page_option_row ( $name, $_ ) } @TAB_OPTIONS
-        if !@args;
-    return $self->_page_option_row ( $name, $args[0] ) if @args == 1;
+    if ( !@args ) {
+        my @rows = map { $self->_page_option_row ( $name, $_ ) } @TAB_OPTIONS;
+        return Tk86::list_result ( \@rows );
+    }
+    return Tk86::list_result ( $self->_page_option_row ( $name, $args[0] ) ) if @args == 1;
     Carp::croak ('odd number of arguments to pageconfigure') if @args % 2;
     my %args = @args;
     if ( exists $args{-label} ) {
@@ -407,7 +409,7 @@ sub configure ( $self, @args ) {
     }
     if ( @args == 1 ) {
         my $option = $args[0];
-        return $self->_custom_option_row ($option)
+        return Tk86::list_result ( $self->_custom_option_row ($option) )
             if exists $self->{_options}{$option};
         return Tk86::Widget::configure ( $self, $option );
     }

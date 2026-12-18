@@ -108,7 +108,7 @@ sub AUTOLOAD ( $self, @args ) {
 
 sub _dispatch ( $self, $method, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( $self->{_name}, $method, map { _image_value ($_) } @args );
+    return Tk86::invoke_list ( $self->{_name}, $method, map { _image_value ($_) } @args );
 }
 
 sub configure ( $self, @args ) {

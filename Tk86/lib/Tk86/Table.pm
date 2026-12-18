@@ -776,7 +776,7 @@ sub configure ( $self, @args ) {
     }
     if ( @args == 1 ) {
         my $option = $args[0];
-        return $self->_custom_option_row ($option)
+        return Tk86::list_result ( $self->_custom_option_row ($option) )
             if exists $self->{_options}{$option};
         return Tk86::Widget::configure ( $self, $option );
     }

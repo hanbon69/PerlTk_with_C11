@@ -248,6 +248,30 @@ static SV *TclObjToSV(pTHX_ Tcl_Obj *obj) {
     }
 }
 
+static int TclObjIsList(Tcl_Obj *obj) {
+    return obj != NULL && obj->typePtr != NULL && obj->typePtr->name != NULL &&
+        strcmp(obj->typePtr->name, "list") == 0;
+}
+
+static SV *TclObjToListSV(pTHX_ Tcl_Obj *obj, int depth) {
+    if (depth > 0 && TclObjIsList(obj)) {
+        int objc = 0;
+        Tcl_Obj **objv = NULL;
+        if (Tcl_ListObjGetElements(tk86Interp, obj, &objc, &objv) == TCL_OK) {
+            AV *av = newAV();
+            int i;
+            if (objc > 0) {
+                av_extend(av, objc - 1);
+            }
+            for (i = 0; i < objc; i++) {
+                av_push(av, TclObjToListSV(aTHX_ objv[i], depth - 1));
+            }
+            return newRV_noinc((SV *) av);
+        }
+    }
+    return TclObjToSV(aTHX_ obj);
+}
+
 static int IsBinarySV(SV *sv) {
     return sv_isobject(sv) && SvROK(sv) &&
         sv_derived_from(sv, "Tk86::Binary");
@@ -1464,6 +1488,54 @@ static void CancelAllFileHandlers(void) {
     Safefree(entries);
 }
 
+static SV *EvalCommandList(pTHX_ SV *command, SV **args, int first, int items) {
+    int count = items - first + 1;
+    Tcl_Obj **objv;
+    Tcl_Obj *result;
+    int code;
+    int i;
+    SV *retval;
+
+    RequireInterp(aTHX);
+    CheckSVLength(aTHX_ command);
+    for (i = first; i < items; i++) {
+        CheckSVLength(aTHX_ args[i]);
+    }
+    objv = (Tcl_Obj **) ckalloc((size_t) count * sizeof(Tcl_Obj *));
+    objv[0] = SVToTclObj(aTHX_ command);
+    Tcl_IncrRefCount(objv[0]);
+    for (i = first; i < items; i++) {
+        objv[i - first + 1] = SVToTclObjDeep(aTHX_ args[i], 0);
+        Tcl_IncrRefCount(objv[i - first + 1]);
+    }
+
+    tk86EvalDepth++;
+    code = Tcl_EvalObjv(tk86Interp, count, objv, 0);
+    tk86EvalDepth--;
+    result = Tcl_GetObjResult(tk86Interp);
+    if (code != TCL_OK) {
+        SV *error = TclObjToSV(aTHX_ result);
+        for (i = 0; i < count; i++) {
+            Tcl_DecrRefCount(objv[i]);
+        }
+        ckfree(objv);
+        FinishDeferredDestroy();
+        sv_2mortal(error);
+        croak("Tcl command error: %s", SvPV_nolen(error));
+    }
+    if (TclObjIsList(result)) {
+        retval = TclObjToListSV(aTHX_ result, 64);
+    } else {
+        retval = TclObjToSV(aTHX_ result);
+    }
+    for (i = 0; i < count; i++) {
+        Tcl_DecrRefCount(objv[i]);
+    }
+    ckfree(objv);
+    FinishDeferredDestroy();
+    return retval;
+}
+
 static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
                        int resultIsBinary) {
     int count = items - first + 1;
@@ -1924,6 +1996,15 @@ binaryInvoke(command, ...)
 CODE:
     RequireInterp(aTHX);
     RETVAL = EvalCommand(aTHX_ command, &ST(0), 1, items, 1);
+OUTPUT:
+    RETVAL
+
+SV *
+invoke_list_obj(command, ...)
+    SV *command
+CODE:
+    RequireInterp(aTHX);
+    RETVAL = EvalCommandList(aTHX_ command, &ST(0), 1, items);
 OUTPUT:
     RETVAL
 

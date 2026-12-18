@@ -969,9 +969,10 @@ sub entryconfigure ( $self, $name, @args ) {
             sort keys %{ $entry->{args} },
             $entry->{items}{0} ? sort keys %{ $entry->{items}{0} } : ()
         );
-        return map { $self->_entry_option_row ( $entry, $_ ) } @options;
+        my @rows = map { $self->_entry_option_row ( $entry, $_ ) } @options;
+        return Tk86::list_result ( \@rows );
     }
-    return $self->_entry_option_row ( $entry, $args[0] ) if @args == 1;
+    return Tk86::list_result ( $self->_entry_option_row ( $entry, $args[0] ) ) if @args == 1;
     Carp::croak ('HList entryconfigure requires option pairs') if @args % 2;
     my %args = @args;
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
@@ -1023,7 +1024,7 @@ sub itemConfigure ( $self, $name, $column, @args ) {
     if ( !@args ) {
         return map { $self->_item_option_row ( $item, $_ ) } sort keys %{$item};
     }
-    return $self->_item_option_row ( $item, $args[0] ) if @args == 1;
+    return Tk86::list_result ( $self->_item_option_row ( $item, $args[0] ) ) if @args == 1;
     Carp::croak ('HList itemConfigure requires option pairs') if @args % 2;
     my %args = @args;
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
@@ -1140,7 +1141,7 @@ sub header ( $self, $operation, @args ) {
         if ( !@options ) {
             my @rows = map { $self->_header_row ( $index, $_ ) }
                 sort keys %{ $self->{_headers}{$index} };
-            return \@rows;
+            return Tk86::list_result ( \@rows );
         }
         if ( @options == 1 && !ref( $options[0] ) ) {
             return $self->_header_row ( $index, $options[0] );
@@ -1309,10 +1310,12 @@ sub info ( $self, $what, @args ) {
         return $self->_entry ( $args[0] ) ? 1 : 0;
     }
     if ( $what eq 'selection' ) {
-        return map { $_->{name} } @{ $self->{_selection} };
+        my @names = map { $_->{name} } @{ $self->{_selection} };
+        return Tk86::list_result ( \@names );
     }
     if ( $what eq 'children' ) {
-        return $self->_children_names ( $args[0] );
+        my @names = $self->_children_names ( $args[0] );
+        return Tk86::list_result ( \@names );
     }
     if ( $what eq 'parent' ) {
         my $entry = $self->_entry ( $args[0] ) or return;
@@ -1420,7 +1423,7 @@ sub indicator ( $self, $operation, @args ) {
         if ( !@options ) {
             my @rows = map { $self->_indicator_row ( $name, $_ ) }
                 sort keys %{ $entry->{indicator} };
-            return \@rows;
+            return Tk86::list_result ( \@rows );
         }
         if ( @options == 1 && !ref( $options[0] ) ) {
             return $self->_indicator_row ( $name, $options[0] );
@@ -1436,7 +1439,8 @@ sub privateData ($self) {
 }
 
 sub infoSelection ($self) {
-    return @{ $self->{_selection} };
+    my @names = map { $_->{name} } @{ $self->{_selection} };
+    return Tk86::list_result ( \@names );
 }
 
 sub _entry_index ( $self, $entry ) {
@@ -1527,7 +1531,8 @@ sub selection ( $self, $operation, @args ) {
         return scalar grep { $_ == $entry } @{ $self->{_selection} };
     }
     elsif ( $operation eq 'get' ) {
-        return map { $_->{name} } @{ $self->{_selection} };
+        my @names = map { $_->{name} } @{ $self->{_selection} };
+        return Tk86::list_result ( \@names );
     }
     $self->_draw;
     return;
@@ -1819,7 +1824,7 @@ sub configure ( $self, @args ) {
     }
     if ( @args == 1 ) {
         my $option = $args[0];
-        return $self->_custom_option_row ($option)
+        return Tk86::list_result ( $self->_custom_option_row ($option) )
             if exists $self->{_options}{$option};
         return Tk86::Widget::configure ( $self, $option );
     }

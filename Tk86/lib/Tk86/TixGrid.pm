@@ -289,10 +289,11 @@ sub _cell_option_row ( $self, $cell, $option ) {
 sub entryconfigure ( $self, $x, $y, @args ) {
     my $cell = $self->_cell ( $x, $y ) or return;
     if ( !@args ) {
-        return map { $self->_cell_option_row ( $cell, $_ ) }
+        my @rows = map { $self->_cell_option_row ( $cell, $_ ) }
             sort grep { /\A-/ } keys %{$cell};
+        return Tk86::list_result ( \@rows );
     }
-    return $self->_cell_option_row ( $cell, $args[0] ) if @args == 1;
+    return Tk86::list_result ( $self->_cell_option_row ( $cell, $args[0] ) ) if @args == 1;
     Carp::croak ('TixGrid entryconfigure requires option pairs') if @args % 2;
     my %args = @args;
     @{$cell}{ keys %args } = values %args;
@@ -806,13 +807,13 @@ sub info ( $self, $what, @args ) {
 sub xview ( $self, @args ) {
     my $result = $self->{_grid_canvas}->xview (@args);
     $self->_sync_margin_views if @args;
-    return wantarray ? Tk86::splitList ($result) : $result;
+    return @args ? $result : Tk86::list_result ( scalar Tk86::splitList ($result) );
 }
 
 sub yview ( $self, @args ) {
     my $result = $self->{_grid_canvas}->yview (@args);
     $self->_sync_margin_views if @args;
-    return wantarray ? Tk86::splitList ($result) : $result;
+    return @args ? $result : Tk86::list_result ( scalar Tk86::splitList ($result) );
 }
 
 sub _sync_margin_views ($self) {
@@ -1733,8 +1734,8 @@ sub anchor ( $self, $operation = 'get', @args ) {
     elsif ( $operation eq 'clear' ) {
         $self->{_anchor} = undef;
     }
-    return unless $self->{_anchor};
-    return @{ $self->{_anchor} };
+    return Tk86::list_result ( $self->{_anchor} ) if $self->{_anchor};
+    return Tk86::list_result ( [] );
 }
 
 sub _range_keys ( $self, $x1, $y1, $x2, $y2 ) {
@@ -1833,7 +1834,8 @@ sub selection ( $self, $operation, @args ) {
         return 0;
     }
     elsif ( $operation eq 'get' ) {
-        return map { split /,/ } sort keys %{ $self->{_selection} };
+        my @values = map { split /,/ } sort keys %{ $self->{_selection} };
+        return Tk86::list_result ( \@values );
     }
     $self->_draw;
     return;
@@ -3044,7 +3046,7 @@ Tk86::WidgetOptions::register (
         }
         if ( @args == 1 ) {
             if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
-                return $row;
+                return Tk86::list_result ($row);
             }
         }
         if ( @args % 2 ) {

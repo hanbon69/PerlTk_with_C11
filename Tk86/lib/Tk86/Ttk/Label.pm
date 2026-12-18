@@ -38,7 +38,8 @@ sub configure ( $self, @args ) {
         return $rows;
     }
     if ( @args == 1 ) {
-        return _normalize_row ( $self->SUPER::configure (@args) );
+        my $row = _normalize_row ( scalar $self->SUPER::configure (@args) );
+        return Tk86::list_result ($row);
     }
     return $self->SUPER::configure (@args);
 }

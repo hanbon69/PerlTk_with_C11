@@ -171,16 +171,17 @@ DISPLAY=:0 make test
   - Phase 15: FileSelect 디렉터리·파일 목록·필터·생성·모달 선택
   - Phase 16: 시스템 libjpeg 기반 JPEG 파일·바이너리 읽기
   - Phase 17: JPEG 쓰기·base64 입출력·투명 배경 병합과 시스템/번들 libjpeg 폴백
-  - 8.6.18·8.6.17·ASan/UBSan·`make disttest` 기준 Tk86 전체 회귀 103개 프로그램·8468건 통과, 8.6.0 최소 목표 103개 프로그램·8465건 통과, 번들 JPEG 6b 경로도 최신 103개 프로그램·8468건 통과
+  - 8.6.18·8.6.17·ASan/UBSan·`make disttest` 기준 Tk86 전체 회귀 104개 프로그램·9003건 통과, 8.6.0 최소 목표 104개 프로그램·9000건 통과, 번들 JPEG 6b 경로도 최신 104개 프로그램·9003건 통과
   - P1 런타임·수명 검증 완료: Derived cleanup/callback array, 외부 bind 교체 stale callback 정리, IO linecommand 예외 cleanup, bytearray/invalid UTF-8/NUL/non-BMP/taint 경계, 직접 링크 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 분리·fork/thread 정책, Balloon GUI 플레이크 안정화
   - P3 공개 호환 정리 완료: Widget 명시 생성자·Construct/Delegates, Derived Subconfigure/helper, MainWindow InitBindings/WMSaveYourself, Tk.pm 편의 API 32개, Clipboard/ProgressBar/ReindexedText/Animation/Balloon/Canvas/Image/ItemStyle/MsgBox/Wm 호환 helper 추가
   - P3 잔여 0개 달성: `Tk_cmd` 22개 위젯, `form` geometry manager와 LabFrame 위임, X11 `property`/`propertyRoot` XS 브리지(format 8/16/32·ATOM·STRING), `Trace` fetch/store/destroy 호환 구현 및 회귀 `t/stage8-compat.t` 77건 추가
   - 업스트림 Tk 동작·반환형 패리티 보강: `Widget::cget`/`configure`의 `-font`·`-image` 객체 반환과 `Image` 문자열화, `pathname` 문자열 반환, `bindDump` 상세 형식, `after`/`afterIdle`/`afterCancel` 콜백 형식과 bare delay, `ListVariable::EXTEND`, `Trace` 전체 삭제 semantics, `-cursor` 배열 cget, `wmTracing`, `Labelframe::CreateOptions`, `Optionmenu` configure 행, Checkbutton/Radiobutton 기본 변수·`{Value}`, 스크립트 기반 `appname` 보강 및 회귀 `t/stage10-compat.t` 55건 추가
   - 업스트림 Tk 생성 메서드·옵션·반환형 패리티 보강: `Tk::Methods`/`Tk::Submethods` 공개 alias를 Button·Canvas·Entry·Listbox·Text·Menu·Scale·Scrollbar·Spinbox·Panedwindow·HList·TList·TixGrid·Wm·Tk에 보강하고 기존 custom 메서드 보호, Optionmenu `-variable` 공유·배열 옵션 textvariable 분리, Menu 문자열화와 `-menu` Menu 객체 반환, Photo configure 5필드 행·`inuse`/`image`/`transparencyGet`/`Set`, Widget `exists`/`image`/`fontSubfonts`, Scrolled 소문자 Subwidget alias, Wm mixin unprefixed 메서드·protocol 정리, HList/TList 선택·삭제 범위 보강 및 회귀 `t/stage11-compat.t` 454건 추가
+  - 컨텍스트별 Tcl 리스트·옵션 행 반환 패리티 보강: XS `invoke_list_obj`와 `Tk86::invoke_list`/`list_result`로 Tcl 리스트를 scalar context arrayref·list context 목록·빈 목록 undef/empty semantics로 변환하고 `splitList`를 문자열·arrayref·다중 인자·undef 수용으로 확장, Widget/Entry/Listbox/Text/Canvas/Image/Menu/Panedwindow/HList/TList/TixGrid/NBFrame/NoteBook/TextList의 목록·geometry·winfo·font·wm·configure/entryconfigure/pageconfigure/itemconfigure/tagConfigure 단일 옵션 행을 list/arrayref 양쪽에서 일관되게 반환하도록 보강, 회귀 `t/stage12-compat.t` 535건 추가
   - Tix 코어·Tixish 패리티 보강: HList 원본 옵션·`info item` indicator/column 판별·indicator `<Arm>`/`<Disarm>`/`<Activate>` 상태 머신·`sizecmd`, Tree `IndicatorCmd`, TList 옵션·disabled 상태·`sizecmd`, NBFrame 페이지/탭 옵션·스타일, Balloon arrow 이미지·pointer·postcommand·statusbar textvariable·client 수명, BrowseEntry colorstate/buttontakefocus/choices, DirTree 경로 계층·`-image`·`-value`·`dircmd` 보강 및 회귀 `t/stage9-tix-parity.t` 134건 추가
   - 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가
   - Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 추가
-  - 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`·`cget`에 노출하고 별칭 행을 정규화한 뒤 현재 8.6.18 빌드에서 103개 프로그램·8468건 통과
+  - 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`·`cget`에 노출하고 별칭 행을 정규화한 뒤 현재 8.6.18 빌드에서 104개 프로그램·9003건 통과
   - TixGrid·TList·HList 실제 드래그/드롭 이벤트, POD·데모·이미지 패키징, Tk86 단독 설치, ASan/UBSan·disttest와 GCC 15 경고·정적 분석 재검증 완료
   - 기존 Tk 8.4 기준선: 76개 프로그램·4370건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리하고, Tk86 전체 위젯·API·자원 패리티를 완성 목표로 검증

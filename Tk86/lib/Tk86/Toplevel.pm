@@ -209,11 +209,17 @@ sub wmAttributes ( $self, @args ) {
     return Tk86::invoke ( 'wm', 'attributes', $self->{_path}, @args );
 }
 
+my %WM_LIST_QUERY = map { $_ => 1 } qw(stackorder iconposition client colormapwindows grid);
+
 sub wm ( $self, @args ) {
     $self->_require_alive;
     my $subcommand = shift @args;
-    return Tk86::invoke ( 'wm', $subcommand, $self->{_path},
+    my $result     = Tk86::invoke_list ( 'wm', $subcommand, $self->{_path},
         map { Tk86::Widget::_tcl_value ($_) } @args );
+    if ( defined($subcommand) && $WM_LIST_QUERY{$subcommand} ) {
+        return Tk86::list_result ($result);
+    }
+    return $result;
 }
 
 sub wmManage ($self) {

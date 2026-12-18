@@ -144,7 +144,7 @@ sub configure ( $self, @args ) {
     if ( @args == 1 ) {
         my $option = $args[0];
         my $row    = $self->_option_row ($option);
-        return $row if $row;
+        return Tk86::list_result ($row) if $row;
         return $self->SUPER::configure ($option);
     }
     croak ('odd number of arguments to configure') if @args % 2;
@@ -185,7 +185,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__, qw( -command -options -textvariable
         }
         if ( @args == 1 ) {
             if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
-                return $row;
+                return Tk86::list_result ($row);
             }
         }
         if ( @args % 2 ) {

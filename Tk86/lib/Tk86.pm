@@ -66,9 +66,45 @@ sub variable ($target) {
     return Tk86::Variable->new ($target);
 }
 
-sub splitList ($value) {
-    my $list = _split_list ($value);
-    return wantarray ? @{$list} : $list;
+sub splitList (@values) {
+    if ( @values == 1 ) {
+        my $value = $values[0];
+        if ( !defined($value) || ( !ref($value) && $value eq '' ) ) {
+            my $empty = [];
+            return wantarray ? @{$empty} : $empty;
+        }
+        if ( ref($value) eq 'ARRAY' ) {
+            return wantarray ? @{$value} : $value;
+        }
+        my $list = _split_list ($value);
+        return wantarray ? @{$list} : $list;
+    }
+    if ( !@values ) {
+        my $empty = [];
+        return wantarray ? @{$empty} : $empty;
+    }
+    return wantarray ? @values : \@values;
+}
+
+sub invoke_list {
+    my $result = Tk86::invoke_list_obj (@_);
+    if ( ref($result) eq 'ARRAY' ) {
+        return wantarray ? @{$result} : ( @{$result} ? $result : undef );
+    }
+    return wantarray ? ($result) : $result;
+}
+
+sub list_result ($value) {
+    if ( ref($value) eq 'ARRAY' ) {
+        if ( !@{$value} ) {
+            return wantarray ? () : undef;
+        }
+        return wantarray ? @{$value} : $value;
+    }
+    if ( !defined($value) || ( !ref($value) && $value eq '' ) ) {
+        return wantarray ? () : undef;
+    }
+    return wantarray ? ($value) : $value;
 }
 
 sub busyCurrent () {
