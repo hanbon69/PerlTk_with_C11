@@ -3,6 +3,7 @@ use v5.44;
 use Carp            ();
 use Scalar::Util    qw(blessed);
 use Tk86::Configure ();
+use Tk86::Widget    ();
 
 sub InitObject ( $self, $args ) {
     $self->Populate      ($args)  if $self->can ('Populate');
@@ -13,6 +14,119 @@ sub InitObject ( $self, $args ) {
         $self->OnDestroy ( sub { $self->_cleanup_derived_state; return } );
     }
     return;
+}
+
+sub _makelist ($widget) {
+    return ref($widget) eq 'ARRAY' ? @{$widget} : ($widget);
+}
+
+sub _alias ( $specs, $opt, $main ) {
+    if ( exists( $specs->{$opt} ) ) {
+        unless ( exists $specs->{$main} ) {
+            my $target = $specs->{$opt};
+            if ( ref($target) ) {
+                $specs->{$main} = $opt;
+            }
+            else {
+                $specs->{$main} = $target unless $target eq $main;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+sub Advertise ( $self, $name, $widget = undef ) {
+    Carp::confess ('No name')   unless defined $name;
+    Carp::croak   ('No widget') unless defined $widget;
+    $self->{_advertised}{$name} = $widget;
+    return $widget;
+}
+
+sub _cget ( $self, $option ) {
+    return $self->cget ($option);
+}
+
+sub _configure ( $self, $option, $value ) {
+    $self->configure ( $option => $value );
+    return;
+}
+
+sub _callback ( $self, $option, $value ) {
+    $self->configure ( $option => $value );
+    return;
+}
+
+sub _self_configure ( $self, @args ) {
+    return Tk86::Widget::configure ( $self, @args );
+}
+
+sub _self_cget ( $self, $option ) {
+    return Tk86::Widget::cget ( $self, $option );
+}
+
+sub _setmethod_set ( $self, $method, $value ) {
+    my $option = "-$method";
+    my $specs  = $self->ConfigSpecs;
+    if ( exists $specs->{$option} ) {
+        $self->configure ( $option => $value );
+        return;
+    }
+    return $self->$method ($value);
+}
+
+sub _configure_alias ( $self, $target, $name, $kind, $option = undef ) {
+    if ( $kind eq 'passive' ) {
+        return Tk86::Configure->new ( '_configure', '_cget', $self, $name );
+    }
+    if ( $kind eq 'callback' ) {
+        return Tk86::Configure->new ( '_callback', '_cget', $self, $name );
+    }
+    if ( $kind eq 'method' ) {
+        return Tk86::Configure->new ( $name, $name, $self );
+    }
+    if ( $kind eq 'setmethod' ) {
+        return Tk86::Configure->new ( '_setmethod_set', '_cget', $self, $name );
+    }
+    if ( $kind eq 'self' ) {
+        return Tk86::Configure->new ( '_self_configure', '_self_cget', $self, $name );
+    }
+    return defined($name)
+        ? Tk86::Configure->new ( 'configure', 'cget', $target, $name )
+        : Tk86::Configure->new ($target);
+}
+
+sub Subconfigure ( $self, $option = undef ) {
+    my @result;
+    if ( defined $option ) {
+        my $spec      = $self->_config_spec ($option);
+        my $canonical = $self->_config_option ($option);
+        my @pairs;
+        if ( defined($spec) && ref($spec) eq 'ARRAY' ) {
+            my $target = $spec->[0];
+            my $name   = $spec->[1];
+            @pairs = $self->_resolve_target ( $target, $canonical, $name );
+        }
+        else {
+            @pairs = $self->_targets ($option);
+        }
+        for my $pair (@pairs) {
+            push @result, $self->_configure_alias ( @{$pair}, $option );
+        }
+        Carp::croak ("No delegate subwidget for option '$option'") unless @result;
+    }
+    else {
+        my $specs   = $self->ConfigSpecs;
+        my $default = $specs->{DEFAULT};
+        if ( defined($default) && ref($default) eq 'ARRAY' ) {
+            my @pairs = $self->_resolve_target ( $default->[0], 'DEFAULT', $default->[1] );
+            for my $pair (@pairs) {
+                push @result, $self->_configure_alias ( @{$pair}, undef );
+            }
+        }
+        push @result, Tk86::Configure->new ( 'configure', 'cget', $self ) unless @result;
+    }
+    return wantarray ? @result : $result[0];
 }
 
 sub ConfigSpecs ( $self, @args ) {
@@ -65,12 +179,7 @@ sub ConfigAlias ( $self, @pairs ) {
 }
 
 sub Delegates ( $self, @args ) {
-    if (@args) {
-        my %delegate = @args;
-        $self->{_delegates} = { %{ $self->{_delegates} // {} }, %delegate };
-        return $self;
-    }
-    return $self->{_delegates} // {};
+    return Tk86::Widget::Delegates ( $self, @args );
 }
 
 sub Component ( $self, $class, $name, @args ) {
@@ -89,13 +198,11 @@ sub Subwidget ( $self, $name = undef ) {
 }
 
 sub _delegate_for ( $self, $method ) {
-    my $delegates = $self->{_delegates} // {};
-    return $delegates->{$method} // $delegates->{DEFAULT};
+    return Tk86::Widget::_delegate_for ( $self, $method );
 }
 
 sub DelegateFor ( $self, $method ) {
-    my $widget = $self->_delegate_for ($method);
-    return defined($widget) ? $widget : $self;
+    return Tk86::Widget::DelegateFor ( $self, $method );
 }
 
 sub Delegate ( $self, $method, @args ) {
@@ -380,7 +487,8 @@ sub cget ( $self, $option ) {
             return $self->{_callback_config}{$name};
         }
         if ( $kind eq 'setmethod' ) {
-            return $self->{_config_values}{$option};
+            return $self->{_config_values}{$option}
+                // $self->{_config_values}{ $self->_config_option ($option) };
         }
         if ( $kind eq 'method' ) {
             return $self->$name ();

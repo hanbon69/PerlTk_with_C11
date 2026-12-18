@@ -206,6 +206,68 @@ sub _composite_frames ( $self, $append, @raw ) {
     return @composited;
 }
 
+sub _get_gif_info ($obj) {
+    return unless ref($obj);
+    my $file = eval { $obj->cget ('-file') };
+    if ( defined($file) && length($file) && -f $file && $obj->can ('_apply_gif_info') ) {
+        $obj->_apply_gif_info ($file);
+    }
+    elsif ( $obj->can ('_apply_gif_info') && $obj->{_frame_info} ) {
+        my $first = $obj->{_frame_info}[0] // {};
+        $obj->{_disposal} =
+            ( $first->{disposal} // 0 ) == 2 || ( $first->{disposal} // 0 ) == 3 ? 1 : 0;
+        $obj->{_period} = $first->{delay} if defined( $first->{delay} ) && $first->{delay} > 0;
+    }
+    $obj->{_blank_}  //= $obj->{_disposal} // 0;
+    $obj->{_period_} //= $obj->{_period}   // 100;
+    $obj->{_loop_}   //= $obj->{_loop}     // 'forever';
+    $obj->{_delta_}  //= $obj->{_delta}    // 1;
+    return;
+}
+
+sub _next_image ( $obj, $delta = undef, $in_animation = 0 ) {
+    return unless ref($obj);
+    $delta //= $obj->{_delta} // 1;
+    my $frames = $obj->{_frames} // $obj->{_frames_};
+    return unless $frames && @{$frames};
+    my $next = ( $obj->{_frame_index} // $obj->{_frame_index_} // 0 ) + $delta;
+    if (   $next >= @{$frames}
+        && $in_animation
+        && ( $obj->{_loop} // $obj->{_loop_} // 'forever' ) ne 'forever' )
+    {
+        return 0;
+    }
+    $next %= @{$frames};
+    $obj->set_image ($next);
+    return 1;
+}
+
+sub next_image_in_animation ( $obj, $delta = undef ) {
+    my $continue = $obj->_next_image ( $delta, 1 );
+    if ( !$continue && $obj->{_playing} ) {
+        $obj->pause_animation;
+    }
+    return $continue;
+}
+
+sub gif_sequence ( $obj, %args ) {
+    my $widget = $obj->MainWindow;
+    my @images;
+    while (1) {
+        my $index = scalar @images;
+        $args{-format} = "gif -index $index";
+        my $image = eval { $widget->Photo (%args) };
+        last unless $image;
+        push @images, $image;
+    }
+    if (@images) {
+        $obj->clear_frames;
+        $obj->add_frame (@images);
+        $obj->set_image (0);
+    }
+    return scalar @images;
+}
+
 sub frame_count ($self) {
     return scalar @{ $self->{_frames} };
 }

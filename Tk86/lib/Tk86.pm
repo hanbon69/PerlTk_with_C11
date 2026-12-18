@@ -373,6 +373,424 @@ sub destroy () {
     return;
 }
 
+sub SplitString {
+    my $text  = shift;
+    my @parts = splitList ( defined($text) ? $text : '' );
+    return wantarray ? @parts : $parts[-1];
+}
+
+sub TranslateFileName {
+    my $path = shift // '';
+    my $home = $ENV{HOME}
+        || (
+           defined( $ENV{HOMEDRIVE} )
+        && defined( $ENV{HOMEPATH} )
+        ? $ENV{HOMEDRIVE} . $ENV{HOMEPATH}
+        : ''
+        );
+    $home =~ s#\\#/#g;
+    $home .= '/' unless $home =~ m#/$#;
+    $path =~ s#~/#$home#g;
+    return $path;
+}
+
+sub findINC {
+    my $file = join '/', @_;
+    $file =~ s{::}{/}g;
+    for my $dir (@INC) {
+        my $path = "$dir/$file";
+        return $path if -e $path;
+    }
+    return undef;
+}
+
+sub getEncoding {
+    my ( $class, $name ) = @_;
+    if ( @_ == 1 ) {
+        $name  = $class;
+        $class = __PACKAGE__;
+    }
+    return undef unless defined $name && length $name;
+    my $lookup = $name;
+    my $loaded = eval { require Encode; 1 };
+    if ($loaded) {
+        my $encoding = Encode::find_encoding ($lookup);
+        unless ($encoding) {
+            my $stripped = $lookup;
+            $encoding = Encode::find_encoding ($stripped)
+                if $stripped =~ s/[-_]\d+\z//;
+        }
+        return $encoding if $encoding;
+    }
+    require Tk86::DummyEncode;
+    return Tk86::DummyEncode->getEncoding ($name);
+}
+
+sub ImageNames {
+    require Tk86::Image;
+    my $result = Tk86::invoke ( 'image', 'names' );
+    return wantarray ? splitList ($result) : $result;
+}
+
+sub ImageTypes {
+    require Tk86::Image;
+    my $result = Tk86::invoke ( 'image', 'types' );
+    return wantarray ? splitList ($result) : $result;
+}
+
+sub Time_So_Far {
+    return time() - ( $^T // time() );
+}
+
+sub break {
+    die "_TK_BREAK_\n";
+}
+
+sub updateWidgets {
+    my ($widget) = @_;
+    while ( doOneEvent ( DONT_WAIT | IDLE_EVENTS | WINDOW_EVENTS ) ) {
+    }
+    return $widget;
+}
+
+sub interps {
+    my $widget = shift;
+    return Tk86::invoke ( 'winfo', 'interps', '-displayof', $widget->PathName );
+}
+
+sub idletasks {
+    my $widget = shift;
+    return $widget->updateIdletasks if $widget->can ('updateIdletasks');
+    Tk86::invoke ( 'update', 'idletasks' );
+    return $widget;
+}
+
+sub _backTrace {
+    return 0;
+}
+
+sub __DIE__ {
+    return;
+}
+
+sub BackTrace {
+    my $widget = shift;
+    return unless @_ || $@;
+    my $message = @_ ? shift : "$@";
+    chomp $message;
+    die "$message\n";
+}
+
+sub backtrace {
+    my ( $self, $message, $level ) = @_;
+    $level = 1 if @_ < 3;
+    $message //= '';
+    while (1) {
+        my ( $package, $file, $line, $sub ) = caller( $level++ );
+        last unless defined $sub;
+        $message .= "\n $sub at $file line $line";
+    }
+    return "$message\n";
+}
+
+sub die_with_trace {
+    my ( $self, $message ) = @_;
+    die $self->backtrace ( $message, 1 );
+}
+
+sub Receive {
+    my $widget = shift;
+    warn 'Receive(' . join( ',', @_ ) . ')';
+    die 'Tk86 rejects send(' . join( ',', @_ ) . ")\n";
+}
+
+sub Methods {
+    my ($package) = caller;
+    no strict 'refs';
+    for my $method (@_) {
+        *{ $package . "::$method" } = sub {
+            my $self = shift;
+            return $self->WidgetMethod ( $method, @_ )
+                if $self->can ('WidgetMethod');
+            return $self->_dispatch ( $method, @_ );
+        };
+    }
+    return;
+}
+
+sub InitClass {
+    my ( $package, $parent ) = @_;
+    Carp::croak ("Unexpected type of parent") unless ref($parent);
+    Carp::croak ("$parent is not a widget")
+        unless $parent->isa ('Tk86::Widget');
+    my $mw   = $parent->MainWindow;
+    my $hash = $mw->TkHash ('_ClassInit_');
+    unless ( exists $hash->{$package} ) {
+        $package->Install ($mw)                       if $package->can ('Install');
+        $hash->{$package} = $package->ClassInit ($mw) if $package->can ('ClassInit');
+    }
+    return;
+}
+
+sub Selection {
+    my ( $widget, $command ) = @_;
+    Carp::croak ('Use SelectionOwn/SelectionOwner') if $command eq 'own';
+    Carp::croak ( "Use Selection" . ucfirst($command) );
+}
+
+sub SelectionOwn {
+    my $widget = shift;
+    return Tk86::invoke ( 'selection', 'own', @_, $widget->PathName );
+}
+
+sub SelectionOwner {
+    return Tk86::invoke ( 'selection', 'own', '-displayof', @_ );
+}
+
+sub SelectionClear {
+    return Tk86::invoke ( 'selection', 'clear', '-displayof', @_ );
+}
+
+sub SelectionExists {
+    return Tk86::invoke ( 'selection', 'exists', '-displayof', @_ );
+}
+
+sub SelectionHandle {
+    my $widget  = shift;
+    my $command = pop;
+    return Tk86::invoke ( 'selection', 'handle', @_, $widget->PathName, $command );
+}
+
+sub FocusChildren {
+    my $widget = shift;
+    return $widget->children;
+}
+
+sub getNextFocus {
+    my $widget  = shift;
+    my $current = $widget;
+    while (1) {
+        my $parent   = $current;
+        my @children = $current->FocusChildren;
+        my $index    = -1;
+        while (1) {
+            $index++;
+            if ( $index < @children ) {
+                $current = $children[$index];
+                next if $current->toplevel == $current;
+                last;
+            }
+            $current = $parent;
+            last if $current->toplevel == $current;
+            $parent   = $parent->parent;
+            @children = $parent->FocusChildren;
+            $index    = lsearch ( $current, \@children );
+        }
+        return $current if $current == $widget || $current->FocusOK;
+    }
+}
+
+sub getPrevFocus {
+    my $widget  = shift;
+    my $current = $widget;
+    my @children;
+    my $index;
+    my $parent;
+    while (1) {
+        if ( $current->toplevel == $current ) {
+            $parent   = $current;
+            @children = $current->FocusChildren;
+            $index    = scalar @children;
+        }
+        else {
+            $parent   = $current->parent;
+            @children = $parent->FocusChildren;
+            $index    = lsearch ( $current, \@children );
+        }
+        while ( $index > 0 ) {
+            $index--;
+            $current = $children[$index];
+            next if $current->toplevel == $current;
+            $parent   = $current;
+            @children = $parent->FocusChildren;
+            $index    = scalar @children;
+        }
+        $current = $parent;
+        return $current if $current == $widget || $current->FocusOK;
+    }
+}
+
+sub focusNext {
+    my $widget = shift;
+    my $next   = $widget->getNextFocus;
+    $next->tabFocus if $next;
+    return;
+}
+
+sub focusPrev {
+    my $widget = shift;
+    my $prev   = $widget->getPrevFocus;
+    $prev->tabFocus if $prev;
+    return;
+}
+
+sub FocusOK {
+    my $widget = shift;
+    my $value;
+    eval { $value = $widget->cget ('-takefocus') };
+    if ( !$@ && defined $value ) {
+        return 0 if $value eq '0';
+        return $widget->winfo ('viewable') ? 1 : 0 if $value eq '1';
+        if ($value) {
+            my $result = eval { $widget->$value () };
+            return $result if defined $result;
+        }
+    }
+    return 0 unless $widget->winfo ('viewable');
+    eval { $value = $widget->cget ('-state') };
+    return 0 if !$@ && defined $value && $value eq 'disabled';
+    my $bindings = '';
+    $bindings .= eval { Tk86::invoke ( 'bind', $widget->PathName ) } // '';
+    $bindings .= "\n" . ( eval { Tk86::invoke ( 'bind', ref($widget) ) } // '' );
+    return scalar grep { /Key|Focus/ } split /\n/, $bindings;
+}
+
+sub EnterFocus {
+    my $widget = shift;
+    return unless $widget;
+    my $event = $widget->XEvent;
+    return unless $event;
+    my $detail = eval { $event->d } // ( ref($event) eq 'HASH' ? $event->{d} : '' );
+    $widget->tabFocus
+        if defined($detail)
+        && ( $detail eq 'NotifyAncestor'
+        || $detail eq 'NotifyNonlinear'
+        || $detail eq 'NotifyInferior' );
+    return;
+}
+
+sub tabFocus {
+    my $widget = shift;
+    return $widget->tabFocus;
+}
+
+sub focusFollowsMouse {
+    my $widget = shift;
+    $widget->bindAll (
+        '<Enter>',
+        sub {
+            my ($target) = @_;
+            $target->EnterFocus if ref($target);
+            return;
+        }
+    );
+    return $widget;
+}
+
+sub _adapt_path_to_os {
+    my %args = @_;
+    for my $option (qw(-initialfile -initialdir)) {
+        next unless defined $args{$option};
+        $args{$option} =~ s#\\#/#g if $^O ne 'MSWin32';
+    }
+    return %args;
+}
+
+sub DialogWrapper {
+    my ( $method, $kind, %args ) = @_;
+    my $created = 0;
+    my $parent  = delete $args{-parent};
+    unless ( defined $parent ) {
+        require Tk86::MainWindow;
+        $parent = Tk86::MainWindow->new;
+        $parent->withdraw;
+        $created = 1;
+    }
+    my $class = "Tk86::$method";
+    require "Tk86/$method.pm";
+    my $dialog = $class->new ( $parent, %args );
+    my $value  = $dialog->Show;
+    $dialog->destroy if $dialog && eval { $dialog->Exists };
+    $parent->destroy if $created;
+    return $value;
+}
+
+sub ColorDialog {
+    my ( $kind, %args ) = @_;
+    return DialogWrapper ( 'ColorDialog', $kind, %args );
+}
+
+sub DirDialog {
+    my ( $kind, %args ) = @_;
+    return DialogWrapper ( 'DirTreeDialog', $kind, %args );
+}
+
+sub FDialog {
+    my ( $kind, %args ) = @_;
+    require Tk86::FBox;
+    return Tk86::FBox::FDialog ( $kind, %args );
+}
+
+sub MessageBox {
+    my ( $kind, %args ) = @_;
+    my $parent = delete $args{-parent};
+    $args{-icon}    = delete $args{-bitmap} if exists $args{-bitmap} && !exists $args{-icon};
+    $args{-message} = delete $args{-text}   if exists $args{-text}   && !exists $args{-message};
+    my $type = delete $args{-type};
+    if ( defined $type ) {
+        my $normalized = lc $type;
+        $normalized = 'okcancel' if $normalized eq 'okcancel' || $normalized eq 'ok_cancel';
+        $normalized = 'yesno'    if $normalized eq 'yesno'    || $normalized eq 'yes_no';
+        $normalized = 'yesnocancel'
+            if $normalized eq 'yesnocancel' || $normalized eq 'yes_no_cancel';
+        $normalized = 'retrycancel' if $normalized eq 'retrycancel';
+        $args{-type} = $normalized
+            if $normalized =~ /\A(?:ok|okcancel|yesno|yesnocancel|retrycancel|abortretryignore)\z/;
+    }
+    $args{-default} = lc $args{-default} if defined $args{-default};
+    $parent ||= Tk86::MainWindow->new;
+    my $box    = $parent->MsgBox (%args);
+    my $answer = $box->Show;
+    $box->destroy if $box && eval { $box->Exists };
+    return $answer;
+}
+
+sub messageBox {
+    my ( $widget, %args ) = @_;
+    $args{-message} = delete $args{-text} if exists $args{-text} && !exists $args{-message};
+    $args{-type}    = lc( $args{-type} // 'ok' );
+    $args{-default} = lc $args{-default} if exists $args{-default};
+    require Tk86::Tk;
+    my $result = Tk86::Tk->messageBox ( -parent => $widget, %args );
+    return ucfirst $result;
+}
+
+sub getOpenFile {
+    my ( $widget, %args ) = @_;
+    require Tk86::Tk;
+    return Tk86::Tk->getOpenFile ( -parent => $widget, %args );
+}
+
+sub getSaveFile {
+    my ( $widget, %args ) = @_;
+    require Tk86::Tk;
+    return Tk86::Tk->getSaveFile ( -parent => $widget, %args );
+}
+
+sub chooseColor {
+    my ( $widget, %args ) = @_;
+    require Tk86::Tk;
+    return Tk86::Tk->chooseColor ( -parent => $widget, %args );
+}
+
+sub chooseDirectory {
+    my ( $widget, %args ) = @_;
+    require Tk86::Tk;
+    return Tk86::Tk->chooseDirectory ( -parent => $widget, %args );
+}
+
+*Tk86::MotifFDialog = \&FDialog;
+
 require Tk86::MainWindow;
 
 XSLoader::load ( __PACKAGE__, $VERSION );

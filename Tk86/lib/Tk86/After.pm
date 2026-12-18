@@ -1,6 +1,6 @@
 package Tk86::After;
 use v5.44;
-use Carp     ();
+use Carp ();
 use Tk86 ();
 
 sub new ( $class, $widget, $time, $method, @callback ) {
@@ -34,6 +34,18 @@ sub _invoke ($self) {
         Carp::croak ('invalid Tk86 After method');
     }
     return $self->{widget}->$method (@args);
+}
+
+sub _cancelAll ($widget) {
+    my $objects = delete $widget->{_after_objects} // {};
+    for my $object ( values %{$objects} ) {
+        $object->cancel if ref($object) && eval { $object->can ('cancel') };
+    }
+    return;
+}
+
+sub submit ($self) {
+    return $self->_submit;
 }
 
 sub _submit ($self) {

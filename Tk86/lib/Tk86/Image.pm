@@ -7,6 +7,26 @@ use Tk86 ();
 my $AUTO_NAME = 0;
 our $AUTOLOAD;
 
+sub ClassInit {
+    my ( $package, $mw ) = @_;
+    return $package;
+}
+
+sub Install {
+    my ( $class, $mw ) = @_;
+    return;
+}
+
+sub Construct ( $base, $name ) {
+    my $class = ( caller(0) )[0];
+    no strict 'refs';
+    *{"Tk86::Widget::$name"} = sub {
+        my $parent = shift;
+        return $class->new ( $parent, @_ );
+    };
+    return $class;
+}
+
 sub new ( $class, $parent, %args ) {
     croak ("parent must be a Tk86::Widget")
         unless blessed ($parent) && $parent->isa ('Tk86::Widget');

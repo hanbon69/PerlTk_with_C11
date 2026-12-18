@@ -15,7 +15,7 @@ sub new ( $class, %args ) {
     Tk86::resetFileEvents     ();
     my $self = bless {
         _path         => '.',
-        _command      => '',
+        _command      => [],
         _destroyed    => 0,
         _child_counts => {},
         _children     => {},
@@ -44,6 +44,122 @@ sub Existing {
 
 sub FindMenu ( $self, $char = undef ) {
     return $self->_find_menu_child ($char);
+}
+
+sub command ( $self, @args ) {
+    $self->{_command} = $args[0] if @args;
+    return $self->{_command};
+}
+
+sub CmdLine ($self) {
+    return $self->command;
+}
+
+sub apply_command_line ($self) {
+    unless ( ref( $self->{_command} ) eq 'ARRAY' && @{ $self->{_command} } ) {
+        $self->{_command} = [ $0, @ARGV ];
+    }
+    return $self;
+}
+
+sub InitBindings ($self) {
+    $self->bindAll  ( '<Tab>', sub { $self->focusNext; return } );
+    $self->eventAdd ( '<<LeftTab>>', '<Shift-Tab>' );
+    eval { $self->eventAdd ( '<<LeftTab>>', '<ISO_Left_Tab>' ) };
+    eval { $self->eventAdd ( '<<LeftTab>>', '<hpBackTab>' ) };
+    $self->bindAll ( '<<LeftTab>>', sub { $self->focusPrev; return } );
+    my $system = $self->windowingsystem;
+    if ( $system eq 'x11' ) {
+        $self->eventAdd ( '<<Cut>>',
+            '<Control-Key-x>', '<Lock-Control-Key-X>', '<Key-F20>', '<Meta-Key-w>' );
+        $self->eventAdd (
+            '<<Copy>>', '<Control-Key-c>', '<Lock-Control-Key-C>', '<Key-F16>',
+            '<Control-Key-w>'
+        );
+        $self->eventAdd (
+            '<<Paste>>', '<Control-Key-v>', '<Lock-Control-Key-V>', '<Key-F18>',
+            '<Control-Key-y>'
+        );
+        $self->eventAdd ( '<<PasteSelection>>', '<ButtonRelease-2>' );
+        $self->eventAdd (
+            '<<Undo>>',   '<Control-Key-z>',
+            '<Key-Undo>', '<Key-F14>',
+            '<Control-Key-underscore>'
+        );
+        $self->eventAdd ( '<<Redo>>',
+            '<Control-Key-y>', '<Shift-Key-Undo>', '<Key-F12>', '<Shift-Key-F14>' );
+    }
+    elsif ( $system eq 'win32' ) {
+        $self->eventAdd ( '<<Cut>>',   '<Control-Key-x>', '<Shift-Key-Delete>' );
+        $self->eventAdd ( '<<Copy>>',  '<Control-Key-c>', '<Control-Key-Insert>' );
+        $self->eventAdd ( '<<Paste>>', '<Control-Key-v>', '<Shift-Key-Insert>' );
+        $self->eventAdd ( '<<Undo>>',  '<Control-Key-z>' );
+        $self->eventAdd ( '<<Redo>>',  '<Control-Key-y>' );
+    }
+    elsif ( $system eq 'aqua' ) {
+        $self->eventAdd ( '<<Cut>>',            '<Command-Key-x>', '<Key-F2>' );
+        $self->eventAdd ( '<<Copy>>',           '<Command-Key-c>', '<Key-F3>' );
+        $self->eventAdd ( '<<Paste>>',          '<Command-Key-v>', '<Key-F4>' );
+        $self->eventAdd ( '<<PasteSelection>>', '<ButtonRelease-2>' );
+        $self->eventAdd ( '<<Clear>>',          '<Clear>' );
+        $self->eventAdd ( '<<Undo>>',           '<Command-Key-z>' );
+        $self->eventAdd ( '<<Redo>>',           '<Command-Key-y>' );
+    }
+    elsif ( $system eq 'classic' ) {
+        $self->eventAdd ( '<<Cut>>',            '<Control-Key-x>', '<Key-F2>' );
+        $self->eventAdd ( '<<Copy>>',           '<Control-Key-c>', '<Key-F3>' );
+        $self->eventAdd ( '<<Paste>>',          '<Control-Key-v>', '<Key-F4>' );
+        $self->eventAdd ( '<<PasteSelection>>', '<ButtonRelease-2>' );
+        $self->eventAdd ( '<<Clear>>',          '<Clear>' );
+        $self->eventAdd ( '<<Undo>>',           '<Control-Key-z>', '<Key-F1>' );
+        $self->eventAdd ( '<<Redo>>',           '<Control-Key-Z>' );
+    }
+    require Tk86::Ev;
+    $self->bindAll (
+        '<Alt-KeyPress>',
+        [
+            sub {
+                my ( $widget, $char ) = @_;
+                $self->TraverseToMenu ($char);
+                return;
+            },
+            Tk86::Ev->new ('K'),
+        ]
+    );
+    $self->bindAll ( '<F10>', sub { $self->FirstMenu; return } );
+    return $self;
+}
+
+sub WMSaveYourself ($self) {
+    my $cmd  = $self->command;
+    my @args = ref($cmd) eq 'ARRAY' ? @{$cmd} : ( defined($cmd) ? $cmd : () );
+    @args = ($0) unless @args;
+    my $i = 1;
+    while ( $i < @args ) {
+        if ( $args[$i] eq '-iconic' ) {
+            splice @args, $i, 1;
+        }
+        elsif ( $args[$i] =~ /^-(geometry|iconposition)$/ ) {
+            splice @args, $i, 2;
+        }
+        else {
+            $i++;
+        }
+    }
+    my @ip   = Tk86::splitList ( Tk86::invoke ( 'wm', 'iconposition', '.' ) );
+    my $icon = eval { Tk86::invoke ( 'wm', 'iconwindow', '.' ) };
+    if ( defined($icon) && length "$icon" ) {
+        my $icon_geometry = eval { Tk86::invoke ( 'wm', 'geometry', $icon ) };
+        @ip = $icon_geometry =~ /\d+x\d+([+-]\d+)([+-]\d+)/
+            if defined($icon_geometry);
+    }
+    splice @args, 1, 0, '-iconposition' => join( ',', @ip ) if @ip == 2;
+    my $state = eval { Tk86::invoke ( 'wm', 'state', '.' ) };
+    splice @args, 1, 0, '-iconic' if defined($state) && $state eq 'iconic';
+    my $geometry = eval { Tk86::invoke ( 'wm', 'geometry', '.' ) };
+    splice @args, 1, 0, '-geometry' => $geometry if defined($geometry);
+    $self->command ( [@args] );
+    return $self;
 }
 
 sub title ( $self, @args ) {

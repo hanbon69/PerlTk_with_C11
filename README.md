@@ -171,11 +171,12 @@ DISPLAY=:0 make test
   - Phase 15: FileSelect 디렉터리·파일 목록·필터·생성·모달 선택
   - Phase 16: 시스템 libjpeg 기반 JPEG 파일·바이너리 읽기
   - Phase 17: JPEG 쓰기·base64 입출력·투명 배경 병합과 시스템/번들 libjpeg 폴백
-  - 8.6.18·8.6.17·ASan/UBSan·`make disttest` 기준 Tk86 전체 회귀 98개 프로그램·7265건 통과, 8.6.0 최소 목표 98개 프로그램·7262건 통과, 번들 JPEG 6b 경로도 최신 98개 프로그램·7265건 통과
+  - 8.6.18·8.6.17·ASan/UBSan·`make disttest` 기준 Tk86 전체 회귀 99개 프로그램·7417건 통과, 8.6.0 최소 목표 99개 프로그램·7414건 통과, 번들 JPEG 6b 경로도 최신 99개 프로그램·7417건 통과
   - P1 런타임·수명 검증 완료: Derived cleanup/callback array, 외부 bind 교체 stale callback 정리, IO linecommand 예외 cleanup, bytearray/invalid UTF-8/NUL/non-BMP/taint 경계, 직접 링크 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 분리·fork/thread 정책, Balloon GUI 플레이크 안정화
+  - P3 공개 호환 정리 완료: Widget 명시 생성자·Construct/Delegates, Derived Subconfigure/helper, MainWindow InitBindings/WMSaveYourself, Tk.pm 편의 API 32개, Clipboard/ProgressBar/ReindexedText/Animation/Balloon/Canvas/Image/ItemStyle/MsgBox/Wm 호환 helper 추가. 명시적 범위 제외는 `Tk_cmd`·`form`·`propertyRoot`·Trace 내부 3개만 남음
   - 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가
   - Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 추가
-  - 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`·`cget`에 노출하고 별칭 행을 정규화한 뒤 현재 8.6.18 빌드에서 98개 프로그램·7265건 통과
+  - 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`·`cget`에 노출하고 별칭 행을 정규화한 뒤 현재 8.6.18 빌드에서 99개 프로그램·7417건 통과
   - TixGrid·TList·HList 실제 드래그/드롭 이벤트, POD·데모·이미지 패키징, Tk86 단독 설치, ASan/UBSan·disttest와 GCC 15 경고·정적 분석 재검증 완료
   - 기존 Tk 8.4 기준선: 76개 프로그램·4370건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리하고, Tk86 전체 위젯·API·자원 패리티를 완성 목표로 검증

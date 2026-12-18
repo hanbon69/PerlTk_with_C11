@@ -26,7 +26,7 @@ native Tcl 명령 위에 CamelCase API·공개 이벤트 래퍼·클래스 바�
 - Tree, DirTree, Dirlist, DirTreeDialog
 - Balloon, Animation
 
-LabEntry·LabFrame·LabRadiobutton은 생성·옵션 위임·이벤트/수명 경로를 제공하며 `LabFrame`은 `place` 기반 `acrosstop` 배치와 label/option 매핑을 지원한다. 복잡한 `ConfigSpecs`·`Delegates` 조합의 잔여 계약은 `TK86-PARITY.md`의 P1 검증 항목이다. 기본 Frame은 `-label`·`-labelVariable`·`-labelPack` 라벨 유틸리티를 제공한다.
+LabEntry·LabFrame·LabRadiobutton은 생성·옵션 위임·이벤트/수명 경로를 제공하며 `LabFrame`은 `place` 기반 `acrosstop` 배치와 label/option 매핑을 지원한다. 복잡한 `ConfigSpecs`·`Delegates` 조합과 파괴 수명은 `TK86-PARITY.md`의 P1 검증에서 완료했다. 기본 Frame은 `-label`·`-labelVariable`·`-labelPack` 라벨 유틸리티를 제공한다.
 
 ### ttk
 
@@ -41,7 +41,7 @@ LabEntry·LabFrame·LabRadiobutton은 생성·옵션 위임·이벤트/수명 �
 - Font, FontChooser
 - Binary, Variable, Event::IO, IO
 
-## 2. 선행 호환 계층 — 기본 구현 완료, 잔여 계약 검증
+## 2. 선행 호환 계층 — P1 계약 검증 완료
 
 기존 파생 위젯 이식에 필요한 공통 계층은 기본 구현을 완료했다.
 
@@ -51,7 +51,7 @@ LabEntry·LabFrame·LabRadiobutton은 생성·옵션 위임·이벤트/수명 �
 - `MainWindow`/`MainLoop` 진입점과 `Tk86::Wm`·`winfo` 편의 API
 - 컨텍스트별 리스트·배열 참조·위젯 객체 반환 기반
 
-남은 항목은 복잡한 `ConfigSpecs` 조합·`ConfigChanged` 전체 계약, callback widget-first 경계, 외부 bind 교체 통지, 일부 레거시 Tcl/Perl 브리지 메서드 검증이며, 상세 목록은 `TK86-PARITY.md`의 P1/P3 백로그에 있다.
+`ConfigSpecs` 조합·`ConfigChanged` 계약·callback widget-first 경계·외부 bind 교체 통지·P3 공개 호환 helper 정리는 완료했다. 명시적 범위 제외 항목과 상세 근거는 `TK86-PARITY.md`에 있다.
 
 ## 3. 우선순위 1 완료
 
@@ -100,6 +100,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **98개 프로그램·7265건 통과**
-- 시스템 Tcl/Tk 8.6.17: **98개 프로그램·7265건 통과**
+- Tcl/Tk 8.6.18: **99개 프로그램·7417건 통과**
+- 시스템 Tcl/Tk 8.6.17: **99개 프로그램·7417건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

@@ -3,6 +3,16 @@ use v5.44;
 use Carp         ();
 use Scalar::Util qw(blessed);
 
+sub ClassInit {
+    my ( $package, $mw ) = @_;
+    return $package;
+}
+
+sub Install {
+    my ( $class, $mw ) = @_;
+    return;
+}
+
 sub new ( $class, $widget, $type, %args ) {
     Carp::croak ('ItemStyle requires a widget') unless blessed ($widget);
     Carp::croak ('ItemStyle type is required')  unless defined($type) && length($type);

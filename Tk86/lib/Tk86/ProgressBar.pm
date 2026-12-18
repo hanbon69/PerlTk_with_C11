@@ -216,6 +216,61 @@ sub _apply_geometry ($self) {
     return;
 }
 
+sub _layoutRequest ( $self, $why = 0 ) {
+    $self->{layout_pending} = ( $self->{layout_pending} // 0 ) | ( $why // 0 );
+    unless ( $self->{_layout_after} ) {
+        $self->{_layout_after} = $self->afterIdle (
+            sub {
+                delete $self->{_layout_after};
+                $self->_arrange if $self->Exists;
+                return;
+            }
+        );
+    }
+    return;
+}
+
+sub _arrange ($self) {
+    my $why = delete $self->{layout_pending} // 0;
+    delete $self->{_layout_after};
+    $self->_apply_geometry if $why & 4;
+    $self->_draw;
+    return $self;
+}
+
+sub ConfigChanged ( $self, $args = undef, $changed = undef ) {
+    $changed //= $args if !defined($changed) && ref($args) eq 'HASH';
+    $changed //= {};
+    my $why = 0;
+    for my $key (qw(-from -to -blocks -padx -pady -gap -colors -resolution -troughcolor)) {
+        if ( exists $changed->{$key} ) {
+            $why |= 1;
+            last;
+        }
+    }
+    for my $key (qw(-borderwidth -length -width -highlightthickness -anchor)) {
+        if ( exists $changed->{$key} ) {
+            $why |= 4;
+            last;
+        }
+    }
+    $self->_layoutRequest ($why) if $why;
+    return;
+}
+
+sub Destroyed ($self) {
+    if ( $self->{_variable} ) {
+        $self->{_variable}->RemoveTrace ( 'w', $self->{_trace} ) if $self->{_trace};
+        $self->{_variable}->Release;
+        delete $self->{_variable};
+        delete $self->{_trace};
+    }
+    if ( my $after = delete $self->{_layout_after} ) {
+        eval { Tk86::afterCancel ($after) };
+    }
+    return;
+}
+
 sub value ( $self, $value = undef ) {
     my $old = $self->_current_value;
     if ( defined($value) ) {
@@ -302,12 +357,7 @@ sub configure ( $self, @args ) {
 }
 
 sub destroy ($self) {
-    if ( $self->{_variable} ) {
-        $self->{_variable}->RemoveTrace ( 'w', $self->{_trace} ) if $self->{_trace};
-        $self->{_variable}->Release;
-        delete $self->{_variable};
-        delete $self->{_trace};
-    }
+    $self->Destroyed;
     return $self->SUPER::destroy;
 }
 

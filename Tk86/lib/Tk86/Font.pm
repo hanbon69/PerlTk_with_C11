@@ -131,6 +131,8 @@ sub Size       ( $self, @args ) { return $self->configure ( '-size',       @args
 sub Underline  ( $self, @args ) { return $self->configure ( '-underline',  @args ) }
 sub Overstrike ( $self, @args ) { return $self->configure ( '-overstrike', @args ) }
 
+sub _xonly { return '*' }
+
 sub Foundry  { return '*' }
 sub Swidth   { return '*' }
 sub Adstyle  { return '*' }

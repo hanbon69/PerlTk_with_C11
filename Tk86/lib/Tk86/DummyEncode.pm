@@ -8,6 +8,18 @@ sub getEncoding ( $class, $name ) {
     return bless { Name => $name }, $class . '::' . $package;
 }
 
+sub encode {
+    my ( $self, $text, $check ) = @_;
+    $_[1] = '' if $check;
+    return $text;
+}
+
+sub decode {
+    my ( $self, $bytes, $check ) = @_;
+    $_[1] = '' if $check;
+    return $bytes;
+}
+
 package Tk86::DummyEncode::iso8859_1;
 
 sub encode {

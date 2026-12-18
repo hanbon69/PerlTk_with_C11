@@ -30,6 +30,20 @@ sub wm {
 
 *Tk86::Widget::wm = \&wm;
 
+sub Populate ( $cw, $args = undef ) {
+    if ( ref($cw) && $cw->can ('ConfigSpecs') ) {
+        my $ok = eval {
+            $cw->ConfigSpecs (
+                '-overanchor' => [ 'PASSIVE', undef, undef, undef ],
+                '-popanchor'  => [ 'PASSIVE', undef, undef, undef ],
+                '-popover'    => [ 'PASSIVE', undef, undef, undef ],
+            );
+            1;
+        };
+    }
+    return;
+}
+
 sub SetBindtags ($self) {
     $self->bindtags ( [ ref($self), $self, 'all' ] );
     return $self;

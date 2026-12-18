@@ -241,7 +241,10 @@ sub _create ( $class, $parent, $command, $pathName, %args ) {
 sub AUTOLOAD ( $self, @args ) {
     my $method = $AUTOLOAD;
     $method =~ s/.*:://;
+    return $self->_autoload_widget ( $method, @args );
+}
 
+sub _autoload_widget ( $self, $method, @args ) {
     if ( $method eq 'Photo' ) {
         require Tk86::Photo;
         return Tk86::Photo->new ( $self, @args );
@@ -257,6 +260,9 @@ sub AUTOLOAD ( $self, @args ) {
     if ( $method =~ /\AScrl(\w+)\z/ ) {
         my $type = $1;
         return $self->Scrolled ( $type, @args );
+    }
+    if ( $method eq 'SrclTixGrid' ) {
+        return $self->Scrolled ( 'TixGrid', @args );
     }
     if ( $method eq 'Toplevel' ) {
         require Tk86::Toplevel;
@@ -300,7 +306,7 @@ sub AUTOLOAD ( $self, @args ) {
     }
     if ( $method eq 'ColorDialog' ) {
         require Tk86::ColorDialog;
-        return Tk86::ColorDialog->new ( $self, @args );
+        return 'Tk86::ColorDialog'->new ( $self, @args );
     }
     if ( $method eq 'FileSelect' ) {
         require Tk86::FileSelect;
@@ -2262,7 +2268,7 @@ sub CreateArgs ( $class, $parent, $args ) {
 sub True  ( $self = undef ) { return 1 }
 sub False ( $self = undef ) { return 0 }
 
-sub FindMenu ($self) { return undef }
+sub FindMenu ( $self, $char = undef ) { return undef }
 
 sub _find_menu_child ( $self, $char = undef ) {
     for my $child ( $self->children ) {
@@ -2502,6 +2508,150 @@ sub destroy ($self) {
     $self->_mark_destroyed;
     return;
 }
+
+sub Delegates ( $self, @args ) {
+    $self->{_delegates} //= {};
+    while (@args) {
+        my $key   = shift @args;
+        my $value = shift @args;
+        $self->{_delegates}{$key} = $value if defined $key;
+    }
+    return $self->{_delegates};
+}
+
+sub _delegate_for ( $self, $method ) {
+    my $delegates = $self->{_delegates}   // {};
+    my $widget    = $delegates->{$method} // $delegates->{DEFAULT};
+    return unless defined $widget;
+    $widget = $self->Subwidget ($widget) if !ref($widget);
+    return $widget;
+}
+
+sub DelegateFor ( $self, $method ) {
+    my $widget = $self;
+    my %seen;
+    while ( ref($widget) && exists $widget->{_delegates} ) {
+        my $next = $widget->_delegate_for ($method);
+        last unless defined($next) && ref($next);
+        my $key = "$next";
+        last if $seen{$key}++;
+        last if $next == $widget;
+        $widget = $next;
+    }
+    return $widget;
+}
+
+sub Construct ( $base, $name ) {
+    my $class = ( caller(0) )[0];
+    no strict 'refs';
+    *{ $base . '::Is' . $name }  = \&False;
+    *{ $class . '::Is' . $name } = \&True;
+    *{ $base . '::' . $name }    = sub {
+        my $self = shift;
+        return $class->new ( $self->DelegateFor ('Construct'), @_ );
+    };
+    return $class;
+}
+
+sub _AutoloadTkWidget ( $self, $method ) {
+    my $file = "Tk86/$method.pm";
+    require $file;
+    return "Tk86::Widget::$method";
+}
+
+sub _busy ( $self, $flag = 0 ) {
+    $self->bell if $flag;
+    return;
+}
+
+sub TraverseToMenu ( $self, $char ) {
+    return unless defined($char) && $char ne '';
+    return $self->toplevel->FindMenu ($char);
+}
+
+sub FirstMenu ($self) {
+    return $self->toplevel->FindMenu ('');
+}
+
+sub _custom_autoload_package ($self) {
+    my $class = ref($self) || $self;
+    my @queue = ($class);
+    my %seen;
+    no strict 'refs';
+    while (@queue) {
+        my $package = shift @queue;
+        next            if $seen{$package}++;
+        next            if $package eq 'Tk86::Widget';
+        return $package if defined &{"${package}::AUTOLOAD"};
+        push @queue, @{"${package}::ISA"} if @{"${package}::ISA"};
+    }
+    return;
+}
+
+sub _explicit_widget_method ( $self, $name, @args ) {
+    if ( my $package = _custom_autoload_package ($self) ) {
+        no strict 'refs';
+        no warnings 'once';
+        local ${"${package}::AUTOLOAD"} = "${package}::$name";
+        return $self->AUTOLOAD (@args);
+    }
+    return $self->_autoload_widget ( $name, @args );
+}
+
+sub ScrlText ( $self, @args ) {
+    return $self->_explicit_widget_method ( 'ScrlText', @args );
+}
+
+sub ScrlROText ( $self, @args ) {
+    return $self->_explicit_widget_method ( 'ScrlROText', @args );
+}
+
+sub ScrlTiler ( $self, @args ) {
+    return $self->_explicit_widget_method ( 'ScrlTiler', @args );
+}
+
+sub SrclTixGrid ( $self, @args ) {
+    return $self->_explicit_widget_method ( 'SrclTixGrid', @args );
+}
+
+for my $name (
+    qw(Button Canvas Checkbutton Entry Frame Label Labelframe Listbox Menu
+    Menubutton Message Optionmenu Panedwindow Photo Pixmap Bitmap
+    Radiobutton Scale Scrollbar Spinbox Text Toplevel)
+    )
+{
+    no strict 'refs';
+    *{$name} = sub {
+        my ( $self, @args ) = @_;
+        return $self->_explicit_widget_method ( $name, @args );
+    };
+}
+
+sub WidgetMethod ( $self, $name, @args ) {
+    return $self->_dispatch ( $name, @args );
+}
+
+*Tk86::Widget::FocusOK           = \&Tk86::FocusOK;
+*Tk86::Widget::getNextFocus      = \&Tk86::getNextFocus;
+*Tk86::Widget::getPrevFocus      = \&Tk86::getPrevFocus;
+*Tk86::Widget::EnterFocus        = \&Tk86::EnterFocus;
+*Tk86::Widget::BackTrace         = \&Tk86::BackTrace;
+*Tk86::Widget::SplitString       = \&Tk86::SplitString;
+*Tk86::Widget::TranslateFileName = \&Tk86::TranslateFileName;
+*Tk86::Widget::findINC           = \&Tk86::findINC;
+*Tk86::Widget::getEncoding       = \&Tk86::getEncoding;
+*Tk86::Widget::updateWidgets     = \&Tk86::updateWidgets;
+*Tk86::Widget::interps           = \&Tk86::interps;
+*Tk86::Widget::ImageNames        = \&Tk86::ImageNames;
+*Tk86::Widget::ImageTypes        = \&Tk86::ImageTypes;
+
+sub Error ( $self, @args ) {
+    require Tk86::ErrorDialog;
+    return Tk86::Error ( $self, @args );
+}
+
+*Tk86::Widget::backtrace      = \&Tk86::backtrace;
+*Tk86::Widget::die_with_trace = \&Tk86::die_with_trace;
 
 sub DESTROY ($self) { return }
 

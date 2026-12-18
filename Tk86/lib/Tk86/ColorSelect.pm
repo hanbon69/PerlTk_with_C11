@@ -117,6 +117,17 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub _rgbTxtPath {
+    return (
+        '/usr/local/lib/X11/rgb.txt',   '/usr/lib/X11/rgb.txt',
+        '/usr/X11R6/lib/X11/rgb.txt',   '/usr/local/X11R5/lib/X11/rgb.txt',
+        '/X11/R5/lib/X11/rgb.txt',      '/X11/R4/lib/rgb/rgb.txt',
+        '/usr/openwin/lib/X11/rgb.txt', '/usr/share/X11/rgb.txt',
+        '/usr/X11/share/X11/rgb.txt',   '/usr/X11R6/share/X11/rgb.txt',
+        '/etc/X11R6/rgb.txt',           '/etc/X11/rgb.txt',
+    );
+}
+
 sub _load_names ($self) {
     my @paths = qw(
         /usr/share/X11/rgb.txt /usr/lib/X11/rgb.txt /usr/local/lib/X11/rgb.txt

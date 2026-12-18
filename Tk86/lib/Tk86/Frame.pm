@@ -17,6 +17,26 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub ConfigDelegate ( $cw, $name, @skip ) {
+    my $sw = $cw->Subwidget ($name);
+    return $cw unless $sw;
+    my %skip = map { $_ => 1 } @skip;
+    my @specs;
+    for my $row ( $sw->configure ) {
+        my @info = @{$row};
+        next if @info == 2;
+        my $option = $info[0];
+        next unless defined $option;
+        next if $skip{$option};
+        $option =~ s/^-(.*)/-$name\u$1/;
+        $info[0] = Tk86::Configure->new ( $sw, $info[0] );
+        pop @info;
+        push @specs, $option => \@info;
+    }
+    $cw->ConfigSpecs (@specs) if @specs && $cw->isa ('Tk86::Derived');
+    return $cw;
+}
+
 sub CreateOptions {
     return ( shift->SUPER::CreateOptions, '-colormap', '-visual', '-container' );
 }

@@ -38,7 +38,20 @@ sub new ( $class, $parent, %args ) {
         -numscreens      => 1,
     };
     push @BALLOONS, $self;
+    $self->OnDestroy ( sub { $self->_destroyed; return } );
     return $self;
+}
+
+sub _destroyed ($self) {
+    @BALLOONS = grep { $_ != $self } @BALLOONS;
+    if ( my $after = delete $self->{_after} ) {
+        eval { Tk86::afterCancel ($after) };
+    }
+    for my $key ( grep { /\Aimg_/ } keys %{$self} ) {
+        my $image = delete $self->{$key};
+        eval { $image->delete } if ref($image) && eval { $image->can ('delete') };
+    }
+    return;
 }
 
 sub _get_client ( $self, $client ) {

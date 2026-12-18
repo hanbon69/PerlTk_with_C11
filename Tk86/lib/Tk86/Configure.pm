@@ -7,13 +7,22 @@ sub new ( $class, @args ) {
     return bless \@args, $class;
 }
 
+sub _strip_option_arg ( $fixed, @args ) {
+    if ( @{$fixed} && @args >= 1 && defined( $args[0] ) && !ref( $args[0] ) && $args[0] =~ /\A-/ ) {
+        shift @args;
+    }
+    return @args;
+}
+
 sub cget ( $alias, @args ) {
     my ( $set, $get, $widget, @fixed ) = @{$alias};
+    @args = _strip_option_arg ( \@fixed, @args );
     return $widget->$get ( @fixed, @args );
 }
 
 sub configure ( $alias, @args ) {
     my ( $set, $get, $widget, @fixed ) = @{$alias};
+    @args = _strip_option_arg ( \@fixed, @args );
     my @result = $widget->$set ( @fixed, @args );
     return wantarray ? @result : $result[0];
 }

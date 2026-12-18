@@ -9,7 +9,7 @@ use IO::Handle   ();
 use POSIX        ();
 use Scalar::Util qw(weaken);
 use Symbol       ();
-use Tk86     ();
+use Tk86         ();
 
 our @EXPORT_OK = qw(READABLE WRITABLE EXCEPTION);
 
@@ -21,6 +21,12 @@ use constant {
 
 my %BY_FD;
 my %BY_EVENT_FD;
+
+sub PrintArgs {
+    my $func = ( caller(1) )[3];
+    print "$func(", join( ',', @_ ), ")\n";
+    return;
+}
 
 sub _remember ($self) {
     $BY_FD{ $self->{fd} }             = $self;

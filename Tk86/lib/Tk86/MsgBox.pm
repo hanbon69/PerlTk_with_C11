@@ -67,6 +67,15 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub _tk_messageBox {
+    my (%args) = @_;
+    my $parent = delete $args{-parent};
+    my $md     = $parent->MsgBox (%args);
+    my $an     = $md->Show;
+    $md->destroy if $md && $md->Exists;
+    return $an;
+}
+
 sub _invoke_named_button ( $self, $name ) {
     my $button = $self->{_buttons}{$name};
     return $button->invoke if $button;

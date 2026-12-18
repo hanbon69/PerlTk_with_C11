@@ -26,6 +26,18 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub _get_childinfos ( $self, $maxdepth, $level, $path ) {
+    my @children = $self->infoChildren ($path);
+    my @tmp;
+    if ( $level < $maxdepth ) {
+        for my $child (@children) {
+            push @tmp, $self->_get_childinfos ( $maxdepth, $level + 1, $child );
+        }
+    }
+    push @children, @tmp;
+    return @children;
+}
+
 sub _selected_name ($self) {
     my @selection = $self->info ('selection');
     return $selection[0] if @selection;
