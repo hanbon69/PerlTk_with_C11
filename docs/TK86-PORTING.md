@@ -563,9 +563,11 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **99개 프로그램·7417건 통과**, 8.6.0에서 **99개 프로그램·7414건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **100개 프로그램·7494건 통과**, 8.6.0에서 **100개 프로그램·7491건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
+
+8단계 P3 잔여 구현에서는 22개 위젯 `Tk_cmd` 공통 팩토리, `place` 기반 `form` geometry manager(`formConfigure`/`Check`/`Forget`/`Grid`/`Info`/`Slaves`, `LabFrame` 위임), Xlib 기반 XS `property`/`propertyRoot`(format 8/16/32·ATOM·STRING, root·명시 window id), `Trace` `fetch`/`store`/`destroy` 호환 메서드를 추가했다. 모듈 및 Tk.pm 공개 API 기계적 잔여는 0개다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -645,10 +647,12 @@ man page를 함께 설치한다.
   - (완료) Table/Pane/NoteBook geometry manager/Derived 호환 훅 28개와 Widget geometry 보조 메서드
   - (완료) DialogBox/Dialog/MsgBox의 옵션·색상 전파·포커스·grab·global grab·버튼/키보드 세부
 - **(완료) P3 내부·공개 호환 정리**
-  - P3 후보 112개 중 84개를 공개 호환 helper로 보강하고 Tk.pm 공개 편의 API 32개를 추가
+  - 7단계: P3 후보 112개 중 84개와 Tk.pm 공개 편의 API 32개 구현
+  - 8단계: 남은 28개(`Tk_cmd` 22개 위젯, `form` 2개, `propertyRoot`, `Trace` `destroy`/`fetch`/`store`) 구현
   - Widget 명시 생성자·Scrl* 메서드·Construct/Delegates/DelegateFor, Derived Subconfigure/helper, MainWindow InitBindings/WMSaveYourself/apply_command_line
   - After·Animation·Balloon·Canvas·Clipboard·ColorSelect·DummyEncode·Event::IO·Font·Frame·Image·ItemStyle·MsgBox·ProgressBar·Reindex/ReindexedText·Tree·Wm 호환 helper
-  - 명시적 범위 제외(잔여 28개): 22개 위젯 `Tk_cmd`, `Widget`/`LabFrame`의 `form`, `Widget::propertyRoot`, `Trace`의 `destroy`/`fetch`/`store`
+  - X11 `property`/`propertyRoot` XS 브리지, `form` geometry manager, `Trace` Tie::Watch 호환 메서드
+  - 모듈 감사 및 Tk.pm 공개 API 감사 잔여 0개
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

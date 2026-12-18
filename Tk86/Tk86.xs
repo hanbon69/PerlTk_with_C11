@@ -1516,6 +1516,252 @@ static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
     return retval;
 }
 
+
+static int Tk86PropertyXError(ClientData data, XErrorEvent *event) {
+    int *failed = (int *) data;
+    *failed = 1;
+    return 0;
+}
+
+static Tk_Window Tk86PropertyWindow(pTHX_ SV *target, Tk_Window base, Window *xid) {
+    STRLEN length = 0;
+    const char *name = SvPV(target, length);
+    Tk_Window window;
+    char *end = NULL;
+    unsigned long parsed;
+
+    if (length == 4 && strncmp(name, "root", 4) == 0) {
+        *xid = RootWindowOfScreen(Tk_Screen(base));
+        return base;
+    }
+    if (length > 0 && name[0] == '.') {
+        window = Tk_NameToWindow(tk86Interp, name, base);
+        if (window == NULL) {
+            croak("Bad window '%s'", name);
+        }
+        Tk_MakeWindowExist(window);
+        *xid = Tk_WindowId(window);
+        return window;
+    }
+    errno = 0;
+    parsed = strtoul(name, &end, 10);
+    if (length > 0 && end != name && *end == '\0' && errno == 0) {
+        *xid = (Window) parsed;
+        return base;
+    }
+    window = Tk_NameToWindow(tk86Interp, name, base);
+    if (window == NULL) {
+        croak("Bad window '%s'", name);
+    }
+    Tk_MakeWindowExist(window);
+    *xid = Tk_WindowId(window);
+    return window;
+}
+
+static int Tk86PropertyFormat(Display *display, Window xid, Atom atom,
+                              unsigned long *bytes_after) {
+    Atom type = None;
+    int format = 0;
+    unsigned long count = 0;
+    unsigned char *prop = NULL;
+    unsigned long after = 0;
+
+    if (XGetWindowProperty(display, xid, atom, 0L, 0L, False, AnyPropertyType,
+                           &type, &format, &count, &after, &prop) != Success) {
+        return 0;
+    }
+    if (prop != NULL) {
+        XFree(prop);
+    }
+    if (bytes_after != NULL) {
+        *bytes_after = after;
+    }
+    if (type == None) {
+        return 0;
+    }
+    return format;
+}
+
+static SV *Tk86PropertyGet(pTHX_ Tk_Window base, Window xid, const char *name) {
+    Display *display = Tk_Display(base);
+    Atom atom = Tk_InternAtom(base, name);
+    unsigned long bytes_after = 0;
+    int format = Tk86PropertyFormat(display, xid, atom, &bytes_after);
+    Atom type = None;
+    unsigned long count = 0;
+    unsigned long after = 0;
+    unsigned char *prop = NULL;
+    unsigned long length;
+    SV *result;
+
+    if (format == 0) {
+        croak("Property %s does not exist on 0x%lx", name, (unsigned long) xid);
+    }
+    length = bytes_after / 4 + 1;
+    if (XGetWindowProperty(display, xid, atom, 0L, (long) length, False,
+                           AnyPropertyType, &type, &format, &count, &after,
+                           &prop) != Success) {
+        croak("X error in XGetWindowProperty()");
+    }
+    if (prop == NULL || type == None) {
+        if (prop != NULL) {
+            XFree(prop);
+        }
+        croak("Property %s does not exist on 0x%lx", name, (unsigned long) xid);
+    }
+    if (format == 8) {
+        result = newSVpvn((const char *) prop, (STRLEN) count);
+    } else {
+        AV *array = newAV();
+        const char *type_name = Tk_GetAtomName(base, type);
+        unsigned long i;
+        av_push(array, newSVpv(type_name != NULL ? type_name : "", 0));
+        for (i = 0; i < count; i++) {
+            unsigned long value;
+            if (format == 16) {
+                value = ((unsigned short *) prop)[i];
+            } else if (format == 32) {
+                value = ((unsigned long *) prop)[i];
+            } else {
+                XFree(prop);
+                SvREFCNT_dec((SV *) array);
+                croak("No type for format %d", format);
+            }
+            if (type == XA_ATOM) {
+                const char *atom_name = value != None
+                    ? Tk_GetAtomName(base, (Atom) value) : NULL;
+                if (atom_name != NULL) {
+                    av_push(array, newSVpv(atom_name, 0));
+                }
+            } else {
+                av_push(array, newSVuv(value));
+            }
+        }
+        result = newRV_noinc((SV *) array);
+    }
+    XFree(prop);
+    return result;
+}
+
+static int Tk86PropertySet(pTHX_ Tk_Window base, Window xid, const char *name,
+                           const char *type_name, int format, SV *value) {
+    Display *display = Tk_Display(base);
+    Atom atom = Tk_InternAtom(base, name);
+    Atom type = Tk_InternAtom(base, type_name);
+    unsigned char *data = NULL;
+    unsigned long count = 0;
+    int result = 1;
+
+    if (format == 8) {
+        STRLEN length = 0;
+        const char *string = SvPV(value, length);
+        count = (unsigned long) length + 1;
+        data = (unsigned char *) ckalloc(count);
+        memcpy(data, string, length);
+        data[length] = 0;
+    } else if (format == 16 || format == 32) {
+        AV *array = NULL;
+        SSize_t i;
+        if (SvROK(value) && SvTYPE(SvRV(value)) == SVt_PVAV) {
+            array = (AV *) SvRV(value);
+            count = (unsigned long) av_count(array);
+        } else {
+            STRLEN length = 0;
+            (void) SvPV(value, length);
+            count = 1;
+        }
+        if (format == 16) {
+            data = (unsigned char *) ckalloc((size_t) (count ? count : 1) * sizeof(unsigned short));
+        } else {
+            data = (unsigned char *) ckalloc((size_t) (count ? count : 1) * sizeof(unsigned long));
+        }
+        for (i = 0; i < (SSize_t) count; i++) {
+            SV *item;
+            STRLEN length = 0;
+            const char *text;
+            long parsed;
+            char *end = NULL;
+            unsigned long number;
+            if (array != NULL) {
+                SV **entry = av_fetch(array, i, 0);
+                item = entry != NULL ? *entry : &PL_sv_undef;
+            } else {
+                item = value;
+            }
+            text = SvPV(item, length);
+            errno = 0;
+            parsed = strtol(text, &end, 10);
+            if (end != text && *end == '\0' && errno == 0) {
+                number = (unsigned long) parsed;
+            } else if (type == XA_ATOM) {
+                number = (unsigned long) Tk_InternAtom(base, text);
+            } else {
+                ckfree((char *) data);
+                croak("Invalid property integer '%s'", text);
+            }
+            if (format == 16) {
+                ((unsigned short *) data)[i] = (unsigned short) number;
+            } else {
+                ((unsigned long *) data)[i] = number;
+            }
+        }
+    } else {
+        croak("No type for format %d", format);
+    }
+    {
+        int failed = 0;
+        Tk_ErrorHandler handler = Tk_CreateErrorHandler(display, -1, -1, -1,
+            Tk86PropertyXError, (ClientData) &failed);
+        XChangeProperty(display, xid, atom, type, format, PropModeReplace, data, (int) count);
+        XFlush(display);
+        if (handler != NULL) {
+            Tk_DeleteErrorHandler(handler);
+        }
+        if (failed) {
+            result = 0;
+        }
+    }
+    ckfree((char *) data);
+    return result;
+}
+
+static SV *Tk86PropertyList(pTHX_ Tk_Window base, Window xid) {
+    Display *display = Tk_Display(base);
+    Atom *list = NULL;
+    int count = 0;
+    int i;
+    AV *array = newAV();
+    int failed = 0;
+    Tk_ErrorHandler handler = Tk_CreateErrorHandler(display, -1, -1, -1,
+        Tk86PropertyXError, (ClientData) &failed);
+
+    list = XListProperties(display, xid, &count);
+    if (failed) {
+        if (list != NULL) {
+            XFree(list);
+        }
+        if (handler != NULL) {
+            Tk_DeleteErrorHandler(handler);
+        }
+        croak("X error in XListProperties()");
+    }
+    for (i = 0; i < count; i++) {
+        if (list[i] != None) {
+            const char *atom_name = Tk_GetAtomName(base, list[i]);
+            if (atom_name != NULL) {
+                av_push(array, newSVpv(atom_name, 0));
+            }
+        }
+    }
+    if (list != NULL) {
+        XFree(list);
+    }
+    if (handler != NULL) {
+        Tk_DeleteErrorHandler(handler);
+    }
+    return newRV_noinc((SV *) array);
+}
+
 MODULE = Tk86 PACKAGE = Tk86
 
 void
@@ -1554,6 +1800,82 @@ CODE:
         }
     }
     XSRETURN_EMPTY;
+
+SV *
+x11_property(target, subcommand, ...)
+    SV *target
+    SV *subcommand
+CODE:
+{
+    Tk_Window base;
+    Tk_Window window;
+    Window xid = None;
+    STRLEN length = 0;
+    const char *command;
+    SV **argv = &ST(2);
+    int argc = items - 2;
+    int failed = 0;
+    Tk_ErrorHandler handler = NULL;
+    SV *retval = &PL_sv_undef;
+
+    RequireInterp(aTHX);
+    base = Tk_MainWindow(tk86Interp);
+    if (base == NULL) {
+        croak("Tk main window is not available");
+    }
+    window = Tk86PropertyWindow(aTHX_ target, base, &xid);
+    (void) window;
+    command = SvPV(subcommand, length);
+    handler = Tk_CreateErrorHandler(Tk_Display(base), -1, -1, -1,
+        Tk86PropertyXError, (ClientData) &failed);
+    if (length > 0 && command[0] == 'l') {
+        retval = Tk86PropertyList(aTHX_ base, xid);
+    } else if (length > 0 && command[0] == 'e') {
+        Atom atom;
+        int format;
+        if (argc < 1) {
+            croak("property exists requires an atom name");
+        }
+        atom = Tk_InternAtom(base, SvPV_nolen(argv[0]));
+        format = Tk86PropertyFormat(Tk_Display(base), xid, atom, NULL);
+        retval = newSViv(format);
+    } else if (length > 0 && command[0] == 'g') {
+        if (argc < 1) {
+            croak("property get requires an atom name");
+        }
+        retval = Tk86PropertyGet(aTHX_ base, xid, SvPV_nolen(argv[0]));
+    } else if (length > 0 && command[0] == 'd') {
+        Atom atom;
+        if (argc < 1) {
+            croak("property delete requires an atom name");
+        }
+        atom = Tk_InternAtom(base, SvPV_nolen(argv[0]));
+        XDeleteProperty(Tk_Display(base), xid, atom);
+        XFlush(Tk_Display(base));
+        retval = newSViv(1);
+    } else if (length > 0 && command[0] == 's') {
+        if (argc < 4) {
+            croak("property set requires atom, type, format and value");
+        }
+        retval = newSViv(Tk86PropertySet(aTHX_ base, xid,
+            SvPV_nolen(argv[0]), SvPV_nolen(argv[1]), (int) SvIV(argv[2]), argv[3]));
+    } else {
+        if (handler != NULL) {
+            Tk_DeleteErrorHandler(handler);
+        }
+        croak("bad property option: must be get, exists, list, delete or set");
+    }
+    if (handler != NULL) {
+        Tk_DeleteErrorHandler(handler);
+    }
+    if (failed) {
+        SvREFCNT_dec(retval);
+        croak("X error in property operation");
+    }
+    RETVAL = retval;
+}
+OUTPUT:
+    RETVAL
 
 SV *
 eval(script)

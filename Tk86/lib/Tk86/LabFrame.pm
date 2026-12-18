@@ -234,6 +234,13 @@ sub place ( $self, @args ) {
     return $self->SUPER::place (@args);
 }
 
+sub form ( $self, @args ) {
+    if ( @args && defined( $args[0] ) && $args[0] eq 'slaves' ) {
+        return $self->{_frame}->form (@args);
+    }
+    return Tk86::Widget::form ( $self, @args );
+}
+
 sub AUTOLOAD ( $self, @args ) {
     my $method = $AUTOLOAD;
     $method =~ s/.*:://;

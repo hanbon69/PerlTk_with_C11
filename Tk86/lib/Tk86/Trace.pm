@@ -72,6 +72,29 @@ sub traceVinfo ( $parent, $vref ) {
     return $variable->TraceInfo;
 }
 
+sub fetch {
+    my ( $self, @args ) = @_;
+    return eval { $self->Fetch (@args) }
+        if ref($self) && eval { $self->can ('Fetch') };
+    return $self;
+}
+
+sub store {
+    my ( $self, @args ) = @_;
+    return eval { $self->Store (@args) }
+        if ref($self) && eval { $self->can ('Store') };
+    return $self;
+}
+
+sub destroy {
+    my ( $self, @args ) = @_;
+    if ( ref($self) && eval { $self->can ('Fetch') } ) {
+        my $value = eval { $self->Fetch (@args) };
+        return $value;
+    }
+    return $self;
+}
+
 *Tk86::Widget::traceVariable = \&traceVariable;
 *Tk86::Widget::traceVdelete  = \&traceVdelete;
 *Tk86::Widget::traceVinfo    = \&traceVinfo;

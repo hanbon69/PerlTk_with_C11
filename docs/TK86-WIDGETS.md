@@ -51,7 +51,7 @@ LabEntry·LabFrame·LabRadiobutton은 생성·옵션 위임·이벤트/수명 �
 - `MainWindow`/`MainLoop` 진입점과 `Tk86::Wm`·`winfo` 편의 API
 - 컨텍스트별 리스트·배열 참조·위젯 객체 반환 기반
 
-`ConfigSpecs` 조합·`ConfigChanged` 계약·callback widget-first 경계·외부 bind 교체 통지·P3 공개 호환 helper 정리는 완료했다. 명시적 범위 제외 항목과 상세 근거는 `TK86-PARITY.md`에 있다.
+`ConfigSpecs` 조합·`ConfigChanged` 계약·callback widget-first 경계·외부 bind 교체 통지·P3 공개 호환 helper와 8단계 잔여 P3(`Tk_cmd`·`form`·`propertyRoot`·`Trace`)까지 완료했다. 상세 근거는 `TK86-PARITY.md`에 있다.
 
 ## 3. 우선순위 1 완료
 
@@ -100,6 +100,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **99개 프로그램·7417건 통과**
-- 시스템 Tcl/Tk 8.6.17: **99개 프로그램·7417건 통과**
+- Tcl/Tk 8.6.18: **100개 프로그램·7494건 통과**
+- 시스템 Tcl/Tk 8.6.17: **100개 프로그램·7494건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

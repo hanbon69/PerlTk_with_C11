@@ -359,6 +359,7 @@ t/scrolled-autohide.t
 t/support.t
 t/table-lazy.t
 t/table.t
+t/stage8-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

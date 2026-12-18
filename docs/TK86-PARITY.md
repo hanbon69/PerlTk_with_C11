@@ -125,13 +125,13 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 잔여 메서드 격차 분류 (2026-12-18)
 
-기준: `Tk86/blib`의 모든 `Tk86::*` 모듈을 로드한 뒤 기존 `Tk` 804.036 각 모듈의 최상위 `sub` 이름을 `Tk86` 클래스의 `can()`으로 조회했다. 상속 메서드는 존재로 간주했으며, 기계적 결과는 **51개 모듈·235개 이름**이다. 이 목록에는 내부 helper·Tcl 브리지·AUTOLOAD 생성자와 다른 패키지에 정의된 `sub`까지 포함되므로 아래 등급으로 재분류하고, 2026-12-18 2단계에서 P2-1 37개 이름(FBox/FDialog 29, FileSelect 1, Menu::Cascade 7)을, 3단계에서 P2-2 TixGrid `GoState_*` 54개 이름을, 4단계에서 P2-3 Table 13·Pane 7·NoteBook 8 이름을 해소했다. 7단계에서 P3 후보 112개 중 84개를 공개 호환 helper로 보강하고 Tk.pm 공개 편의 API 32개를 추가해, 남은 P3는 **28개 이름**이다.
+기준: `Tk86/blib`의 모든 `Tk86::*` 모듈을 로드한 뒤 기존 `Tk` 804.036 각 모듈의 최상위 `sub` 이름을 `Tk86` 클래스의 `can()`으로 조회했다. 상속 메서드는 존재로 간주했으며, 기계적 결과는 **51개 모듈·235개 이름**이다. 이 목록에는 내부 helper·Tcl 브리지·AUTOLOAD 생성자와 다른 패키지에 정의된 `sub`까지 포함되므로 아래 등급으로 재분류하고, 2026-12-18 2단계에서 P2-1 37개 이름(FBox/FDialog 29, FileSelect 1, Menu::Cascade 7)을, 3단계에서 P2-2 TixGrid `GoState_*` 54개 이름을, 4단계에서 P2-3 Table 13·Pane 7·NoteBook 8 이름을 해소했다. 7단계에서 P3 후보 112개 중 84개를 공개 호환 helper로 보강하고 Tk.pm 공개 편의 API 32개를 추가했으며, 8단계에서 남은 P3 28개(`Tk_cmd`·`form`·`propertyRoot`·`Trace` 내부)까지 구현해 **기계적 잔여 0개 이름**이 되었다.
 
 | 등급 | 영역 | 규모 | 판단 |
 |---|---|---|---|
 | P1 | 런타임·의미·수명 검증(완료) | 메서드 이름 수와 무관 | `Derived` 계약, 외부 `bind` 교체, `Tk86::IO` 예외 정리, Binary/UTF-8/taint 경계, 직접 링크·버전·prefix·fork/thread 검증 완료 |
 | P2 | 공개 API·동작 보완 후보(잔여) | 0개 이름 | 남은 기계적 P2 이름 없음 |
-| P3 | 내부·Tcl 브리지·범위 제외 후보(정리 완료) | 잔여 28개 이름 | `Tk_cmd` 22개 위젯, `Widget`/`LabFrame`의 `form`, `Widget::propertyRoot`, `Trace`의 `destroy`/`fetch`/`store`만 명시적 범위 제외로 남음 |
+| P3 | 내부·Tcl 브리지·범위 제외 후보(완료) | 0개 이름 | `Tk_cmd` 22개 위젯, `Widget`/`LabFrame`의 `form`, `Widget::propertyRoot`, `Trace`의 `destroy`/`fetch`/`store`까지 8단계에서 구현 |
 
 ### P2-1 공개 호환 완료 (2026-12-18)
 
@@ -152,7 +152,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ### P2 공개 호환 잔여 후보
 
-- 없음. P2 공개 API 항목과 DialogBox/Dialog/MsgBox 세부 공개 호환까지 완료했다. P1 런타임·수명 검증과 P3 공개 호환 helper 정리도 완료했으며, 남은 것은 명시적 범위 제외 항목의 유지·문서화다.
+- 없음. P2 공개 API 항목과 DialogBox/Dialog/MsgBox 세부 공개 호환까지 완료했다. P1 런타임·수명 검증, P3 공개 호환 helper 정리와 8단계 잔여 P3 구현까지 완료해 모듈·Tk.pm 공개 API 기계적 잔여는 0개다.
 
 ### P3 내부·공개 호환 정리 완료 (2026-12-18)
 
@@ -160,7 +160,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - **Derived 호환**: `Advertise`·`Subconfigure`·`_makelist`·`_alias`·`_cget`·`_configure`·`_callback`를 구현하고 `Configure`의 옵션 인자 정규화로 `PASSIVE`/`CALLBACK`/`METHOD`/`SETMETHOD`/`SELF`/`CHILDREN`/`ADVERTISED` 대상을 조회·설정할 수 있게 했다.
 - **MainWindow·Tk 편의 API**: `command`·`CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`과 `TraverseToMenu`·`FirstMenu`를 구현했다. 기존 Tk.pm의 공개 편의 API 32개(`SplitString`, `TranslateFileName`, `findINC`, `getEncoding`, `ImageNames`/`ImageTypes`, `FocusOK`·focus 순회, `InitClass`, `Methods`, `Selection*`, `DialogWrapper`·`FDialog`·`ColorDialog`·`DirDialog`·`MessageBox`·`messageBox`, 파일·색상 대화상자 래퍼, `BackTrace`·`backtrace`·`die_with_trace` 등)를 Tk86 패키지와 위젯 메서드로 제공한다.
 - **지원 계층 호환**: `After::_cancelAll`/`submit`, `Animation` GIF helper, `Balloon::_destroyed`와 OnDestroy 정리, `Canvas::CreatePostscriptEncoding`, `Clipboard` 클래스 메서드, `ColorSelect::_rgbTxtPath`, `DummyEncode` 최상위 encode/decode, `Event::IO::PrintArgs`, `Font::_xonly`, `Frame::ConfigDelegate`, `Image`/`ItemStyle` ClassInit/Install/Construct, `MsgBox::_tk_messageBox`, `ProgressBar` layout/ConfigChanged/Destroyed, `Reindex` helper와 `ReindexedText` 인덱스 변환, `Tree::_get_childinfos`, `Wm::Populate`를 구현했다.
-- **명시적 범위 제외(잔여 28개)**: 22개 위젯의 `Tk_cmd`(Tcl C 브리지), `Widget`/`LabFrame`의 `form`(Tcl/Tk 8.6에 `form` geometry 명령 없음), `Widget::propertyRoot`(구 Tk XS `property` 계층 의존), `Trace`의 `destroy`/`fetch`/`store`(Tie::Watch 내부 구현). 이들은 공개 호환 문제가 재현될 때만 별도 설계한다.
+- **8단계 P3 잔여 구현(2026-12-18)**: 22개 위젯 `Tk_cmd`를 공통 위젯 생성 팩토리로 제공하고, `form` geometry manager를 `place` 기반 attachment 계산·`formConfigure`/`formCheck`/`formForget`/`formGrid`/`formInfo`/`formSlaves`·`LabFrame` 위임과 함께 구현했다. `property`/`propertyRoot`는 Xlib `XListProperties`·`XGetWindowProperty`·`XChangeProperty`·`XDeleteProperty`를 사용하는 XS 브리지로 format 8/16/32·ATOM·STRING·root/명시 window id를 지원한다. `Trace`의 `fetch`/`store`/`destroy`도 Tie::Watch 호환 메서드로 제공한다. 모듈 감사와 Tk.pm 공개 API 감사 모두 잔여 0개 이름이다.
 
 ### P1 런타임·수명 검증 완료 (2026-12-18)
 
@@ -194,18 +194,18 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 3. **(완료) P2-1 대화상자·메뉴 공개 호환**: FBox/FDialog 공개 메서드 29개, `FileSelect::FDialog`, `Menu::Cascade` `pack`·편의 메서드, DialogBox/Dialog/MsgBox의 옵션·색상 전파·focus/grab 복원·global grab·버튼/키보드 세부를 완료했다.
 4. **(완료) P2-2 TixGrid·Tix 의미 보완**: 레거시 `GoState_*` 상태 머신 핸들러 54개와 Tix 원본 옵션·선택·수명 의미를 보완했다.
 5. **(완료) P2-3 geometry manager·Derived 호환**: Table/Pane/NoteBook의 geometry 관리 훅 28개와 Widget geometry 보조 계층을 구현했다.
-6. **(완료) P3 내부·공개 호환 정리**: P3 후보 112개 중 84개를 공개 호환 helper로 보강하고 Tk.pm 공개 편의 API 32개를 추가했다. `Tk_cmd`, `form`, `propertyRoot`, `Trace`의 Tie::Watch 내부 3개만 명시적 범위 제외로 남긴다.
+6. **(완료) P3 내부·공개 호환 정리**: 7단계에서 P3 후보 112개 중 84개와 Tk.pm 공개 편의 API 32개를, 8단계에서 남은 `Tk_cmd` 22개·`form` 2개·`propertyRoot`·`Trace` 3개를 구현해 기계적 잔여 0개를 달성했다.
 7. **(완료) 최종 검증**: 8.6.18·8.6.17·8.6.0·ASan/UBSan·`make distcheck`/`disttest`·Tk 8.4 기준선·DESTDIR 설치/병행 스모크를 실행하고 문서·MANIFEST를 갱신했다.
 
 ## 검증
 
-- Tcl/Tk 8.6.18 참조 빌드: **99개 프로그램·7417건 통과**
-- 시스템 Tcl/Tk 8.6.17 런타임(`LD_LIBRARY_PATH` 분리): **99개 프로그램·7417건 통과**
-- Tcl/Tk 8.6.0 최소 목표 런타임(분리 실행): **99개 프로그램·7414건 통과** (버전별 선택 테스트 3건 차이)
-- Tk86 ASan/UBSan: **99개 프로그램·7417건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **99개 프로그램·7417건 통과**
+- Tcl/Tk 8.6.18 참조 빌드: **100개 프로그램·7494건 통과**
+- 시스템 Tcl/Tk 8.6.17 런타임(`LD_LIBRARY_PATH` 분리): **100개 프로그램·7494건 통과**
+- Tcl/Tk 8.6.0 최소 목표 런타임(분리 실행): **100개 프로그램·7491건 통과** (버전별 선택 테스트 3건 차이)
+- Tk86 ASan/UBSan: **100개 프로그램·7494건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **100개 프로그램·7494건 통과**
 - Tk86 `make distcheck`: MANIFEST 검사 통과
-- 번들 JPEG 6b(`TK86_BUNDLED_JPEG=1`) 시스템 JPEG 비활성 폴백: **99개 프로그램·7417건 통과**, 동적 `libjpeg` 의존성 없음
+- 번들 JPEG 6b(`TK86_BUNDLED_JPEG=1`) 시스템 JPEG 비활성 폴백: **100개 프로그램·7494건 통과**, 동적 `libjpeg` 의존성 없음
 - prefix 이동 검증: 8.6.0 prefix를 다른 경로로 이동한 뒤 `LD_LIBRARY_PATH`·`TCL_LIBRARY`·`TK_LIBRARY` 명시 실행으로 `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 - 런타임 라이브러리 분리: 8.6.0으로 빌드한 모듈을 8.6.18 런타임에서 `basic.t`·`ttk-options.t` 746건 통과
 - fork 검증: `t/basic.t`에서 자식 `_exit` 후 부모 Tcl interpreter·callback·종료 정상 동작 확인

@@ -1577,6 +1577,7 @@ BEGIN {
 
 sub manager ($self) {
     $self->_require_alive;
+    return 'form' if $self->{_form_master};
     return Tk86::invoke ( 'winfo', 'manager', $self->{_path} );
 }
 
@@ -2505,6 +2506,16 @@ sub destroy ($self) {
     $self->_clear_variables;
     $self->{_destroying} = 0;
     delete $self->{_parent}{_children}{ $self->{_path} } if $self->{_parent};
+    if ( my $master = delete $self->{_form_master} ) {
+        delete $master->{_form_slaves}{ $self->{_path} }
+            if $master->{_form_slaves};
+    }
+    if ( my $slaves = $self->{_form_slaves} ) {
+        for my $slave ( values %{$slaves} ) {
+            delete $slave->{_form_master} if $slave && ref($slave);
+        }
+        delete $self->{_form_slaves};
+    }
     $self->_mark_destroyed;
     return;
 }
@@ -2624,6 +2635,330 @@ for my $name (
     *{$name} = sub {
         my ( $self, @args ) = @_;
         return $self->_explicit_widget_method ( $name, @args );
+    };
+}
+
+sub property {
+    my ( $self, @args ) = @_;
+    my $sub        = shift @args;
+    my %operations = (
+        g => 'get',
+        e => 'exists',
+        d => 'delete',
+        l => 'list',
+        s => 'set',
+    );
+    my $cmd = $operations{ lc( substr( defined($sub) ? $sub : '', 0, 1 ) ) }
+        // croak ("bad option \"$sub\": must be get, exists, list, delete or set");
+    my ( $target, @call );
+    if ( $cmd eq 'list' ) {
+        $target = @args ? shift @args : $self->PathName;
+    }
+    elsif ( $cmd eq 'get' || $cmd eq 'exists' || $cmd eq 'delete' ) {
+        my $prop = shift @args;
+        $target = @args ? shift @args : $self->PathName;
+        @call   = ($prop);
+    }
+    elsif ( $cmd eq 'set' ) {
+        my $prop = shift @args;
+        my $type = shift @args;
+        my $fmt  = shift @args;
+        my $val  = shift @args;
+        $target = @args ? shift @args : $self->PathName;
+        @call   = ( $prop, $type, $fmt, $val );
+    }
+    $target = $target->PathName if blessed ($target) && $target->can ('PathName');
+    my $result = Tk86::x11_property ( $target, $cmd, @call );
+    if ( ( $cmd eq 'list' || $cmd eq 'get' ) && ref($result) eq 'ARRAY' ) {
+        return wantarray ? @{$result} : $result;
+    }
+    return $result;
+}
+
+sub propertyRoot {
+    my $self = shift;
+    return $self->property ( @_, 'root' );
+}
+
+sub _form_pixels ( $master, $value ) {
+    return 0 unless defined $value;
+    return int($value) if !ref($value) && $value =~ /\A-?\d+(?:\.\d+)?\z/;
+    my $pixels = eval { $master->pixels ($value) };
+    return defined($pixels) ? $pixels : 0;
+}
+
+sub _form_parse_attachment ( $master, $slave, $value, $side, $master_dim, $seen ) {
+    return undef unless defined $value;
+    my $offset = 0;
+    if ( ref($value) eq 'ARRAY' ) {
+        my ( $anchor, $extra ) = @{$value};
+        $offset = _form_pixels ( $master, $extra ) if defined $extra;
+        $value  = $anchor;
+    }
+    if ( !ref($value) && $value =~ /\A%\s*(-?\d+(?:\.\d+)?)(?:([+-])(\d+(?:\.\d+)?))?\z/ ) {
+        my ( $percent, $sign, $extra ) = ( $1, $2, $3 );
+        my $position = $master_dim * $percent / 100;
+        $position += ( $sign eq '-' ? -1 : 1 ) * $extra if defined $extra;
+        return $position + $offset;
+    }
+    my $anchor;
+    if ( ref($value) && eval { $value->isa ('Tk86::Widget') } ) {
+        $anchor = $value;
+    }
+    elsif ( !ref($value) ) {
+        $anchor = $master->_find_widget ($value) // $master->MainWindow->_find_widget ($value)
+            // $master->Widget ($value);
+    }
+    return undef unless ref($anchor) && eval { $anchor->isa ('Tk86::Widget') };
+    if ( $anchor->{_form_master} && $anchor->{_form_master} == $master ) {
+        $master->_form_compute_slave ( $anchor, $seen );
+    }
+    my ( $x, $y, $width, $height );
+    if ( my $geometry = $anchor->{_form_geom} ) {
+        ( $x, $y, $width, $height ) = @{$geometry};
+    }
+    else {
+        $x      = eval { $anchor->winfo ('x') }      // 0;
+        $y      = eval { $anchor->winfo ('y') }      // 0;
+        $width  = eval { $anchor->winfo ('width') }  // 0;
+        $height = eval { $anchor->winfo ('height') } // 0;
+        $width  = eval { $anchor->ReqWidth }         // 1 if $width <= 0;
+        $height = eval { $anchor->ReqHeight }        // 1 if $height <= 0;
+    }
+    return $x + $width + $offset  if $side eq 'left';
+    return $x + $offset           if $side eq 'right';
+    return $y + $height + $offset if $side eq 'top';
+    return $y + $offset;
+}
+
+sub _form_compute_slave ( $master, $slave, $seen ) {
+    return unless ref($slave) && eval { $slave->isa ('Tk86::Widget') };
+    my $key = $slave->PathName;
+    return if $seen->{$key}++;
+    my $options       = $slave->{_form_options} // {};
+    my $master_width  = eval { $master->Width }  // 0;
+    my $master_height = eval { $master->Height } // 0;
+    $master_width  = eval { $master->ReqWidth }  // 1 if $master_width <= 1;
+    $master_height = eval { $master->ReqHeight } // 1 if $master_height <= 1;
+    my $left =
+        _form_parse_attachment ( $master, $slave, $options->{-left}, 'left', $master_width, $seen );
+    my $right =
+        _form_parse_attachment ( $master, $slave, $options->{-right}, 'right', $master_width,
+        $seen );
+    my $top =
+        _form_parse_attachment ( $master, $slave, $options->{-top}, 'top', $master_height, $seen );
+    my $bottom =
+        _form_parse_attachment ( $master, $slave, $options->{-bottom}, 'bottom', $master_height,
+        $seen );
+    my $required_width  = eval { $slave->ReqWidth }  // 1;
+    my $required_height = eval { $slave->ReqHeight } // 1;
+    $required_width  = 1 if $required_width <= 0;
+    $required_height = 1 if $required_height <= 0;
+    my ( $x, $width );
+
+    if ( defined($left) && defined($right) ) {
+        $x     = $left;
+        $width = $right - $left;
+    }
+    elsif ( defined($left) ) {
+        $x     = $left;
+        $width = $required_width;
+    }
+    elsif ( defined($right) ) {
+        $width = $required_width;
+        $x     = $right - $width;
+    }
+    else {
+        $x     = 0;
+        $width = $required_width;
+    }
+    my ( $y, $height );
+    if ( defined($top) && defined($bottom) ) {
+        $y      = $top;
+        $height = $bottom - $top;
+    }
+    elsif ( defined($top) ) {
+        $y      = $top;
+        $height = $required_height;
+    }
+    elsif ( defined($bottom) ) {
+        $height = $required_height;
+        $y      = $bottom - $height;
+    }
+    else {
+        $y      = 0;
+        $height = $required_height;
+    }
+    my $padx = _form_pixels ( $master, $options->{-padx} );
+    my $pady = _form_pixels ( $master, $options->{-pady} );
+    if ($padx) {
+        $x     += $padx;
+        $width -= 2 * $padx;
+    }
+    if ($pady) {
+        $y      += $pady;
+        $height -= 2 * $pady;
+    }
+    $x                   = int($x);
+    $y                   = int($y);
+    $width               = int($width);
+    $height              = int($height);
+    $width               = 1 if $width < 1;
+    $height              = 1 if $height < 1;
+    $slave->{_form_geom} = [ $x, $y, $width, $height ];
+    return $slave->{_form_geom};
+}
+
+sub _form_layout_all ($master) {
+    my $slaves = $master->{_form_slaves} or return;
+    my %seen;
+    for my $slave ( values %{$slaves} ) {
+        next unless ref($slave) && $slave->Exists;
+        my $geometry = $master->_form_compute_slave ( $slave, \%seen ) or next;
+        my ( $x, $y, $width, $height ) = @{$geometry};
+        eval {
+            Tk86::invoke (
+                'place',   $slave->{_path}, '-x',     $x,
+                '-y',      $y,              '-width', $width,
+                '-height', $height
+            );
+        };
+    }
+    return;
+}
+
+sub _form_configure ( $slave, @args ) {
+    my %options = @args;
+    my $master  = delete $options{-in};
+    if ( defined($master) && !ref($master) ) {
+        $master = $slave->MainWindow->_find_widget ($master) // $slave->Parent;
+    }
+    $master //= $slave->{_form_master} // $slave->Parent;
+    croak ('form requires a master widget')
+        unless ref($master) && eval { $master->isa ('Tk86::Widget') };
+    if ( $slave->{_form_master} && $slave->{_form_master} != $master ) {
+        delete $slave->{_form_master}{_form_slaves}{ $slave->{_path} };
+    }
+    $slave->{_form_master} = $master;
+    $master->{_form_slaves} //= {};
+    $master->{_form_slaves}{ $slave->{_path} } = $slave;
+    $slave->{_form_options} //= {};
+    my %abbreviation = (
+        '-t'  => '-top',
+        '-b'  => '-bottom',
+        '-l'  => '-left',
+        '-r'  => '-right',
+        '-tp' => '-padtop',
+        '-bp' => '-padbottom',
+        '-lp' => '-padleft',
+        '-rp' => '-padright',
+        '-ts' => '-topspring',
+        '-bs' => '-bottomspring',
+        '-ls' => '-leftspring',
+        '-rs' => '-rightspring',
+    );
+    my %normalized;
+    for my $option ( keys %options ) {
+        my $name = $abbreviation{$option} // $option;
+        $normalized{$name} = $options{$option};
+    }
+    %{ $slave->{_form_options} } =
+        ( %{ $slave->{_form_options} }, %normalized );
+    unless ( $master->{_form_configure_bound} ) {
+        $master->{_form_configure_bound} = 1;
+        $master->bind (
+            '<Configure>',
+            sub {
+                $master->_form_layout_all;
+                return;
+            }
+        );
+    }
+    $master->_form_layout_all;
+    return $slave;
+}
+
+sub _form_command ( $self, $subcommand, @args ) {
+    if ( $subcommand eq 'configure' ) {
+        return $self->form (@args);
+    }
+    if ( $subcommand eq 'info' ) {
+        my $option = shift @args;
+        my $master = $self->{_form_master};
+        return unless $master;
+        my %info = ( '-in' => $master, %{ $self->{_form_options} // {} } );
+        return $info{$option} if defined $option;
+        return wantarray ? %info : \%info;
+    }
+    if ( $subcommand eq 'forget' ) {
+        my $master = delete $self->{_form_master};
+        if ($master) {
+            delete $master->{_form_slaves}{ $self->{_path} };
+        }
+        delete $self->{_form_options};
+        delete $self->{_form_geom};
+        eval { Tk86::invoke ( 'place', 'forget', $self->{_path} ) };
+        return $self;
+    }
+    if ( $subcommand eq 'slaves' ) {
+        my @slaves = values %{ $self->{_form_slaves} // {} };
+        return wantarray ? @slaves : \@slaves;
+    }
+    if ( $subcommand eq 'grid' ) {
+        if ( @args >= 2 ) {
+            $self->{_form_grid} = [ $args[0], $args[1] ];
+        }
+        my $grid = $self->{_form_grid} // [ 100, 100 ];
+        return wantarray ? @{$grid} : $grid;
+    }
+    if ( $subcommand eq 'check' ) {
+        return 0;
+    }
+    croak ("unknown form subcommand '$subcommand'");
+}
+
+sub form {
+    my ( $self, @args ) = @_;
+    $self->_require_alive;
+    if (   @args
+        && defined( $args[0] )
+        && !ref( $args[0] )
+        && $args[0] =~ /\A(?:configure|check|forget|grid|info|slaves)\z/ )
+    {
+        my $subcommand = shift @args;
+        return $self->_form_command ( $subcommand, @args );
+    }
+    return $self->_form_configure (@args);
+}
+
+sub formConfigure ( $self, @args ) { return $self->form ( 'configure', @args ) }
+sub formCheck     ( $self, @args ) { return $self->form ( 'check',     @args ) }
+sub formForget    ( $self, @args ) { return $self->form ( 'forget',    @args ) }
+sub formGrid      ( $self, @args ) { return $self->form ( 'grid',      @args ) }
+sub formInfo      ( $self, @args ) { return $self->form ( 'info',      @args ) }
+sub formSlaves    ( $self, @args ) { return $self->form ( 'slaves',    @args ) }
+
+sub Tk_cmd ($class) {
+    my $package = ref($class) || $class;
+    return sub {
+        my ( $parent, $path, @args ) = @_;
+        croak ('Tk_cmd requires a parent widget')
+            unless blessed ($parent) && $parent->isa ('Tk86::Widget');
+        my $leaf;
+        if ( defined($path) && length($path) ) {
+            my $parent_path = $parent->PathName;
+            my $prefix      = $parent_path eq '.' ? '.' : "$parent_path.";
+            if ( $path =~ /\A\Q$prefix\E(.+)\z/ ) {
+                $leaf = $1;
+            }
+            else {
+                $leaf = $path;
+                $leaf =~ s/\A\.//;
+            }
+        }
+        my @named  = defined($leaf) && length($leaf) ? ( Name => $leaf ) : ();
+        my $widget = $package->new ( $parent, @named, @args );
+        return $widget->PathName;
     };
 }
 
