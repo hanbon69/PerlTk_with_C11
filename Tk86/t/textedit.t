@@ -143,5 +143,31 @@ ok ( $edit->IndicesLookGood ( '1.4',  '1.8' ), 'ordered indices look good' );
 ok ( !$edit->IndicesLookGood ( '1.8', '1.4' ), 'reversed indices are rejected' );
 ok ( !$edit->IndicesLookGood ( '1.4', '2.0', 1 ), 'single-line pair across lines is rejected' );
 
+$edit->Delete ( '1.0', 'end' );
+$edit->Insert ( '1.0', "alpha\nbeta" );
+$edit->tagAdd ( 'sel', '1.0', '2.0' );
+Tk86::invoke ( 'focus', '-force', $edit->PathName );
+$mw->update;
+is ( Tk86::TextEdit->ClassInit ($mw), 'Tk86::TextEdit', 'TextEdit ClassInit returns the class' );
+ok (
+    length( Tk86::invoke ( 'bind', 'Tk86::TextEdit', '<F5>' ) ),
+    'TextEdit ClassInit binds F5 on the class tag'
+);
+$edit->eventGenerate ('<F5>');
+is ( $edit->Get ( '1.0', 'end-1c' ),
+    "\talpha\n\tbeta", 'TextEdit F5 class binding indents selected lines' );
+$edit->eventGenerate ('<F6>');
+is ( $edit->Get ( '1.0', 'end-1c' ),
+    "alpha\nbeta", 'TextEdit F6 class binding unindents selected lines' );
+$edit->eventGenerate ('<F7>');
+is (
+    $edit->Get ( '1.0', 'end-1c' ),
+    "# alpha\n# beta",
+    'TextEdit F7 class binding comments selected lines'
+);
+$edit->eventGenerate ('<F8>');
+is ( $edit->Get ( '1.0', 'end-1c' ),
+    "alpha\nbeta", 'TextEdit F8 class binding uncomments selected lines' );
+
 $mw->destroy;
 done_testing ();

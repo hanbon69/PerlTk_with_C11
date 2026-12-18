@@ -1,20 +1,45 @@
 package Tk86::TextEdit;
 use v5.44;
 use parent 'Tk86::TextUndo';
-use Tk86 ();
+use Tk86     ();
+use Tk86::Ev ();
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    for my $spec (
+        [ '<F5>', 'IndentSelectedLines' ],
+        [ '<F6>', 'UnindentSelectedLines' ],
+        [ '<F7>', 'CommentSelectedLines' ],
+        [ '<F8>', 'UncommentSelectedLines' ],
+        )
+    {
+        my ( $sequence, $method ) = @{$spec};
+        $mw->bindClass (
+            $class,
+            $sequence,
+            [
+                sub {
+                    my ( $command, $path ) = @_;
+                    my $widget = $mw->_find_widget ($path);
+                    $widget->$method if $widget && $widget->can ($method);
+                    return;
+                },
+                Tk86::Ev->new ('W'),
+            ]
+        );
+    }
+    return $class;
+}
 
 sub new ( $class, $parent, %args ) {
     my $self = $class->SUPER::new ( $parent, %args );
+    $class->ClassInit ( $self->MainWindow );
     $self->{INDENT_STRING}               = "\t";
     $self->{LINE_COMMENT_STRING}         = '#';
     $self->{GUI_CALLBACK_ARRAY_REF}      = [];
     $self->{GUI_CALLBACK_ARRAY_INDEX}    = 0;
     $self->{UPDATE_WIDGET_PERIOD}        = 300;
     $self->{WINDOW_PLUS_AND_MINUS_VALUE} = 80;
-    $self->bind ( '<F5>',              sub { $self->IndentSelectedLines } );
-    $self->bind ( '<F6>',              sub { $self->UnindentSelectedLines } );
-    $self->bind ( '<F7>',              sub { $self->CommentSelectedLines } );
-    $self->bind ( '<F8>',              sub { $self->UncommentSelectedLines } );
     $self->bind ( '<KeyRelease>',      sub { $self->HighlightAllPairsBracketingCursor } );
     $self->bind ( '<ButtonRelease-1>', sub { $self->HighlightAllPairsBracketingCursor } );
     my %highlight = (

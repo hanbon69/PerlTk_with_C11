@@ -2,7 +2,8 @@ package Tk86::Frame;
 use v5.44;
 use Carp;
 use parent 'Tk86::Widget';
-use Tk86 ();
+use Tk86     ();
+use Tk86::Ev ();
 
 sub new ( $class, $parent, %args ) {
     my $label          = delete $args{-label};
@@ -31,11 +32,15 @@ sub freeze_on_map ($self) {
     unless ( Tk86::invoke ( 'bind', 'Freeze', '<Map>' ) ) {
         $self->bindClass (
             'Freeze', '<Map>',
-            sub {
-                my ($widget) = @_;
-                eval { $widget->packPropagate (0) };
-                return;
-            }
+            [
+                sub {
+                    my ( $command, $path ) = @_;
+                    my $widget = $self->MainWindow->_find_widget ($path);
+                    eval { $widget->packPropagate (0) } if $widget;
+                    return;
+                },
+                Tk86::Ev->new ('W'),
+            ]
         );
     }
     $self->AddBindTag ('Freeze');
