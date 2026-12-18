@@ -111,6 +111,63 @@ sub Delete ( $self, @args ) {
     );
 }
 
+sub insert_UNDO ( $self, $index, @rest ) {
+    my $string = '';
+    while (@rest) {
+        $string .= shift @rest;
+        shift @rest if @rest;
+    }
+    my $start = $self->Index ($index);
+    my ( $line, $col ) = split /\./, $start;
+    if ( $string =~ /\n(.*)\z/s ) {
+        $line += ( $string =~ tr/\n/\n/ );
+        $col = length($1);
+    }
+    else {
+        $col += length($string);
+    }
+    return [ 'delete', $start, $line . '.' . $col ];
+}
+
+sub delete_UNDO ( $self, $index1, $index2 ) {
+    my $start  = $self->Index ($index1);
+    my $stop   = $self->Index ($index2);
+    my $raw    = Tk86::invoke ( $self->{_path}, 'dump', '-text', '-tag', $start, $stop );
+    my $count  = Tk86::invoke ( 'llength', $raw );
+    my @result = ( 'insert' => $start );
+    my %tags;
+    my $str    = '';
+    my $offset = 0;
+
+    while ( $offset < $count ) {
+        my $kind = Tk86::invoke ( 'lindex', $raw, $offset++ );
+        if ( $kind eq 'text' ) {
+            my $value = Tk86::invoke ( 'lindex', $raw, $offset++ );
+            Tk86::invoke ( 'lindex', $raw, $offset++ );
+            $str .= $value;
+        }
+        elsif ( $kind eq 'tagon' || $kind eq 'tagoff' ) {
+            my $tag = Tk86::invoke ( 'lindex', $raw, $offset++ );
+            Tk86::invoke ( 'lindex', $raw, $offset++ );
+            if ( length($str) ) {
+                push @result, $str, [ keys %tags ];
+                $str = '';
+            }
+            if ( $kind eq 'tagon' ) {
+                $tags{$tag} = 1;
+            }
+            else {
+                delete $tags{$tag};
+            }
+        }
+        else {
+            last;
+        }
+    }
+    push @result, $str, [ keys %tags ] if length($str);
+    return \@result;
+}
+
 sub Replace ( $self, @args ) {
     $self->_require_alive;
     return $self->_record (

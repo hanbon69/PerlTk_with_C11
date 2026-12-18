@@ -336,5 +336,29 @@ my $exit_edit = $exit_top->TextUndo;
 $exit_edit->ConfirmExit;
 ok ( !$exit_top->Exists, 'ConfirmExit destroys an unchanged toplevel' );
 
+my $undo_helper = $mw->TextUndo;
+my $insert_undo = $undo_helper->insert_UNDO ( '1.0', "ab\ncd" );
+is_deeply (
+    $insert_undo,
+    [ 'delete', '1.0', '2.2' ],
+    'TextUndo insert_UNDO computes the delete range'
+);
+$undo_helper->Insert ( '1.0', 'plain' );
+my $delete_undo = $undo_helper->delete_UNDO ( '1.0', '1.5' );
+is_deeply (
+    $delete_undo,
+    [ 'insert', '1.0', 'plain', [] ],
+    'TextUndo delete_UNDO returns insertion data'
+);
+$undo_helper->Delete ( '1.0', 'end' );
+$undo_helper->Insert ( '1.0', 'ab' );
+$undo_helper->tagAdd ( 'bold', '1.0', '1.2' );
+my $tagged_undo = $undo_helper->delete_UNDO ( '1.0', '1.2' );
+is_deeply (
+    $tagged_undo,
+    [ 'insert', '1.0', 'ab', ['bold'] ],
+    'TextUndo delete_UNDO preserves tags'
+);
+
 $mw->destroy;
 done_testing ();
