@@ -32,6 +32,10 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub ClassInit ( $class, $mw = undef ) {
+    return $class;
+}
+
 sub cget ( $self, $option ) {
     return $self->{_selectmode} if $option eq '-selectmode';
     return $self->SUPER::cget ($option);
@@ -211,10 +215,19 @@ sub tagPrevRange ( $self, $tag, $element1, $element2 = undef ) {
     return $line - 1;
 }
 
-sub tagAddChar    ( $self, @args ) { return $self->_text ( 'tag', 'add',    @args ) }
-sub tagRemoveChar ( $self, @args ) { return $self->_text ( 'tag', 'remove', @args ) }
-sub tagNextRangeChar( $self, @args ) { return $self->_text ( 'tag', 'nextrange', @args ) }
-sub tagPrevRangeChar( $self, @args ) { return $self->_text ( 'tag', 'prevrange', @args ) }
+sub tagAddChar ( $self, @args ) { return $self->_text ( 'tag', 'add', @args ) }
+
+sub tagRemoveChar ( $self, @args ) {
+    return $self->_text ( 'tag', 'remove', @args );
+}
+
+sub tagNextRangeChar( $self, @args ) {
+    return $self->_text ( 'tag', 'nextrange', @args );
+}
+
+sub tagPrevRangeChar( $self, @args ) {
+    return $self->_text ( 'tag', 'prevrange', @args );
+}
 
 sub markSet ( $self, $mark, $element ) {
     my $line = ( $self->index ($element) + 1 ) . '.0';
@@ -232,9 +245,15 @@ sub markPrevious ( $self, $element ) {
     return $self->_text ( 'mark', 'previous', $line );
 }
 
-sub markSetChar      ( $self, @args ) { return $self->_text ( 'mark', 'set',      @args ) }
-sub markNextChar     ( $self, @args ) { return $self->_text ( 'mark', 'next',     @args ) }
-sub markPreviousChar ( $self, @args ) { return $self->_text ( 'mark', 'previous', @args ) }
+sub markSetChar ( $self, @args ) { return $self->_text ( 'mark', 'set', @args ) }
+
+sub markNextChar ( $self, @args ) {
+    return $self->_text ( 'mark', 'next', @args );
+}
+
+sub markPreviousChar ( $self, @args ) {
+    return $self->_text ( 'mark', 'previous', @args );
+}
 
 sub SetList ( $self, @items ) {
     $self->delete ( 0, 'end' );
@@ -291,9 +310,12 @@ sub selection ( $self, $operation, @args ) {
     return;
 }
 
-sub selectionSet      ( $self, @args ) { return $self->selection ( 'set', @args ) }
-sub selectionClear    ($self)          { return $self->selection ('clear') }
-sub selectionIncludes ( $self, @args ) { return $self->selection ( 'includes', @args ) }
+sub selectionSet   ( $self, @args ) { return $self->selection ( 'set', @args ) }
+sub selectionClear ($self)          { return $self->selection ('clear') }
+
+sub selectionIncludes ( $self, @args ) {
+    return $self->selection ( 'includes', @args );
+}
 
 sub selectAll ($self) {
     my $size = $self->size;
@@ -406,7 +428,9 @@ sub BeginExtend ( $self, $element ) {
     if ( $self->cget ('-selectmode') eq 'extended' ) {
         my $anchor = $self->index ('anchor');
         $self->Motion ($element)
-            if defined($anchor) && $anchor >= 0 && $self->selectionIncludes ($anchor);
+            if defined($anchor)
+            && $anchor >= 0
+            && $self->selectionIncludes ($anchor);
     }
     return $self;
 }
@@ -436,7 +460,9 @@ sub DataExtend ( $self, $element ) {
         $self->see      ($element);
         my $anchor = $self->index ('anchor');
         $self->Motion ($element)
-            if defined($anchor) && $anchor >= 0 && $self->selectionIncludes ($anchor);
+            if defined($anchor)
+            && $anchor >= 0
+            && $self->selectionIncludes ($anchor);
     }
     elsif ( $mode eq 'multiple' ) {
         $self->activate ($element);

@@ -6,6 +6,7 @@ use Tk86::Ev ();
 
 sub ClassInit ( $class, $mw = undef ) {
     return $class unless defined($mw);
+    Tk86::Text::_bind_text_class_actions ( $class, $mw, 0 );
     for my $spec (
         [ '<F5>', 'IndentSelectedLines' ],
         [ '<F6>', 'UnindentSelectedLines' ],
@@ -105,7 +106,9 @@ sub _delete_prefix ( $self, @prefixes ) {
     for ( my $line = $last ; $line >= $first ; $line-- ) {
         my $text = $self->_line_prefix ($line);
         for my $prefix (@prefixes) {
-            next unless length($prefix) && substr( $text, 0, length($prefix) ) eq $prefix;
+            next
+                unless length($prefix)
+                && substr( $text, 0, length($prefix) ) eq $prefix;
             $self->Delete ( "$line.0", "$line.0 +" . length($prefix) . 'c' );
             last;
         }
@@ -238,8 +241,8 @@ sub OverstrikeMode ( $self, $mode = undef ) {
     return $self->SUPER::OverstrikeMode;
 }
 
-sub searchForBaseCharacterInPair ( $self, $top_index, $searchfromindex, $bot_index,
-    $direction, $startchar, $endchar, $charpair )
+sub searchForBaseCharacterInPair ( $self, $top_index, $searchfromindex,
+    $bot_index, $direction, $startchar, $endchar, $charpair )
 {
     my $forward          = $direction eq '-forward';
     my $plus_one_char    = $forward ? $endchar             : $startchar;
@@ -275,8 +278,8 @@ sub _pair_search ( $self, $char, $from, $stop, $direction ) {
     return $result;
 }
 
-sub HighlightSinglePairBracketingCursor ( $self, $startchar, $endchar, $charpair, $good_tag,
-    $bad_tag, $single_line = 0 )
+sub HighlightSinglePairBracketingCursor ( $self, $startchar, $endchar,
+    $charpair, $good_tag, $bad_tag, $single_line = 0 )
 {
     $self->tagRemove ( $good_tag, '1.0', 'end' );
     $self->tagRemove ( $bad_tag,  '1.0', 'end' );
@@ -294,7 +297,10 @@ sub HighlightSinglePairBracketingCursor ( $self, $startchar, $endchar, $charpair
     my $start = $self->_pair_search ( $startchar, $cursor, $top,    'backward' );
     my $end   = $self->_pair_search ( $endchar,   $cursor, $bottom, 'forward' );
     return unless defined($start) && defined($end);
-    my $tag = $self->IndicesLookGood ( $start, $end, $single_line ) ? $good_tag : $bad_tag;
+    my $tag =
+          $self->IndicesLookGood ( $start, $end, $single_line )
+        ? $good_tag
+        : $bad_tag;
     $self->tagAdd ( $tag, $start, $self->index ( $start . ' +1c' ) );
     $self->tagAdd ( $tag, $end,   $self->index ( $end . ' +1c' ) );
     return;

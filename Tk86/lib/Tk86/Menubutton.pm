@@ -7,6 +7,12 @@ use Tk86::Ev ();
 
 our $IN_MENUBUTTON;
 
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    $mw->bindClass ( $class, '<Return>', 'tk::MbPost %W; tk::MenuFirstEntry [%W cget -menu]' );
+    return $class;
+}
+
 sub new ( $class, $parent, %args ) {
     my $items   = delete $args{-menuitems};
     my $tearoff = delete $args{-tearoff};
@@ -14,10 +20,12 @@ sub new ( $class, $parent, %args ) {
     delete $args{-menu}
         if defined($menu) && blessed ($menu) && $menu->isa ('Tk86::Menu');
     my $self = $class->_create ( $parent, 'menubutton', 'menubutton', %args );
+    $class->ClassInit ( $self->MainWindow );
     $self->{_menu} = $menu
         if defined($menu) && blessed ($menu) && $menu->isa ('Tk86::Menu');
     $self->configure ( -menu => $menu )
         if defined($menu) && blessed ($menu) && $menu->isa ('Tk86::Menu');
+
     if ( defined($tearoff) ) {
         $self->menu ( -tearoff => $tearoff );
     }
@@ -25,10 +33,31 @@ sub new ( $class, $parent, %args ) {
         $self->menu;
     }
     $self->AddItems ( @{$items} ) if defined($items);
-    $self->bind     ( '<Enter>',           sub { return $self->Enter } );
-    $self->bind     ( '<Leave>',           sub { return $self->Leave } );
-    $self->bind     ( '<ButtonPress-1>',   sub { return $self->ButtonDown } );
-    $self->bind     ( '<ButtonRelease-1>', sub { return $self->ButtonUp } );
+    $self->bind     ( '<Enter>', sub { return $self->Enter } );
+    $self->bind     ( '<Leave>', sub { return $self->Leave } );
+    $self->bind (
+        '<ButtonPress-1>',
+        [
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                return $self->ButtonDown ( $x, $y );
+            },
+            Tk86::Ev->new ('X'),
+            Tk86::Ev->new ('Y')
+        ]
+    );
+    $self->bind ( '<ButtonRelease-1>', sub { return $self->ButtonUp } );
+    $self->bind (
+        '<Motion>',
+        [
+            sub {
+                my ( $widget, $x, $y ) = @_;
+                return $self->Motion ( 'up', $x, $y );
+            },
+            Tk86::Ev->new ('X'),
+            Tk86::Ev->new ('Y')
+        ]
+    );
     $self->bind (
         '<B1-Motion>',
         [
@@ -93,7 +122,8 @@ sub Unpost ($self) {
 sub PostFirst ($self) {
     $self->_require_alive;
     $self->Post;
-    $self->menu->activate (0);
+    my $menu = $self->menu;
+    $menu->FirstEntry if $menu;
     return $self;
 }
 
@@ -166,12 +196,15 @@ sub DESTROY ($self) {
     return;
 }
 
-sub separator      ($self)          { return $self->menu->separator }
-sub command        ( $self, %args ) { return $self->menu->command (%args) }
-sub cascade        ( $self, %args ) { return $self->menu->cascade (%args) }
-sub checkbutton    ( $self, %args ) { return $self->menu->checkbutton (%args) }
-sub radiobutton    ( $self, %args ) { return $self->menu->radiobutton (%args) }
-sub entryconfigure ( $self, @args ) { return $self->menu->entryconfigure (@args) }
-sub entrycget      ( $self, @args ) { return $self->menu->entrycget (@args) }
+sub separator   ($self)          { return $self->menu->separator }
+sub command     ( $self, %args ) { return $self->menu->command (%args) }
+sub cascade     ( $self, %args ) { return $self->menu->cascade (%args) }
+sub checkbutton ( $self, %args ) { return $self->menu->checkbutton (%args) }
+sub radiobutton ( $self, %args ) { return $self->menu->radiobutton (%args) }
+
+sub entryconfigure ( $self, @args ) {
+    return $self->menu->entryconfigure (@args);
+}
+sub entrycget ( $self, @args ) { return $self->menu->entrycget (@args) }
 
 1;

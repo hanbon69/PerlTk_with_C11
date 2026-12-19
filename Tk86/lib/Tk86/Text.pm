@@ -155,6 +155,14 @@ sub tag ( $self, @args ) {
     return $self->_dispatch ( 'tag', @args );
 }
 
+sub tagAdd       { my $self = shift; return $self->tag ( 'add',       @_ ); }
+sub tagRemove    { my $self = shift; return $self->tag ( 'remove',    @_ ); }
+sub tagConfigure { my $self = shift; return $self->tag ( 'configure', @_ ); }
+sub tagCget      { my $self = shift; return $self->tag ( 'cget',      @_ ); }
+sub tagDelete    { my $self = shift; return $self->tag ( 'delete',    @_ ); }
+sub tagLower     { my $self = shift; return $self->tag ( 'lower',     @_ ); }
+sub tagRaise     { my $self = shift; return $self->tag ( 'raise',     @_ ); }
+
 sub tagBind ( $self, $tag, @args ) {
     $self->_require_alive;
     my $key = $tag;
@@ -164,10 +172,12 @@ sub tagBind ( $self, $tag, @args ) {
     if ( @args == 1 ) {
         my $stored_key = "$key\0$args[0]";
         my $entry      = $self->{_tag_bind_callbacks}{$stored_key};
-        my $current    = eval { $self->_dispatch ( 'tag', 'bind', $tag, $args[0] ) };
+        my $current =
+            eval { $self->_dispatch ( 'tag', 'bind', $tag, $args[0] ) };
         $current = '' unless defined $current;
         if ( ref($entry) eq 'ARRAY' ) {
-            return $entry->[1] if defined( $entry->[0] ) && $current eq $entry->[0];
+            return $entry->[1]
+                if defined( $entry->[0] ) && $current eq $entry->[0];
             delete $self->{_tag_bind_callbacks}{$stored_key};
             $self->_delete_callback ( Tk86::Widget::_callback_cleanup ($entry) );
         }
@@ -198,7 +208,8 @@ sub tagBind ( $self, $tag, @args ) {
     }
     $self->_delete_callback ($old_delete);
     if ( ref($callback) eq 'CODE' || ref($callback) eq 'ARRAY' ) {
-        $self->{_tag_bind_callbacks}{$stored_key} = [ $command, $callback, $cleanup[0] ];
+        $self->{_tag_bind_callbacks}{$stored_key} =
+            [ $command, $callback, $cleanup[0] ];
     }
     else {
         delete $self->{_tag_bind_callbacks}{$stored_key};
@@ -224,6 +235,71 @@ sub xview ( $self, @args ) {
 
 sub yview ( $self, @args ) {
     return Tk86::list_result ( scalar $self->_dispatch ( 'yview', @args ) );
+}
+
+sub new ( $class, $parent, %args ) {
+    my $self = $class->_create ( $parent, 'text', 'text', %args );
+    $class->ClassInit ( $self->MainWindow );
+    return $self;
+}
+
+sub _ensure_text_dispatch {
+    my ($mw) = @_;
+    my $existing = eval { Tk86::invoke ( 'info', 'commands', '::tk86TextAction' ) };
+    return if defined($existing) && length($existing);
+    my $command = Tk86::callback (
+        sub {
+            my ( $command_name, $action, $path, @args ) = @_;
+            my $widget = $mw->_find_widget ($path) or return '';
+            if ( $action eq 'F1' ) {
+                $widget->clipboardColumnCopy;
+            }
+            elsif ( $action eq 'F2' ) {
+                $widget->clipboardColumnCut;
+            }
+            elsif ( $action eq 'F3' ) {
+                $widget->clipboardColumnPaste;
+            }
+            elsif ( $action eq 'BR2' ) {
+                $widget->ButtonRelease2 (@args);
+            }
+            elsif ( $action eq 'B3' ) {
+                $widget->PostPopupMenu (@args);
+            }
+            elsif ( $action eq 'Destroy' ) {
+                $widget->Destroy;
+            }
+            return '';
+        }
+    );
+    Tk86::invoke ( 'rename', $command, '::tk86TextAction' );
+    return;
+}
+
+sub _text_action_script {
+    my ($action) = @_;
+    return '::tk86TextAction B3 %W %X %Y'  if $action eq 'B3';
+    return '::tk86TextAction BR2 %W %x %y' if $action eq 'BR2';
+    return "::tk86TextAction $action %W";
+}
+
+sub _bind_text_class_actions {
+    my ( $class, $mw, $readonly ) = @_;
+    return $class unless defined($mw);
+    _ensure_text_dispatch ($mw);
+    my @actions = ( [ '<Button-3>', 'B3' ], [ '<Destroy>', 'Destroy' ] );
+    push @actions,
+        ( [ '<F1>', 'F1' ], [ '<F2>', 'F2' ], [ '<F3>', 'F3' ], [ '<ButtonRelease-2>', 'BR2' ] )
+        unless $readonly;
+    for my $spec (@actions) {
+        $mw->bindClass ( $class, $spec->[0], _text_action_script ( $spec->[1] ) );
+    }
+    return $class;
+}
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    return _bind_text_class_actions ( $class, $mw, 0 );
 }
 
 sub _dispatch ( $self, $method, @args ) {
@@ -518,10 +594,19 @@ sub MenuLabels {
 
 sub SearchMenuItems ($self) {
     return [
-        [ 'command' => '~Find',          -command => [ $self => 'FindPopUp' ] ],
-        [ 'command' => 'Find ~Next',     -command => [ $self => 'FindSelectionNext' ] ],
-        [ 'command' => 'Find ~Previous', -command => [ $self => 'FindSelectionPrevious' ] ],
-        [ 'command' => '~Replace',       -command => [ $self => 'FindAndReplacePopUp' ] ],
+        [ 'command' => '~Find', -command => [ $self => 'FindPopUp' ] ],
+        [
+            'command' => 'Find ~Next',
+            -command  => [ $self => 'FindSelectionNext' ]
+        ],
+        [
+            'command' => 'Find ~Previous',
+            -command  => [ $self => 'FindSelectionPrevious' ]
+        ],
+        [
+            'command' => '~Replace',
+            -command  => [ $self => 'FindAndReplacePopUp' ]
+        ],
     ];
 }
 
@@ -718,7 +803,8 @@ sub ButtonRelease2 ( $self, $x = undef, $y = undef ) {
         my $index = '@' . $x . ',' . $y;
         $self->mark ( 'set', 'insert', $index );
         my $selected = eval { $self->SelectionGet };
-        $self->insert ( $index, $selected ) if defined($selected) && length($selected);
+        $self->insert ( $index, $selected )
+            if defined($selected) && length($selected);
         my $state = eval { $self->cget ('-state') } // 'normal';
         $self->focus if $state eq 'normal';
     }
@@ -781,7 +867,9 @@ sub KeySelect ( $self, $new ) {
     }
     else {
         my ( $first, $last ) =
-            $self->compare ( $new, '<', 'anchor' ) ? ( $new, 'anchor' ) : ( 'anchor', $new );
+            $self->compare ( $new, '<', 'anchor' )
+            ? ( $new, 'anchor' )
+            : ( 'anchor', $new );
         $self->tagRemove ( 'sel', '1.0', $first );
         $self->tagAdd    ( 'sel', $first, $last );
         $self->tagRemove ( 'sel', $last, 'end' );
@@ -878,8 +966,9 @@ sub UpDownLine ( $self, $n ) {
         my $limit       = $self->Height - 2 * $borderwidth - 2 * $highlight - $lh + 1;
         if ( $ly + $lh > $limit ) {
             $self->yview ( 'scroll', 1, 'units' );
-            @bbox = Tk86::splitList ( eval { $self->bbox ($current) }      // '' );
-            @line = Tk86::splitList ( eval { $self->dlineinfo ($current) } // '' );
+            @bbox = Tk86::splitList ( eval { $self->bbox ($current) } // '' );
+            @line =
+                Tk86::splitList ( eval { $self->dlineinfo ($current) } // '' );
             return $current unless @bbox >= 4 && @line >= 4;
             ( $bx, $by, $bw, $bh ) = @bbox;
             ( $lx, $ly, $lw, $lh ) = @line;
@@ -928,12 +1017,15 @@ sub PrevPara ( $self, $pos = undef ) {
     while (1) {
         my $previous      = $self->index ("$pos - 1 line");
         my $previous_char = $self->get ($previous);
-        if ( ( $previous_char eq "\n" && $self->get ($pos) ne "\n" ) || $pos eq '1.0' ) {
+        if ( ( $previous_char eq "\n" && $self->get ($pos) ne "\n" )
+            || $pos eq '1.0' )
+        {
             my $string = $self->get ( $pos, "$pos lineend" );
             if ( $string =~ /^(\s+)/ ) {
                 $pos = $self->index ( "$pos + " . length($1) . ' chars' );
             }
-            return $pos if $self->compare ( $pos, '!=', 'insert' ) || $pos eq '1.0';
+            return $pos
+                if $self->compare ( $pos, '!=', 'insert' ) || $pos eq '1.0';
         }
         last if $pos eq '1.0';
         $pos = $previous;
@@ -1172,8 +1264,12 @@ sub FindAndReplacePopUp ($self) {
 sub ViewMenuItems ($self) {
     my $wrap = $self->cget ('-wrap');
     return [
-        [ 'command', 'Goto ~Line...', -command => [ $self, 'GotoLineNumberPopUp' ] ],
-        [ 'command', '~Which Line?',  -command => [ $self, 'WhatLineNumberPopUp' ] ],
+        [
+            'command', 'Goto ~Line...', -command => [ $self, 'GotoLineNumberPopUp' ]
+        ],
+        [
+            'command', '~Which Line?', -command => [ $self, 'WhatLineNumberPopUp' ]
+        ],
         [
             'cascade'  => 'Wrap',
             -tearoff   => 0,
@@ -1237,8 +1333,9 @@ sub tagPrevRange {
 }
 
 sub tagRanges {
-    my $self = shift;
-    return Tk86::list_result ( scalar $self->_dispatch ( 'tagRanges', @_ ) );
+    my $self   = shift;
+    my @ranges = Tk86::splitList ( $self->tag ( 'ranges', @_ ) );
+    return Tk86::list_result ( \@ranges );
 }
 
 sub tagNames {

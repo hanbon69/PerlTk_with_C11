@@ -42,8 +42,9 @@
   - 네이티브 Frame 옵션과 5필드 행 구조 검증
 - `t/stage15-compat.t` 177건: Derived 색상 ConfigSpecs, 생성자/런타임 색상 전파, 별칭, 기본값, 생성 시 자식 유무 경계
 - `t/stage16-compat.t` 78건: Optionmenu Tk 8.4 기본값·`-font` 메뉴 전파, Menu `-menu` 객체 반환, ROText 메뉴/바인딩/편집 차단, Clipboard `clipboardOperations` 형식
-- Tcl/Tk 8.6.18: **108개 프로그램·13203건 통과**
-- 시스템 Tcl/Tk 8.6.17: **108개 프로그램·13203건 통과**
+- `t/stage17-compat.t` 57건: Text 컬럼 클립보드·PRIMARY 붙여넣기·컨텍스트 메뉴·Destroy 강제 정리·ReindexedText/ROText 계열 ClassInit, Menubutton/Optionmenu Return·PostFirst·입력 이벤트, XMouseWheelBind
+- Tcl/Tk 8.6.18: **109개 프로그램·13260건 통과**
+- 시스템 Tcl/Tk 8.6.17: **109개 프로그램·13260건 통과**
 
 ## 4. 적용 위젯
 

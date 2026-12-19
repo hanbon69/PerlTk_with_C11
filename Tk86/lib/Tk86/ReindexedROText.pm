@@ -8,4 +8,10 @@ sub new ( $class, $parent, %args ) {
     return $class->SUPER::new ( $parent, %args );
 }
 
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    require Tk86::ROText;
+    return Tk86::ROText::ClassInit ( $class, $mw );
+}
+
 1;

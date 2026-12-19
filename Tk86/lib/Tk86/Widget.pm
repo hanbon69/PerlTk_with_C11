@@ -2094,10 +2094,8 @@ sub PriorNextBind ( $self, $class ) {
 
 sub XMouseWheelBind ( $self, $class ) {
     $self->_require_alive;
-    $self->bindClass ( $class, '<Shift-4>',  '%W xview scroll -1 units' );
-    $self->bindClass ( $class, '<Shift-5>',  '%W xview scroll  1 units' );
-    $self->bindClass ( $class, '<Button-6>', '%W xview scroll -1 units' );
-    $self->bindClass ( $class, '<Button-7>', '%W xview scroll  1 units' );
+    $self->bindClass ( $class, '<Shift-4>', '%W xview scroll -1 units' );
+    $self->bindClass ( $class, '<Shift-5>', '%W xview scroll  1 units' );
     return $self;
 }
 

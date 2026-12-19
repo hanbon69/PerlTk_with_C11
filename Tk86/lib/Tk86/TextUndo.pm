@@ -26,11 +26,13 @@ sub new ( $class, $parent, %args ) {
     $self->bind ( '<<Tk86TextRedo>>', sub { return $self->redo } );
     $self->bind ( '<<Undo>>',         sub { return $self->undo } );
     $self->bind ( '<<Redo>>',         sub { return $self->redo } );
+    $class->ClassInit ( $self->MainWindow );
     return $self;
 }
 
 sub ClassInit ( $class, $mw = undef ) {
-    return $class;
+    return $class unless defined($mw);
+    return Tk86::Text::_bind_text_class_actions ( $class, $mw, 0 );
 }
 
 sub _text ($self) {
@@ -68,7 +70,7 @@ sub _restore_state ( $self, $state ) {
     for my $tag ( sort keys %{ $state->{tags} // {} } ) {
         my @ranges = @{ $state->{tags}{$tag} };
         for ( my $index = 0 ; $index + 1 < @ranges ; $index += 2 ) {
-            eval { $self->tagAdd ( $tag, $ranges[$index], $ranges[ $index + 1 ] ) };
+            eval { $self->tagAdd ( $tag, $ranges[$index], $ranges[ $index + 1 ] ); };
         }
     }
     for my $mark ( sort keys %{ $state->{marks} // {} } ) {
@@ -200,9 +202,10 @@ sub InsertKeypress ( $self, $char ) {
         );
     }
 
-    my $index         = $self->Index ('insert');
-    my $top           = $self->{UNDO}[-1];
-    my $has_selection = @{ [ Tk86::splitList ( $self->tagRanges ('sel') ) ] } ? 1 : 0;
+    my $index = $self->Index ('insert');
+    my $top   = $self->{UNDO}[-1];
+    my $has_selection =
+        @{ [ Tk86::splitList ( $self->tagRanges ('sel') ) ] } ? 1 : 0;
     if (   $char =~ /^\S$/
         && !$has_selection
         && $top
@@ -277,7 +280,8 @@ sub IncludeFile ( $self, $filename = undef ) {
 
 sub IncludeFilePopup ($self) {
     my $filename = $self->CreateFileSelect ( 'getOpenFile', -title => 'File Include' );
-    return $self->IncludeFile ($filename) if defined($filename) && length($filename);
+    return $self->IncludeFile ($filename)
+        if defined($filename) && length($filename);
     return 0;
 }
 

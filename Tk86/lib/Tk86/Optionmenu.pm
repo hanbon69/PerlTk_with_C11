@@ -14,8 +14,9 @@ sub new ( $class, $parent, %args ) {
     $args{-relief}             = 'raised' unless exists $args{-relief};
     $args{-highlightthickness} = 1        unless exists $args{-highlightthickness};
     $args{-takefocus}          = 1        unless exists $args{-takefocus};
-    $args{-borderwidth}        = 2        unless exists $args{-borderwidth} || exists $args{-bd};
-    $args{-bd}                 = 2        unless exists $args{-borderwidth} || exists $args{-bd};
+    $args{-borderwidth}        = 2
+        unless exists $args{-borderwidth} || exists $args{-bd};
+    $args{-bd} = 2 unless exists $args{-borderwidth} || exists $args{-bd};
     my $self = $class->_create (
         $parent, 'menubutton', 'optionmenu',
         -indicatoron => 1,
@@ -47,6 +48,7 @@ sub new ( $class, $parent, %args ) {
     $self->options                  ($options) if defined($options);
     $self->_propagate_color_options ( '-background', '-foreground' );
     $self->_propagate_font_to_menu if $has_font;
+    $self->bind ( '<Return>', sub { return $self->PostFirst } );
     return $self;
 }
 
@@ -84,7 +86,10 @@ sub addOptions ( $self, @options ) {
     if ( grep { ref($_) eq 'ARRAY' } @options ) {
         my $text_ref  = $self->{_option_text_ref};
         my $value_ref = $self->{_option_value_ref};
-        if ( defined($text_ref) && defined($value_ref) && $text_ref == $value_ref ) {
+        if (   defined($text_ref)
+            && defined($value_ref)
+            && $text_ref == $value_ref )
+        {
             my $new = ${$text_ref};
             $self->configure ( -textvariable => \$new );
         }
@@ -94,7 +99,8 @@ sub addOptions ( $self, @options ) {
     my %values;
     my $first;
     for my $option (@options) {
-        my ( $label, $value ) = ref($option) eq 'ARRAY' ? @{$option} : ( $option, $option );
+        my ( $label, $value ) =
+            ref($option) eq 'ARRAY' ? @{$option} : ( $option, $option );
         $menu->Command (
             -label   => $label,
             -command => [ $self, 'setOption', $label, $value ]
@@ -106,10 +112,12 @@ sub addOptions ( $self, @options ) {
     if ( !defined($text) || !exists $values{$text} ) {
         $self->setOption ( $first, $values{$first} ) if defined($first);
     }
-    my @labels = map { ref($_) eq 'ARRAY' ? $_->[0] : $_ } @{ $self->{_options} };
-    my $width  = $self->cget ('-width');
+    my @labels =
+        map { ref($_) eq 'ARRAY' ? $_->[0] : $_ } @{ $self->{_options} };
+    my $width = $self->cget ('-width');
     for my $label (@labels) {
-        $width = length($label) if !defined($width) || $width eq '' || length($label) > $width;
+        $width = length($label)
+            if !defined($width) || $width eq '' || length($label) > $width;
     }
     $self->configure ( -width => $width ) if defined($width) && $width ne '';
     return $self;
@@ -149,9 +157,10 @@ sub _option_row ( $self, $option ) {
 sub configure ( $self, @args ) {
     $self->_require_alive;
     if ( !@args ) {
-        my $rows   = $self->SUPER::configure;
-        my @rows   = ref($rows) eq 'ARRAY' ? @{$rows} : ();
-        my %custom = map { $_ => 1 } qw(-command -options -textvariable -variable);
+        my $rows = $self->SUPER::configure;
+        my @rows = ref($rows) eq 'ARRAY' ? @{$rows} : ();
+        my %custom =
+            map { $_ => 1 } qw(-command -options -textvariable -variable);
         @rows = grep { !$custom{ $_->[0] // '' } } @rows;
         push @rows, $self->_option_row ($_) for qw(
             -command -options -textvariable -variable
@@ -175,9 +184,10 @@ sub configure ( $self, @args ) {
         my $variable = Tk86::Variable->Lookup ( $args{$name} );
         $args{$name} = $variable->Ref if $variable;
     }
-    $self->{_option_command}   = $args{-command}      if exists $args{-command};
-    $self->{_option_text_ref}  = $args{-textvariable} if exists $args{-textvariable};
-    $self->{_option_value_ref} = $args{-variable}     if exists $args{-variable};
+    $self->{_option_command}  = $args{-command} if exists $args{-command};
+    $self->{_option_text_ref} = $args{-textvariable}
+        if exists $args{-textvariable};
+    $self->{_option_value_ref} = $args{-variable} if exists $args{-variable};
     delete $args{-command};
     delete $args{-variable};
     my $options = delete $args{-options};

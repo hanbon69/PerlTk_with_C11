@@ -12,7 +12,15 @@ sub new ( $class, $parent, %args ) {
     $self->{_linestart}    = defined($linestart) ? $linestart : 0;
     $self->{_toindexcmd}   = $to;
     $self->{_fromindexcmd} = $from;
+    $class->ClassInit ( $self->MainWindow );
     return $self;
+}
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    return $class if $class->isa ('Tk86::TextList');
+    my $readonly = $class->isa ('Tk86::ReindexedROText') ? 1 : 0;
+    return Tk86::Text::_bind_text_class_actions ( $class, $mw, $readonly );
 }
 
 sub _reindex_row ( $self, $option ) {
@@ -41,7 +49,9 @@ sub configure ( $self, @args ) {
             ? ( @rows, map { $self->_reindex_row ($_) } qw(-linestart -toindexcmd -fromindexcmd) )
             : [ @rows, map { $self->_reindex_row ($_) } qw(-linestart -toindexcmd -fromindexcmd) ];
     }
-    if ( @args == 1 && $args[0] =~ /\A-(?:linestart|toindexcmd|fromindexcmd)\z/ ) {
+    if (   @args == 1
+        && $args[0] =~ /\A-(?:linestart|toindexcmd|fromindexcmd)\z/ )
+    {
         return $self->_reindex_row ( $args[0] );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;

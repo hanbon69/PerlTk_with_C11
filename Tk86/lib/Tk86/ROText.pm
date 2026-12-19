@@ -13,6 +13,7 @@ my @READ_ONLY_EVENTS = qw(
 
 sub ClassInit ( $class, $mw ) {
     return $class unless defined($mw);
+    Tk86::Text::_bind_text_class_actions ( $class, $mw, 1 );
     my $val  = $class->bindRdOnly ($mw);
     my $next = 'tk::TextSetCursor %W [tk::TextScrollPages %W 1]; break';
     my $prev = 'tk::TextSetCursor %W [tk::TextScrollPages %W -1]; break';

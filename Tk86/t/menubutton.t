@@ -48,7 +48,7 @@ $mw->update;
 ok ( !$button->menu->IsMapped, 'ButtonUp unposts the menu' );
 
 my $containing =
-    eval { Tk86::invoke ( 'winfo', 'containing', $button->rootx + 2, $button->rooty + 2 ) };
+    eval { Tk86::invoke ( 'winfo', 'containing', $button->rootx + 2, $button->rooty + 2 ); };
 SKIP: {
     skip 'window manager did not expose menubutton coordinates', 1
         unless defined($containing) && $containing eq $button->PathName;
@@ -59,7 +59,7 @@ SKIP: {
 
 $button->PostFirst;
 $mw->update;
-is ( $button->menu->index ('active'), 0, 'PostFirst activates the first entry' );
+is ( $button->menu->index ('active'), 1, 'PostFirst activates the first non-tearoff entry' );
 $button->Unpost;
 
 my $first  = $mw->Menubutton ( -text => 'First',  -menuitems => [] );
@@ -162,8 +162,14 @@ ok ( !defined( $amp_menu->MasterMenu ), 'Menu MasterMenu is empty for a normal m
 
 my $nav_menu      = $mw->Menu ( -tearoff => 0 );
 my $invoked_label = '';
-$nav_menu->command  ( -label => 'One', -command => sub { $invoked_label = 'one' } );
-$nav_menu->command  ( -label => 'Two', -command => sub { $invoked_label = 'two' } );
+$nav_menu->command (
+    -label   => 'One',
+    -command => sub { $invoked_label = 'one' }
+);
+$nav_menu->command (
+    -label   => 'Two',
+    -command => sub { $invoked_label = 'two' }
+);
 $nav_menu->activate (0);
 $nav_menu->DownArrow;
 is ( $nav_menu->index ('active'), 1, 'Menu DownArrow moves to the next entry' );
@@ -250,8 +256,8 @@ is ( $bar->index ('active'),     0,      'Menu LeftArrow returns to the menubar 
     isa_ok ( $button_item, 'Tk86::Menu::Button',
         'Menu command -button returns the submenu command item' );
     my $button_cascade = $button_menu->Menubutton ( -text => 'File' );
-    is ( $button_cascade->cget ('-label'), 'File',
-        'Menu command -button creates a cascade button' );
+    is ( $button_cascade->cget ('-label'),
+        'File', 'Menu command -button creates a cascade button' );
     is ( $button_cascade->menu->entrycget ( 0, '-label' ),
         'Open', 'Menu command -button adds the command to the submenu' );
 }
