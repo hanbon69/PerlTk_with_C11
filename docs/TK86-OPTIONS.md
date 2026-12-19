@@ -56,8 +56,9 @@
 - `t/stage28-compat.t` 127건: Pane·Tiler Tk 8.4 기본값·configure DB/class/default 행, ClassInit Configure/FocusIn/YscrollBind 바인딩, 네이티브 Frame 옵션, 생성자 옵션 추출
 - `t/stage29-compat.t` 77건: Adjuster Tk 8.4 기본값·configure DB/class/default 행, ClassInit Configure/Unmap/Map 바인딩, widget/side/delay/restore 상태 동기화, background/foreground 전파
 - `t/stage30-compat.t` 106건: Dirlist·DirTree Tk 8.4 기본값·configure DB/class/default 행, directory/value/dircmd/image 옵션 동기화, dircmd undef 해제
-- Tcl/Tk 8.6.18: **122개 프로그램·14498건 통과**
-- 시스템 Tcl/Tk 8.6.17: **122개 프로그램·14498건 통과**
+- `t/stage31-compat.t` 145건: BrowseEntry Tk 8.4 기본값·configure DB/class/default 행, `-command`/`-options` 별칭 행, `SetBindings` bindtags
+- Tcl/Tk 8.6.18: **123개 프로그램·14648건 통과**
+- 시스템 Tcl/Tk 8.6.17: **123개 프로그램·14648건 통과**
 
 ## 4. 적용 위젯
 

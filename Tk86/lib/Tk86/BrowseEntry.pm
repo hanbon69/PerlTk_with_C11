@@ -15,22 +15,94 @@ sub LabEntryWidget { return 'LabEntry' }
 sub ButtonWidget   { return 'Button' }
 sub ListboxWidget  { return 'Listbox' }
 
+my %META = (
+    '-font'            => [ 'font',            'Font',            undef ],
+    '-listwidth'       => [ 'listWidth',       'ListWidth',       undef ],
+    '-listheight'      => [ 'listHeight',      'ListHeight',      undef ],
+    '-listcmd'         => [ 'listCmd',         'ListCmd',         undef ],
+    '-autolistwidth'   => [ 'autoListWidth',   'AutoListWidth',   undef ],
+    '-autolimitheight' => [ 'autoLimitHeight', 'AutoLimitHeight', 0 ],
+    '-browsecmd'       => [ 'browseCmd',       'BrowseCmd',       undef ],
+    '-browse2cmd'      => [ 'browse2Cmd',      'Browse2Cmd',      undef ],
+    '-command'         => [ 'browseCmd',       'BrowseCmd',       undef ],
+    '-choices'         => [ 'choices',         'Choices',         undef ],
+    '-options'         => [ 'choices',         'Choices',         undef ],
+    '-state'           => [ 'state',           'State',           'normal' ],
+    '-arrowimage'      => [ 'arrowImage',      'ArrowImage',      undef ],
+    '-variable'        => [ 'textvariable',    'Variable',        undef ],
+    '-colorstate'      => [ 'colorState',      'ColorState',      undef ],
+    '-label'           => [ 'label',           'Label',           undef ],
+    '-labelPack'       => [ 'labelPack',       'LabelPack',       undef ],
+    '-buttontakefocus' => [ 'buttonTakefocus', 'ButtonTakefocus', 1 ],
+    '-style'           => [ 'style',           'Style',           'unix' ],
+    '-labelFont'       => [ 'labelFont',       'LabelFont',       undef ],
+    '-labelForeground' => [ 'labelForeground', 'LabelForeground', undef ],
+    '-labelBackground' => [ 'labelBackground', 'LabelBackground', undef ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, %args ) {
-    my $choices         = delete $args{-choices} // delete $args{-options};
-    my $listcmd         = delete $args{-listcmd};
-    my $browsecmd       = delete $args{-browsecmd} // delete $args{-command};
-    my $browse2cmd      = delete $args{-browse2cmd};
-    my $state           = delete $args{-state} // 'normal';
-    my $style           = delete $args{-style} // 'unix';
-    my $listwidth       = delete $args{-listwidth};
-    my $listheight      = delete $args{-listheight};
-    my $autolistwidth   = delete $args{-autolistwidth};
-    my $autolimit       = delete $args{-autolimitheight};
-    my $label           = delete $args{-label};
-    my $labelPack       = delete $args{-labelPack};
-    my $arrowimage      = delete $args{-arrowimage};
-    my $colorstate      = delete $args{-colorstate}      // 0;
-    my $buttontakefocus = delete $args{-buttontakefocus} // 1;
+    my $choices       = delete $args{-choices} // delete $args{-options};
+    my $listcmd       = delete $args{-listcmd};
+    my $browsecmd     = delete $args{-browsecmd} // delete $args{-command};
+    my $browse2cmd    = delete $args{-browse2cmd};
+    my $state         = delete $args{-state} // 'normal';
+    my $style         = delete $args{-style} // 'unix';
+    my $listwidth     = delete $args{-listwidth};
+    my $listheight    = delete $args{-listheight};
+    my $autolistwidth = delete $args{-autolistwidth};
+    my $autolimit =
+        exists $args{-autolimitheight}
+        ? delete $args{-autolimitheight}
+        : 0;
+    my $label      = delete $args{-label};
+    my $labelPack  = delete $args{-labelPack};
+    my $arrowimage = delete $args{-arrowimage};
+    my $colorstate = exists $args{-colorstate} ? delete $args{-colorstate} : undef;
+    my $buttontakefocus =
+        exists $args{-buttontakefocus}
+        ? delete $args{-buttontakefocus}
+        : 1;
 
     my %label_options;
     my %label_map = (
@@ -154,6 +226,7 @@ sub _bind_listbox ($self) {
 
 sub SetBindings ($self) {
     $self->_require_alive;
+    $self->bindtags ( [ $self->PathName, 'Tk86::BrowseEntry', $self->toplevel->PathName, 'all' ] );
     $self->_bind_listbox;
     $self->{_top}->bind   ( '<ButtonRelease-1>', sub { $self->ButtonHack; return } );
     $self->{_arrow}->bind ( '<space>',           sub { $self->space;      return } );
@@ -560,7 +633,7 @@ sub DESTROY ($self) { return }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -font -listwidth -listheight -listcmd -autolistwidth -autolimitheight -browsecmd -browse2cmd -choices -state -arrowimage -variable -colorstate -buttontakefocus -command -options -label -labelPack -labelFont -labelForeground -labelBackground )
+    qw( -font -listwidth -listheight -listcmd -autolistwidth -autolimitheight -browsecmd -browse2cmd -choices -state -arrowimage -variable -colorstate -buttontakefocus -command -options -label -labelPack -labelFont -labelForeground -labelBackground -style )
 );
 
 # Tk86 option exposure wrapper

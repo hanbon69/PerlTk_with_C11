@@ -709,7 +709,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Pane·Tiler Tk 8.4 기본값·ClassInit·옵션 메타데이터 패리티: Pane Tk 8.4 기본값(`-sticky/-gridded undef` 등)·configure DB/class/default 행·`ClassInit` `<Configure>`/`<FocusIn>`·sticky undef 중앙 정렬, Tiler Tk 8.4 기본값(`-rows 10`·`-columns 5`·`-takefocus 1`·`-highlightthickness 2` 등)·configure DB/class/default 행·네이티브 Frame 옵션·`YscrollBind` 휠/키 바인딩을 보강하고 회귀 `t/stage28-compat.t` 127건을 추가했다.
 - Adjuster Tk 8.4 기본값·ClassInit·옵션 메타데이터 패리티: Adjuster Tk 8.4 기본값(`-widget` 부모·`-side top`·`-delay 1`·`-restore 1`·`-foreground black` 등)·configure DB/class/default 행·`ClassInit` `<Configure>`/`<Unmap>`/`<Map>` 바인딩·widget/side/delay/restore 상태 동기화·background/foreground 전파와 드래그 가이드 색상을 보강하고 회귀 `t/stage29-compat.t` 77건을 추가했다.
 - Dirlist·DirTree Tk 8.4 기본값·옵션 메타데이터 패리티: Dirlist Tk 8.4 `-directory` 기본값 `.`·configure DB/class/default 행·directory 옵션 동기화, DirTree Tk 8.4 directory/value/showhidden/dircmd/image 기본값·configure 행·`configure -dircmd undef` 해제·size/date 정렬 undef 경고 정리를 보강하고 회귀 `t/stage30-compat.t` 106건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **122개 프로그램·14498건 통과**. 8.6.17·8.6.0에서도 전체 통과(14498·14495건).
+- BrowseEntry Tk 8.4 기본값·옵션 메타데이터·bindtags 패리티: BrowseEntry Tk 8.4 기본값·configure DB/class/default 행·`-command`/`-options` 별칭 행·`SetBindings` bindtags(`widget path`, `Tk86::BrowseEntry`, toplevel, `all`)를 보강하고 회귀 `t/stage31-compat.t` 145건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **123개 프로그램·14648건 통과**. 8.6.17·8.6.0에서도 전체 통과(14648·14645건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -731,9 +732,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **122개 프로그램·14498건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **122개 프로그램·14498건 통과**
-- 번들 JPEG 6b: **122개 프로그램·14498건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **123개 프로그램·14648건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **123개 프로그램·14648건 통과**
+- 번들 JPEG 6b: **123개 프로그램·14648건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한
