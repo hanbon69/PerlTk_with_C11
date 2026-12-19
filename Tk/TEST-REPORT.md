@@ -703,7 +703,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - TixGrid 공개 이벤트 바인딩·상태 전이 패리티: TixGrid 공개 이벤트 메서드 바인딩, Control-B1-Motion·AutoScan leave/enter, anchor 우선 키보드 활성 셀, disabled 차단을 보강하고 회귀 `t/stage22-compat.t` 68건을 추가했다.
 - NoteBook configure 반환형·NBFrame 옵션 위임·기본값 패리티: NoteBook list/scalar configure 반환형 수정, NBFrame 옵션 노출·탭/본문 스타일 전파, NoteBook/NBFrame Tk 8.4 기본값 정렬을 보강하고 회귀 `t/stage23-compat.t` 119건을 추가했다.
 - IconList 기본 옵션·캔버스 bindtags·이벤트 바인딩 패리티: IconList Tk 8.4 기본 옵션, Canvas bindtags 정리, Control/Shift/Double/Leave/Enter/KeyPress/scan/Home/End 바인딩과 CancelRepeat를 보강하고 회귀 `t/stage24-compat.t` 80건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **116개 프로그램·13777건 통과**. 8.6.17·8.6.0에서도 전체 통과(13777·13774건).
+- Balloon 옵션 메타데이터·전역 바인딩·상태/수명 패리티: Balloon Tk 8.4 기본값 15개·configure 5필드 행, `ClassInit` all 태그 `<Motion>`/`<Leave>`/`<Button>`/`<ButtonRelease>` 바인딩, 상태 필드/호환 별칭, 전역 Motion·ButtonRelease 억제, Popup 스칼라 ref/빈 메시지/위치 오류/슬라이드 `img_no`/`numscreens` 보정, Deactivate cancelcommand 반환값·Subclient·Verify·반복 타이머·파괴 이미지 정리를 보강하고 회귀 `t/stage25-compat.t` 156건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **117개 프로그램·13933건 통과**. 8.6.17·8.6.0에서도 전체 통과(13933·13930건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -725,9 +726,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **116개 프로그램·13777건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **116개 프로그램·13777건 통과**
-- 번들 JPEG 6b: **116개 프로그램·13777건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **117개 프로그램·13933건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **117개 프로그램·13933건 통과**
+- 번들 JPEG 6b: **117개 프로그램·13933건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

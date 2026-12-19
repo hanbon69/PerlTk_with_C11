@@ -1,12 +1,15 @@
 package Tk86::Balloon;
 use v5.44;
-use Carp ();
+use Carp         ();
+use Scalar::Util qw(blessed);
 use parent 'Tk86::Toplevel';
 use Tk86        ();
+use Tk86::Ev    ();
 use Tk86::Label ();
 use Tk86::Photo ();
 
 my @BALLOONS;
+my $GLOBAL_BUTTON_UP = 0;
 
 my %ARROWS = (
     TL => 'R0lGODlhBgAGAJEAANnZ2QAAAP///////yH5BAEAAAAALAAAAAAGAAYAAAINjA0HAEdwLCwMKIQfBQA7',
@@ -17,29 +20,71 @@ my %ARROWS = (
     NO => 'R0lGODlhAQABAJEAANnZ2f///////////yH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==',
 );
 
+my %DEFAULT = (
+    -installcolormap => 0,
+    -initwait        => 350,
+    -state           => 'both',
+    -statusbar       => undef,
+    -statusmsg       => '',
+    -balloonmsg      => '',
+    -balloonposition => 'widget',
+    -postcommand     => undef,
+    -cancelcommand   => undef,
+    -motioncommand   => undef,
+    -background      => '#C0C080',
+    -foreground      => undef,
+    -font            => '-*-helvetica-medium-r-normal--*-120-*-*-*-*-*-*',
+    -borderwidth     => 1,
+    -numscreens      => 1,
+);
+
+my %META = (
+    '-installcolormap' => [ 'installColormap', 'InstallColormap', 0 ],
+    '-initwait'        => [ 'initWait',        'InitWait',        350 ],
+    '-state'           => [ 'state',           'State',           'both' ],
+    '-statusbar'       => [ 'statusBar',       'StatusBar',       undef ],
+    '-statusmsg'       => [ 'statusMsg',       'StatusMsg',       '' ],
+    '-balloonmsg'      => [ 'balloonMsg',      'BalloonMsg',      '' ],
+    '-balloonposition' => [ 'balloonPosition', 'BalloonPosition', 'widget' ],
+    '-postcommand'     => [ 'postCommand',     'PostCommand',     undef ],
+    '-cancelcommand'   => [ 'cancelCommand',   'CancelCommand',   undef ],
+    '-motioncommand'   => [ 'motionCommand',   'MotionCommand',   undef ],
+    '-background'      => [ 'background',      'Background',      '#C0C080' ],
+    '-foreground'      => [ 'foreground',      'Foreground',      undef ],
+    '-font'            => [ 'font', 'Font', '-*-helvetica-medium-r-normal--*-120-*-*-*-*-*-*' ],
+    '-borderwidth'     => [ 'borderWidth', 'BorderWidth', 1 ],
+    '-numscreens'      => [ 'numScreens',  'NumScreens',  1 ],
+);
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined $mw;
+    my $motion = [
+        sub {
+            my ( $ewin, $x, $y, $s ) = @_;
+            $class->Motion ( $ewin, $x, $y, $s );
+            return;
+        },
+        Tk86::Ev->new ('X'),
+        Tk86::Ev->new ('Y'),
+        Tk86::Ev->new ('s'),
+    ];
+    $mw->bindAll ( '<Motion>',        $motion );
+    $mw->bindAll ( '<Leave>',         $motion );
+    $mw->bindAll ( '<Button>',        sub { $class->ButtonDown; return; } );
+    $mw->bindAll ( '<ButtonRelease>', sub { $class->ButtonUp;   return; } );
+    return $class;
+}
+
 sub new ( $class, $parent, %args ) {
-    my %defaults = (
-        -state           => 'both',
-        -statusmsg       => '',
-        -balloonmsg      => '',
-        -balloonposition => 'widget',
-        -postcommand     => undef,
-        -cancelcommand   => undef,
-        -motioncommand   => undef,
-        -installcolormap => 0,
-        -initwait        => 350,
-        -numscreens      => 1,
-        -background      => '#C0C080',
-        -foreground      => undef,
-        -font            => undef,
-        -borderwidth     => 1,
-    );
     my %custom;
-    for my $name ( keys %defaults ) {
+    for my $name ( keys %DEFAULT ) {
         $custom{$name} = delete $args{$name} if exists $args{$name};
     }
-    my $initwait = delete $custom{-initwait} // $defaults{-initwait};
-    my $self     = $class->SUPER::new ( $parent, -background => 'black', %args );
+    my $initwait =
+        exists $custom{-initwait} && defined( $custom{-initwait} )
+        ? $custom{-initwait}
+        : $DEFAULT{-initwait};
+    my $self = $class->SUPER::new ( $parent, -background => 'black', %args );
     $self->overrideredirect (1);
     $self->withdraw;
     $self->{img_tl} = Tk86::Photo->new ( $self, -data => $ARROWS{TL}, -format => 'gif' );
@@ -61,19 +106,43 @@ sub new ( $class, $parent, %args ) {
         -justify => 'left',
         -relief  => 'flat',
     );
-    $label->pack     ( -expand => 1, -fill => 'both' );
+    $label->pack (
+        -side   => 'top',
+        -anchor => 'nw',
+        -expand => 1,
+        -fill   => 'both',
+        -padx   => 0,
+        -pady   => 0,
+    );
     $self->Advertise ( message => $label );
     $self->Advertise ( pointer => $pointer );
-    $self->{pointer}             = $pointer;
-    $self->{_initwait}           = $initwait;
-    $self->{_clients}            = {};
-    $self->{_client}             = undef;
-    $self->{_after}              = undef;
-    $self->{_options}            = { %defaults, %custom };
-    $self->{_options}{-initwait} = $initwait;
+    $self->{pointer}                     = $pointer;
+    $self->{_initwait}                   = $initwait;
+    $self->{_clients}                    = {};
+    $self->{clients}                     = $self->{_clients};
+    $self->{_client}                     = undef;
+    $self->{client}                      = undef;
+    $self->{_after}                      = undef;
+    $self->{delay}                       = undef;
+    $self->{_subclient}                  = undef;
+    $self->{subclient}                   = undef;
+    $self->{_shown}                      = 0;
+    $self->{_popped}                     = 0;
+    $self->{popped}                      = 0;
+    $self->{buttonDown}                  = 0;
+    $self->{menu_index}                  = 'none';
+    $self->{menu_index_over}             = 'none';
+    $self->{canvas_tag}                  = '';
+    $self->{canvas_tag_over}             = '';
+    $self->{current_screen}              = 0;
+    $self->{_options}                    = { %DEFAULT, %custom };
+    $self->{_options}{-initwait}         = $initwait;
+    $self->{_exposed_options}            = { %DEFAULT, %custom };
+    $self->{_exposed_options}{-initwait} = $initwait;
     $self->_apply_custom_options;
     push @BALLOONS, $self;
-    $self->OnDestroy ( sub { $self->_destroyed; return } );
+    $self->OnDestroy  ( sub { $self->_destroyed; return } );
+    $class->ClassInit ( $self->MainWindow );
     return $self;
 }
 
@@ -92,14 +161,15 @@ sub _apply_custom_options ($self) {
             if defined( $self->{_options}{-background} );
         $pointer->configure (%poptions) if %poptions;
     }
+    if ( defined( $self->{_options}{-borderwidth} ) ) {
+        $self->SUPER::configure ( -borderwidth => $self->{_options}{-borderwidth} );
+    }
     return;
 }
 
 sub _destroyed ($self) {
     @BALLOONS = grep { $_ != $self } @BALLOONS;
-    if ( my $after = delete $self->{_after} ) {
-        eval { Tk86::afterCancel ($after) };
-    }
+    $self->_cancel_after;
     for my $key ( grep { /\Aimg_/ } keys %{$self} ) {
         my $image = delete $self->{$key};
         eval { $image->delete } if ref($image) && eval { $image->can ('delete') };
@@ -115,11 +185,61 @@ sub _get_client ( $self, $client ) {
     return $client;
 }
 
+sub _current_client ($self) {
+    return $self->{_client} if defined $self->{_client};
+    return $self->{client};
+}
+
+sub _set_client ( $self, $client ) {
+    $self->{_client} = $client;
+    $self->{client}  = $client;
+    return $self;
+}
+
+sub _set_popped ( $self, $value ) {
+    $self->{_popped} = $value;
+    $self->{popped}  = $value;
+    return $self;
+}
+
+sub _set_subclient ( $self, $value ) {
+    $self->{_subclient} = $value;
+    $self->{subclient}  = $value;
+    return $self;
+}
+
+sub _set_after ( $self, $id ) {
+    $self->{_after} = $id;
+    $self->{delay}  = $id;
+    return $id;
+}
+
+sub _cancel_after ($self) {
+    my @ids;
+    for my $key (qw(_after delay)) {
+        my $value = delete $self->{$key};
+        push @ids, $value if defined $value;
+    }
+    my %seen;
+    for my $id (@ids) {
+        my $key = ref($id) ? "$id" : "$id";
+        next if $seen{$key}++;
+        eval { Tk86::afterCancel ($id) };
+    }
+    return;
+}
+
+sub _deref_message ($value) {
+    return $$value if ref($value) eq 'SCALAR';
+    return $$value if blessed ($value) && eval { $value->isa ('SCALAR') };
+    return $value;
+}
+
 sub attach ( $self, $client, %args ) {
     $client = $self->_get_client ($client);
     my $msg = delete $args{-msg};
-    $args{-balloonmsg} //= $msg;
-    $args{-statusmsg}  //= $msg;
+    $args{-balloonmsg}         = $msg unless exists $args{-balloonmsg};
+    $args{-statusmsg}          = $msg unless exists $args{-statusmsg};
     $self->{_clients}{$client} = \%args;
     $client->bind ( '<Enter>',       sub { $self->_enter ($client); return } );
     $client->bind ( '<Leave>',       sub { $self->_leave ($client); return } );
@@ -131,7 +251,9 @@ sub attach ( $self, $client, %args ) {
             sub {
                 my ( $widget, $x, $y ) = @_;
                 return unless $self->{_shown};
-                return unless $self->{_client} && $self->{_client} == $client;
+                my $current = $self->_current_client;
+                return unless defined($current) && $current == $client;
+                $self->{_local_motion_client} = $client;
                 $self->_call_option ( $client, '-motioncommand', $x, $y );
                 return;
             },
@@ -165,12 +287,12 @@ sub _state_includes ( $self, $state, $part ) {
 }
 
 sub _enter ( $self, $client ) {
-    $self->{_client} = $client;
+    $self->_set_client ($client);
     my $state = $self->GetOption ( '-state', $client ) // 'both';
     $self->_set_status ( $client, $self->GetOption ( '-statusmsg', $client ) )
         if $self->_state_includes ( $state, 'status' );
     $self->_schedule if $self->_state_includes ( $state, 'balloon' );
-    return;
+    return $self;
 }
 
 sub _leave ( $self, $client ) {
@@ -178,12 +300,13 @@ sub _leave ( $self, $client ) {
     $self->_set_status ( $client, '' )
         if $self->_state_includes ( $state, 'status' );
     $self->hide;
-    return;
+    return $self;
 }
 
 sub _set_status ( $self, $client, $message ) {
     my $statusbar = $self->GetOption ( '-statusbar', $client );
     return unless defined $statusbar && length "$statusbar";
+    $message = _deref_message ($message);
     $message //= '';
     if ( ref($statusbar) eq 'CODE' ) {
         $statusbar-> ( $self, $client, $message );
@@ -217,36 +340,46 @@ sub _client_message ( $self, $client, $option, @coords ) {
 }
 
 sub detach ( $self, $client ) {
-    return unless $self->Exists;
     $client = $self->_get_client ($client);
     delete $self->{_clients}{$client};
-    $self->Deactivate if $self->{_client} && $self->{_client} == $client;
-    return;
+    if ( $self->Exists ) {
+        my $current = $self->_current_client;
+        $self->Deactivate if defined($current) && $current == $client;
+    }
+    return $self;
 }
 
 sub GetOption ( $self, $option, $client = undef ) {
-    $client //= $self->{_client};
-    if ( $client && $self->{_clients}{$client} ) {
-        my $value = $self->{_clients}{$client}{$option};
-        return $value if defined($value);
+    $client = $self->_current_client unless defined $client;
+    if ( defined $client ) {
+        my $info = $self->{_clients}{$client};
+        return $info->{$option} if $info && exists $info->{$option};
     }
     return $self->cget ($option);
 }
 
 sub _schedule ($self) {
-    return unless $self->{_client};
-    my $state = $self->GetOption ( '-state', $self->{_client} ) // 'both';
-    return unless $self->_state_includes ( $state, 'balloon' );
+    my $client = $self->_current_client;
+    return $self unless $client;
+    my $state = $self->GetOption ( '-state', $client ) // 'both';
+    return $self unless $self->_state_includes ( $state, 'balloon' );
     $self->hide;
-    $self->{_after} = Tk86::after (
-        $self->{_initwait},
+    $self->_cancel_after;
+    my $initwait = $self->GetOption ( '-initwait', $client ) // $self->{_initwait};
+    my $id;
+    $id = Tk86::after (
+        $initwait,
         sub {
-            delete $self->{_after};
-            $self->show;
+            delete $self->{_after}
+                if defined( $self->{_after} ) && !ref( $self->{_after} ) && $self->{_after} eq $id;
+            delete $self->{delay}
+                if defined( $self->{delay} ) && !ref( $self->{delay} ) && $self->{delay} eq $id;
+            $self->show if $self->Exists;
             return;
         }
     );
-    return;
+    $self->_set_after ($id);
+    return $self;
 }
 
 sub _pointer_xy ($self) {
@@ -261,31 +394,71 @@ sub _balloon_origin ( $self, $client, $width, $height ) {
     my $screen_width  = $self->screenwidth;
     my $screen_height = $self->screenheight;
     my $postposition  = delete $self->{_clients}{$client}{postposition};
+    my ( $x, $y, $raw_x, $raw_y );
     if ( defined($postposition) && ref($postposition) eq 'ARRAY' ) {
-        return @{$postposition};
+        ( $x, $y ) = @{$postposition};
+        $raw_x = $x;
+        $raw_y = $y;
     }
-    my ( $x, $y );
-    if ( $position eq 'mouse' || $position eq 'cursor' ) {
+    elsif ( $position eq 'mouse' || $position eq 'cursor' ) {
         my ( $pointer_x, $pointer_y ) = $self->_pointer_xy;
-        $x = $pointer_x + 10;
-        $y = $pointer_y + 12;
-        $x = $pointer_x - $width - 10  if $x + $width > $screen_width;
-        $y = $pointer_y - $height - 12 if $y + $height > $screen_height;
+        $x     = $pointer_x + 10;
+        $y     = $pointer_y + 12;
+        $raw_x = $x;
+        $raw_y = $y;
+        $x     = $pointer_x - $width - 10  if $x + $width > $screen_width;
+        $y     = $pointer_y - $height - 12 if $y + $height > $screen_height;
+    }
+    elsif ( $position eq 'widget' ) {
+        $x     = $client->rootx;
+        $y     = $client->rooty + $client->ReqHeight + 2;
+        $raw_x = $x;
+        $raw_y = $y;
+        $y     = $client->rooty - $height - 2 if $y + $height > $screen_height;
+        $x     = $screen_width - $width       if $x + $width > $screen_width;
     }
     else {
-        $x = $client->rootx;
-        $y = $client->rooty + $client->ReqHeight + 2;
-        $y = $client->rooty - $height - 2 if $y + $height > $screen_height;
-        $x = $screen_width - $width       if $x + $width > $screen_width;
+        Carp::croak (
+            "'$position' is not a valid position for the balloon - it must be one of: 'widget', 'mouse'."
+        );
     }
-    $x = 0                        if $x < 0;
-    $y = 0                        if $y < 0;
-    $x = $screen_width - $width   if $x + $width > $screen_width;
-    $y = $screen_height - $height if $y + $height > $screen_height;
+    my $slid       = ( $x != $raw_x || $y != $raw_y ) ? 1 : 0;
+    my $numscreens = int( $self->GetOption ( '-numscreens', $client ) // 1 );
+    $numscreens = 1 if $numscreens < 1;
+    my ( $leftedge, $rightedge ) = ( 0, $screen_width );
+    if ( $numscreens > 1 ) {
+        my $deltax  = $screen_width / $numscreens;
+        my $segment = int( $raw_x / $deltax );
+        $segment   = 0               if $segment < 0;
+        $segment   = $numscreens - 1 if $segment >= $numscreens;
+        $leftedge  = $segment * $deltax;
+        $rightedge = $leftedge + $deltax;
+    }
+    if ( $x + $width > $rightedge ) {
+        $x    = $rightedge - $width;
+        $slid = 1;
+    }
+    if ( $x < $leftedge ) {
+        $x    = $leftedge;
+        $slid = 1;
+    }
+    $x = 0 if $x < 0;
+    $y = 0 if $y < 0;
+    if ( $x + $width > $screen_width ) {
+        $x    = $screen_width - $width;
+        $slid = 1;
+    }
+    if ( $y + $height > $screen_height ) {
+        $y    = $screen_height - $height;
+        $slid = 1;
+    }
+    $x                     = 0 if $x < 0;
+    $y                     = 0 if $y < 0;
+    $self->{_balloon_slid} = $slid;
     return ( $x, $y );
 }
 
-sub _place_pointer ( $self, $client, $bx, $by, $width, $height ) {
+sub _place_pointer ( $self, $client, $bx, $by, $width, $height, $slid = 0 ) {
     my $pointer  = $self->{pointer} or return;
     my $position = $self->GetOption ( '-balloonposition', $client ) // 'widget';
     my ( $tx, $ty );
@@ -306,7 +479,9 @@ sub _place_pointer ( $self, $client, $bx, $by, $width, $height ) {
         topleft     => [ $self->{img_br}, 1, 1, 'se' ],
     );
     my ( $image, $relx, $rely, $anchor ) = @{ $pointer_options{$location} };
+    $image             = $self->{img_no} if $slid;
     $self->{_location} = $location;
+    $self->{location}  = $location;
     $pointer->configure ( -image => $image );
     $pointer->place (
         -relx       => $relx,
@@ -321,16 +496,17 @@ sub _place_pointer ( $self, $client, $bx, $by, $width, $height ) {
 }
 
 sub show ($self) {
-    my $client = $self->{_client} or return;
+    my $client = $self->_current_client or return;
     my $state  = $self->GetOption ( '-state', $client ) // 'both';
-    return unless $self->_state_includes ( $state, 'balloon' );
+    return $self unless $self->_state_includes ( $state, 'balloon' );
     my $msg = $self->_client_message ( $client, '-balloonmsg' );
-    return unless defined($msg) && length($msg);
+    $msg = _deref_message ($msg);
+    return $self unless defined($msg) && length($msg);
     if ( !$self->{_skip_postcommand} ) {
         my $callback = $self->GetOption ( '-postcommand', $client );
         if ( defined($callback) ) {
             my $position = $self->_call_option ( $client, '-postcommand' );
-            return unless $position;
+            return $self unless $position;
             if ( defined($position) && $position =~ /^(\d+),(\d+)\z/ ) {
                 $self->{_clients}{$client}{postposition} = [ $1, $2 ];
             }
@@ -338,41 +514,66 @@ sub show ($self) {
     }
     $self->Subwidget ('message')->configure ( -text => $msg );
     $self->updateIdletasks;
+    return $self unless $self->Exists && eval { $client->Exists };
     my $width  = $self->ReqWidth;
     my $height = $self->ReqHeight;
     my ( $x, $y ) = $self->_balloon_origin ( $client, $width, $height );
     $self->geometry ( '+' . $x . '+' . $y );
+
     if ( $self->GetOption ( '-installcolormap', $client ) ) {
         eval { $self->colormapwindows ( $self->winfo ('toplevel') ) };
     }
     $self->deiconify;
     $self->lift;
-    $self->_place_pointer ( $client, $x, $y, $width, $height );
+    $self->_place_pointer ( $client, $x, $y, $width, $height, $self->{_balloon_slid} );
     $self->{_shown} = 1;
-    return;
+    return $self;
 }
 
 sub hide ($self) {
-    if ( my $after = delete $self->{_after} ) {
-        Tk86::afterCancel ($after);
-    }
+    $self->_cancel_after;
     if ( $self->{_shown} ) {
-        my $client = $self->{_client};
+        my $client = $self->_current_client;
         $self->{_shown} = 0;
         $self->_call_option ( $client, '-cancelcommand' ) if $client;
     }
-    $self->{_popped} = 0;
+    $self->_set_popped (0);
     $self->withdraw if $self->Exists;
-    return;
+    return $self;
 }
 
 sub Motion {
-    my ( $self, $ewin, $x, $y ) = @_;
+    my ( $self, $ewin, $x, $y, $s ) = @_;
+    if ( !ref($self) || !eval { $self->isa ('Tk86::Balloon') } ) {
+        ( $self, $ewin, $x, $y, $s ) = @_;
+        return unless defined $ewin;
+        my $over = eval { $ewin->Containing ( $x, $y ) };
+        return unless defined $ewin;
+        for my $balloon (@BALLOONS) {
+            next unless $balloon->Exists;
+            $balloon->_motion_for ( $ewin, $over, $x, $y );
+        }
+        return;
+    }
     return $self unless defined $ewin;
     my $over = eval { $ewin->Containing ( $x, $y ) };
     return $self if $self->grabBad ($over);
+    $self->_motion_for ( $ewin, $over, $x, $y );
+    return $self;
+}
+
+sub _motion_for ( $self, $ewin, $over, $x, $y ) {
+    if ( defined $self->{_local_motion_client} ) {
+        delete $self->{_local_motion_client};
+        return $self;
+    }
+    return $self if $self->grabBad ($over);
+    if ( defined($over) ) {
+        my $top = eval { $over->toplevel };
+        return $self if $top && $top == $self;
+    }
     my $client = $over;
-    while ($client) {
+    while ( defined($client) ) {
         last if exists $self->{_clients}{$client};
         if ( eval { $client->can ('MasterMenu') } ) {
             my $master = eval { $client->MasterMenu };
@@ -381,9 +582,7 @@ sub Motion {
                 last;
             }
         }
-        last unless eval { $client->can ('parent') };
-        my $next = eval { $client->parent };
-        last if !$next || $next == $client;
+        my $next = eval { $client->can ('parent') ? $client->parent : undef };
         $client = $next;
     }
     if ( defined($client) ) {
@@ -394,6 +593,10 @@ sub Motion {
             $deactivate = 1;
             delete $self->{_button_up};
         }
+        if ($GLOBAL_BUTTON_UP) {
+            $deactivate       = 1;
+            $GLOBAL_BUTTON_UP = 0;
+        }
         my $command = $self->GetOption ( '-motioncommand', $client );
         if ( defined($command) ) {
             my $result = $self->_call_option ( $client, '-motioncommand', $x, $y );
@@ -403,23 +606,22 @@ sub Motion {
             $self->Deactivate;
         }
         else {
-            $self->Deactivate
-                if defined( $self->{_client} ) && $self->{_client} != $client;
+            my $current = $self->_current_client;
+            $self->Deactivate if defined($current) && $current != $client;
             my $msg = eval { $client->BalloonInfo ( $self, $x, $y, '-statusmsg', '-balloonmsg' ); };
-            if ( defined($msg) ) {
-                if ( my $after = delete $self->{_after} ) {
-                    Tk86::afterCancel ($after);
-                }
+            if ( defined($msg) && !$@ ) {
+                $self->_cancel_after;
                 my $initwait = $self->GetOption ( '-initwait', $client ) // $self->{_initwait};
-                $self->{_client} = $client;
-                $self->{_after}  = Tk86::after (
+                $self->_set_client ($client);
+                my $id = Tk86::after (
                     $initwait,
                     sub {
-                        delete $self->{_after};
-                        $self->SwitchToClient ($client) if $self->Exists;
+                        return unless $self->Exists;
+                        $self->SwitchToClient ($client);
                         return;
                     }
                 );
+                $self->_set_after ($id);
             }
         }
     }
@@ -431,8 +633,9 @@ sub Motion {
 
 sub SwitchToClient ( $self, $client ) {
     return $self unless $self->Exists;
-    return $self unless ref($client)                && eval { $client->Exists };
-    return $self unless defined( $self->{_client} ) && $self->{_client} == $client;
+    return $self unless ref($client) && eval { $client->Exists };
+    my $current = $self->_current_client;
+    return $self unless defined($current) && $current == $client;
     return $self if $self->grabBad ($client);
     my $command = $self->GetOption ( '-postcommand', $client );
     if ( defined($command) ) {
@@ -449,18 +652,10 @@ sub SwitchToClient ( $self, $client ) {
         delete $self->{_skip_postcommand};
     }
     $self->SetStatus if $state =~ /both|status/;
-    $self->{_popped} = 1;
-    if ( my $after = delete $self->{_after} ) {
-        Tk86::afterCancel ($after);
-    }
-    $self->{_after} = Tk86::after (
-        200,
-        sub {
-            delete $self->{_after};
-            $self->Verify ($client) if $self->Exists;
-            return;
-        }
-    );
+    $self->_set_popped (1);
+    $self->_cancel_after;
+    my $repeat = $self->repeat ( 200, [ $self, 'Verify', $client ] );
+    $self->_set_after ($repeat);
     return $self;
 }
 
@@ -468,11 +663,13 @@ sub Verify {
     my ( $self, $client, @coords ) = @_;
     my ( $x, $y ) = @coords ? @coords : $self->_pointer_xy;
     my $over = eval { $self->Containing ( $x, $y ) };
-    return $self unless defined($over);
+    return unless defined $over;
     my $top = eval { $over->toplevel };
-    return $self if $top && $top == $self;
-    my $deactivate = ( defined( $self->{_client} ) && $self->{_client} != $client )
+    return if $top && $top == $self;
+    my $current    = $self->_current_client;
+    my $deactivate = ( !defined($current) || $current != $client )
         || $self->grabBad ($client);
+
     if ($deactivate) {
         $self->Deactivate;
     }
@@ -499,53 +696,124 @@ sub Popup ($self) {
     return $self->show;
 }
 
-sub ButtonDown ($self) {
+sub ButtonDown {
+    my ($self) = @_;
     for my $balloon (@BALLOONS) {
         next unless $balloon->Exists;
-        $balloon->hide;
+        $balloon->Deactivate;
     }
-    return $self;
+    return ref($self) ? $self : undef;
 }
 
-sub ButtonUp ($self) {
-    $self->{_button_up} = 1;
-    return $self;
+sub ButtonUp {
+    my ($self) = @_;
+    if ( ref($self) && eval { $self->isa ('Tk86::Balloon') } ) {
+        $self->{_button_up} = 1;
+        return $self;
+    }
+    $GLOBAL_BUTTON_UP = 1;
+    return;
 }
 
 sub SetStatus ($self) {
-    my $client = $self->{_client} or return;
-    $self->_set_status ( $client, $self->_client_message ( $client, '-statusmsg' ) );
-    return;
+    my $client = $self->_current_client;
+    return $self unless defined $client;
+    return $self unless exists $self->{_clients}{$client};
+    my $statusbar = $self->GetOption ( '-statusbar', $client );
+    return $self unless defined($statusbar) && length "$statusbar";
+    my $msg = $self->_client_message ( $client, '-statusmsg' );
+    $msg = _deref_message ($msg);
+    $self->_set_status ( $client, $msg );
+    return $self;
 }
 
 sub ClearStatus ($self) {
-    my $client = $self->{_client} or return;
+    my $client = $self->_current_client;
     $self->_set_status ( $client, '' );
-    return;
+    return $self;
 }
 
-sub Subclient ( $self, @args ) {
+sub Subclient {
+    my ( $self, @args ) = @_;
     if (@args) {
         my $value = $args[0];
+        my $old   = $self->_current_subclient;
         $self->Deactivate
-            if defined( $self->{_subclient} )
-            && ( !defined($value) || $self->{_subclient} ne $value );
-        $self->{_subclient} = $value;
+            if defined($old) && ( !defined($value) || $old ne $value );
+        $self->_set_subclient ($value);
     }
     return $self->{_subclient};
 }
 
+sub _current_subclient ($self) {
+    return $self->{_subclient} if defined $self->{_subclient};
+    return $self->{subclient};
+}
+
 sub Deactivate ($self) {
-    $self->hide;
-    $self->{_client}    = undef;
-    $self->{_subclient} = undef;
-    delete $self->{_location};
-    return;
+    $self->_cancel_after;
+    if ( $self->{_popped} || $self->{popped} || $self->{_shown} ) {
+        my $client  = $self->_current_client;
+        my $command = $self->GetOption ( '-cancelcommand', $client );
+        if ( defined($command) ) {
+            my $result = $self->_call_option ( $client, '-cancelcommand' );
+            return $self unless $result;
+        }
+        $self->{_shown} = 0;
+        $self->withdraw if $self->Exists;
+        $self->ClearStatus;
+        $self->_set_popped (0);
+        $self->{menu_index} = 'none';
+        $self->{canvas_tag} = '';
+    }
+    $self->_set_client    (undef);
+    $self->_set_subclient (undef);
+    delete @{$self}{qw(_location location)};
+    return $self;
 }
 
 sub message ( $self, $text = undef ) {
     $self->Subwidget ('message')->configure ( -text => $text ) if defined($text);
     return $self->Subwidget ('message')->cget ('-text');
+}
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return unless $self->_custom_option_registered ($option);
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = $self->_custom_option_meta ($option);
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %custom = map { $_ => 1 } $self->_custom_option_names;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $custom{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
 }
 
 sub configure ( $self, @args ) {
@@ -575,8 +843,11 @@ sub cget ( $self, $option ) {
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -installcolormap -initwait -state -statusbar -statusmsg -balloonmsg -balloonposition -postcommand -cancelcommand -motioncommand -background -foreground -font -borderwidth -numscreens )
+Tk86::WidgetOptions::register (
+    __PACKAGE__,
+    qw( -installcolormap -initwait -state -statusbar -statusmsg -balloonmsg
+        -balloonposition -postcommand -cancelcommand -motioncommand
+        -background -foreground -font -borderwidth -numscreens )
 );
 
 # Tk86 option exposure wrapper
@@ -602,10 +873,6 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
         }
         for ( my $index = 0 ; $index < @args ; $index += 2 ) {
             my ( $option, $value ) = @args[ $index, $index + 1 ];
-            if ( $self->_custom_option_registered ($option) && !defined($value) ) {
-                $self->_exposed_option_set ( $option, $value );
-                next;
-            }
             my $ok = eval { $self->$tk86_original_configure ( $option => $value ); 1 };
             if ( !$ok ) {
                 my $error = $@;

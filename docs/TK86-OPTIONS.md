@@ -50,8 +50,9 @@
 - `t/stage22-compat.t` 68건: TixGrid 공개 이벤트 메서드 바인딩·Control-B1-Motion·AutoScan leave/enter·anchor 우선 키보드 활성 셀·disabled 차단·Canvas 스크롤
 - `t/stage23-compat.t` 119건: NoteBook configure list/scalar 반환형, NBFrame 옵션 노출·탭/본문 스타일 전파, NoteBook/NBFrame Tk 8.4 기본값
 - `t/stage24-compat.t` 80건: IconList Tk 8.4 기본 옵션, Canvas bindtags, 마우스·키보드·스캔·Home/End 바인딩, CancelRepeat
-- Tcl/Tk 8.6.18: **116개 프로그램·13777건 통과**
-- 시스템 Tcl/Tk 8.6.17: **116개 프로그램·13777건 통과**
+- `t/stage25-compat.t` 156건: Balloon Tk 8.4 기본값·configure 메타데이터, ClassInit all 태그 전역 바인딩, Motion/Popup/Deactivate/Subclient/Verify/타이머/파괴 정리
+- Tcl/Tk 8.6.18: **117개 프로그램·13933건 통과**
+- 시스템 Tcl/Tk 8.6.17: **117개 프로그램·13933건 통과**
 
 ## 4. 적용 위젯
 
