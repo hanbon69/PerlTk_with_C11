@@ -10,6 +10,20 @@ use Tk86::Scrollbar ();
 my @CUSTOM_OPTIONS = qw( -browsecmd -command -font -foreground -fg -multiple -selectmode
     -selectbackground -itemwidth -itemheight -autocenter -anchor );
 
+my %DEFAULT = (
+    -browsecmd        => undef,
+    -command          => undef,
+    -font             => undef,
+    -foreground       => undef,
+    -multiple         => 0,
+    -selectmode       => 'browse',
+    -selectbackground => '#a0a0ff',
+    -itemwidth        => undef,
+    -itemheight       => undef,
+    -autocenter       => 0,
+    -anchor           => 'w',
+);
+
 sub new ( $class, $parent, %args ) {
     my %custom;
     for my $option (@CUSTOM_OPTIONS) {
@@ -17,7 +31,7 @@ sub new ( $class, $parent, %args ) {
     }
     $custom{-foreground} = delete $custom{-fg} if exists $custom{-fg};
     my $self = $class->_create ( $parent, 'frame', 'iconList', %args );
-    $self->{_exposed_options} = {%custom};
+    $self->{_exposed_options} = { %DEFAULT, %custom };
 
     my $canvas = Tk86::Canvas->new (
         $self,
@@ -52,6 +66,13 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub cget ( $self, $option ) {
+    if ( $option eq '-foreground' || $option eq '-fg' ) {
+        return $self->{_exposed_options}{-foreground};
+    }
+    return $self->SUPER::cget ($option);
+}
+
 sub configure ( $self, @args ) {
     if ( !@args || @args == 1 || @args % 2 ) {
         return $self->SUPER::configure (@args);
@@ -67,26 +88,40 @@ sub _bind_events ( $self, $canvas ) {
     my $xy = sub ($code) {
         return [ $code, Tk86::Ev->new ('x'), Tk86::Ev->new ('y') ];
     };
+    my $noop = sub { return };
     $canvas->bind ( '<Configure>', sub { $self->Arrange } );
     $canvas->bind ( '<Button-1>',
         $xy-> ( sub { my ( $widget, @args ) = @_; $self->Btn1 (@args) } ) );
     $canvas->bind ( '<B1-Motion>',
         $xy-> ( sub { my ( $widget, @args ) = @_; $self->Motion1 (@args) } ) );
-    $canvas->bind ( '<ButtonRelease-1>', sub { $self->BtnRelease } );
+    $canvas->bind ( '<Control-B1-Motion>', $noop );
+    $canvas->bind ( '<Shift-B1-Motion>',   $noop );
+    $canvas->bind ( '<ButtonRelease-1>',   sub { $self->BtnRelease } );
     $canvas->bind ( '<Control-Button-1>',
         $xy-> ( sub { my ( $widget, @args ) = @_; $self->CtrlBtn1 (@args) } ) );
     $canvas->bind ( '<Shift-Button-1>',
         $xy-> ( sub { my ( $widget, @args ) = @_; $self->ShiftBtn1 (@args) } ) );
-    $canvas->bind ( '<Double-Button-1>', sub { $self->Invoke } );
-    $canvas->bind ( '<Return>',          sub { $self->Invoke } );
-    $canvas->bind ( '<Up>',              sub { $self->UpDown (-1) } );
-    $canvas->bind ( '<Down>',            sub { $self->UpDown (1) } );
-    $canvas->bind ( '<Left>',            sub { $self->LeftRight (-1) } );
-    $canvas->bind ( '<Right>',           sub { $self->LeftRight (1) } );
-    $canvas->bind ( '<Home>',            sub { $self->See (0) } );
-    $canvas->bind ( '<End>',             sub { $self->See ('end') } );
+    $canvas->bind ( '<Double-ButtonRelease-1>',         sub { $self->Double1 } );
+    $canvas->bind ( '<Control-Double-ButtonRelease-1>', $noop );
+    $canvas->bind ( '<Shift-Double-ButtonRelease-1>',   $noop );
+    $canvas->bind ( '<B1-Leave>',
+        $xy-> ( sub { my ( $widget, @args ) = @_; $self->Leave1 (@args) } ) );
+    $canvas->bind ( '<B1-Enter>', sub { $self->CancelRepeat } );
+    $canvas->bind ( '<Up>',       sub { $self->UpDown (-1) } );
+    $canvas->bind ( '<Down>',     sub { $self->UpDown (1) } );
+    $canvas->bind ( '<Left>',     sub { $self->LeftRight (-1) } );
+    $canvas->bind ( '<Right>',    sub { $self->LeftRight (1) } );
+    $canvas->bind ( '<Return>',   sub { $self->ReturnKey } );
     $canvas->bind ( '<KeyPress>',
         [ sub { my ( $widget, $char ) = @_; $self->KeyPress ($char) }, Tk86::Ev->new ('A') ] );
+    $canvas->bind     ( '<Control-KeyPress>', $noop );
+    $canvas->bind     ( '<Alt-KeyPress>',     $noop );
+    $canvas->bind     ( '<Meta-KeyPress>',    $noop );
+    $canvas->bind     ( '<2>',                '%W scan mark %x %y' );
+    $canvas->bind     ( '<B2-Motion>',        '%W scan dragto %x %y' );
+    $canvas->bind     ( '<Home>',             '%W xview moveto 0' );
+    $canvas->bind     ( '<End>',              '%W xview moveto 1' );
+    $canvas->bindtags ( [ $canvas->PathName, $canvas->toplevel->PathName, 'all' ] );
     return;
 }
 
@@ -565,6 +600,13 @@ sub _autoscan ( $self, $x, $y ) {
         }
     );
     return;
+}
+
+sub CancelRepeat ($self) {
+    if ( my $after = delete $self->{_drag_after} ) {
+        Tk86::afterCancel ($after);
+    }
+    return $self;
 }
 
 sub BtnRelease ($self) {
