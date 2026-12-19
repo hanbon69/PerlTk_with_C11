@@ -6,14 +6,59 @@ use Tk86::Button ();
 use Tk86::Ev     ();
 use Tk86::Frame  ();
 
+my %META = (
+    '-widget'     => [ 'widget',     'Widget',     undef ],
+    '-side'       => [ 'side',       'Side',       'top' ],
+    '-delay'      => [ 'delay',      'Delay',      1 ],
+    '-restore'    => [ 'restore',    'Restore',    1 ],
+    '-background' => [ 'background', 'Background', undef ],
+    '-foreground' => [ 'foreground', 'Foreground', 'black' ],
+);
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined $mw;
+    $mw->bindClass (
+        $class,
+        '<Configure>',
+        sub {
+            my ($widget) = @_;
+            return unless ref($widget) && eval { $widget->can ('SizeChange') };
+            $widget->SizeChange;
+            return;
+        }
+    );
+    $mw->bindClass (
+        $class,
+        '<Unmap>',
+        sub {
+            my ($widget) = @_;
+            return unless ref($widget) && eval { $widget->can ('Restore') };
+            $widget->Restore;
+            return;
+        }
+    );
+    $mw->bindClass (
+        $class, '<Map>',
+        sub {
+            my ($widget) = @_;
+            return unless ref($widget) && eval { $widget->can ('Mapped') };
+            $widget->Mapped;
+            return;
+        }
+    );
+    return $class;
+}
+
 sub new ( $class, $parent, %args ) {
-    my $widget  = delete $args{-widget};
-    my $side    = delete $args{-side}    // 'top';
-    my $delay   = delete $args{-delay}   // 1;
-    my $restore = delete $args{-restore} // 1;
-    my $self    = $class->_frame_new ( $parent, 'frame', 'adjuster', %args );
-    my $sep     = Tk86::Frame->new ( $self, -bd => 1, -relief => 'sunken' );
-    my $button  = Tk86::Button->new (
+    my $widget  = exists $args{-widget}  ? delete $args{-widget}  : $parent;
+    my $side    = exists $args{-side}    ? delete $args{-side}    : 'top';
+    my $delay   = exists $args{-delay}   ? delete $args{-delay}   : 1;
+    my $restore = exists $args{-restore} ? delete $args{-restore} : 1;
+    $args{-foreground} = 'black'
+        if !exists $args{-foreground} && !exists $args{-fg};
+    my $self   = $class->_frame_new ( $parent, 'frame', 'adjuster', %args );
+    my $sep    = Tk86::Frame->new ( $self, -bd => 1, -relief => 'sunken' );
+    my $button = Tk86::Button->new (
         $self,
         -text   => '...',
         -width  => 3,
@@ -29,6 +74,8 @@ sub new ( $class, $parent, %args ) {
     @{ $self->{_exposed_options} }{qw(-widget -side -delay -restore)} =
         ( $widget, $side, $delay, $restore );
     $self->_configure_side;
+    $self->_apply_colors;
+    $class->ClassInit ( $self->MainWindow );
     my @drag = ( Tk86::Ev->new ('X'), Tk86::Ev->new ('Y') );
 
     for my $item ( $sep, $button ) {
@@ -50,6 +97,22 @@ sub _configure_side ($self) {
         $item->configure ( -cursor => $cursor );
     }
     return;
+}
+
+sub _apply_colors ($self) {
+    my $background = eval { $self->SUPER::cget ('-background') };
+    if ( defined $background ) {
+        for my $item ( $self->{_sep}, $self->{_button} ) {
+            next unless $item && eval { $item->Exists };
+            eval                      { $item->configure ( -background => $background ) };
+        }
+    }
+    if ( $self->{_drag_line} && eval { $self->{_drag_line}->Exists } ) {
+        my $foreground = eval { $self->SUPER::cget ('-foreground') };
+        eval { $self->{_drag_line}->configure ( -background => $foreground ) }
+            if defined $foreground;
+    }
+    return $self;
 }
 
 sub _master ($self) {
@@ -194,12 +257,15 @@ sub _drag_end ( $self, $root_x, $root_y ) {
 }
 
 sub _show_drag_line ($self) {
-    my $top  = $self->toplevel;
-    my $line = $self->{_drag_line} //= Tk86::Frame->new ( $top, -bd => 0, -background => 'black' );
-    my $x    = $self->rootx - $top->rootx;
-    my $y    = $self->rooty - $top->rooty;
+    my $top   = $self->toplevel;
+    my $color = eval { $self->cget ('-foreground') } // 'black';
+    my $line  = $self->{_drag_line} //= Tk86::Frame->new ( $top, -bd => 0, -background => $color );
+    $line->configure ( -background => $color ) if eval { $line->Exists };
+    my $x = $self->rootx - $top->rootx;
+    my $y = $self->rooty - $top->rooty;
     $self->{_drag_line_x} = $x;
     $self->{_drag_line_y} = $y;
+
     if ( $self->vert ) {
         $line->place (
             -x      => $x,
@@ -348,6 +414,78 @@ sub packAdjust ( $self, %args ) {
 sub gridded ( $self, @args ) {
     $self->{_slave}->grid (@args) if $self->{_slave};
     return;
+}
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    my @copy = @{$meta};
+    $copy[2] = $self->{_parent} if $option eq '-widget';
+    return @copy;
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = $self->_custom_option_meta ($option);
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args || @args == 1 || @args % 2 ) {
+        return $self->SUPER::configure (@args);
+    }
+    my %args = @args;
+    my %custom;
+    for my $name (qw(-widget -side -delay -restore)) {
+        $custom{$name} = delete $args{$name} if exists $args{$name};
+    }
+    if ( exists $custom{-widget} ) {
+        $self->{_slave} = $custom{-widget};
+        $self->_exposed_option_set ( -widget => $custom{-widget} );
+    }
+    if ( exists $custom{-side} ) {
+        $self->side ( $custom{-side} );
+    }
+    for my $name (qw(-delay -restore)) {
+        $self->_exposed_option_set ( $name => $custom{$name} ) if exists $custom{$name};
+    }
+    my $colors =
+           exists $args{-background}
+        || exists $args{-bg}
+        || exists $args{-foreground}
+        || exists $args{-fg};
+    my $result = %args ? $self->SUPER::configure (%args) : $self;
+    $self->_apply_colors if $colors;
+    return $result;
 }
 
 use Tk86::WidgetOptions ();
