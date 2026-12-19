@@ -37,8 +37,9 @@ sub new ( $class, $parent, %args ) {
     $self->{_option_value_ref} = $valueRef;
     $self->{_option_command}   = $command;
     $self->{_options}          = [];
-    $self->configure ( -textvariable => $textRef );
-    $self->options   ($options) if defined($options);
+    $self->configure                ( -textvariable => $textRef );
+    $self->options                  ($options) if defined($options);
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
 }
 
@@ -148,7 +149,8 @@ sub configure ( $self, @args ) {
         return $self->SUPER::configure ($option);
     }
     croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
+    my %args   = @args;
+    my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     for my $name (qw(-textvariable -variable)) {
         next unless exists $args{$name};
         next if ref( $args{$name} );
@@ -162,8 +164,9 @@ sub configure ( $self, @args ) {
     delete $args{-command};
     delete $args{-variable};
     my $options = delete $args{-options};
-    $self->SUPER::configure (%args)    if %args;
-    $self->options          ($options) if defined($options);
+    $self->SUPER::configure         (%args)    if %args;
+    $self->options                  ($options) if defined($options);
+    $self->_propagate_color_options (@colors)  if @colors;
     return $self;
 }
 

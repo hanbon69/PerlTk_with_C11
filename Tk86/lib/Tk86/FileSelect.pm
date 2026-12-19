@@ -241,11 +241,12 @@ sub new ( $class, $parent, %args ) {
         -buttons => ['Dismiss']
     );
     $self->{_error_dialog} = $errorDialog;
-    $self->Advertise        ( 'dialog' => $errorDialog );
-    $self->protocol         ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
-    $self->filetypes        ($filetypes)   if defined($filetypes);
-    $self->defaultextension ($default_ext) if defined($default_ext);
-    $self->directory        ($directory);
+    $self->Advertise                ( 'dialog' => $errorDialog );
+    $self->protocol                 ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
+    $self->filetypes                ($filetypes)   if defined($filetypes);
+    $self->defaultextension         ($default_ext) if defined($default_ext);
+    $self->directory                ($directory);
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
 }
 
@@ -627,9 +628,10 @@ sub _apply_scrollbars ( $self, $value ) {
 }
 
 sub configure ( $self, @args ) {
-    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    return $self->SUPER::configure (@args) if !@args || @args == 1;
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
+    my %args   = @args;
+    my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     my %label_options;
     for my $option ( keys %LABEL_DELEGATE ) {
         $label_options{$option} = delete $args{$option} if exists $args{$option};
@@ -725,7 +727,9 @@ sub configure ( $self, @args ) {
     $self->{_confirmoverwrite} = $args{-confirmoverwrite} if exists $args{-confirmoverwrite};
     delete @args{
         qw(-initialfile -defaultextension -multiple -filetypes -typevariable -confirmoverwrite)};
-    return $self->SUPER::configure (%args);
+    my $result = $self->SUPER::configure (%args);
+    $self->_propagate_color_options (@colors) if @colors;
+    return $result;
 }
 
 sub cget ( $self, $option ) {

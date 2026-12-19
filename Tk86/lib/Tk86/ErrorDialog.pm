@@ -70,6 +70,7 @@ sub new ( $class, $parent, %args ) {
     $root                             = $root->{_parent} while $root && $root->{_parent};
     $self->{_error_root}              = $root;
     $ERROR_DIALOGS{ refaddr ($root) } = $self;
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
 }
 
@@ -113,13 +114,16 @@ sub ShowError ( $self, $error, @messages ) {
 }
 
 sub configure ( $self, @args ) {
-    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    return $self->SUPER::configure (@args) if !@args || @args == 1;
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
+    my %args   = @args;
+    my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     $self->{_cleanupcode}     = $args{-cleanupcode}     if exists $args{-cleanupcode};
     $self->{_appendtraceback} = $args{-appendtraceback} if exists $args{-appendtraceback};
     delete @args{qw(-cleanupcode -appendtraceback)};
-    return $self->SUPER::configure (%args);
+    my $result = $self->SUPER::configure (%args);
+    $self->_propagate_color_options (@colors) if @colors;
+    return $result;
 }
 
 sub cget ( $self, $option ) {

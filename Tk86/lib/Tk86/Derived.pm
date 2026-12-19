@@ -143,7 +143,24 @@ sub ConfigSpecs ( $self, @args ) {
 }
 
 sub ConfigDefault ( $self, $args = undef ) {
-    my $specs = $self->ConfigSpecs;
+    $self->{_config_specs} //= {};
+    my $specs    = $self->{_config_specs};
+    my @children = grep {
+        defined($_) && ref($_) && eval { $_->can ('configure') }
+    } $self->children;
+    unless ( exists $specs->{-background} ) {
+        my $native  = eval { Tk86::invoke ( $self->{_path}, 'cget', '-background' ); 1 };
+        my @targets = $native ? ('SELF') : ('PASSIVE');
+        push @targets, 'CHILDREN' if @children;
+        $specs->{-background} = [ \@targets, 'background', 'Background', '#d9d9d9' ];
+    }
+    unless ( exists $specs->{-foreground} ) {
+        my $native  = eval { Tk86::invoke ( $self->{_path}, 'cget', '-foreground' ); 1 };
+        my @targets = $native ? ('SELF') : ('PASSIVE');
+        push @targets, 'CHILDREN' if @children;
+        $specs->{-foreground} = [ \@targets, 'foreground', 'Foreground', '#000000' ];
+    }
+    $self->ConfigAlias ( -fg => '-foreground', -bg => '-background' );
     if ( defined($args) && ref($args) eq 'HASH' ) {
         for my $option ( keys %{$specs} ) {
             next if $option eq 'DEFAULT';

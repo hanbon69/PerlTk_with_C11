@@ -126,7 +126,8 @@ sub new ( $class, $parent, %args ) {
     if ( defined($palette) ) {
         $self->set_palette ( ref($palette) eq 'ARRAY' ? @{$palette} : $palette );
     }
-    $self->color ( $self->{_color} );
+    $self->color                    ( $self->{_color} );
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
 }
 
@@ -403,18 +404,22 @@ sub color ( $self, $name = undef ) {
 }
 
 sub configure ( $self, @args ) {
-    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    return $self->SUPER::configure (@args) if !@args || @args == 1;
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args    = @args;
+    my @colors  = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     my $palette = delete $args{-palette};
     $self->color       ( $args{-color} )        if exists $args{-color};
     $self->color       ( $args{-initialcolor} ) if exists $args{-initialcolor};
     $self->color_space ( $args{-color_space} )  if exists $args{-color_space};
+
     if ( defined($palette) ) {
         $self->set_palette ( ref($palette) eq 'ARRAY' ? @{$palette} : $palette );
     }
     delete @args{qw(-color -initialcolor -color_space)};
-    return $self->SUPER::configure (%args);
+    my $result = $self->SUPER::configure (%args);
+    $self->_propagate_color_options (@colors) if @colors;
+    return $result;
 }
 
 sub cget ( $self, $option ) {

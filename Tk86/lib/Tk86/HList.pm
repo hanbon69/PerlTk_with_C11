@@ -107,6 +107,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_headers}   = {};
     $self->{_options}   = $options;
     $self->_apply_scroll_commands;
+    $self->_propagate_color_options ( '-background', '-foreground' );
     $self->{_header}    = $options->{-header};
     $self->{_child_seq} = 0;
     $canvas->bind (
@@ -1838,7 +1839,8 @@ sub configure ( $self, @args ) {
         return Tk86::Widget::configure ( $self, $option );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
+    my %args   = @args;
+    my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     if ( exists $args{-fg} ) {
         my $fg = delete $args{-fg};
         $args{-foreground} = $fg unless exists $args{-foreground};
@@ -1869,9 +1871,10 @@ sub configure ( $self, @args ) {
     $self->{_header} = $custom{-header} if exists $custom{-header};
     $self->_apply_scroll_commands
         if exists $custom{-xscrollcommand} || exists $custom{-yscrollcommand};
-    $self->_draw                             if %custom;
-    $self->_sync_xdnd                        if exists $custom{-xdndcommand};
+    $self->_draw      if %custom;
+    $self->_sync_xdnd if exists $custom{-xdndcommand};
     Tk86::Widget::configure ( $self, %args ) if %args;
+    $self->_propagate_color_options (@colors) if @colors;
     return $self;
 }
 

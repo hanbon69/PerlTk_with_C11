@@ -21,9 +21,12 @@
   - `@ISA`를 따라 상속된 옵션 수집
 - `Tk86::Widget`
   - 네이티브 옵션 목록과 등록 옵션 병합
+  - 복합 위젯 색상 옵션 전파 helper(`_propagate_color_options`)와 자식 대상 훅(`_composite_color_children`), `-background`/`-bg`·`-foreground`/`-fg` 정규화
   - Tcl synonym 짧은 별칭 행을 canonical 행 메타데이터·현재 값으로 5필드 정규화해 중복 없이 보존
   - `-vcmd`/`-invcmd` callback의 canonical validatecommand/invalidcommand 추적과 Entry/Spinbox 기본값(`undef`/`''`) 정규화
   - 네이티브에 없는 등록 옵션의 저장 fallback과 단일 옵션 조회
+- `Tk86::Derived`
+  - Tcl 네이티브 background/foreground 지원과 구성 시 자식 존재로 `SELF`/`PASSIVE`+`CHILDREN` ConfigSpecs·`-bg`/`-fg` ConfigAlias를 자동 구성하고 색상 옵션을 채널별 자식에 전파
 - 복합 위젯
   - 기존 `configure`/`cget`을 유지하면서 등록 옵션을 목록·조회에 병합
   - 처리되지 않는 등록 옵션은 `_exposed_options`에 보존
@@ -37,8 +40,9 @@
   - 각 옵션의 `cget`
   - 현재 값으로 재설정
   - 네이티브 Frame 옵션과 5필드 행 구조 검증
-- Tcl/Tk 8.6.18: **106개 프로그램·12947건 통과**
-- 시스템 Tcl/Tk 8.6.17: **106개 프로그램·12947건 통과**
+- `t/stage15-compat.t` 177건: Derived 색상 ConfigSpecs, 생성자/런타임 색상 전파, 별칭, 기본값, 생성 시 자식 유무 경계
+- Tcl/Tk 8.6.18: **107개 프로그램·13124건 통과**
+- 시스템 Tcl/Tk 8.6.17: **107개 프로그램·13124건 통과**
 
 ## 4. 적용 위젯
 

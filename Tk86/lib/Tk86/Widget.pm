@@ -37,6 +37,14 @@ sub _canonical_option_name ( $self, $option ) {
     return $CORE_OPTION_ALIASES{ lc($option) } // $option;
 }
 
+sub _color_option_name ( $self, $option ) {
+    return unless defined $option;
+    my $name = lc($option);
+    return '-background' if $name eq '-background' || $name eq '-bg';
+    return '-foreground' if $name eq '-foreground' || $name eq '-fg';
+    return;
+}
+
 sub _tcl_value ($value) {
     return $value->Name
         if blessed ($value) && $value->isa ('Tk86::Variable');
@@ -742,6 +750,27 @@ sub _merge_custom_option_rows ( $self, @rows ) {
 
 sub _exposed_option_set ( $self, $option, $value ) {
     $self->{_exposed_options}{$option} = $value;
+    return $self;
+}
+
+sub _composite_color_children ( $self, $option ) {
+    return grep {
+        defined($_) && ref($_) && eval { $_->can ('configure') }
+    } $self->children;
+}
+
+sub _propagate_color_options ( $self, @options ) {
+    my %seen;
+    for my $requested (@options) {
+        my $option = $self->_color_option_name ($requested);
+        next unless defined($option) && !$seen{$option}++;
+        my $value = eval { $self->cget ($option) };
+        next if $@ || !defined($value);
+        for my $child ( $self->_composite_color_children ($option) ) {
+            next unless eval { $child->can ('configure') } && eval { $child->Exists };
+            eval { $child->configure ( $option => $value ); 1 };
+        }
+    }
     return $self;
 }
 

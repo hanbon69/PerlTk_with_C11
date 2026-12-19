@@ -47,8 +47,20 @@ sub new ( $class, $parent, %args ) {
     $self->{_max_tw}           = 1;
     $self->{_max_th}           = 1;
     $self->{_accel}            = '';
-    $self->_bind_events ($canvas);
+    $self->_bind_events             ($canvas);
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args || @args == 1 || @args % 2 ) {
+        return $self->SUPER::configure (@args);
+    }
+    my %argmap = @args;
+    my @colors = grep { exists $argmap{$_} } qw(-background -bg -foreground -fg);
+    my $result = $self->SUPER::configure (@args);
+    $self->_propagate_color_options (@colors) if @colors;
+    return $result;
 }
 
 sub _bind_events ( $self, $canvas ) {

@@ -84,6 +84,7 @@ sub new ( $class, $parent, %args ) {
     $self->_update_status;
     $self->withdraw;
     $self->set_title;
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
 }
 
@@ -346,7 +347,8 @@ sub Close ($self) {
 
 sub configure ( $self, @args ) {
     if ( @args > 1 ) {
-        my %args = @args;
+        my %args   = @args;
+        my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
         $self->color     ( $args{-color} )        if exists $args{-color};
         $self->color     ( $args{-initialcolor} ) if exists $args{-initialcolor};
         $self->highlight ( $args{-highlight} )    if exists $args{-highlight};
@@ -358,8 +360,9 @@ sub configure ( $self, @args ) {
         delete @args{
             qw(-color -initialcolor -highlight -widgets -command -title -color_space -display_status)
         };
-        return $self->SUPER::configure (%args) if %args;
-        return $self;
+        my $result = %args ? $self->SUPER::configure (%args) : $self;
+        $self->_propagate_color_options (@colors) if @colors;
+        return $result;
     }
     return $self->SUPER::configure (@args);
 }

@@ -97,6 +97,14 @@ sub new ( $class, $parent, %args ) {
     $self->{_label_options}   = \%label_options;
     $self->{_popped}          = 0;
     $self->{_state}           = $state;
+    $self->_propagate_color_options ( '-background', '-foreground' );
+
+    if (   %label_options
+        && defined( $self->{_entry} )
+        && defined( $self->{_entry}->Subwidget ('label') ) )
+    {
+        $self->{_entry}->Subwidget ('label')->configure (%label_options);
+    }
     $arrow->configure ( -command   => sub { $self->BtnDown } );
     $arrow->configure ( -takefocus => $buttontakefocus );
     $self->_set_state ($state);
@@ -438,6 +446,7 @@ sub state ( $self, $state = undef ) {
 sub configure ( $self, @args ) {
     if ( @args > 1 ) {
         my %args    = @args;
+        my @colors  = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
         my $choices = delete $args{-choices};
         my $options = delete $args{-options};
         $choices = $options if !defined($choices) && defined($options);
@@ -505,6 +514,7 @@ sub configure ( $self, @args ) {
         }
         $self->{_entry}->configure ( -textvariable => $variable ) if defined($variable);
         $self->{_entry}->configure (%args)                        if %args;
+        $self->_propagate_color_options (@colors) if @colors;
         return $self;
     }
     return $self->{_entry}->configure (@args);

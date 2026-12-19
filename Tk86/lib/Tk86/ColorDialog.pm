@@ -9,8 +9,28 @@ use Tk86 ();
 sub new ( $class, $parent, %args ) {
     my $color = delete $args{-color} // delete $args{-initialcolor};
     my $space = delete $args{-color_space};
-    my $self  = $class->_create ( $parent, 'toplevel', 'colordialog', %args );
-    $self->title     ('Color Selection');
+    my $title = delete $args{-title};
+    my $foreground;
+    my $has_foreground = 0;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
+    my %popup;
+    for my $option (qw(-popover -popanchor -overanchor)) {
+        $popup{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $self = $class->_create ( $parent, 'toplevel', 'colordialog', %args );
+    $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
+    if ($has_foreground) {
+        $self->_exposed_option_set ( -foreground => $foreground );
+    }
+    $self->{_exposed_options}{-foreground} //= '#000000';
+    $self->title     ( defined($title) ? $title : 'Color Selection' );
     $self->transient ( $parent->PathName );
     $self->{_done}   = 0;
     $self->{_result} = undef;
@@ -36,6 +56,7 @@ sub new ( $class, $parent, %args ) {
     $self->{_cancel} = $cancel;
     $self->protocol ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
     $self->withdraw;
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
 }
 
@@ -80,16 +101,19 @@ sub Show ( $self, @args ) {
 }
 
 sub configure ( $self, @args ) {
-    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    return $self->SUPER::configure (@args) if !@args || @args == 1;
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
+    my %args   = @args;
+    my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     if ( exists $args{-color} || exists $args{-initialcolor} ) {
         my $color = exists $args{-color} ? delete $args{-color} : delete $args{-initialcolor};
         $self->{_select}->configure ( -color => $color );
     }
     $self->{_select}->configure ( -color_space => delete $args{-color_space} )
         if exists $args{-color_space};
-    return $self->SUPER::configure (%args);
+    my $result = $self->SUPER::configure (%args);
+    $self->_propagate_color_options (@colors) if @colors;
+    return $result;
 }
 
 sub cget ( $self, $option ) {

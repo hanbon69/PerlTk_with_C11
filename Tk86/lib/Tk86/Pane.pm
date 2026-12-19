@@ -64,7 +64,13 @@ sub new ( $class, $parent, %args ) {
         }
     );
     $self->_layout;
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
+}
+
+sub _composite_color_children ( $self, $option ) {
+    return
+        grep { defined($_) } ( $self->{_inner}, $self->{_canvas}, $self->{_xsb}, $self->{_ysb}, );
 }
 
 sub _sticky_anchor ($self) {
@@ -406,7 +412,8 @@ sub configure ( $self, @args ) {
         return $self->SUPER::configure ( $args[0] );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
+    my %args   = @args;
+    my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     my %pane;
     for my $name ( keys %args ) {
         $pane{$name} = delete $args{$name}
@@ -420,8 +427,9 @@ sub configure ( $self, @args ) {
     $self->_wire_scrollbars if $rewire || exists $pane{-scrollbars};
     $self->_apply_visibility (1)
         if $rewire || exists $pane{-scrollbars} || exists $pane{-autohidetime};
-    $self->SUPER::configure (%args) if %args;
-    $self->_layout                  if %pane;
+    $self->SUPER::configure         (%args)   if %args;
+    $self->_propagate_color_options (@colors) if @colors;
+    $self->_layout if %pane;
     return $self;
 }
 

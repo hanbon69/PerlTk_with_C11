@@ -142,6 +142,7 @@ sub new ( $class, $parent, %args ) {
         $canvas->bind ( '<<HListDrop>>', sub { $canvas->eventGenerate ('<<TListDrop>>') } );
         $self->bind   ( '<Configure>',
             sub { $self->_call_callback ( $self->_option ('-sizecmd') ); return } );
+        $self->_propagate_color_options ( '-background', '-foreground' );
         return $self;
     }
     my $list = Tk86::Listbox->new ( $self, %list_options );
@@ -198,6 +199,7 @@ sub new ( $class, $parent, %args ) {
     $list->bind ( '<<Clear>>',          sub { return $self->deleteSelected } );
     $self->bind ( '<Configure>',
         sub { $self->_call_callback ( $self->_option ('-sizecmd') ); return } );
+    $self->_propagate_color_options ( '-background', '-foreground' );
     return $self;
 }
 
@@ -1138,7 +1140,8 @@ sub configure ( $self, @args ) {
         return Tk86::Widget::configure ( $self, $option );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args = @args;
+    my %args   = @args;
+    my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     if ( exists $args{-fg} ) {
         my $fg = delete $args{-fg};
         $args{-foreground} = $fg unless exists $args{-foreground};
@@ -1183,6 +1186,7 @@ sub configure ( $self, @args ) {
     $self->_refresh
         if grep { exists $custom{$_} } qw(-indent -indicator -separator);
     Tk86::Widget::configure ( $self, %args ) if %args;
+    $self->_propagate_color_options (@colors) if @colors;
     return $self;
 }
 

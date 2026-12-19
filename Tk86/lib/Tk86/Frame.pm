@@ -23,18 +23,28 @@ sub _frame_new ( $class, $parent, $command, $path_name, %args ) {
     for my $option ( keys %LABEL_DELEGATE ) {
         $label_delegates{$option} = delete $args{$option} if exists $args{$option};
     }
+    my $native_foreground = $class->can ('_frame_native_foreground')
+        && $class->_frame_native_foreground;
     my $foreground;
     my $has_foreground = 0;
-    if ( exists $args{-foreground} ) {
-        $foreground     = delete $args{-foreground};
-        $has_foreground = 1;
+    if ($native_foreground) {
+        if ( exists $args{-fg} ) {
+            my $fg = delete $args{-fg};
+            $args{-foreground} = $fg unless exists $args{-foreground};
+        }
     }
-    if ( exists $args{-fg} ) {
-        $foreground     = delete $args{-fg};
-        $has_foreground = 1;
+    else {
+        if ( exists $args{-foreground} ) {
+            $foreground     = delete $args{-foreground};
+            $has_foreground = 1;
+        }
+        if ( exists $args{-fg} ) {
+            $foreground     = delete $args{-fg};
+            $has_foreground = 1;
+        }
     }
     my $self = $class->_create ( $parent, $command, $path_name, %args );
-    if ( !$self->_frame_native_foreground ) {
+    if ( !$native_foreground ) {
         $self->_exposed_option_set ( -foreground => $foreground )
             if $has_foreground;
         $self->{_exposed_options}{-foreground} //= '#000000';

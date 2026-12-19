@@ -25,7 +25,21 @@ sub new ( $class, $parent, %args ) {
     for my $option ( keys %LABEL_DELEGATE ) {
         $label_options{$option} = delete $args{$option} if exists $args{$option};
     }
+    my $initial_bg =
+          exists( $args{-background} ) ? $args{-background}
+        : exists( $args{-bg} )         ? $args{-bg}
+        :                                undef;
+    my $initial_fg =
+          exists( $args{-foreground} ) ? $args{-foreground}
+        : exists( $args{-fg} )         ? $args{-fg}
+        :                                undef;
     my $self = $class->_create ( $parent, 'frame', 'labentry' );
+    if ( defined($initial_bg) ) {
+        Tk86::Widget::configure ( $self, -background => $initial_bg );
+    }
+    if ( !exists $args{-background} && !exists $args{-bg} ) {
+        $args{-background} = eval { Tk86::Widget::cget ( $self, '-background' ) };
+    }
 
     if (   defined($label)
         || defined($labelVariable)
@@ -51,7 +65,13 @@ sub new ( $class, $parent, %args ) {
     my $entry = Tk86::Entry->new ( $self, %args );
     $entry->pack ( -side => 'top', -expand => 1, -fill => 'both' );
     $self->{_entry} = $entry;
-    $self->Advertise     ( entry => $entry );
+    $self->Advertise ( entry => $entry );
+    if (   defined($initial_fg)
+        && defined( $self->{_label} )
+        && !exists $label_options{-labelForeground} )
+    {
+        $self->{_label}->configure ( -foreground => $initial_fg );
+    }
     $self->AddScrollbars ($entry) if defined($scrollbars);
     return $self;
 }
@@ -137,8 +157,16 @@ sub configure ( $self, @args ) {
             $entry{$option} = delete $args{$option};
         }
     }
-    $self->{_entry}->configure (%entry) if %entry;
-    $self->_configure_label (%label) if %label;
+    my @colors = grep { exists $entry{$_} } qw(-background -bg -foreground -fg);
+    if (%entry) {
+        $self->{_entry}->configure (%entry);
+        if ( exists $entry{-background} || exists $entry{-bg} ) {
+            my $bg = $self->{_entry}->cget ('-background');
+            Tk86::Widget::configure ( $self, -background => $bg ) if defined($bg);
+        }
+    }
+    $self->_configure_label         (%label)  if %label;
+    $self->_propagate_color_options (@colors) if @colors;
     return $self;
 }
 
