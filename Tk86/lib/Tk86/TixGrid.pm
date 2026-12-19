@@ -124,7 +124,7 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind (
         '<Double-Button-1>',
         [
-            sub { my ( $widget, $x, $y ) = @_; $self->_double_click ( $x, $y ) },
+            sub { my ( $widget, $x, $y ) = @_; return $self->Double_1 ( $x, $y ) },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y')
         ]
@@ -134,7 +134,7 @@ sub new ( $class, $parent, %args ) {
         [
             sub {
                 my ( $widget, $x, $y, $state ) = @_;
-                $self->_button_press ( $x, $y, $state );
+                return $self->Button_1 ( $x, $y, $state );
             },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y'),
@@ -142,14 +142,33 @@ sub new ( $class, $parent, %args ) {
         ]
     );
     $canvas->bind (
+        '<Shift-ButtonPress-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->Shift_Button_1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<Control-ButtonPress-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->Control_Button_1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
         '<B1-Motion>',
         [
-            sub {
-                my ( $widget, $x, $y ) = @_;
-                my $main = $self->{_grid_canvas};
-                $self->_drag_motion ( $x, $y, $main->rootx + $x, $main->rooty + $y );
-                return;
-            },
+            sub { my ( $widget, $x, $y ) = @_; return $self->Button_Motion ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<Control-B1-Motion>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->Control_Button_Motion ( $x, $y ) },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y')
         ]
@@ -157,12 +176,39 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind (
         '<ButtonRelease-1>',
         [
-            sub {
-                my ( $widget, $x, $y ) = @_;
-                my $main = $self->{_grid_canvas};
-                $self->_drag_release ( $x, $y, $main->rootx + $x, $main->rooty + $y );
-                return;
-            },
+            sub { my ( $widget, $x, $y ) = @_; return $self->ButtonRelease_1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<B1-Leave>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->Button_Leave ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<B1-Enter>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->B1_Enter ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<Control-B1-Leave>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->Control_Button_Leave ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<Control-B1-Enter>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->Control_B1_Enter ( $x, $y ) },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y')
         ]
@@ -178,10 +224,16 @@ sub new ( $class, $parent, %args ) {
         $canvas->bind ( $sequence, sub { $self->_clipboard_action ($method) } );
     }
     for my $binding (
-        [ '<Left>',        -1,  0 ],
-        [ '<Right>',        1,  0 ],
-        [ '<Up>',           0, -1 ],
-        [ '<Down>',         0,  1 ],
+        [ '<Left>',  'left' ],
+        [ '<Right>', 'right' ],
+        [ '<Up>',    'up' ],
+        [ '<Down>',  'down' ],
+        )
+    {
+        my ( $sequence, $direction ) = @{$binding};
+        $canvas->bind ( $sequence, sub { $self->DirKey ($direction) } );
+    }
+    for my $binding (
         [ '<Shift-Left>',  -1,  0 ],
         [ '<Shift-Right>',  1,  0 ],
         [ '<Shift-Up>',     0, -1 ],
@@ -189,17 +241,12 @@ sub new ( $class, $parent, %args ) {
         )
     {
         my ( $sequence, $dx, $dy ) = @{$binding};
-        if ( $sequence =~ /Shift/ ) {
-            $canvas->bind ( $sequence, sub { $self->_extend_active ( $dx, $dy ) } );
-        }
-        else {
-            $canvas->bind ( $sequence, sub { $self->_move_active ( $dx, $dy ) } );
-        }
+        $canvas->bind ( $sequence, sub { $self->_extend_active ( $dx, $dy ) } );
     }
     $canvas->bind ( '<Control-Home>', sub { $self->_move_active_to ( 0,     0 ) } );
     $canvas->bind ( '<Control-End>',  sub { $self->_move_active_to ( 'end', 'end' ) } );
-    $canvas->bind ( '<space>',        sub { $self->_keyboard_select } );
-    $canvas->bind ( '<Return>',       sub { $self->_keyboard_invoke } );
+    $canvas->bind ( '<space>',        sub { $self->Space } );
+    $canvas->bind ( '<Return>',       sub { $self->Return } );
     $canvas->bind (
         '<<Drop>>',
         sub {
@@ -2419,14 +2466,19 @@ sub _extend_active ( $self, $dx, $dy ) {
     return $self;
 }
 
+sub _keyboard_active_cell ($self) {
+    return @{ $self->{_anchor} } if $self->{_anchor};
+    return $self->_active_cell;
+}
+
 sub _move_active ( $self, $dx, $dy ) {
-    my ( $x, $y ) = $self->_active_cell or return;
+    my ( $x, $y ) = $self->_keyboard_active_cell or return;
     return $self->_move_active_to ( $x + $dx, $y + $dy );
 }
 
 sub _keyboard_select ($self) {
     return if $self->_disabled;
-    my ( $x, $y ) = $self->_active_cell or return;
+    my ( $x, $y ) = $self->_keyboard_active_cell or return;
     $self->{_anchor} = [ $x, $y ];
     $self->{_cursor} = [ $x, $y ];
     $self->selection ( 'set', $x, $y );
@@ -2436,7 +2488,7 @@ sub _keyboard_select ($self) {
 
 sub _keyboard_invoke ($self) {
     return if $self->_disabled;
-    my ( $x, $y ) = $self->_active_cell or return;
+    my ( $x, $y ) = $self->_keyboard_active_cell or return;
     $self->{_anchor} = [ $x, $y ];
     $self->{_cursor} = [ $x, $y ];
     $self->selection ( 'set', $x, $y );

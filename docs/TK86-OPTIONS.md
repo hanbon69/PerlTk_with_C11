@@ -47,8 +47,9 @@
 - `t/stage19-compat.t` 28건: ReindexedText 인덱스 변환(tag/mark/dump/search/embed image), 별칭 위임, Text 태그 편의 메서드 경유
 - `t/stage20-compat.t` 59건: MainWindow 자동 InitBindings·문자열 디스패처, Button Return invoke, TextUndo/TextEdit Undo/Redo·F5~F8 클래스 바인딩
 - `t/stage21-compat.t` 74건: HList/TList 키보드·마우스·휠·AutoScan 바인딩, selection/anchor 분리, TList 선행 디스패처·KeyboardBrowse/KeyboardActivate·disabled·image 모드
-- Tcl/Tk 8.6.18: **113개 프로그램·13470건 통과**
-- 시스템 Tcl/Tk 8.6.17: **113개 프로그램·13470건 통과**
+- `t/stage22-compat.t` 68건: TixGrid 공개 이벤트 메서드 바인딩·Control-B1-Motion·AutoScan leave/enter·anchor 우선 키보드 활성 셀·disabled 차단·Canvas 스크롤
+- Tcl/Tk 8.6.18: **114개 프로그램·13538건 통과**
+- 시스템 Tcl/Tk 8.6.17: **114개 프로그램·13538건 통과**
 
 ## 4. 적용 위젯
 
