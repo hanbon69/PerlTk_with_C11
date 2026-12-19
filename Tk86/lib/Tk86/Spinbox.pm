@@ -3,6 +3,20 @@ use v5.44;
 use parent 'Tk86::Entry';
 use Tk86 ();
 
+sub new ( $class, $parent, %args ) {
+    my $self = $class->_create ( $parent, 'spinbox', 'spinbox', %args );
+    $class->ClassInit ( $self->MainWindow );
+    return $self;
+}
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    Tk86::Entry::ClassInit ( $class, $mw );
+    $mw->bindClass ( $class, '<4>', '%W invoke buttonup' );
+    $mw->bindClass ( $class, '<5>', '%W invoke buttondown' );
+    return $class;
+}
+
 sub Invoke ( $self, $element ) {
     $self->_require_alive;
     unless ( $self->{_outside} ) {
@@ -27,7 +41,7 @@ sub Button1 ( $self, $x, $y = undef ) {
         return $self->SUPER::Button1 ( $x, $y );
     }
     if ( ( eval { $self->cget ('-state') } // 'normal' ) ne 'disabled' ) {
-        eval { Tk86::invoke ( $self->{_path}, 'selection', 'element', $element ) };
+        eval { Tk86::invoke ( $self->{_path}, 'selection', 'element', $element ); };
         $self->{_repeated} = 0;
         $self->{_outside}  = 0;
         $self->{_relief}   = eval { $self->cget ("-${element}relief") };
@@ -51,11 +65,11 @@ sub Motion ( $self, $x, $y = undef ) {
     if ( !defined($element) || $element ne $self->{_element} ) {
         unless ( $self->{_outside} ) {
             $self->{_outside} = 1;
-            eval { Tk86::invoke ( $self->{_path}, 'selection', 'element', 'none' ) };
+            eval { Tk86::invoke ( $self->{_path}, 'selection', 'element', 'none' ); };
         }
     }
     elsif ( $self->{_outside} ) {
-        eval { Tk86::invoke ( $self->{_path}, 'selection', 'element', $element ) };
+        eval { Tk86::invoke ( $self->{_path}, 'selection', 'element', $element ); };
         $self->{_outside} = 0;
     }
     return $self;
@@ -79,9 +93,13 @@ sub Button1Release ( $self, $x = undef, $y = undef ) {
     return $self;
 }
 
-sub identify         { my $self = shift; return $self->_dispatch ( 'identify',  @_ ); }
-sub invoke           { my $self = shift; return $self->_dispatch ( 'invoke',    @_ ); }
-sub set              { my $self = shift; return $self->_dispatch ( 'set',       @_ ); }
-sub selectionElement { my $self = shift; return $self->_dispatch ( 'selection', 'element', @_ ); }
+sub identify { my $self = shift; return $self->_dispatch ( 'identify', @_ ); }
+sub invoke   { my $self = shift; return $self->_dispatch ( 'invoke',   @_ ); }
+sub set      { my $self = shift; return $self->_dispatch ( 'set',      @_ ); }
+
+sub selectionElement {
+    my $self = shift;
+    return $self->_dispatch ( 'selection', 'element', @_ );
+}
 
 1;

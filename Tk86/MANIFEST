@@ -370,6 +370,7 @@ t/stage14-compat.t
 t/stage15-compat.t
 t/stage16-compat.t
 t/stage17-compat.t
+t/stage18-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

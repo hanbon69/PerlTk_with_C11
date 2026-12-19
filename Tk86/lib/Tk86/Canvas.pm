@@ -68,6 +68,18 @@ my %COMPAT_DEFAULTS = (
     },
 );
 
+sub new ( $class, $parent, %args ) {
+    my $self = $class->_create ( $parent, 'canvas', 'canvas', %args );
+    $class->ClassInit ( $self->MainWindow );
+    return $self;
+}
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    $mw->XYscrollBind ($class);
+    return $class;
+}
+
 sub AddTag        { my $self = shift; return $self->addtag (@_); }
 sub Delete        { my $self = shift; return $self->delete (@_); }
 sub DTag          { my $self = shift; return $self->dtag (@_); }
@@ -80,8 +92,10 @@ sub lower ( $self, @args ) {
     my $entry = $self->_compat_entry ( $args[0] );
     return $self->_dispatch ( 'lower', @args ) unless $entry;
     my @ids = ( $entry->{anchor} );
-    push @ids, @{ $entry->{parts} }   if $entry->{type} eq 'grid'  && $entry->{parts};
-    push @ids, @{ $entry->{members} } if $entry->{type} eq 'group' && $entry->{members};
+    push @ids, @{ $entry->{parts} }
+        if $entry->{type} eq 'grid' && $entry->{parts};
+    push @ids, @{ $entry->{members} }
+        if $entry->{type} eq 'group' && $entry->{members};
     $self->_dispatch ( 'lower', $_, @{ [ @args[ 1 .. $#args ] ] } ) for @ids;
     return $self;
 }
@@ -90,8 +104,10 @@ sub raise ( $self, @args ) {
     my $entry = $self->_compat_entry ( $args[0] );
     return $self->_dispatch ( 'raise', @args ) unless $entry;
     my @ids = ( $entry->{anchor} );
-    push @ids, @{ $entry->{parts} }   if $entry->{type} eq 'grid'  && $entry->{parts};
-    push @ids, @{ $entry->{members} } if $entry->{type} eq 'group' && $entry->{members};
+    push @ids, @{ $entry->{parts} }
+        if $entry->{type} eq 'grid' && $entry->{parts};
+    push @ids, @{ $entry->{members} }
+        if $entry->{type} eq 'group' && $entry->{members};
     $self->_dispatch ( 'raise', $_, @{ [ @args[ 1 .. $#args ] ] } ) for @ids;
     return $self;
 }
@@ -101,7 +117,9 @@ sub get_corners ($self) {
     my @yview  = Tk86::splitList ( $self->yview );
     my $region = $self->cget ('-scrollregion');
     my @region =
-        ref($region) eq 'ARRAY' ? @{$region} : Tk86::splitList ( defined($region) ? $region : '' );
+        ref($region) eq 'ARRAY'
+        ? @{$region}
+        : Tk86::splitList ( defined($region) ? $region : '' );
     return unless @xview >= 2 && @yview >= 2 && @region >= 4;
     return (
         $xview[0] * ( $region[2] - $region[0] ) + $region[0],
@@ -120,7 +138,9 @@ sub BalloonInfo ( $self, $balloon, $x = undef, $y = undef, @options ) {
     for my $option (@options) {
         my $info = eval { $balloon->GetOption ( $option, $self ) };
         next if $@;
-        if ( $option =~ /\A-(?:statusmsg|balloonmsg)\z/ && ref($info) eq 'HASH' ) {
+        if ( $option =~ /\A-(?:statusmsg|balloonmsg)\z/
+            && ref($info) eq 'HASH' )
+        {
             $balloon->Subclient ($client);
             for my $tag (@tags) {
                 return $info->{$tag} if defined($tag) && exists $info->{$tag};
@@ -158,7 +178,10 @@ sub bbox ( $self, @args ) {
     for my $member ( @{ $entry->{members} // [] } ) {
         my $sub = $self->_compat_entry ($member);
         next if $sub && $seen->{ $sub->{anchor} }++;
-        my @part = $sub ? $self->_compat_member_bbox ($sub) : $self->_compat_item_bbox ($member);
+        my @part =
+              $sub
+            ? $self->_compat_member_bbox ($sub)
+            : $self->_compat_item_bbox ($member);
         next unless @part == 4;
         if ( !@box ) {
             @box = @part;
@@ -472,7 +495,8 @@ sub tagBind ( $self, $tag, @args ) {
         my $current    = eval { $self->_dispatch ( 'bind', $tag, $args[0] ) };
         $current = '' unless defined $current;
         if ( ref($entry) eq 'ARRAY' ) {
-            return $entry->[1] if defined( $entry->[0] ) && $current eq $entry->[0];
+            return $entry->[1]
+                if defined( $entry->[0] ) && $current eq $entry->[0];
             delete $self->{_tag_bind_callbacks}{$stored_key};
             $self->_delete_callback ( Tk86::Widget::_callback_cleanup ($entry) );
         }
@@ -503,7 +527,8 @@ sub tagBind ( $self, $tag, @args ) {
     }
     $self->_delete_callback ($old_delete);
     if ( ref($callback) eq 'CODE' || ref($callback) eq 'ARRAY' ) {
-        $self->{_tag_bind_callbacks}{$stored_key} = [ $command, $callback, $cleanup[0] ];
+        $self->{_tag_bind_callbacks}{$stored_key} =
+            [ $command, $callback, $cleanup[0] ];
     }
     else {
         delete $self->{_tag_bind_callbacks}{$stored_key};
@@ -646,7 +671,8 @@ sub _compat_configure ( $self, $entry, @args ) {
                 ref($value) eq 'ARRAY'
                 ? @{$value}
                 : Tk86::splitList ( defined($value) ? $value : '' );
-            $entry->{members} = [ grep { defined($_) && !ref($_) && length($_) } @members ];
+            $entry->{members} =
+                [ grep { defined($_) && !ref($_) && length($_) } @members ];
             $entry->{options}{-members} = Tk86::list ( @{ $entry->{members} } );
             $changed = 1;
             next;
@@ -760,10 +786,12 @@ sub _compat_grid_region ($self) {
     $height = eval { $self->ReqHeight } if $height <= 1;
     $width  ||= 1;
     $height ||= 1;
-    my $x0 = eval { Tk86::invoke ( $path, 'canvasx', 0 ) }       // 0;
-    my $y0 = eval { Tk86::invoke ( $path, 'canvasy', 0 ) }       // 0;
-    my $x1 = eval { Tk86::invoke ( $path, 'canvasx', $width ) }  // ( $x0 + $width );
-    my $y1 = eval { Tk86::invoke ( $path, 'canvasy', $height ) } // ( $y0 + $height );
+    my $x0 = eval { Tk86::invoke ( $path, 'canvasx', 0 ) } // 0;
+    my $y0 = eval { Tk86::invoke ( $path, 'canvasy', 0 ) } // 0;
+    my $x1 =
+        eval { Tk86::invoke ( $path, 'canvasx', $width ) } // ( $x0 + $width );
+    my $y1 =
+        eval { Tk86::invoke ( $path, 'canvasy', $height ) } // ( $y0 + $height );
     return ( $x0, $y0, $x1, $y1 );
 }
 
@@ -800,7 +828,8 @@ sub _compat_grid_redraw ( $self, $entry ) {
         $entry->{redrawing} = 0;
         return;
     }
-    my ( $offset_x, $offset_y ) = $self->_compat_parse_offset ( $entry->{options}{-offset} );
+    my ( $offset_x, $offset_y ) =
+        $self->_compat_parse_offset ( $entry->{options}{-offset} );
     $origin_x += $offset_x;
     $origin_y += $offset_y;
 
@@ -827,7 +856,8 @@ sub _compat_grid_redraw ( $self, $entry ) {
     push @style, '-dash',    $dash    if length($dash);
     push @style, '-stipple', $stipple if length($stipple);
     push @style, '-dashoffset', $entry->{options}{-dashoffset}
-        if defined( $entry->{options}{-dashoffset} ) && $entry->{options}{-dashoffset};
+        if defined( $entry->{options}{-dashoffset} )
+        && $entry->{options}{-dashoffset};
 
     my @parts;
     my $limit = 2000;
@@ -896,8 +926,9 @@ sub _compat_redraw_grids ($self) {
 }
 
 sub CreatePostscriptEncoding {
-    my $encoding = ref( $_[0] ) && eval { $_[0]->isa ('Tk86::Canvas') } ? $_[1] : $_[0];
-    my %ascii    = (
+    my $encoding =
+        ref( $_[0] ) && eval { $_[0]->isa ('Tk86::Canvas') } ? $_[1] : $_[0];
+    my %ascii = (
         32  => 'space',
         33  => 'exclam',
         34  => 'quotedbl',

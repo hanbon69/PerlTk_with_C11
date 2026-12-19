@@ -696,7 +696,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 파생·복합 위젯 색상 옵션 전파·생성자 적용 패리티: `Tk86::Derived::ConfigDefault` 자동 background/foreground ConfigSpecs·`-bg`/`-fg` ConfigAlias를 복원하고 LabEntry·Pane·ColorSelect·FileSelect·BrowseEntry·IconList·ErrorDialog·ColorEditor·ColorDialog·Optionmenu·HList·TList·Dirlist의 생성자/런타임 색상 전파, Labelframe 생성자 foreground/fg, Pane/FileSelect/HList 내부 위젯 색상 적용을 보강하고 회귀 `t/stage15-compat.t` 177건을 추가했다.
 - Optionmenu·Menu·ROText 옵션·메뉴·바인딩 패리티: Optionmenu Tk 8.4 기본값·생성자/런타임 `-font` 메뉴 전파, Menu `entrycget`/`entryconfigure` `-menu` `Tk86::Menu` 객체 반환, ROText Search Replace 제거·Copy-only Edit 메뉴·Next/space·Prior/BackSpace 스크롤 재매핑·`<<Copy>>`·KeyPress/Cut/Paste/Clear 차단, Clipboard `clipboardOperations` 위젯/클래스 형식 호환을 보강하고 회귀 `t/stage16-compat.t` 78건을 추가했다.
 - Text·Menubutton 클래스 바인딩·클립보드·메뉴 입력 패리티: Text F1/F2/F3 컬럼 클립보드·ButtonRelease-2 PRIMARY·Button-3 컨텍스트 메뉴·Destroy 태그 캐시 정리와 `::tk86TextAction` 문자열 디스패처를 TextUndo/TextEdit/ReindexedText에 적용하고 read-only 계열은 편집 바인딩을 제외했다. ReindexedROText ROText ClassInit 상속, Text 태그 편의 메서드 `tag` 경유 인덱스 변환, Menubutton Return/Motion/ButtonPress 좌표·PostFirst FirstEntry, Optionmenu Return, XMouseWheelBind Tk 8.6 호환을 보강하고 회귀 `t/stage17-compat.t` 57건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **109개 프로그램·13260건 통과**. 8.6.17·8.6.0에서도 전체 통과(13260·13257건).
+- Canvas·Entry·Spinbox 클래스 바인딩 패리티: Canvas ClassInit XYscrollBind 키보드/휠 스크롤, Entry ClassInit Escape selectionClear·PRIMARY Insert, Spinbox ClassInit Entry 바인딩 상속·`<4>` buttonup/`<5>` buttondown wheel invoke를 보강하고 회귀 `t/stage18-compat.t` 48건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **110개 프로그램·13308건 통과**. 8.6.17·8.6.0에서도 전체 통과(13308·13305건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -718,9 +719,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **109개 프로그램·13260건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **109개 프로그램·13260건 통과**
-- 번들 JPEG 6b: **109개 프로그램·13260건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **110개 프로그램·13308건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **110개 프로그램·13308건 통과**
+- 번들 JPEG 6b: **110개 프로그램·13308건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

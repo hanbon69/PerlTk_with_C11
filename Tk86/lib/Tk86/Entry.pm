@@ -33,6 +33,18 @@ my %ALIASES = (
     xviewScroll      => [ 'xview', 'scroll' ],
 );
 
+sub new ( $class, $parent, %args ) {
+    my $self = $class->_create ( $parent, 'entry', 'entry', %args );
+    $class->ClassInit ( $self->MainWindow );
+    return $self;
+}
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    $mw->bindClass ( $class, '<Escape>', '%W selection clear' );
+    return $class;
+}
+
 sub wordstart ( $self, $position = undef ) {
     $self->_require_alive;
     my $text = $self->get;
@@ -129,7 +141,10 @@ sub Insert ( $self, @args ) {
     my $inside = eval {
         my $first = $self->index ('sel.first');
         my $last  = $self->index ('sel.last');
-        defined($first) && defined($last) && $first <= $insert && $last >= $insert;
+               defined($first)
+            && defined($last)
+            && $first <= $insert
+            && $last >= $insert;
     };
     $self->deleteSelected if $inside;
     $self->insert ( 'insert', $string );
