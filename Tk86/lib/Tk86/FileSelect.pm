@@ -11,6 +11,30 @@ use Tk86 ();
 
 our @EXPORT_OK = qw(glob_to_re);
 
+my @LABEL_DELEGATE_NAMES = qw(
+    Activebackground Activeforeground Anchor Background Bitmap Borderwidth Compound
+    Cursor Disabledforeground Font Foreground Height Highlightbackground
+    Highlightcolor Highlightthickness Image Justify Padx Pady Relief State
+    Takefocus Underline Width Wraplength
+);
+my %LABEL_DELEGATE         = map { ( "-label$_" => '-' . lcfirst($_) ) } @LABEL_DELEGATE_NAMES;
+my @LISTBOX_DELEGATE_NAMES = qw(
+    -state -selectmode -exportselection -font -disabledforeground
+    -selectbackground -selectborderwidth -selectforeground -setgrid
+    -activestyle -listvariable -xscrollcommand -yscrollcommand
+);
+my %LISTBOX_DELEGATE    = map { $_ => 1 } @LISTBOX_DELEGATE_NAMES;
+my %TEXT_OPTION_DEFAULT = (
+    '-acceptlabel'   => 'Accept',
+    '-cancellabel'   => 'Cancel',
+    '-resetlabel'    => 'Reset',
+    '-homelabel'     => 'Home',
+    '-filelabel'     => 'File',
+    '-filelistlabel' => 'Files',
+    '-dirlabel'      => 'Directory',
+    '-dirlistlabel'  => 'Directories',
+);
+
 sub translate ( $prefix, $char ) {
     return "\\$char" if length($prefix);
     return '.*'      if $char eq '*';
@@ -41,8 +65,45 @@ sub new ( $class, $parent, %args ) {
     my $confirm     = delete $args{-confirmoverwrite} // 0;
     my $default_ext = delete $args{-defaultextension};
     my $dir_only    = delete $args{-directoryonly} // 0;
-    my $self        = $class->_create ( $parent, 'toplevel', 'fileselect', %args );
-    $self->title ('File Selection');
+    my $title       = delete $args{-title};
+    my $scrollbars  = delete $args{-scrollbars} // 'se';
+
+    my $foreground;
+    my $has_foreground = 0;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
+    my %popup;
+    for my $option (qw(-popover -popanchor -overanchor)) {
+        $popup{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my %text_options;
+    for my $option ( keys %TEXT_OPTION_DEFAULT ) {
+        $text_options{$option} =
+            exists $args{$option} ? delete $args{$option} : $TEXT_OPTION_DEFAULT{$option};
+    }
+    my %label_options;
+    for my $option ( keys %LABEL_DELEGATE ) {
+        $label_options{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $label_text = delete $args{-label};
+    my $label_var  = delete $args{-labelVariable};
+    my $label_pack = delete $args{-labelPack};
+    my %listbox_options;
+    for my $option (@LISTBOX_DELEGATE_NAMES) {
+        $listbox_options{$option} = delete $args{$option} if exists $args{$option};
+    }
+
+    my $self = $class->_create ( $parent, 'toplevel', 'fileselect', %args );
+    $self->title ( defined($title) ? $title : 'FileSelect' );
+    $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
+    $self->_exposed_option_set ( -foreground => $foreground ) if $has_foreground;
+    $self->{_exposed_options}{-foreground} //= '#000000';
     $self->{_directory}        = $directory;
     $self->{_initialfile}      = $initialFile;
     $self->{_filter}           = $filter;
@@ -60,12 +121,20 @@ sub new ( $class, $parent, %args ) {
     $self->{_selected}         = undef;
     $self->{_done}             = 0;
     $self->{_dir_text}         = $directory;
+    $self->{_scrollbars}       = $scrollbars;
+
+    for my $option ( keys %text_options ) {
+        my $key = $option;
+        $key =~ s/\A-//;
+        $self->{"_$key"} = $text_options{$option};
+    }
     $self->transient ( $parent->PathName );
     $self->withdraw;
 
     my $dirRow = $self->Frame;
     $dirRow->pack ( -side => 'top', -fill => 'x' );
-    $self->Label ( -text => 'Directory:' )->pack ( -in => $dirRow, -side => 'left' );
+    $self->{_dir_label} = $self->Label ( -text => "$text_options{-dirlabel}:" );
+    $self->{_dir_label}->pack ( -in => $dirRow, -side => 'left' );
     my $dirEntry = $self->Entry ( -textvariable => \$self->{_dir_text} );
     $dirEntry->pack ( -in => $dirRow, -side => 'right', -expand => 1, -fill => 'x' );
     $dirEntry->bind ( '<Return>', sub { return $self->validateDir ( $self->{_dir_text} ) } );
@@ -74,20 +143,21 @@ sub new ( $class, $parent, %args ) {
     $middle->pack ( -side => 'top', -expand => 1, -fill => 'both' );
     my $dirList = $self->Scrolled (
         'Listbox',
-        -scrollbars      => 'se',
+        -scrollbars      => $scrollbars,
         -width           => 24,
         -height          => 14,
         -exportselection => 0
     );
     $dirList->pack ( -in => $middle, -side => 'left', -expand => 1, -fill => 'both' );
-    my $fileList = $self->Scrolled (
-        'Listbox',
-        -scrollbars      => 'se',
+    my %file_list_args = (
+        -scrollbars      => $scrollbars,
         -width           => 24,
         -height          => 14,
         -exportselection => 0,
-        -selectmode      => $multiple ? 'extended' : 'browse'
+        -selectmode      => $multiple ? 'extended' : 'browse',
+        %listbox_options,
     );
+    my $fileList = $self->Scrolled ( 'Listbox', %file_list_args );
     $fileList->pack ( -in => $middle, -side => 'right', -expand => 1, -fill => 'both' );
     $dirList->bind (
         '<Double-Button-1>',
@@ -100,23 +170,46 @@ sub new ( $class, $parent, %args ) {
     );
     $fileList->bind ( '<Double-Button-1>', sub { return $self->Accept } );
 
+    require Tk86::Label;
+    my $label_widget;
+    {
+        my %label_args =
+            ( -text => defined($label_text) ? $label_text : $text_options{-filelistlabel} );
+        $label_args{-textvariable} = $label_var if defined($label_var);
+        for my $option ( keys %label_options ) {
+            $label_args{ $LABEL_DELEGATE{$option} } = $label_options{$option};
+        }
+        $label_widget = Tk86::Label->new ( $fileList, %label_args );
+        if ( ref($label_pack) eq 'ARRAY' && @{$label_pack} ) {
+            $label_widget->pack ( @{$label_pack} );
+        }
+        else {
+            $label_widget->pack ( -side => 'top', -fill => 'x' );
+        }
+        $self->{_label} = $label_widget;
+        $self->Advertise ( 'label' => $label_widget );
+    }
+
     my $buttons = $self->Frame;
     $buttons->pack ( -side => 'right', -fill => 'y' );
     for my $button (
-        [ 'Accept', sub { return $self->Accept } ],
-        [ 'Cancel', sub { return $self->Cancel } ],
-        [ 'Reset',  sub { return $self->directory ('.') } ],
-        [ 'Home',   sub { return $self->directory ( $ENV{HOME} // '.' ) } ]
+        [ 'Accept', $text_options{-acceptlabel}, sub { return $self->Accept } ],
+        [ 'Cancel', $text_options{-cancellabel}, sub { return $self->Cancel } ],
+        [ 'Reset',  $text_options{-resetlabel},  sub { return $self->directory ('.') } ],
+        [
+            'Home', $text_options{-homelabel}, sub { return $self->directory ( $ENV{HOME} // '.' ) }
+        ]
         )
     {
-        my $widget = $self->Button ( -text => $button->[0], -command => $button->[1] );
+        my $widget = $self->Button ( -text => $button->[1], -command => $button->[2] );
         $widget->pack ( -in => $buttons, -side => 'top', -fill => 'x', -expand => 1 );
         $self->{_buttons}{ $button->[0] } = $widget;
     }
 
     my $fileRow = $self->Frame;
     $fileRow->pack ( -side => 'bottom', -fill => 'x' );
-    $self->Label ( -text => 'File:' )->pack ( -in => $fileRow, -side => 'left' );
+    $self->{_file_label} = $self->Label ( -text => "$text_options{-filelabel}:" );
+    $self->{_file_label}->pack ( -in => $fileRow, -side => 'left' );
     my $fileEntry = $self->Entry ( -textvariable => \$self->{_initialfile} );
     $fileEntry->pack ( -in => $fileRow, -side => 'right', -expand => 1, -fill => 'x' );
     $fileEntry->bind ( '<Return>', sub { return $self->validateFile ( $self->{_initialfile} ) } );
@@ -524,10 +617,94 @@ sub Show ( $self, @args ) {
     return $self->Selected;
 }
 
+sub _apply_scrollbars ( $self, $value ) {
+    $self->{_scrollbars} = $value;
+    for my $list ( $self->{_file_list}, $self->{_dir_list} ) {
+        next unless $list;
+        eval { $list->scrollbars ($value) };
+    }
+    return $self->{_scrollbars};
+}
+
 sub configure ( $self, @args ) {
     return $self->SUPER::configure ( $args[0] ) if @args == 1;
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
+    my %label_options;
+    for my $option ( keys %LABEL_DELEGATE ) {
+        $label_options{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $has_label_text = exists $args{-label};
+    my $label_text     = delete $args{-label} if $has_label_text;
+    my $has_label_var  = exists $args{-labelVariable};
+    my $label_var      = delete $args{-labelVariable} if $has_label_var;
+    my $has_label_pack = exists $args{-labelPack};
+    my $label_pack     = delete $args{-labelPack} if $has_label_pack;
+    my %text_updates;
+
+    for my $option ( keys %TEXT_OPTION_DEFAULT ) {
+        $text_updates{$option} = delete $args{$option} if exists $args{$option};
+    }
+    if ( exists $args{-scrollbars} ) {
+        $self->_apply_scrollbars ( delete $args{-scrollbars} );
+    }
+    for my $option (@LISTBOX_DELEGATE_NAMES) {
+        next unless exists $args{$option};
+        my $value = delete $args{$option};
+        $self->{_file_list}->Subwidget ('scrolled')->configure ( $option => $value );
+    }
+    if (%text_updates) {
+        for my $option ( keys %text_updates ) {
+            my $value = $text_updates{$option};
+            my $key   = $option;
+            $key =~ s/\A-//;
+            $self->{"_$key"} = $value;
+            if ( $option eq '-acceptlabel' && $self->{_buttons}{Accept} ) {
+                $self->{_buttons}{Accept}->configure ( -text => $value );
+            }
+            elsif ( $option eq '-cancellabel' && $self->{_buttons}{Cancel} ) {
+                $self->{_buttons}{Cancel}->configure ( -text => $value );
+            }
+            elsif ( $option eq '-resetlabel' && $self->{_buttons}{Reset} ) {
+                $self->{_buttons}{Reset}->configure ( -text => $value );
+            }
+            elsif ( $option eq '-homelabel' && $self->{_buttons}{Home} ) {
+                $self->{_buttons}{Home}->configure ( -text => $value );
+            }
+            elsif ( $option eq '-dirlabel' && $self->{_dir_label} ) {
+                $self->{_dir_label}->configure ( -text => "$value:" );
+            }
+            elsif ( $option eq '-filelabel' && $self->{_file_label} ) {
+                $self->{_file_label}->configure ( -text => "$value:" );
+            }
+            elsif ( $option eq '-filelistlabel' && $self->{_label} ) {
+                $self->{_label}->configure ( -text => $value );
+            }
+        }
+    }
+    if ( my $label = $self->{_label} ) {
+        $label->configure ( -text => $label_text ) if $has_label_text;
+        if ($has_label_var) {
+            $self->{_label_variable} = $label_var;
+            $label->configure ( -textvariable => $label_var );
+        }
+        for my $option ( keys %label_options ) {
+            $label->configure ( $LABEL_DELEGATE{$option} => $label_options{$option} );
+        }
+        if ($has_label_pack) {
+            if ( ref($label_pack) eq 'ARRAY' ) {
+                if ( @{$label_pack} ) {
+                    $label->pack ( @{$label_pack} );
+                }
+                else {
+                    $label->pack ( -side => 'top', -fill => 'x' );
+                }
+            }
+            elsif ( defined($label_pack) ) {
+                $label->pack ($label_pack);
+            }
+        }
+    }
     $self->directory ( delete $args{-directory} )  if exists $args{-directory};
     $self->directory ( delete $args{-initialdir} ) if exists $args{-initialdir};
     $self->{_initialfile} = $args{-initialfile} if exists $args{-initialfile};
@@ -552,6 +729,26 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
+    if ( exists $TEXT_OPTION_DEFAULT{$option} ) {
+        my $key = $option;
+        $key =~ s/\A-//;
+        return $self->{"_$key"};
+    }
+    if ( my $target = $LABEL_DELEGATE{$option} ) {
+        return $self->{_label} ? $self->{_label}->cget ($target) : undef;
+    }
+    return $self->{_label}->cget ('-text') if $option eq '-label' && $self->{_label};
+    return $self->{_label_variable}        if $option eq '-labelVariable';
+    if ( $option eq '-labelPack' ) {
+        my @info = $self->{_label} ? eval { $self->{_label}->packInfo } : ();
+        return \@info;
+    }
+    return $self->{_scrollbars} if $option eq '-scrollbars';
+    if (   $LISTBOX_DELEGATE{$option}
+        && $self->{_file_list} )
+    {
+        return $self->{_file_list}->Subwidget ('scrolled')->cget ($option);
+    }
     return $self->directory           if $option eq '-directory' || $option eq '-initialdir';
     return $self->{_initialfile}      if $option eq '-initialfile';
     return $self->filter              if $option eq '-filter';
@@ -607,9 +804,28 @@ sub FDialog {
     return _run_dialog ( 'Tk86::FileSelect', %args );
 }
 
+sub _custom_option_meta ( $self, $option ) {
+    if ( my $target = $LABEL_DELEGATE{$option} ) {
+        if ( my $label = $self->{_label} ) {
+            my @row = eval { $label->configure ($target) };
+            return @row[ 1 .. 3 ] if @row >= 5;
+        }
+    }
+    if ( $LISTBOX_DELEGATE{$option} && $self->{_file_list} ) {
+        my @row = eval { $self->{_file_list}->Subwidget ('scrolled')->configure ($option) };
+        return @row[ 1 .. 3 ] if @row >= 5;
+    }
+    return;
+}
+
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -accept -command -confirmoverwrite -create -defaultextension -directory -directoryonly -filter -filetypes -initialdir -initialfile -multiple -regexp -transient -typevariable -verify )
+Tk86::WidgetOptions::register (
+    __PACKAGE__,
+    qw( -accept -command -confirmoverwrite -create -defaultextension -directory -directoryonly -filter -filetypes -initialdir -initialfile -multiple -regexp -transient -typevariable -verify ),
+    keys %TEXT_OPTION_DEFAULT,
+    keys %LABEL_DELEGATE,
+    @LISTBOX_DELEGATE_NAMES,
+    qw( -label -labelPack -labelVariable -scrollbars )
 );
 
 # Tk86 option exposure wrapper

@@ -9,7 +9,20 @@ sub new ( $class, $parent, %args ) {
     my $color   = delete $args{-color}       // delete $args{-initialcolor};
     my $space   = delete $args{-color_space} // 'hsb';
     my $palette = delete $args{-palette};
-    my $self    = $class->_create ( $parent, 'frame', 'colorselect', %args );
+    my $foreground;
+    my $has_foreground = 0;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
+    my $self = $class->_create ( $parent, 'frame', 'colorselect', %args );
+    if ($has_foreground) {
+        $self->_exposed_option_set ( -foreground => $foreground );
+    }
     $self->{_color}       = defined($color) ? $color : $self->cget ('-background');
     $self->{_entry}       = $self->{_color};
     $self->{_color_space} = $space;

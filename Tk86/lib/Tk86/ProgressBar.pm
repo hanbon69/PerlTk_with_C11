@@ -382,7 +382,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -width -length -from -to -blocks -padx -pady -gap -colors -relief -value -variable -anchor -resolution -highlightthickness -troughcolor -bd -borderwidth -fg )
+    qw( -width -length -from -to -blocks -padx -pady -gap -colors -relief -value -variable -anchor -resolution -highlightthickness -troughcolor -bd -borderwidth -foreground -fg )
 );
 
 # Tk86 option exposure wrapper

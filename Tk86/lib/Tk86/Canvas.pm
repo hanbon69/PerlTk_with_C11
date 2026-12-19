@@ -248,6 +248,18 @@ sub configure ( $self, @args ) {
             ]
         );
     }
+    if ( @args == 1 && !ref( $args[0] ) ) {
+        my $option = $args[0];
+        if ( $option eq '-activegroup' ) {
+            return Tk86::list_result (
+                [ '-activegroup', 'activeGroup', 'ActiveGroup', 0, $self->cget ($option) ] );
+        }
+        if ( $option eq '-tile' || $option eq '-disabledtile' ) {
+            my $name = $option =~ s/\A-//r;
+            return Tk86::list_result ( [ $option, $name, 'Tile', undef, $self->cget ($option) ] );
+        }
+        return $self->SUPER::configure ($option);
+    }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args     = @args;
     my $has_auto = exists $args{-autoscrollregion};
@@ -259,6 +271,12 @@ sub configure ( $self, @args ) {
 
 sub cget ( $self, $option ) {
     return $self->{_autoscrollregion} // 0 if $option eq '-autoscrollregion';
+    if ( $option eq '-activegroup' ) {
+        return $self->{_exposed_options}{-activegroup} // 0;
+    }
+    if ( $option eq '-tile' || $option eq '-disabledtile' ) {
+        return $self->{_exposed_options}{$option};
+    }
     return $self->SUPER::cget ($option);
 }
 
@@ -1019,5 +1037,15 @@ sub _dispatch ( $self, $method, @args ) {
 }
 
 Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );
+
+sub _custom_option_meta ( $self, $option ) {
+    return ( 'activeGroup',  'ActiveGroup', 0 )     if $option eq '-activegroup';
+    return ( 'tile',         'Tile',        undef ) if $option eq '-tile';
+    return ( 'disabledtile', 'Tile',        undef ) if $option eq '-disabledtile';
+    return;
+}
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -activegroup -tile -disabledtile ) );
 
 1;

@@ -5,16 +5,59 @@ use parent 'Tk86::Widget';
 use Tk86     ();
 use Tk86::Ev ();
 
-sub new ( $class, $parent, %args ) {
+my @LABEL_DELEGATE_NAMES = qw(
+    Activebackground Activeforeground Anchor Background Bitmap Borderwidth Compound
+    Cursor Disabledforeground Font Foreground Height Highlightbackground
+    Highlightcolor Highlightthickness Image Justify Padx Pady Relief State
+    Takefocus Underline Width Wraplength
+);
+my %LABEL_DELEGATE = map { ( "-label$_" => '-' . lcfirst($_) ) } @LABEL_DELEGATE_NAMES;
+
+sub _frame_native_foreground { return 0 }
+
+sub _frame_new ( $class, $parent, $command, $path_name, %args ) {
     my $label          = delete $args{-label};
     my $label_variable = delete $args{-labelVariable};
     my $label_pack     = delete $args{-labelPack};
-    my $self           = $class->_create ( $parent, 'frame', 'frame', %args );
+    my %label_delegates;
+    for my $option ( keys %LABEL_DELEGATE ) {
+        $label_delegates{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $foreground;
+    my $has_foreground = 0;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
+    my $self = $class->_create ( $parent, $command, $path_name, %args );
+    if ( !$self->_frame_native_foreground ) {
+        $self->_exposed_option_set ( -foreground => $foreground )
+            if $has_foreground;
+        $self->{_exposed_options}{-foreground} //= '#000000';
+    }
     $self->labelVariable ($label_variable) if defined($label_variable);
-    $self->labelPack ($label_pack)
-        if defined($label_pack) || defined($label) || defined($label_variable);
+    if (%label_delegates) {
+        my $label_widget = $self->_label_widget;
+        for my $option ( keys %label_delegates ) {
+            $label_widget->configure ( $LABEL_DELEGATE{$option} => $label_delegates{$option} );
+        }
+    }
+    if ( defined($label_pack) ) {
+        $self->labelPack ($label_pack);
+    }
+    elsif ( defined($label) || defined($label_variable) || %label_delegates ) {
+        $self->labelPack ( [ -side => 'top' ] );
+    }
     $self->label ($label) if defined($label);
     return $self;
+}
+
+sub new ( $class, $parent, %args ) {
+    return $class->_frame_new ( $parent, 'frame', 'frame', %args );
 }
 
 sub ConfigDelegate ( $cw, $name, @skip ) {
@@ -417,19 +460,50 @@ sub configure ( $self, @args ) {
             ];
         }
     }
+    if ( @args > 1 && @args % 2 == 0 && !$self->_frame_native_foreground ) {
+        my %args           = @args;
+        my $has_foreground = 0;
+        my $foreground;
+        if ( exists $args{-foreground} ) {
+            $foreground     = delete $args{-foreground};
+            $has_foreground = 1;
+        }
+        if ( exists $args{-fg} ) {
+            $foreground     = delete $args{-fg};
+            $has_foreground = 1;
+        }
+        if ($has_foreground) {
+            $self->_exposed_option_set ( -foreground => $foreground );
+            @args = %args;
+            return $self unless @args;
+        }
+    }
     if ( @args > 1 && @args % 2 == 0 ) {
         my %args = @args;
-        my @label_args;
+        my %label;
+        my %label_delegates;
         for my $option ( keys %args ) {
             my $label_option = _label_option_normalize ($option);
-            next unless defined($label_option);
-            push @label_args, $label_option, delete $args{$option};
+            if ( defined($label_option) ) {
+                $label{$label_option} = delete $args{$option};
+            }
+            elsif ( exists $LABEL_DELEGATE{$option} ) {
+                $label_delegates{$option} = delete $args{$option};
+            }
         }
-        if (@label_args) {
-            my %label = @label_args;
+        if (%label) {
             $self->labelVariable ( $label{-labelVariable} ) if exists $label{-labelVariable};
             $self->labelPack     ( $label{-labelPack} )     if exists $label{-labelPack};
             $self->label         ( $label{-label} )         if exists $label{-label};
+            @args = %args;
+        }
+        if (%label_delegates) {
+            my $had_label    = defined $self->Subwidget ('label');
+            my $label_widget = $self->_label_widget;
+            for my $option ( keys %label_delegates ) {
+                $label_widget->configure ( $LABEL_DELEGATE{$option} => $label_delegates{$option} );
+            }
+            $self->labelPack ( [ -side => 'top' ] ) unless $had_label;
             @args = %args;
         }
         return $self unless @args;
@@ -454,6 +528,15 @@ sub configure ( $self, @args ) {
 
 sub cget ( $self, $option ) {
     return $self->scrollbars if $option eq '-scrollbars';
+    if ( my $target = $LABEL_DELEGATE{$option} ) {
+        my $label = $self->Subwidget ('label');
+        return $label ? $label->cget ($target) : undef;
+    }
+    if ( ( $option eq '-foreground' || $option eq '-fg' )
+        && !$self->_frame_native_foreground )
+    {
+        return $self->{_exposed_options}{-foreground} // '#000000';
+    }
     my $label_option = _label_option_normalize ($option);
     return $self->label         if defined($label_option) && $label_option eq '-label';
     return $self->labelVariable if defined($label_option) && $label_option eq '-labelVariable';
@@ -461,8 +544,27 @@ sub cget ( $self, $option ) {
     return $self->SUPER::cget ($option);
 }
 
+sub _custom_option_meta ( $self, $option ) {
+    if ( $option eq '-foreground' || $option eq '-fg' ) {
+        return ( 'foreground', 'Foreground', '#000000' );
+    }
+    if ( my $target = $LABEL_DELEGATE{$option} ) {
+        if ( my $label = $self->Subwidget ('label') ) {
+            my @row = eval { $label->configure ($target) };
+            return @row[ 1 .. 3 ] if @row >= 5;
+        }
+        my $name = $target =~ s/\A-//r;
+        return ( $name, ucfirst($name), undef );
+    }
+    return;
+}
+
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -scrollbars -label -labelVariable -labelPack ) );
+Tk86::WidgetOptions::register (
+    __PACKAGE__,
+    qw( -scrollbars -label -labelVariable -labelPack -foreground -fg ),
+    keys %LABEL_DELEGATE
+);
 
 # Tk86 option exposure wrapper
 {

@@ -11,7 +11,7 @@ sub new ( $class, $parent, %args ) {
     my $side    = delete $args{-side}    // 'top';
     my $delay   = delete $args{-delay}   // 1;
     my $restore = delete $args{-restore} // 1;
-    my $self    = $class->_create ( $parent, 'frame', 'adjuster' );
+    my $self    = $class->_frame_new ( $parent, 'frame', 'adjuster', %args );
     my $sep     = Tk86::Frame->new ( $self, -bd => 1, -relief => 'sunken' );
     my $button  = Tk86::Button->new (
         $self,
@@ -22,16 +22,12 @@ sub new ( $class, $parent, %args ) {
     );
     $sep->pack    ( -side => 'left', -expand => 1, -fill => 'both' );
     $button->pack ( -side => 'right' );
-    $self->{_slave}           = $widget;
-    $self->{_side}            = $side;
-    $self->{_sep}             = $sep;
-    $self->{_button}          = $button;
-    $self->{_exposed_options} = {
-        -widget  => $widget,
-        -side    => $side,
-        -delay   => $delay,
-        -restore => $restore,
-    };
+    $self->{_slave}  = $widget;
+    $self->{_side}   = $side;
+    $self->{_sep}    = $sep;
+    $self->{_button} = $button;
+    @{ $self->{_exposed_options} }{qw(-widget -side -delay -restore)} =
+        ( $widget, $side, $delay, $restore );
     $self->_configure_side;
     my @drag = ( Tk86::Ev->new ('X'), Tk86::Ev->new ('Y') );
 

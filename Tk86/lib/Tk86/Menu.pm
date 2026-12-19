@@ -22,7 +22,12 @@ sub CreateArgs {
 
 sub new ( $class, $parent, %args ) {
     my $items = delete $args{-menuitems};
-    my $self  = $class->_create ( $parent, 'menu', 'menu', %args );
+    my %popup;
+    for my $option (qw(-popover -popanchor -overanchor)) {
+        $popup{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $self = $class->_create ( $parent, 'menu', 'menu', %args );
+    $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
     $self->AddItems ( @{$items} ) if defined($items);
     return $self;
 }
@@ -946,5 +951,8 @@ sub _clear_callbacks ($self) {
 
 sub index       { my $self = shift; return $self->_dispatch ( 'index',       @_ ); }
 sub postcascade { my $self = shift; return $self->_dispatch ( 'postcascade', @_ ); }
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__, qw( -popover -popanchor -overanchor ) );
 
 1;

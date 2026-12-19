@@ -8,16 +8,35 @@ use Tk86::Label ();
 
 our $AUTOLOAD;
 
+my @LABEL_DELEGATE_NAMES = qw(
+    Activebackground Activeforeground Anchor Background Bitmap Borderwidth Compound
+    Cursor Disabledforeground Font Foreground Height Highlightbackground
+    Highlightcolor Highlightthickness Image Justify Padx Pady Relief State
+    Takefocus Underline Width Wraplength
+);
+my %LABEL_DELEGATE = map { ( "-label$_" => '-' . lcfirst($_) ) } @LABEL_DELEGATE_NAMES;
+
 sub new ( $class, $parent, %args ) {
     my $label         = delete $args{-label};
     my $labelVariable = delete $args{-labelVariable};
     my $labelPack     = delete $args{-labelPack};
     my $scrollbars    = delete $args{-scrollbars};
-    my $self          = $class->_create ( $parent, 'frame', 'labentry' );
+    my %label_options;
+    for my $option ( keys %LABEL_DELEGATE ) {
+        $label_options{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $self = $class->_create ( $parent, 'frame', 'labentry' );
 
-    if ( defined($label) || defined($labelVariable) || defined($labelPack) ) {
+    if (   defined($label)
+        || defined($labelVariable)
+        || defined($labelPack)
+        || %label_options )
+    {
         my %labelArgs = ( -text => defined($label) ? $label : '' );
         $labelArgs{-textvariable} = $labelVariable if defined($labelVariable);
+        for my $option ( keys %label_options ) {
+            $labelArgs{ $LABEL_DELEGATE{$option} } = $label_options{$option};
+        }
         my $labelWidget = Tk86::Label->new ( $self, %labelArgs );
         if ( ref($labelPack) eq 'ARRAY' ) {
             $labelWidget->pack ( @{$labelPack} );
@@ -38,38 +57,43 @@ sub new ( $class, $parent, %args ) {
 }
 
 sub _label_option ($option) {
-    return $option =~ /\A-label(?:Variable|Pack)?\z/;
+    return 1 if defined($option) && exists $LABEL_DELEGATE{$option};
+    return defined($option) && $option =~ /\A-label(?:Variable|Pack)?\z/;
+}
+
+sub _ensure_label ($self) {
+    return $self->{_label} if $self->{_label};
+    my $labelWidget = Tk86::Label->new ( $self, -text => '' );
+    $labelWidget->pack ( -side => 'top', -anchor => 'w' );
+    $self->{_label} = $labelWidget;
+    $self->Advertise ( label => $labelWidget );
+    return $labelWidget;
 }
 
 sub _configure_label ( $self, %args ) {
-    my $label = $self->{_label};
     for my $option ( keys %args ) {
         my $value = $args{$option};
         if ( $option eq '-label' ) {
-            if ( !defined($label) ) {
-                $self->{_label} = Tk86::Label->new ( $self, -text => $value );
-                $self->{_label}->pack ( -side => 'top', -anchor => 'w' );
-                $self->Advertise ( label => $self->{_label} );
-            }
-            else {
-                $label->configure ( -text => $value );
-            }
+            my $label = $self->_ensure_label;
+            $label->configure ( -text => $value );
+            $self->{_label} = $label;
         }
         elsif ( $option eq '-labelVariable' ) {
-            if ( !defined($label) ) {
-                $self->{_label} = Tk86::Label->new ( $self, -textvariable => $value );
-                $self->{_label}->pack ( -side => 'top', -anchor => 'w' );
-                $self->Advertise ( label => $self->{_label} );
-            }
-            else {
-                $label->configure ( -textvariable => $value );
-            }
+            my $label = $self->_ensure_label;
+            $label->configure ( -textvariable => $value );
+            $self->{_label} = $label;
         }
         elsif ( $option eq '-labelPack' ) {
+            my $label = $self->{_label};
             if ( !defined($label) ) {
                 croak ('-labelPack requires a label');
             }
             $label->pack ( ref($value) eq 'ARRAY' ? @{$value} : $value );
+        }
+        elsif ( exists $LABEL_DELEGATE{$option} ) {
+            my $label = $self->_ensure_label;
+            $label->configure ( $LABEL_DELEGATE{$option} => $value );
+            $self->{_label} = $label;
         }
     }
     return;
@@ -83,6 +107,14 @@ sub configure ( $self, @args ) {
         my $option = $args[0];
         return $self->{_entry}->configure ($option)
             unless _label_option ($option) || $option eq '-scrollbars';
+        if ( my $target = $LABEL_DELEGATE{$option} ) {
+            if ( my $label = $self->{_label} ) {
+                my @row = $label->configure ($target);
+                $row[0] = $option if @row;
+                return \@row;
+            }
+            return [ $option, $option =~ s/\A-//r, 'Label', undef, undef ];
+        }
         return [
             $option, $option =~ s/^-//r,
             'Label',
@@ -111,6 +143,9 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
+    if ( my $target = $LABEL_DELEGATE{$option} ) {
+        return defined( $self->{_label} ) ? $self->{_label}->cget ($target) : undef;
+    }
     if ( $option eq '-label' ) {
         return defined( $self->{_label} ) ? $self->{_label}->cget ('-text') : undef;
     }
@@ -141,8 +176,24 @@ sub AUTOLOAD ( $self, @args ) {
 
 sub DESTROY ($self) { return }
 
+sub _custom_option_meta ( $self, $option ) {
+    if ( my $target = $LABEL_DELEGATE{$option} ) {
+        if ( my $label = $self->{_label} ) {
+            my @row = eval { $label->configure ($target) };
+            return @row[ 1 .. 3 ] if @row >= 5;
+        }
+        my $name = $target =~ s/\A-//r;
+        return ( $name, ucfirst($name), undef );
+    }
+    return;
+}
+
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -label -labelPack -labelVariable -scrollbars ) );
+Tk86::WidgetOptions::register (
+    __PACKAGE__,
+    qw( -label -labelPack -labelVariable -scrollbars ),
+    keys %LABEL_DELEGATE
+);
 
 # Tk86 option exposure wrapper
 {

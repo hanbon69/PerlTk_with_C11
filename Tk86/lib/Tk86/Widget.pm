@@ -16,8 +16,26 @@ my %WIDGETS = map { $_ => 1 } qw(
     Button Canvas Checkbutton Entry Frame Label Labelframe Listbox Message
     Panedwindow Radiobutton Scale Scrollbar Spinbox Text
 );
+my %CALLBACK_OPTION_ALIASES = (
+    '-vcmd'   => '-validatecommand',
+    '-invcmd' => '-invalidcommand',
+);
+my %CORE_OPTION_ALIASES = (
+    %CALLBACK_OPTION_ALIASES,
+    '-bd' => '-borderwidth',
+    '-bg' => '-background',
+    '-fg' => '-foreground',
+);
 our $AUTOLOAD;
 my @BIND_EVENT_FIELDS = split //, '#abcdfhikmopstvxyABDEKNPRSTWXY';
+
+sub _callback_option_name ( $self, $option ) {
+    return $CALLBACK_OPTION_ALIASES{ lc($option) } // $option;
+}
+
+sub _canonical_option_name ( $self, $option ) {
+    return $CORE_OPTION_ALIASES{ lc($option) } // $option;
+}
 
 sub _tcl_value ($value) {
     return $value->Name
@@ -194,6 +212,7 @@ sub _invoke_option_callback ( $self, $callback, @args ) {
 }
 
 sub _option_callback_command ( $self, $name, $callback ) {
+    $name = $self->_callback_option_name ($name);
     my $validate = $name eq '-validatecommand' || $name eq '-invalidcommand';
     my $wrapper  = sub {
         my ( $command, @args ) = @_;
@@ -319,27 +338,31 @@ sub _prepare_options ( $self, $newCallbacks, $newVariables, $newDefs, %args ) {
     my @options;
     my $ok = eval {
         for my $name ( sort keys %args ) {
-            my $value = $args{$name};
+            my $canonical = $self->_callback_option_name ($name);
+            my $value     = $args{$name};
             if (
                    ref($value) eq 'CODE'
-                || ( ref($value) eq 'ARRAY' && $name =~ /(?:command|cmd)\z/i )
+                || ( ref($value) eq 'ARRAY' && $canonical =~ /(?:command|cmd)\z/i )
                 || (   blessed ($value)
                     && $value->can ('Call')
-                    && $name =~ /(?:command|cmd)\z/i )
+                    && $canonical =~ /(?:command|cmd)\z/i )
                 )
             {
-                my ( $command, $tcl_value ) = $self->_option_callback_command ( $name, $value );
-                $newCallbacks->{$name} = $command;
-                $newDefs->{$name}      = $value;
-                push @options, $name, $tcl_value;
+                my ( $command, $tcl_value ) =
+                    $self->_option_callback_command ( $canonical, $value );
+                $newCallbacks->{$canonical} = $command;
+                $newDefs->{$canonical}      = $value;
+                push @options, $canonical, $tcl_value;
             }
-            elsif ( $name =~ /variable\z/i && ref($value) =~ /^(?:SCALAR|REF|ARRAY|HASH)$/ ) {
+            elsif ( $canonical =~ /variable\z/i
+                && ref($value) =~ /^(?:SCALAR|REF|ARRAY|HASH)$/ )
+            {
                 my $variable = Tk86::variable ($value);
-                $newVariables->{$name} = $variable;
-                push @options, $name, $variable->Name;
+                $newVariables->{$canonical} = $variable;
+                push @options, $canonical, $variable->Name;
             }
             else {
-                push @options, $name, _tcl_value ($value);
+                push @options, $canonical, _tcl_value ($value);
             }
         }
         1;
@@ -691,7 +714,21 @@ sub _custom_option_row ( $self, $option ) {
     my $value = eval { $self->cget ($option) };
     $value = $self->{_exposed_options}{$option} if $@;
     my $name = $option =~ s/\A-//r;
-    return [ $option, $name, ucfirst($name), undef, $value ];
+    my ( $db, $class, $default ) = ( $name, ucfirst($name), undef );
+    my $native =
+        eval { [ Tk86::splitList ( Tk86::invoke ( $self->{_path}, 'configure', $option ) ) ]; };
+    if (   ref($native) eq 'ARRAY'
+        && @{$native} >= 5
+        && defined( $native->[0] )
+        && $native->[0] =~ /\A-/ )
+    {
+        ( $db, $class, $default ) = @{$native}[ 1 .. 3 ];
+    }
+    elsif ( $self->can ('_custom_option_meta') ) {
+        my @meta = eval { $self->_custom_option_meta ($option) };
+        ( $db, $class, $default ) = @meta[ 0 .. 2 ] if @meta >= 3;
+    }
+    return [ $option, $db, $class, $default, $value ];
 }
 
 sub _merge_custom_option_rows ( $self, @rows ) {
@@ -713,23 +750,57 @@ sub configure ( $self, @args ) {
     if ( !@args ) {
         my $raw   = Tk86::invoke ( $self->{_path}, 'configure' );
         my @items = map { [ Tk86::splitList ($_) ] } Tk86::splitList ($raw);
-        for my $row (@items) {
-            next if ref($row) ne 'ARRAY' || @{$row} >= 5;
-            next unless defined( $row->[0] ) && $row->[0] =~ /\A-/;
-            my $full = eval {
-                Tk86::splitList ( Tk86::invoke ( $self->{_path}, 'configure', $row->[0] ) );
-            };
-            @{$row} = @{$full} if ref($full) eq 'ARRAY' && @{$full} >= 5;
+        my %rows_by_option;
+        my %rows_by_db;
+        for my $fields (@items) {
+            next unless @{$fields} >= 5;
+            next unless defined( $fields->[0] ) && $fields->[0] =~ /\A-/;
+            my $row = [ @{$fields}[ 0 .. 4 ] ];
+            $row->[4]                      = $self->_convert_option_value ( $row->[0], $row->[4] );
+            $rows_by_option{ $row->[0] }   = $row;
+            $rows_by_db{ lc( $row->[1] ) } = $row
+                if defined( $row->[1] ) && length( $row->[1] );
         }
         my %seen;
-        @items = grep { ref($_) eq 'ARRAY' ? !$seen{ $_->[0] // '' }++ : 1 } @items;
-        for my $row (@items) {
-            next unless ref($row) eq 'ARRAY' && @{$row} >= 5;
-            next if $self->_custom_option_registered ( $row->[0] // '' );
-            $row->[4] = $self->_convert_option_value ( $row->[0], $row->[4] );
+        my @rows;
+        for my $fields (@items) {
+            if ( @{$fields} >= 5 ) {
+                my $name = $fields->[0];
+                next unless defined($name) && $name =~ /\A-/;
+                next if $self->_custom_option_registered ($name);
+                next if $seen{$name}++;
+                push @rows, $rows_by_option{$name};
+                next;
+            }
+            next unless @{$fields} == 2;
+            my ( $alias, $target ) = @{$fields};
+            next unless defined($alias) && $alias =~ /\A-/;
+            next if $self->_custom_option_registered ($alias);
+            next if $seen{$alias}++;
+            my $row;
+            if ( defined($target) && length($target) ) {
+                if ( $target =~ /\A-/ ) {
+                    $row = $rows_by_option{$target};
+                }
+                else {
+                    $row = $rows_by_db{ lc($target) } // $rows_by_option{"-$target"};
+                }
+            }
+            if ( !$row ) {
+                my $full = eval {
+                    [ Tk86::splitList ( Tk86::invoke ( $self->{_path}, 'configure', $alias ) ) ];
+                };
+                if ( ref($full) eq 'ARRAY' && @{$full} >= 5 ) {
+                    $full->[4] =
+                        $self->_convert_option_value ( $full->[0], $full->[4] );
+                    $row = $full;
+                }
+            }
+            next unless $row;
+            push @rows, [ $alias, @{$row}[ 1 .. 4 ] ];
         }
-        @items = $self->_merge_custom_option_rows (@items);
-        return wantarray ? @items : \@items;
+        @rows = $self->_merge_custom_option_rows (@rows);
+        return wantarray ? @rows : \@rows;
     }
     if ( @args == 1 ) {
         if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
@@ -737,12 +808,17 @@ sub configure ( $self, @args ) {
         }
         my $raw  = Tk86::invoke ( $self->{_path}, 'configure', $args[0] );
         my @item = Tk86::splitList ($raw);
-        $item[4] = $self->_convert_option_value ( $args[0], $item[4] )
+        $item[4] = $self->_convert_option_value ( $item[0], $item[4] )
             if @item >= 5;
         return Tk86::list_result ( \@item );
     }
     croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
+    my %normalized;
+    for my $name ( keys %args ) {
+        $normalized{ $self->_callback_option_name ($name) } = delete $args{$name};
+    }
+    %args = %normalized;
     for my $option ( keys %args ) {
         next unless $self->_custom_option_registered ($option);
         my $native = eval {
@@ -804,9 +880,10 @@ sub _find_image_wrapper ( $self, $name ) {
 }
 
 sub _convert_option_value ( $self, $option, $value ) {
+    my $canonical = $self->_callback_option_name ($option);
     if ( defined($value) && !ref($value) && length($value) ) {
-        my $def     = $self->{_option_callback_defs}{$option};
-        my $command = $self->{_option_callbacks}{$option};
+        my $def     = $self->{_option_callback_defs}{$canonical};
+        my $command = $self->{_option_callbacks}{$canonical};
         if ( defined($def) && defined($command) && $value =~ /^\Q$command\E(?:\s|\z)/ ) {
             require Tk86::Callback;
             return Tk86::Callback->new ($def);

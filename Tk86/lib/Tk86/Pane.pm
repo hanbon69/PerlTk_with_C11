@@ -12,11 +12,11 @@ sub new ( $class, $parent, %args ) {
     my %frame_args;
     for my $name ( keys %args ) {
         $frame_args{$name} = delete $args{$name}
-            if $name =~ /\A-(?:background|borderwidth|relief|width|height)\z/;
+            if $name =~ /\A-(?:background|borderwidth|relief|width|height|fg|foreground|label.*)\z/;
     }
     my $scrollbars   = delete $args{-scrollbars}   // 'se';
     my $autohidetime = delete $args{-autohidetime} // 0;
-    my $self         = $class->_create ( $parent, 'frame', 'pane', %frame_args );
+    my $self         = $class->_frame_new ( $parent, 'frame', 'pane', %frame_args );
     my $canvas       = Tk86::Canvas->new    ( $self, -highlightthickness => 0 );
     my $xsb          = Tk86::Scrollbar->new ( $self, -orient             => 'horizontal' );
     my $ysb          = Tk86::Scrollbar->new ( $self, -orient             => 'vertical' );
@@ -395,12 +395,15 @@ sub xyview {
 
 sub configure ( $self, @args ) {
     if ( @args == 1 && !ref( $args[0] ) ) {
-        return [
-            $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
-            undef,    $self->cget ( $args[0] )
-            ]
-            if $args[0] =~
-            /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand|scrollbars|autohidetime)\z/;
+        if ( $args[0] =~
+            /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand|scrollbars|autohidetime)\z/ )
+        {
+            return [
+                $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
+                undef,    $self->cget ( $args[0] )
+            ];
+        }
+        return $self->SUPER::configure ( $args[0] );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;

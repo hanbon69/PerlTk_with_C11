@@ -30,12 +30,77 @@ sub new ( $class, %args ) {
             Tk86::Tk->appname ($name);
         }
     }
+    my $foreground;
+    my $has_foreground = 0;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
+    for my $option (qw(-popover -popanchor -overanchor)) {
+        $self->{_exposed_options}{$option} = delete $args{$option}
+            if exists $args{$option};
+    }
+    $self->{_exposed_options}{-foreground} = $foreground if $has_foreground;
+    $self->{_exposed_options}{-foreground} //= '#000000';
     $self->title    ( $args{-title} )    if exists $args{-title};
     $self->geometry ( $args{-geometry} ) if exists $args{-geometry};
     push @WINDOWS, $self;
     weaken ( $WINDOWS[-1] );
     return $self;
 }
+
+sub configure ( $self, @args ) {
+    if ( !@args || @args == 1 || @args % 2 ) {
+        return $self->SUPER::configure (@args);
+    }
+    my %args           = @args;
+    my $has_title      = exists $args{-title};
+    my $title          = delete $args{-title} if $has_title;
+    my $has_foreground = 0;
+    my $foreground;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
+    my $result = %args ? $self->SUPER::configure (%args) : $self;
+    $self->_exposed_option_set ( -foreground => $foreground )
+        if $has_foreground;
+    $self->title ($title) if $has_title;
+    return $result;
+}
+
+sub cget ( $self, $option ) {
+    return $self->title if $option eq '-title';
+    if ( $option eq '-foreground' || $option eq '-fg' ) {
+        return $self->{_exposed_options}{-foreground} // '#000000';
+    }
+    return $self->SUPER::cget ($option);
+}
+
+sub _custom_option_meta ( $self, $option ) {
+    if ( $option eq '-title' ) {
+        my $class = eval { Tk86::invoke ( 'winfo', 'class', '.' ) } // 'Tk';
+        return ( undef, undef, $class );
+    }
+    if ( $option eq '-foreground' || $option eq '-fg' ) {
+        return ( 'foreground', 'Foreground', '#000000' );
+    }
+    return ( undef, undef, undef )
+        if $option eq '-popover' || $option eq '-popanchor' || $option eq '-overanchor';
+    return;
+}
+
+use Tk86::WidgetOptions ();
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -title -foreground -fg -popover -popanchor -overanchor ) );
 
 sub name ($self) {
     require Tk86::Tk;

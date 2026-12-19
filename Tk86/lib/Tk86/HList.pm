@@ -42,13 +42,18 @@ my %DEFAULT = (
     -indicatorcmd      => undef,
     -xdndcommand       => undef,
     -xdndexport        => 0,
+    -exportselection   => 0,
     -font              => undef,
-    -foreground        => undef,
+    -foreground        => '#000000',
     -xscrollcommand    => undef,
     -yscrollcommand    => undef,
 );
 
 sub _options_from_args ($args) {
+    if ( exists $args->{-fg} ) {
+        my $fg = delete $args->{-fg};
+        $args->{-foreground} = $fg unless exists $args->{-foreground};
+    }
     my %options = %DEFAULT;
     my %provided;
     for my $name ( keys %DEFAULT ) {
@@ -1834,6 +1839,10 @@ sub configure ( $self, @args ) {
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
+    if ( exists $args{-fg} ) {
+        my $fg = delete $args{-fg};
+        $args{-foreground} = $fg unless exists $args{-foreground};
+    }
     my %custom;
     for my $name ( keys %args ) {
         $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
@@ -1867,13 +1876,14 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
+    $option = '-foreground'           if $option eq '-fg';
     return $self->{_options}{$option} if exists $self->{_options}{$option};
     return Tk86::Widget::cget ( $self, $option );
 }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -drawbranch -gap -padx -pady -selectborderwidth -sizecmd -wideselection -indicator -indicatorcmd -font -foreground -indent -width -height -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
+    qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -drawbranch -gap -padx -pady -selectborderwidth -sizecmd -wideselection -indicator -indicatorcmd -font -foreground -fg -exportselection -indent -width -height -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
 );
 
 sub column ( $self, @args ) {

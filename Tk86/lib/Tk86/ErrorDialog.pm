@@ -11,9 +11,29 @@ my %ERROR_DIALOGS;
 sub new ( $class, $parent, %args ) {
     my $cleanup = delete $args{-cleanupcode};
     my $append  = delete $args{-appendtraceback};
+    my $title   = delete $args{-title};
+    my $foreground;
+    my $has_foreground = 0;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
+    my %popup;
+    for my $option (qw(-popover -popanchor -overanchor)) {
+        $popup{$option} = delete $args{$option} if exists $args{$option};
+    }
     $append = 1 unless defined($append);
     my $self = $class->_create ( $parent, 'toplevel', 'errordialog', %args );
-    $self->title    ('Stack Trace for Error');
+    $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
+    if ($has_foreground) {
+        $self->_exposed_option_set ( -foreground => $foreground );
+    }
+    $self->{_exposed_options}{-foreground} //= '#000000';
+    $self->title    ( defined($title) ? $title : 'Stack Trace for Error' );
     $self->iconname ('Stack Trace');
     $self->minsize  ( 1, 1 );
     $self->{_cleanupcode}     = $cleanup;

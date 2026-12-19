@@ -692,7 +692,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 업스트림 Tk 생성 메서드·옵션·반환형 패리티: `Tk::Methods`/`Tk::Submethods` 공개 alias를 위젯·Wm·Tk 클래스에 보강하고 기존 custom 메서드를 보호했으며, Optionmenu 변수 공유/분리, Menu 문자열화·`-menu` 객체 반환, Photo configure 5필드 행·inuse/image/transparency, Widget exists/image/fontSubfonts, Scrolled 소문자 Subwidget alias, Wm unprefixed 메서드·protocol 정리, HList/TList 선택·삭제 범위 보강과 회귀 `t/stage11-compat.t` 454건을 추가했다.
 - 컨텍스트별 Tcl 리스트·옵션 행 반환 패리티: XS `invoke_list_obj`와 `invoke_list`/`list_result`로 Tcl list를 scalar context arrayref·list context 목록·빈 목록 undef/empty semantics로 변환하고 `splitList`를 문자열·arrayref·다중 인자·undef 수용으로 확장했다. Widget/Entry/Listbox/Text/Canvas/Image/Menu/Panedwindow/Tix 계열의 목록·geometry·winfo·font·wm 조회와 단일 옵션 configure/entryconfigure/pageconfigure/itemconfigure/tagConfigure 5필드 행 반환을 list/arrayref 양쪽에서 통일하고 파생 위젯 `_custom_option_row`를 `list_result`로 정리했으며 회귀 `t/stage12-compat.t` 535건을 추가했다.
 - 콜백 인자·Ev·XEvent·bindDump 패리티: 위젯 옵션 callback의 command-name 누출을 제거하고 CODE·ARRAY·객체 메서드·`Tk86::Callback` 호출 규약, Entry validate/invalidcommand 5인자·Tk 8.4 type enum, Spinbox/Text dump/Listbox/Scale/Menu callback 인자를 보강했다. `Tk86::Ev` field·format·arrayref/nested callback, bind script `%` 필드로 구성하는 `Tk86::XEvent` 이벤트 객체, `cget`/configure callback 행의 `Tk86::Callback` 객체, `bindDump` 상세 callback/Ev 출력을 구현하고 회귀 `t/stage13-compat.t` 73건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **105개 프로그램·9076건 통과**. 8.6.17·8.6.0에서도 전체 통과(9076·9073건).
+- 옵션 별칭·Tk 8.4 레거시/파생 옵션 노출 패리티: Widget 전체 configure의 synonym 별칭 행 5필드 보존, `-bd`/`-bg`/`-fg`/`-vcmd`/`-invcmd` configure/cget 정규화, Entry/Spinbox validate/invalidcommand callback·기본값, Frame/Labelframe/LabEntry/FileSelect `-label*` 위임, Labelframe 레거시 label, Toplevel/MainWindow/Menu/Canvas/ProgressBar 레거시·popup 옵션, ColorSelect/ColorEditor/Pane/Table/Tiler/IconList/Adjuster/ErrorDialog/MsgBox/FileSelect 파생 옵션, HList/Dirlist/TList 옵션을 보강하고 회귀 `t/stage14-compat.t` 704건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **106개 프로그램·12947건 통과**. 8.6.17·8.6.0에서도 전체 통과(12947·12944건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -714,9 +715,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **105개 프로그램·9076건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **105개 프로그램·9076건 통과**
-- 번들 JPEG 6b: **105개 프로그램·9076건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **106개 프로그램·12947건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **106개 프로그램·12947건 통과**
+- 번들 JPEG 6b: **106개 프로그램·12947건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

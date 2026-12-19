@@ -13,7 +13,7 @@ my %DEFAULT = (
     -selectbackground  => undef,
     -selectforeground  => undef,
     -font              => undef,
-    -foreground        => undef,
+    -foreground        => '#000000',
     -height            => undef,
     -width             => undef,
     -itemtype          => 'text',
@@ -40,6 +40,10 @@ my %DEFAULT = (
 );
 
 sub _options_from_args ($args) {
+    if ( exists $args->{-fg} ) {
+        my $fg = delete $args->{-fg};
+        $args->{-foreground} = $fg unless exists $args->{-foreground};
+    }
     my %options = %DEFAULT;
     my %provided;
     for my $name ( keys %DEFAULT ) {
@@ -1135,6 +1139,10 @@ sub configure ( $self, @args ) {
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
+    if ( exists $args{-fg} ) {
+        my $fg = delete $args{-fg};
+        $args{-foreground} = $fg unless exists $args{-foreground};
+    }
     my %custom;
     for my $name ( keys %args ) {
         $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
@@ -1179,6 +1187,7 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
+    $option = '-foreground' if $option eq '-fg';
     if ( exists $self->{_options}{$option} ) {
         return $self->{_options}{$option} if defined $self->{_options}{$option};
         my $value = eval { $self->{_list}->cget ($option) };
@@ -1190,7 +1199,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -selectmode -selectbackground -selectforeground -selectborderwidth -font -foreground -height -width -padx -pady -orient -state -data -sizecmd -takefocus -xscrollcommand -yscrollcommand -itemtype -separator -indent -indicator -xdndcommand -xdndexport )
+    qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -selectmode -selectbackground -selectforeground -selectborderwidth -font -foreground -fg -height -width -padx -pady -orient -state -data -sizecmd -takefocus -xscrollcommand -yscrollcommand -itemtype -separator -indent -indicator -xdndcommand -xdndexport )
 );
 
 sub _sync_xdnd ($self) {

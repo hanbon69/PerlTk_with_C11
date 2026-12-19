@@ -6,7 +6,7 @@
 ## 1. 노출 규칙
 
 - Tcl/Tk 네이티브 옵션은 Tcl `configure`/`cget` 결과를 그대로 노출한다.
-- `configure` 별칭(`-bg`, `-bd` 등)은 정식 옵션 행으로 정규화한다.
+- `configure` 별칭(`-bg`, `-bd`, `-fg`, `-vcmd`, `-invcmd` 등)은 정식 5필드 옵션 행으로 보존하고 원본 canonical 옵션 행과 함께 노출한다.
 - 복합·파생 위젯의 Tk86 전용 옵션은 `Tk86::WidgetOptions`에 등록한다.
 - 등록된 옵션은 다음 경로에서 모두 보여야 한다.
   - `$widget->configure` 결과
@@ -21,11 +21,13 @@
   - `@ISA`를 따라 상속된 옵션 수집
 - `Tk86::Widget`
   - 네이티브 옵션 목록과 등록 옵션 병합
-  - 짧은 별칭 행을 정식 5필드 행으로 정규화
-  - 네이티브에 없는 등록 옵션의 저장 fallback
+  - Tcl synonym 짧은 별칭 행을 canonical 행 메타데이터·현재 값으로 5필드 정규화해 중복 없이 보존
+  - `-vcmd`/`-invcmd` callback의 canonical validatecommand/invalidcommand 추적과 Entry/Spinbox 기본값(`undef`/`''`) 정규화
+  - 네이티브에 없는 등록 옵션의 저장 fallback과 단일 옵션 조회
 - 복합 위젯
   - 기존 `configure`/`cget`을 유지하면서 등록 옵션을 목록·조회에 병합
   - 처리되지 않는 등록 옵션은 `_exposed_options`에 보존
+  - Frame/Labelframe/LabEntry/FileSelect의 전체 `-label*` 위임, Toplevel/MainWindow title·foreground·Wm popup 옵션, Menu popup anchor, Canvas/ProgressBar legacy tile/activegroup 및 파생 위젯 foreground/FileSelect·HList·Dirlist·TList 옵션 노출
 
 ## 3. 검증
 
@@ -35,8 +37,8 @@
   - 각 옵션의 `cget`
   - 현재 값으로 재설정
   - 네이티브 Frame 옵션과 5필드 행 구조 검증
-- Tcl/Tk 8.6.18: **105개 프로그램·9076건 통과**
-- 시스템 Tcl/Tk 8.6.17: **105개 프로그램·9076건 통과**
+- Tcl/Tk 8.6.18: **106개 프로그램·12947건 통과**
+- 시스템 Tcl/Tk 8.6.17: **106개 프로그램·12947건 통과**
 
 ## 4. 적용 위젯
 

@@ -9,7 +9,9 @@ use Tk86::Label       ();
 use Tk86::Menubutton  ();
 
 sub new ( $class, $parent, %args ) {
-    my $color     = delete $args{-color};
+    my $color         = delete $args{-color};
+    my $initial_color = delete $args{-initialcolor};
+    $color = $initial_color if !defined($color) && defined($initial_color);
     my $highlight = delete $args{-highlight} // 'background';
     my $widgets   = delete $args{-widgets};
     my $command   = delete $args{-command};
@@ -345,14 +347,17 @@ sub Close ($self) {
 sub configure ( $self, @args ) {
     if ( @args > 1 ) {
         my %args = @args;
-        $self->color     ( $args{-color} )     if exists $args{-color};
-        $self->highlight ( $args{-highlight} ) if exists $args{-highlight};
-        $self->widgets   ( $args{-widgets} )   if exists $args{-widgets};
+        $self->color     ( $args{-color} )        if exists $args{-color};
+        $self->color     ( $args{-initialcolor} ) if exists $args{-initialcolor};
+        $self->highlight ( $args{-highlight} )    if exists $args{-highlight};
+        $self->widgets   ( $args{-widgets} )      if exists $args{-widgets};
         $self->{_command} = $args{-command} if exists $args{-command};
         $self->title          ( $args{-title} )          if exists $args{-title};
         $self->color_space    ( $args{-color_space} )    if exists $args{-color_space};
         $self->display_status ( $args{-display_status} ) if exists $args{-display_status};
-        delete @args{qw(-color -highlight -widgets -command -title -color_space -display_status)};
+        delete @args{
+            qw(-color -initialcolor -highlight -widgets -command -title -color_space -display_status)
+        };
         return $self->SUPER::configure (%args) if %args;
         return $self;
     }
@@ -360,7 +365,7 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
-    return $self->color          if $option eq '-color';
+    return $self->color          if $option eq '-color' || $option eq '-initialcolor';
     return $self->highlight      if $option eq '-highlight';
     return $self->widgets        if $option eq '-widgets';
     return $self->{_command}     if $option eq '-command';
@@ -372,7 +377,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -color -highlight -widgets -command -title -color_space -display_status ) );
+    qw( -color -initialcolor -highlight -widgets -command -title -color_space -display_status ) );
 
 # Tk86 option exposure wrapper
 {

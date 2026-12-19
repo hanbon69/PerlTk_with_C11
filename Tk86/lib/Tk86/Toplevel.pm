@@ -183,15 +183,61 @@ sub menu ( $self, @args ) {
 sub new ( $class, $parent, %args ) {
     my $title    = delete $args{-title};
     my $geometry = delete $args{-geometry};
+    my $foreground;
+    my $has_foreground = 0;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
     my %popup;
     for my $option (qw(-popover -popanchor -overanchor)) {
         $popup{$option} = delete $args{$option} if exists $args{$option};
     }
     my $self = $class->_create ( $parent, 'toplevel', 'toplevel', %args );
     $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
-    $self->title    ($title)    if defined($title);
+    $self->_exposed_option_set ( -foreground => $foreground )
+        if $has_foreground;
+    $self->{_exposed_options}{-foreground} //= '#000000';
+    my $default_title = Tk86::invoke ( 'winfo', 'class', $self->{_path} );
+    $self->title    ( defined($title) ? $title : $default_title );
     $self->geometry ($geometry) if defined($geometry);
     return $self;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args || @args == 1 || @args % 2 ) {
+        return $self->SUPER::configure (@args);
+    }
+    my %args           = @args;
+    my $has_title      = exists $args{-title};
+    my $title          = delete $args{-title} if $has_title;
+    my $has_foreground = 0;
+    my $foreground;
+    if ( exists $args{-foreground} ) {
+        $foreground     = delete $args{-foreground};
+        $has_foreground = 1;
+    }
+    if ( exists $args{-fg} ) {
+        $foreground     = delete $args{-fg};
+        $has_foreground = 1;
+    }
+    my $result = %args ? $self->SUPER::configure (%args) : $self;
+    $self->_exposed_option_set ( -foreground => $foreground )
+        if $has_foreground;
+    $self->title ($title) if $has_title;
+    return $result;
+}
+
+sub cget ( $self, $option ) {
+    return $self->title if $option eq '-title';
+    if ( $option eq '-foreground' || $option eq '-fg' ) {
+        return $self->{_exposed_options}{-foreground} // '#000000';
+    }
+    return $self->SUPER::cget ($option);
 }
 
 sub title ( $self, @args ) {
@@ -322,5 +368,20 @@ Tk86::Wm::install_methods (__PACKAGE__);
 
 1;
 
+sub _custom_option_meta ( $self, $option ) {
+    if ( $option eq '-title' ) {
+        my $class = eval { Tk86::invoke ( 'winfo', 'class', $self->{_path} ) } // 'Toplevel';
+        return ( undef, undef, $class );
+    }
+    if ( $option eq '-foreground' || $option eq '-fg' ) {
+        return ( 'foreground', 'Foreground', '#000000' );
+    }
+    if ( $option eq '-popover' || $option eq '-popanchor' || $option eq '-overanchor' ) {
+        return ( undef, undef, undef );
+    }
+    return;
+}
+
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -popover -popanchor -overanchor ) );
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -popover -popanchor -overanchor -title -foreground -fg ) );

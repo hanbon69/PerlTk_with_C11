@@ -17,11 +17,21 @@ sub new ( $class, $parent, %args ) {
     my $showCommand = delete $args{-showcommand};
     my $focus       = delete $args{-focus};
     my $foreground  = delete $args{-foreground};
-    my $background  = delete $args{-background};
-    my $self        = $class->_create ( $parent, 'toplevel', 'dialog', %args );
-    $self->{_dialog_title}      = $title;
-    $self->{_dialog_foreground} = defined($foreground) ? $foreground : 'black';
-    $self->{_dialog_background} = $background;
+
+    if ( exists $args{-fg} ) {
+        my $fg = delete $args{-fg};
+        $foreground = $fg unless defined($foreground);
+    }
+    my $background = delete $args{-background};
+    my %popup;
+    for my $option (qw(-popover -popanchor -overanchor)) {
+        $popup{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $self = $class->_create ( $parent, 'toplevel', 'dialog', %args );
+    $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
+    $self->{_dialog_title}        = $title;
+    $self->{_dialog_foreground}   = defined($foreground) ? $foreground : 'black';
+    $self->{_dialog_background}   = $background;
     $self->title ($title);
     $self->{_dialog_command}      = $command;
     $self->{_show_command}        = $showCommand;

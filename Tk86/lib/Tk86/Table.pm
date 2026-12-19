@@ -43,7 +43,7 @@ sub new ( $class, $parent, %args ) {
     $custom{-fixedcolumns} //= $DEFAULT{-fixedcolumns};
     $custom{-lazycells}    //= $DEFAULT{-lazycells};
     $custom{-takefocus}    //= $DEFAULT{-takefocus};
-    my $self = $class->_create ( $parent, 'frame', 'table', %args );
+    my $self = $class->_frame_new ( $parent, 'frame', 'table', %args );
     $self->{_options} = {%custom};
 
     my $body   = Tk86::Frame->new ($self);
@@ -778,7 +778,7 @@ sub configure ( $self, @args ) {
         my $option = $args[0];
         return Tk86::list_result ( $self->_custom_option_row ($option) )
             if exists $self->{_options}{$option};
-        return Tk86::Widget::configure ( $self, $option );
+        return $self->SUPER::configure ($option);
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
@@ -790,13 +790,13 @@ sub configure ( $self, @args ) {
     $self->_ensure_scrollbars if exists $custom{-scrollbars};
     $self->_layout_cells
         if grep { exists $custom{$_} } qw(-fixedrows -fixedcolumns -rows -columns);
-    Tk86::Widget::configure ( $self, %args ) if %args;
+    $self->SUPER::configure (%args) if %args;
     return $self;
 }
 
 sub cget ( $self, $option ) {
     return $self->{_options}{$option} if exists $self->{_options}{$option};
-    return Tk86::Widget::cget ( $self, $option );
+    return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();

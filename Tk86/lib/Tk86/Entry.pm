@@ -327,4 +327,60 @@ sub _dispatch ( $self, $method, @args ) {
 
 Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );
 
+sub _normalize_command_row ($row) {
+    return $row unless ref($row) eq 'ARRAY' && @{$row} >= 5;
+    my $option = defined( $row->[0] ) ? lc( $row->[0] ) : '';
+    if ( $option eq '-validatecommand' || $option eq '-vcmd' ) {
+        $row->[3] = undef;
+        $row->[4] = undef
+            if defined( $row->[4] ) && !ref( $row->[4] ) && $row->[4] eq '';
+    }
+    elsif ( $option eq '-invalidcommand' || $option eq '-invcmd' ) {
+        $row->[3] = '' unless defined $row->[3];
+        $row->[4] = undef
+            if defined( $row->[4] ) && !ref( $row->[4] ) && $row->[4] eq '';
+    }
+    return $row;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args ) {
+        if (wantarray) {
+            my @rows = $self->SUPER::configure (@args);
+            _normalize_command_row ($_) for @rows;
+            return @rows;
+        }
+        my $rows = $self->SUPER::configure (@args);
+        if ( ref($rows) eq 'ARRAY' ) {
+            _normalize_command_row ($_) for @{$rows};
+        }
+        return $rows;
+    }
+    if ( @args == 1 ) {
+        if (wantarray) {
+            my @row = $self->SUPER::configure ( $args[0] );
+            _normalize_command_row ( \@row );
+            return @row;
+        }
+        my $row = $self->SUPER::configure ( $args[0] );
+        _normalize_command_row ($row) if ref($row) eq 'ARRAY';
+        return $row;
+    }
+    return $self->SUPER::configure (@args);
+}
+
+sub cget ( $self, $option ) {
+    my $value = $self->SUPER::cget ($option);
+    my $lc    = defined($option) ? lc($option) : '';
+    if (   $lc eq '-validatecommand'
+        || $lc eq '-vcmd'
+        || $lc eq '-invalidcommand'
+        || $lc eq '-invcmd' )
+    {
+        return undef
+            if defined($value) && !ref($value) && $value eq '';
+    }
+    return $value;
+}
+
 1;

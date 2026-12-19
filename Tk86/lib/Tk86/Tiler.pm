@@ -41,7 +41,7 @@ sub FocusIn ($self) {
 sub new ( $class, $parent, %args ) {
     my $rows = delete $args{-rows}    // 10;
     my $cols = delete $args{-columns} // 5;
-    my $self = $class->_create ( $parent, 'frame', 'tiler', %args );
+    my $self = $class->_frame_new ( $parent, 'frame', 'tiler', %args );
     $self->{_slaves}      = [];
     $self->{_rows}        = $rows;
     $self->{_columns}     = $cols;
