@@ -115,7 +115,7 @@ sub new ( $class, $parent, %args ) {
         [
             sub {
                 my ( $widget, $x, $y, $state ) = @_;
-                return $self->_button1 ( $x, $y, $state );
+                return $self->Button1 ( $x, $y, $state );
             },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y'),
@@ -123,9 +123,45 @@ sub new ( $class, $parent, %args ) {
         ]
     );
     $canvas->bind (
+        '<Shift-ButtonPress-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->ShiftButton1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<Control-ButtonPress-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->CtrlButton1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<Control-Double-ButtonPress-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->CtrlButton1 ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind ( '<Control-ButtonRelease-1>', sub { return $self->Control_ButtonRelease_1 } );
+    $canvas->bind ( '<Double-ButtonRelease-1>',  sub { return } );
+    $canvas->bind ( '<Control-B1-Motion>',       sub { return $self->Control_B1_Motion } );
+    $canvas->bind (
+        '<B1-Leave>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->AutoScan ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind ( '<B1-Enter>', sub { return $self->B1_Enter } );
+    $canvas->bind (
         '<B1-Motion>',
         [
-            sub { my ( $widget, $x, $y ) = @_; return $self->_motion1 ( $x, $y ) },
+            sub { my ( $widget, $x, $y ) = @_; return $self->Button1Motion ( $x, $y ) },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y')
         ]
@@ -133,13 +169,13 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind (
         '<ButtonRelease-1>',
         [
-            sub { my ( $widget, $x, $y ) = @_; return $self->_release1 ( $x, $y ) },
+            sub { my ( $widget, $x, $y ) = @_; return $self->ButtonRelease_1 ( $x, $y ) },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y')
         ]
     );
     $canvas->bind ( '<Double-Button-1>',
-        [ sub { my ( $widget, $y ) = @_; return $self->_double1 ($y) }, Tk86::Ev->new ('y') ] );
+        [ sub { my ( $widget, $y ) = @_; return $self->Double1 ($y) }, Tk86::Ev->new ('y') ] );
     $canvas->bind ( '<Configure>',
         sub { $self->_call_callback ( $self->_option ('-sizecmd') ); return } );
 
@@ -162,8 +198,11 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind ( '<Right>',        sub { $self->LeftRight ('right') } );
     $canvas->bind ( '<Control-Home>', sub { $self->_move_active_to (0) } );
     $canvas->bind ( '<Control-End>',  sub { $self->_move_active_to ('end') } );
-    $canvas->bind ( '<space>',        sub { $self->_toggle_active } );
-    $canvas->bind ( '<Return>',       sub { $self->_invoke_active } );
+    $canvas->bind ( '<Home>',         sub { $self->KeyboardHome } );
+    $canvas->bind ( '<End>',          sub { $self->KeyboardEnd } );
+    $canvas->bind ( '<MouseWheel>',   '%W yview scroll [expr {-(%D / 40)}] units' );
+    $canvas->bind ( '<space>',        sub { $self->KeyboardBrowse } );
+    $canvas->bind ( '<Return>',       sub { $self->KeyboardActivate } );
     $self->_sync_xdnd;
     return $self;
 }
@@ -540,7 +579,7 @@ sub _control_click ( $self, $entry ) {
     my @selected = grep { $_ != $entry } @{ $self->{_selection} };
     push @selected, $entry unless grep { $_ == $entry } @{ $self->{_selection} };
     $self->{_selection} = \@selected;
-    $self->{_anchor}    = $entry;
+    $self->{_anchor}    = $entry unless defined $self->{_anchor};
     return;
 }
 
@@ -549,8 +588,13 @@ sub _shift_click ( $self, $entry ) {
     if ( $mode ne 'multiple' && $mode ne 'extended' ) {
         return $self->_select_entry ($entry);
     }
-    my @visible     = $self->_visible_entries;
-    my $anchor      = $self->{_anchor};
+    my @visible = $self->_visible_entries;
+    my $anchor  = $self->{_anchor};
+    unless ( defined $anchor ) {
+        $self->{_anchor}    = $entry;
+        $self->{_selection} = [$entry];
+        return;
+    }
     my $first       = 0;
     my $last        = $#visible;
     my $have_anchor = 0;
@@ -1530,7 +1574,6 @@ sub selection ( $self, $operation, @args ) {
             push @{ $self->{_selection} }, $entry
                 unless grep { $_ == $entry } @{ $self->{_selection} };
         }
-        $self->{_anchor} = $self->{_selection}[0] if @{ $self->{_selection} };
     }
     elsif ( $operation eq 'deselect' ) {
         my %remove = map { $_ => 1 } @args;

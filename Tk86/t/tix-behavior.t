@@ -59,8 +59,10 @@ $tlist->configure ( -selectmode => 'extended' );
 is ( $tlist->cget ('-selectmode'), 'extended', 'TList selectmode option' );
 $tlist->entryconfigure ( 0, -background => 'red' );
 is ( $tlist->entrycget ( 0, '-background' ), 'red', 'TList entry itemconfigure' );
+$tlist->anchor    ( 'set', 0 );
 $tlist->selection ( 'set', 1 );
-is ( $tlist->info ('anchor'), 1, 'TList anchor follows explicit selection' );
+is        ( $tlist->info ('anchor'), 0, 'TList selection does not replace the anchor' );
+is_deeply ( [ $tlist->selection ('get') ], [1], 'TList selection set keeps the selected row' );
 
 my $grid = $mw->TixGrid;
 $grid->set ( 0, 0, -text => 'left' );

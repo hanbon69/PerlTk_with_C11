@@ -66,6 +66,34 @@ sub _options_from_args ($args) {
     return \%options;
 }
 
+sub _ensure_tlist_dispatch ($mw) {
+    my $existing = eval { Tk86::invoke ( 'info', 'commands', '::tk86TListAction' ) };
+    return if defined($existing) && length($existing);
+    require Tk86::MainWindow;
+    my $command = Tk86::callback (
+        sub {
+            my ( $command_name, $action, $path, $x, $y ) = @_;
+            my $widget;
+            for my $window ( Tk86::MainWindow::Existing () ) {
+                $widget = $window->_find_widget ($path);
+                last if $widget;
+            }
+            my $parent = $widget ? $widget->Parent : undef;
+            if ( $parent && $parent->isa ('Tk86::TList') ) {
+                if ( $action eq 'Shift' ) {
+                    $parent->ShiftButton1 ( $x, $y );
+                }
+                elsif ( $action eq 'Ctrl' ) {
+                    $parent->CtrlButton1 ( $x, $y );
+                }
+            }
+            return '';
+        }
+    );
+    Tk86::invoke ( 'rename', $command, '::tk86TListAction' );
+    return;
+}
+
 sub new ( $class, $parent, %args ) {
     my $options      = _options_from_args ( \%args );
     my $self         = $class->_create ( $parent, 'frame', 'tlist', %args );
@@ -162,6 +190,30 @@ sub new ( $class, $parent, %args ) {
     $self->{_anchor}    = undef;
     $self->{_browsecmd} = $options->{-browsecmd};
     $self->{_command}   = $options->{-command};
+    _ensure_tlist_dispatch ( $self->MainWindow );
+    my $mw = $self->MainWindow;
+    $mw->bindClass ( 'Tk86::TList::Listbox', '<Shift-ButtonPress-1>',
+        '::tk86TListAction Shift %W %x %y; break' );
+    $mw->bindClass ( 'Tk86::TList::Listbox', '<Control-ButtonPress-1>',
+        '::tk86TListAction Ctrl %W %x %y; break' );
+    $mw->bindClass (
+        'Tk86::TList::Listbox',
+        '<Control-Double-ButtonPress-1>',
+        '::tk86TListAction Ctrl %W %x %y; break'
+    );
+    my @bindtags = $list->bindtags;
+
+    unless ( grep { $_ eq 'Tk86::TList::Listbox' } @bindtags ) {
+        my $index = 0;
+        for my $i ( 0 .. $#bindtags ) {
+            if ( $bindtags[$i] eq 'Listbox' ) {
+                $index = $i;
+                last;
+            }
+        }
+        splice @bindtags, $index, 0, 'Tk86::TList::Listbox';
+        $list->bindtags ( \@bindtags );
+    }
     $list->bind (
         '<ButtonPress-1>',
         [
@@ -186,17 +238,21 @@ sub new ( $class, $parent, %args ) {
             Tk86::Ev->new ('y')
         ]
     );
-    $list->bind ( '<Double-Button-1>',  sub { return $self->_invoke_selection } );
-    $list->bind ( '<Return>',           sub { return $self->_invoke_selection } );
-    $list->bind ( '<Up>',               sub { return $self->_sync_keyboard_selection } );
-    $list->bind ( '<Down>',             sub { return $self->_sync_keyboard_selection } );
-    $list->bind ( '<Shift-Button-1>',   sub { return $self->_sync_keyboard_selection } );
-    $list->bind ( '<Control-Button-1>', sub { return $self->_sync_keyboard_selection } );
-    $list->bind ( '<Control-Home>',     sub { return $self->_move_to_visible_row (0) } );
-    $list->bind ( '<Control-End>',      sub { return $self->_move_to_visible_row ('end') } );
-    $list->bind ( '<<Cut>>',            sub { return $self->clipboardCut } );
-    $list->bind ( '<<Paste>>',          sub { return $self->clipboardPaste } );
-    $list->bind ( '<<Clear>>',          sub { return $self->deleteSelected } );
+    $list->bind ( '<Double-Button-1>',         sub { return $self->_invoke_selection } );
+    $list->bind ( '<Return>',                  sub { return $self->KeyboardActivate } );
+    $list->bind ( '<Up>',                      sub { return $self->_sync_keyboard_selection } );
+    $list->bind ( '<Down>',                    sub { return $self->_sync_keyboard_selection } );
+    $list->bind ( '<Control-ButtonRelease-1>', sub { return $self->Control_ButtonRelease_1 } );
+    $list->bind ( '<Control-B1-Motion>',       sub { return $self->Control_B1_Motion } );
+    $list->bind ( '<B1-Enter>',                sub { return $self->B1_Enter } );
+    $list->bind ( '<Left>',                    sub { return $self->DirKey ('left') } );
+    $list->bind ( '<Right>',                   sub { return $self->DirKey ('right') } );
+    $list->bind ( '<space>',                   sub { return $self->KeyboardBrowse } );
+    $list->bind ( '<Control-Home>',            sub { return $self->_move_to_visible_row (0) } );
+    $list->bind ( '<Control-End>',             sub { return $self->_move_to_visible_row ('end') } );
+    $list->bind ( '<<Cut>>',                   sub { return $self->clipboardCut } );
+    $list->bind ( '<<Paste>>',                 sub { return $self->clipboardPaste } );
+    $list->bind ( '<<Clear>>',                 sub { return $self->deleteSelected } );
     $self->bind ( '<Configure>',
         sub { $self->_call_callback ( $self->_option ('-sizecmd') ); return } );
     $self->_propagate_color_options ( '-background', '-foreground' );
@@ -538,7 +594,6 @@ sub anchor ( $self, $operation, @args ) {
         $self->{_anchor} = $index;
         my $entry = $self->{_entries}[$index];
         if ( $entry && defined( $entry->{visible_index} ) ) {
-            $self->{_list}->selectionSet    ( $entry->{visible_index} );
             $self->{_list}->selectionAnchor ( $entry->{visible_index} );
             $self->{_list}->activate        ( $entry->{visible_index} );
         }
@@ -567,9 +622,11 @@ sub selection ( $self, $operation, @args ) {
             my $entry = $self->{_entries}[$index] or next;
             push @rows, $entry->{visible_index} if defined( $entry->{visible_index} );
         }
-        $self->{_anchor} = $self->_entry_index ( $args[0] ) if @args;
-        $self->{_list}->selectionSet    (@rows);
-        $self->{_list}->selectionAnchor ( $rows[0] ) if @rows;
+        $self->{_list}->selectionSet (@rows);
+        if ( @rows && !$self->{_image_mode} ) {
+            $self->{_list}->selectionAnchor ( $rows[0] );
+            $self->{_list}->activate        ( $rows[0] );
+        }
     }
     elsif ( $operation eq 'get' ) {
         my @entries = $self->_selected_entries;
@@ -1042,16 +1099,24 @@ sub GetNearest ( $self, @args ) {
 
 sub KeyboardBrowse ($self) {
     return $self if $self->_disabled;
-    my $index = $self->{_anchor};
+    my $index = $self->info ('anchor');
     $index = 0 unless defined($index);
-    my $entry = $self->{_entries}[$index] or return;
+    my $entry = $self->{_entries}[$index] or return $self;
+    $self->selection      ('clear');
+    $self->selection      ( 'set', $index );
     $self->_call_callback ( $self->{_browsecmd}, $index, $entry->{text} );
-    return;
+    return $self;
 }
 
 sub KeyboardActivate ($self) {
     return $self if $self->_disabled;
-    return $self->_invoke_selection;
+    my $index = $self->info ('anchor');
+    $index = 0 unless defined($index);
+    my $entry = $self->{_entries}[$index] or return $self;
+    $self->selection      ('clear');
+    $self->selection      ( 'set', $index );
+    $self->_call_callback ( $self->{_command}, $index, $entry->{text} );
+    return $self;
 }
 
 sub _invoke_selection ($self) {

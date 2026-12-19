@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **112개 프로그램·13395건 통과**, 8.6.0에서 **112개 프로그램·13392건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **113개 프로그램·13470건 통과**, 8.6.0에서 **113개 프로그램·13467건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -582,6 +582,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **112개 프로그램·13
 18단계 Canvas·Entry·Spinbox 클래스 바인딩 패리티 보강에서는 `Canvas::ClassInit`이 `XYscrollBind`로 Up/Down/Left/Right/Prior/Next/Home/End·X11 휠 `<4>`/`<5>`·Shift-휠 `<Shift-4>`/`<Shift-5>` 스크롤을 클래스 태그에 설치하고 Canvas 생성 시 적용하도록 했다. `Entry::ClassInit`은 `<Escape>` selection clear를 등록하고, `Spinbox::ClassInit`은 Entry 바인딩을 상속하며 `<4>` buttonup·`<5>` buttondown invoke를 추가했다. 회귀 `t/stage18-compat.t` 48건을 추가했다.
 19단계 ReindexedText 인덱스 변환·별칭 위임 패리티 보강에서는 ReindexedText의 tag/mark/dump/search CODE 인자 핸들러가 반환한 arrayref를 역참조해 인덱스 변환이 실제 적용되도록 수정하고, `Widget::_install_aliases`가 별칭 대상 메서드를 경유하도록 개선해 markSet·tagAdd·imageCreate·imageCget·dLineInfo·xviewMoveto·selectionRange 등 편의 별칭이 ReindexedText 변환과 일치하도록 했다. Text tagNextrange/tagPrevrange/tagNames도 tag 메서드를 경유하게 했다. 회귀 `t/stage19-compat.t` 28건을 추가했다.
 20단계 MainWindow 초기 바인딩·Button/TextUndo/TextEdit 클래스 바인딩 패리티 보강에서는 `Tk86::MainWindow->new`가 Tk 8.4처럼 `InitBindings`를 자동 호출하도록 하고, `<Tab>`/`<<LeftTab>>` 포커스 이동·`<Alt-KeyPress>`/`<F10>` 메뉴 탐색과 `<<Cut>>`/`<<Copy>>`/`<<Paste>>`/`<<PasteSelection>>`/`<<Undo>>`/`<<Redo>>` 확장 키 매핑을 설치했다. 클래스 바인딩은 `::tk86MainWindowAction` 문자열 디스패처로 구성해 Perl callback 누수 없이 반복 호출에도 안전하게 동작한다. `Tk86::Button` ClassInit/new의 `<Return>` invoke와 `Tk86::TextUndo`/`Tk86::TextEdit`의 `<<Undo>>`/`<<Redo>>`·F5~F8 `::tk86TextAction` 클래스 바인딩을 보강했다. 회귀 `t/stage20-compat.t` 59건을 추가했다.
+21단계 HList·TList 키보드/마우스/휠·선택/앵커 패리티 보강에서는 HList 내부 Canvas에 Shift/Control 클릭·Control release/motion·Double release no-op·B1-Leave/Enter AutoScan·Home/End·MouseWheel·space/Return(`KeyboardBrowse`/`KeyboardActivate`) 바인딩을 추가하고 ButtonPress/Motion/Release/Double을 공개 메서드 경유로 통일했다. HList/TList의 `selection set`이 anchor를 덮어쓰지 않게 하고 Control 클릭은 anchor를 보존하며 anchor 없는 Shift 클릭은 클릭 항목을 anchor로 선택하게 했다. TList 내부 Listbox에 `Tk86::TList::Listbox` bindtag와 `::tk86TListAction` 문자열 디스패처를 추가해 Shift/Control 클릭을 네이티브 Listbox 클래스보다 먼저 처리하고 `break`로 이중 토글을 막았으며, Left/Right·space·Return·Control release/motion·B1-Enter 바인딩과 KeyboardBrowse/KeyboardActivate의 anchor 선택·browsecmd/command 호출·disabled 차단·listbox active 동기화·image 모드 HList anchor 보존을 보강했다. 회귀 `t/stage21-compat.t` 74건을 추가하고 `t/tix-behavior.t`의 TList 선택/앵커 기대값을 Tk 8.4 의미로 갱신했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -697,6 +698,7 @@ man page를 함께 설치한다.
 - Canvas XYscrollBind 키보드/휠 스크롤, Entry Escape selectionClear, Spinbox Entry 바인딩 상속·휠 `<4>`/`<5>` invoke 보강 및 회귀 `t/stage18-compat.t` 48건 추가
 - ReindexedText tag/mark/dump/search 인덱스 핸들러 arrayref 역참조 수정, `_install_aliases` 대상 메서드 경유, Text tagNextrange/tagPrevrange/tagNames tag 경유 보강 및 회귀 `t/stage19-compat.t` 28건 추가
 - MainWindow 자동 InitBindings·`::tk86MainWindowAction` 문자열 디스패처, Button Return invoke, TextUndo/TextEdit Undo/Redo·F5~F8 클래스 디스패처 바인딩 보강 및 회귀 `t/stage20-compat.t` 59건 추가
+- HList/TList 키보드·마우스·휠·AutoScan 바인딩과 `::tk86TListAction` 선행 디스패처, selection/anchor 분리, KeyboardBrowse/KeyboardActivate·disabled·image 모드 보강 및 회귀 `t/stage21-compat.t` 74건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

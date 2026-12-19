@@ -46,8 +46,9 @@
 - `t/stage18-compat.t` 48건: Canvas XYscrollBind 키보드/휠 스크롤, Entry Escape selectionClear·PRIMARY Insert, Spinbox Entry 바인딩·휠 invoke
 - `t/stage19-compat.t` 28건: ReindexedText 인덱스 변환(tag/mark/dump/search/embed image), 별칭 위임, Text 태그 편의 메서드 경유
 - `t/stage20-compat.t` 59건: MainWindow 자동 InitBindings·문자열 디스패처, Button Return invoke, TextUndo/TextEdit Undo/Redo·F5~F8 클래스 바인딩
-- Tcl/Tk 8.6.18: **112개 프로그램·13395건 통과**
-- 시스템 Tcl/Tk 8.6.17: **112개 프로그램·13395건 통과**
+- `t/stage21-compat.t` 74건: HList/TList 키보드·마우스·휠·AutoScan 바인딩, selection/anchor 분리, TList 선행 디스패처·KeyboardBrowse/KeyboardActivate·disabled·image 모드
+- Tcl/Tk 8.6.18: **113개 프로그램·13470건 통과**
+- 시스템 Tcl/Tk 8.6.17: **113개 프로그램·13470건 통과**
 
 ## 4. 적용 위젯
 
