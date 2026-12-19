@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **114개 프로그램·13538건 통과**, 8.6.0에서 **114개 프로그램·13535건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **115개 프로그램·13697건 통과**, 8.6.0에서 **115개 프로그램·13694건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -584,6 +584,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **114개 프로그램·13
 20단계 MainWindow 초기 바인딩·Button/TextUndo/TextEdit 클래스 바인딩 패리티 보강에서는 `Tk86::MainWindow->new`가 Tk 8.4처럼 `InitBindings`를 자동 호출하도록 하고, `<Tab>`/`<<LeftTab>>` 포커스 이동·`<Alt-KeyPress>`/`<F10>` 메뉴 탐색과 `<<Cut>>`/`<<Copy>>`/`<<Paste>>`/`<<PasteSelection>>`/`<<Undo>>`/`<<Redo>>` 확장 키 매핑을 설치했다. 클래스 바인딩은 `::tk86MainWindowAction` 문자열 디스패처로 구성해 Perl callback 누수 없이 반복 호출에도 안전하게 동작한다. `Tk86::Button` ClassInit/new의 `<Return>` invoke와 `Tk86::TextUndo`/`Tk86::TextEdit`의 `<<Undo>>`/`<<Redo>>`·F5~F8 `::tk86TextAction` 클래스 바인딩을 보강했다. 회귀 `t/stage20-compat.t` 59건을 추가했다.
 21단계 HList·TList 키보드/마우스/휠·선택/앵커 패리티 보강에서는 HList 내부 Canvas에 Shift/Control 클릭·Control release/motion·Double release no-op·B1-Leave/Enter AutoScan·Home/End·MouseWheel·space/Return(`KeyboardBrowse`/`KeyboardActivate`) 바인딩을 추가하고 ButtonPress/Motion/Release/Double을 공개 메서드 경유로 통일했다. HList/TList의 `selection set`이 anchor를 덮어쓰지 않게 하고 Control 클릭은 anchor를 보존하며 anchor 없는 Shift 클릭은 클릭 항목을 anchor로 선택하게 했다. TList 내부 Listbox에 `Tk86::TList::Listbox` bindtag와 `::tk86TListAction` 문자열 디스패처를 추가해 Shift/Control 클릭을 네이티브 Listbox 클래스보다 먼저 처리하고 `break`로 이중 토글을 막았으며, Left/Right·space·Return·Control release/motion·B1-Enter 바인딩과 KeyboardBrowse/KeyboardActivate의 anchor 선택·browsecmd/command 호출·disabled 차단·listbox active 동기화·image 모드 HList anchor 보존을 보강했다. 회귀 `t/stage21-compat.t` 74건을 추가하고 `t/tix-behavior.t`의 TList 선택/앵커 기대값을 Tk 8.4 의미로 갱신했다.
 22단계 TixGrid 공개 이벤트 바인딩·상태 전이 패리티 보강에서는 TixGrid 내부 Canvas 이벤트를 Tk 8.4 `TixGrid::ClassInit` 공개 메서드(`Button_1`, `Shift_Button_1`, `Control_Button_1`, `ButtonRelease_1`, `Button_Motion`, `Control_Button_Motion`, `Double_1`, `Button_Leave`, `B1_Enter`, `Control_Button_Leave`, `Control_B1_Enter`, `DirKey`, `Space`, `Return`) 경유로 연결하고 Shift/Control 클릭, Control-B1-Motion, B1-Leave/Enter·Control-B1-Leave/Enter AutoScan 바인딩을 추가했다. 키보드 Space/Return/DirKey가 cursor보다 anchor를 우선하는 `_keyboard_active_cell`을 사용하도록 맞춰 Tk 8.4 state machine의 active anchor 규칙과 일치시키고, disabled 상태에서 클릭·키보드 동작을 차단하며 Canvas 상속 Prior/Next·휠 스크롤을 검증했다. 회귀 `t/stage22-compat.t` 68건을 추가했다.
+23단계 NoteBook configure 반환형·NBFrame 옵션 위임·기본값 패리티 보강에서는 `Tk86::NoteBook`의 인자 없는 `configure`가 list context에서도 단일 arrayref를 반환하던 문제를 수정하고, Tk 8.4 NoteBook/NBFrame 기본값(`-borderwidth 2`·`-relief raised`·`-takefocus 1`·`-ipadx/-ipady 0`·`-backpagecolor #d9d9d9`·`-disabledforeground #a3a3a3`·`-focuscolor Black`·`-font TkDefaultFont`·`-inactivebackground #c3c3c3`·`-slave 1`·`-tabpadx 6`·`-tabpady 5`)을 정렬했다. NoteBook에 `-backpagecolor`·`-disabledforeground`·`-focuscolor`·`-font`·`-inactivebackground`·`-slave`·`-tabpadx`·`-tabpady`를 노출해 body와 기존·신규 탭에 전파하고 configure/cget/기본값 행을 보강했으며 NBFrame 기본 색상·폰트·takefocus도 정렬했다. 회귀 `t/stage23-compat.t` 119건을 추가했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -701,6 +702,7 @@ man page를 함께 설치한다.
 - MainWindow 자동 InitBindings·`::tk86MainWindowAction` 문자열 디스패처, Button Return invoke, TextUndo/TextEdit Undo/Redo·F5~F8 클래스 디스패처 바인딩 보강 및 회귀 `t/stage20-compat.t` 59건 추가
 - HList/TList 키보드·마우스·휠·AutoScan 바인딩과 `::tk86TListAction` 선행 디스패처, selection/anchor 분리, KeyboardBrowse/KeyboardActivate·disabled·image 모드 보강 및 회귀 `t/stage21-compat.t` 74건 추가
 - TixGrid 공개 이벤트 메서드 바인딩·Control-B1-Motion·AutoScan leave/enter·anchor 우선 키보드 활성 셀·disabled 차단 보강 및 회귀 `t/stage22-compat.t` 68건 추가
+- NoteBook configure 반환형 수정, NBFrame 옵션 노출·탭/본문 스타일 전파, NoteBook/NBFrame Tk 8.4 기본값 정렬 및 회귀 `t/stage23-compat.t` 119건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

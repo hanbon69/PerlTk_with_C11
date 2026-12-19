@@ -7,6 +7,20 @@ use Tk86::Button ();
 use Tk86::Ev     ();
 use Tk86::Frame  ();
 
+my %DEFAULT = (
+    -backpagecolor      => '#d9d9d9',
+    -disabledforeground => '#a3a3a3',
+    -focuscolor         => 'Black',
+    -font               => 'TkDefaultFont',
+    -inactivebackground => '#c3c3c3',
+    -ipadx              => 0,
+    -ipady              => 0,
+    -slave              => 1,
+    -tabpadx            => 6,
+    -tabpady            => 5,
+    -dynamicgeometry    => 0,
+);
+
 sub ClassInit ( $class, $mw = undef ) {
     return $class unless defined($mw);
     my @bindings = (
@@ -55,25 +69,28 @@ sub ClassInit ( $class, $mw = undef ) {
 }
 
 sub new ( $class, $parent, %args ) {
-    my $self = $class->_create ( $parent, 'frame', 'noteBook', %args );
+    my %custom;
+    for my $name ( keys %DEFAULT ) {
+        $custom{$name} = delete $args{$name} if exists $args{$name};
+    }
+    $args{-borderwidth} = 2        unless exists $args{-borderwidth} || exists $args{-bd};
+    $args{-relief}      = 'raised' unless exists $args{-relief};
+    $args{-takefocus}   = 1        unless exists $args{-takefocus};
+    my $self = $class->_frame_new ( $parent, 'frame', 'noteBook', %args );
     my $tabs = Tk86::Frame->new ($self);
     my $body = Tk86::Frame->new ($self);
     $tabs->pack ( -side => 'top', -fill => 'x' );
     $body->pack ( -side => 'top', -expand => 1, -fill => 'both' );
-    $self->{_tabs}            = $tabs;
-    $self->{_body}            = $body;
-    $self->{_pages}           = {};
-    $self->{_order}           = [];
-    $self->{_active}          = undef;
-    $self->{_meta}            = {};
-    $self->{_tab_names}       = {};
-    $self->{_exposed_options} = {
-        -ipadx           => 1,
-        -ipady           => 1,
-        -takefocus       => 1,
-        -dynamicgeometry => 0,
-    };
+    $self->{_tabs}      = $tabs;
+    $self->{_body}      = $body;
+    $self->{_pages}     = {};
+    $self->{_order}     = [];
+    $self->{_active}    = undef;
+    $self->{_meta}      = {};
+    $self->{_tab_names} = {};
+    $self->{_options}   = { %DEFAULT, %custom };
     $tabs->bind ( '<Configure>', sub { $self->_layout_tabs } );
+    $self->_apply_style;
     $self->{resize}   = 0;
     $self->{counter}  = 0;
     $self->{'pad-x1'} = undef;
@@ -93,6 +110,32 @@ sub new ( $class, $parent, %args ) {
     );
     $class->ClassInit ( $self->MainWindow );
     return $self;
+}
+
+sub _apply_style ($self) {
+    my $body = $self->{_body} or return;
+    if ( defined( $self->{_options}{-backpagecolor} ) ) {
+        $body->configure ( -background => $self->{_options}{-backpagecolor} );
+    }
+    my $foreground = eval { $self->cget ('-foreground') };
+    for my $name ( @{ $self->{_order} // [] } ) {
+        my $tab = $self->{_meta}{$name}{tab} or next;
+        my %args;
+        $args{-font}               = $self->{_options}{-font} if defined $self->{_options}{-font};
+        $args{-foreground}         = $foreground              if defined $foreground;
+        $args{-disabledforeground} = $self->{_options}{-disabledforeground}
+            if defined $self->{_options}{-disabledforeground};
+        $args{-background} = $self->{_options}{-inactivebackground}
+            if defined $self->{_options}{-inactivebackground};
+        $args{-highlightcolor} = $self->{_options}{-focuscolor}
+            if defined $self->{_options}{-focuscolor};
+        $args{-padx} = $self->{_options}{-tabpadx}
+            if defined $self->{_options}{-tabpadx};
+        $args{-pady} = $self->{_options}{-tabpady}
+            if defined $self->{_options}{-tabpady};
+        eval { $tab->configure (%args); 1 };
+    }
+    return;
 }
 
 sub add ( $self, $name, %args ) {
@@ -129,6 +172,7 @@ sub add ( $self, $name, %args ) {
     $self->_bind_tab_keys ($tab);
     $self->_bind_tab_drag ( $tab, $name );
     $self->_bind_keys unless $self->{_keys_bound};
+    $self->_apply_style;
     $self->_layout_tabs;
     $self->raise ($name) if !defined $self->{_active};
     $self->_sync_geometry;
@@ -668,14 +712,51 @@ sub InitTabSize ($self) {
     return $self;
 }
 
+sub _custom_option_meta ( $self, $option ) {
+    return unless exists $DEFAULT{$option};
+    my $name = $option =~ s/\A-//r;
+    return ( $name, ucfirst($name), $DEFAULT{$option} );
+}
+
 sub configure ( $self, @args ) {
-    my $sync   = @args && @args % 2 == 0 && exists {@args}->{-dynamicgeometry};
-    my $result = $self->SUPER::configure (@args);
-    $self->_sync_geometry if $sync;
-    return $result;
+    if ( !@args ) {
+        my $native = $self->SUPER::configure;
+        my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ();
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        my $option = $args[0];
+        return Tk86::list_result ( $self->_custom_option_row ($option) )
+            if exists $self->{_options}{$option};
+        return $self->SUPER::configure ($option);
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
+    my %custom;
+    for my $name ( keys %args ) {
+        $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
+    }
+    $self->{_options}{$_} = $custom{$_} for keys %custom;
+    $self->SUPER::configure (%args) if %args;
+    my $style = %custom || exists $args{-foreground} || exists $args{-fg};
+    $self->_apply_style if $style;
+    $self->_layout_tabs
+        if grep { exists $custom{$_} } qw(-font -tabpadx -tabpady -ipadx);
+    $self->_sync_geometry if exists $custom{-dynamicgeometry};
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_options}{$option} if exists $self->{_options}{$option};
+    return $self->SUPER::cget ($option);
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -ipadx -ipady -takefocus -dynamicgeometry ) );
+Tk86::WidgetOptions::register (
+    __PACKAGE__,
+    qw( -ipadx -ipady -takefocus -dynamicgeometry -backpagecolor
+        -disabledforeground -focuscolor -font -inactivebackground -slave
+        -tabpadx -tabpady )
+);
 
 1;

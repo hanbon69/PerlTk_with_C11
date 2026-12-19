@@ -7,17 +7,17 @@ use Tk86::Button ();
 use Tk86::Frame  ();
 
 my %DEFAULT = (
-    -font               => undef,
+    -font               => 'TkDefaultFont',
     -gap                => 1,
     -underline          => undef,
     -dynamiclayout      => 0,
     -tabscroll          => 0,
     -takefocus          => 1,
-    -backpagecolor      => undef,
-    -disabledforeground => undef,
-    -focuscolor         => undef,
-    -foreground         => undef,
-    -inactivebackground => undef,
+    -backpagecolor      => '#d9d9d9',
+    -disabledforeground => '#a3a3a3',
+    -focuscolor         => 'Black',
+    -foreground         => 'Black',
+    -inactivebackground => '#c3c3c3',
     -slave              => 1,
     -tabpadx            => 6,
     -tabpady            => 5,
@@ -36,6 +36,7 @@ sub new ( $class, $parent, %args ) {
             if $name =~
             /\A-(?:background|borderwidth|relief|width|height|cursor|highlightbackground|highlightcolor|highlightthickness)\z/;
     }
+    $frame_args{-takefocus} = 1 unless exists $frame_args{-takefocus};
     my $self = $class->_create ( $parent, 'frame', 'nbFrame', %frame_args );
     my $tabs = Tk86::Frame->new ($self);
     my $body = Tk86::Frame->new ($self);

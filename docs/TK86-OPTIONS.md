@@ -48,8 +48,9 @@
 - `t/stage20-compat.t` 59건: MainWindow 자동 InitBindings·문자열 디스패처, Button Return invoke, TextUndo/TextEdit Undo/Redo·F5~F8 클래스 바인딩
 - `t/stage21-compat.t` 74건: HList/TList 키보드·마우스·휠·AutoScan 바인딩, selection/anchor 분리, TList 선행 디스패처·KeyboardBrowse/KeyboardActivate·disabled·image 모드
 - `t/stage22-compat.t` 68건: TixGrid 공개 이벤트 메서드 바인딩·Control-B1-Motion·AutoScan leave/enter·anchor 우선 키보드 활성 셀·disabled 차단·Canvas 스크롤
-- Tcl/Tk 8.6.18: **114개 프로그램·13538건 통과**
-- 시스템 Tcl/Tk 8.6.17: **114개 프로그램·13538건 통과**
+- `t/stage23-compat.t` 119건: NoteBook configure list/scalar 반환형, NBFrame 옵션 노출·탭/본문 스타일 전파, NoteBook/NBFrame Tk 8.4 기본값
+- Tcl/Tk 8.6.18: **115개 프로그램·13697건 통과**
+- 시스템 Tcl/Tk 8.6.17: **115개 프로그램·13697건 통과**
 
 ## 4. 적용 위젯
 
