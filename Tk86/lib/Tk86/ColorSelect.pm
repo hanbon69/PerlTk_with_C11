@@ -5,6 +5,55 @@ use Carp;
 use parent 'Tk86::Frame';
 use Tk86 ();
 
+my %META = (
+    '-color'        => [ 'background',  'Background', '#d9d9d9' ],
+    '-initialcolor' => [ 'background',  'Background', '#d9d9d9' ],
+    '-color_space'  => [ 'color_space', 'ColorSpace', 'hsb' ],
+    '-palette'      => [ 'palette',     'Palette',    undef ],
+    '-selectmode'   => [ 'selectmode',  'Selectmode', undef ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, %args ) {
     my $color   = delete $args{-color}       // delete $args{-initialcolor};
     my $space   = delete $args{-color_space} // 'hsb';

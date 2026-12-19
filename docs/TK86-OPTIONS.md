@@ -57,8 +57,9 @@
 - `t/stage29-compat.t` 77건: Adjuster Tk 8.4 기본값·configure DB/class/default 행, ClassInit Configure/Unmap/Map 바인딩, widget/side/delay/restore 상태 동기화, background/foreground 전파
 - `t/stage30-compat.t` 106건: Dirlist·DirTree Tk 8.4 기본값·configure DB/class/default 행, directory/value/dircmd/image 옵션 동기화, dircmd undef 해제
 - `t/stage31-compat.t` 145건: BrowseEntry Tk 8.4 기본값·configure DB/class/default 행, `-command`/`-options` 별칭 행, `SetBindings` bindtags
-- Tcl/Tk 8.6.18: **123개 프로그램·14648건 통과**
-- 시스템 Tcl/Tk 8.6.17: **123개 프로그램·14648건 통과**
+- `t/stage32-compat.t` 147건: ColorSelect·ColorEditor Tk 8.4 configure DB/class/default 행, ColorEditor 부모 Descendants 기본 widgets·left_ptr 기본 커서
+- Tcl/Tk 8.6.18: **124개 프로그램·14795건 통과**
+- 시스템 Tcl/Tk 8.6.17: **124개 프로그램·14795건 통과**
 
 ## 4. 적용 위젯
 
