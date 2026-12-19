@@ -24,15 +24,17 @@ sub new ( $class, $parent, %args ) {
     }
     $self->bind ( '<<Tk86TextUndo>>', sub { return $self->undo } );
     $self->bind ( '<<Tk86TextRedo>>', sub { return $self->redo } );
-    $self->bind ( '<<Undo>>',         sub { return $self->undo } );
-    $self->bind ( '<<Redo>>',         sub { return $self->redo } );
     $class->ClassInit ( $self->MainWindow );
     return $self;
 }
 
 sub ClassInit ( $class, $mw = undef ) {
     return $class unless defined($mw);
-    return Tk86::Text::_bind_text_class_actions ( $class, $mw, 0 );
+    Tk86::Text::_bind_text_class_actions ( $class, $mw, 0 );
+    Tk86::Text::_ensure_text_dispatch    ($mw);
+    $mw->bindClass ( $class, '<<Undo>>', '::tk86TextAction Undo %W' );
+    $mw->bindClass ( $class, '<<Redo>>', '::tk86TextAction Redo %W' );
+    return $class;
 }
 
 sub _text ($self) {

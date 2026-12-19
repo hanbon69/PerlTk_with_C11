@@ -1,12 +1,11 @@
 package Tk86::TextEdit;
 use v5.44;
 use parent 'Tk86::TextUndo';
-use Tk86     ();
-use Tk86::Ev ();
+use Tk86 ();
 
 sub ClassInit ( $class, $mw = undef ) {
     return $class unless defined($mw);
-    Tk86::Text::_bind_text_class_actions ( $class, $mw, 0 );
+    Tk86::TextUndo::ClassInit ( $class, $mw );
     for my $spec (
         [ '<F5>', 'IndentSelectedLines' ],
         [ '<F6>', 'UnindentSelectedLines' ],
@@ -15,19 +14,7 @@ sub ClassInit ( $class, $mw = undef ) {
         )
     {
         my ( $sequence, $method ) = @{$spec};
-        $mw->bindClass (
-            $class,
-            $sequence,
-            [
-                sub {
-                    my ( $command, $path ) = @_;
-                    my $widget = $mw->_find_widget ($path);
-                    $widget->$method if $widget && $widget->can ($method);
-                    return;
-                },
-                Tk86::Ev->new ('W'),
-            ]
-        );
+        $mw->bindClass ( $class, $sequence, "::tk86TextAction $method %W" );
     }
     return $class;
 }

@@ -269,6 +269,18 @@ sub _ensure_text_dispatch {
             elsif ( $action eq 'Destroy' ) {
                 $widget->Destroy;
             }
+            elsif ( $action eq 'Undo' ) {
+                $widget->undo;
+            }
+            elsif ( $action eq 'Redo' ) {
+                $widget->redo;
+            }
+            elsif ( $action =~
+                /\A(?:IndentSelectedLines|UnindentSelectedLines|CommentSelectedLines|UncommentSelectedLines)\z/
+                )
+            {
+                $widget->$action;
+            }
             return '';
         }
     );

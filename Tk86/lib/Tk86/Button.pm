@@ -3,6 +3,18 @@ use v5.44;
 use parent 'Tk86::Widget';
 use Tk86 ();
 
+sub new ( $class, $parent, %args ) {
+    my $self = $class->SUPER::new ( $parent, %args );
+    $class->ClassInit ( $self->MainWindow );
+    return $self;
+}
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined($mw);
+    $mw->bindClass ( $class, '<Return>', '%W invoke' );
+    return $class;
+}
+
 sub invoke ($self) {
     return $self->_invoke_parts ('invoke');
 }

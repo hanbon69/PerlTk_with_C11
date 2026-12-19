@@ -8,6 +8,41 @@ use Tk86         ();
 use Tk86::Wm     ();
 
 my @WINDOWS;
+our $DISPATCH_MW;
+
+sub _ensure_mainwindow_dispatch ($mw) {
+    my $existing = eval { Tk86::invoke ( 'info', 'commands', '::tk86MainWindowAction' ) };
+    return if defined($existing) && length($existing);
+    my $command = Tk86::callback (
+        sub {
+            my ( $command_name, $action, $path, @args ) = @_;
+            my $root = $DISPATCH_MW;
+            $root = $mw unless defined($root) && eval { $root->Exists };
+            my $widget = $root ? $root->_find_widget ($path) : undef;
+            my $target = $widget || $root;
+            if ( $action eq 'FocusNext' ) {
+                my $next = $widget ? $widget->focusNext : undef;
+                Tk86::invoke ( 'tk::TabToWindow', $next )
+                    if defined($next) && length($next);
+            }
+            elsif ( $action eq 'FocusPrev' ) {
+                my $prev = $widget ? $widget->focusPrev : undef;
+                Tk86::invoke ( 'tk::TabToWindow', $prev )
+                    if defined($prev) && length($prev);
+            }
+            elsif ( $action eq 'TraverseToMenu' ) {
+                $target->TraverseToMenu ( $args[0] )
+                    if $target && defined( $args[0] ) && length( $args[0] );
+            }
+            elsif ( $action eq 'FirstMenu' ) {
+                $target->FirstMenu if $target;
+            }
+            return '';
+        }
+    );
+    Tk86::invoke ( 'rename', $command, '::tk86MainWindowAction' );
+    return;
+}
 
 sub new ( $class, %args ) {
     Tk86::new                 ();
@@ -48,6 +83,9 @@ sub new ( $class, %args ) {
     $self->{_exposed_options}{-foreground} //= '#000000';
     $self->title    ( $args{-title} )    if exists $args{-title};
     $self->geometry ( $args{-geometry} ) if exists $args{-geometry};
+    $DISPATCH_MW = $self;
+    weaken ($DISPATCH_MW);
+    $self->InitBindings;
     push @WINDOWS, $self;
     weaken ( $WINDOWS[-1] );
     return $self;
@@ -142,11 +180,12 @@ sub apply_command_line ($self) {
 }
 
 sub InitBindings ($self) {
-    $self->bindAll  ( '<Tab>', sub { $self->focusNext; return } );
+    _ensure_mainwindow_dispatch ($self);
+    $self->bindAll  ( '<Tab>', '::tk86MainWindowAction FocusNext %W' );
     $self->eventAdd ( '<<LeftTab>>', '<Shift-Tab>' );
     eval { $self->eventAdd ( '<<LeftTab>>', '<ISO_Left_Tab>' ) };
     eval { $self->eventAdd ( '<<LeftTab>>', '<hpBackTab>' ) };
-    $self->bindAll ( '<<LeftTab>>', sub { $self->focusPrev; return } );
+    $self->bindAll ( '<<LeftTab>>', '::tk86MainWindowAction FocusPrev %W' );
     my $system = $self->windowingsystem;
     if ( $system eq 'x11' ) {
         $self->eventAdd ( '<<Cut>>',
@@ -193,19 +232,8 @@ sub InitBindings ($self) {
         $self->eventAdd ( '<<Undo>>',           '<Control-Key-z>', '<Key-F1>' );
         $self->eventAdd ( '<<Redo>>',           '<Control-Key-Z>' );
     }
-    require Tk86::Ev;
-    $self->bindAll (
-        '<Alt-KeyPress>',
-        [
-            sub {
-                my ( $widget, $char ) = @_;
-                $self->TraverseToMenu ($char);
-                return;
-            },
-            Tk86::Ev->new ('K'),
-        ]
-    );
-    $self->bindAll ( '<F10>', sub { $self->FirstMenu; return } );
+    $self->bindAll ( '<Alt-KeyPress>', '::tk86MainWindowAction TraverseToMenu %W %K' );
+    $self->bindAll ( '<F10>',          '::tk86MainWindowAction FirstMenu %W' );
     return $self;
 }
 

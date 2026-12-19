@@ -45,8 +45,9 @@
 - `t/stage17-compat.t` 57건: Text 컬럼 클립보드·PRIMARY 붙여넣기·컨텍스트 메뉴·Destroy 강제 정리·ReindexedText/ROText 계열 ClassInit, Menubutton/Optionmenu Return·PostFirst·입력 이벤트, XMouseWheelBind
 - `t/stage18-compat.t` 48건: Canvas XYscrollBind 키보드/휠 스크롤, Entry Escape selectionClear·PRIMARY Insert, Spinbox Entry 바인딩·휠 invoke
 - `t/stage19-compat.t` 28건: ReindexedText 인덱스 변환(tag/mark/dump/search/embed image), 별칭 위임, Text 태그 편의 메서드 경유
-- Tcl/Tk 8.6.18: **111개 프로그램·13336건 통과**
-- 시스템 Tcl/Tk 8.6.17: **111개 프로그램·13336건 통과**
+- `t/stage20-compat.t` 59건: MainWindow 자동 InitBindings·문자열 디스패처, Button Return invoke, TextUndo/TextEdit Undo/Redo·F5~F8 클래스 바인딩
+- Tcl/Tk 8.6.18: **112개 프로그램·13395건 통과**
+- 시스템 Tcl/Tk 8.6.17: **112개 프로그램·13395건 통과**
 
 ## 4. 적용 위젯
 

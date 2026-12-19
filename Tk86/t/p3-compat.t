@@ -168,12 +168,12 @@ like (
 );
 like (
     Tk86::invoke ( 'bind', 'all', '<<LeftTab>>' ),
-    qr/^::perlCallback/,
+    qr/^::tk86MainWindowAction FocusPrev /,
     'InitBindings binds LeftTab traversal'
 );
 like (
     Tk86::invoke ( 'bind', 'all', '<Tab>' ),
-    qr/^::perlCallback/,
+    qr/^::tk86MainWindowAction FocusNext /,
     'InitBindings binds Tab focus traversal'
 );
 my $menu_button = $mw->Menubutton ( -text => 'File', -underline => 0, -menuitems => [] );
