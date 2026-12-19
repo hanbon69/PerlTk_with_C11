@@ -11,14 +11,25 @@ use Tk86::Label     ();
 use Tk86::Scrollbar ();
 
 my %DEFAULT = (
-    -rows               => 0,
-    -columns            => 0,
-    -scrollbars         => 'se',
+    -rows               => 10,
+    -columns            => 10,
+    -scrollbars         => 'nw',
     -fixedrows          => 0,
     -fixedcolumns       => 0,
     -lazycells          => 0,
     -takefocus          => 1,
-    -highlightthickness => 0,
+    -highlightthickness => 2,
+);
+
+my %META = (
+    '-scrollbars'         => [ 'scrollbars',         'Scrollbars',         'nw' ],
+    '-takefocus'          => [ 'takeFocus',          'TakeFocus',          1 ],
+    '-rows'               => [ 'rows',               'Rows',               10 ],
+    '-fixedrows'          => [ 'fixedRows',          'FixedRows',          0 ],
+    '-columns'            => [ 'columns',            'Columns',            10 ],
+    '-fixedcolumns'       => [ 'fixedColumn',        'FixedColumns',       0 ],
+    '-lazycells'          => [ 'lazycells',          'Lazycells',          0 ],
+    '-highlightthickness' => [ 'highlightThickness', 'HighlightThickness', 2 ],
 );
 
 my $MIN_CELL_WIDTH  = 20;
@@ -31,19 +42,42 @@ sub _ConfigEvent { return 8 }
 sub _ScrollBars  { return 32 }
 sub _RowColCount { return 16 }
 
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined $mw;
+    $mw->bindClass (
+        $class,
+        '<Configure>',
+        sub {
+            my ($widget) = @_;
+            return unless ref($widget) && eval { $widget->can ('QueueLayout') };
+            $widget->QueueLayout (_ConfigEvent);
+            return;
+        }
+    );
+    $mw->bindClass    ( $class, '<FocusIn>', sub { return; } );
+    $mw->XYscrollBind ($class);
+    return $class;
+}
+
 sub new ( $class, $parent, %args ) {
     my %custom;
     for my $option ( keys %DEFAULT ) {
         $custom{$option} = delete $args{$option} if exists $args{$option};
     }
-    $custom{-rows}         //= $DEFAULT{-rows};
-    $custom{-columns}      //= $DEFAULT{-columns};
-    $custom{-scrollbars}   //= $DEFAULT{-scrollbars};
-    $custom{-fixedrows}    //= $DEFAULT{-fixedrows};
-    $custom{-fixedcolumns} //= $DEFAULT{-fixedcolumns};
-    $custom{-lazycells}    //= $DEFAULT{-lazycells};
-    $custom{-takefocus}    //= $DEFAULT{-takefocus};
-    my $self = $class->_frame_new ( $parent, 'frame', 'table', %args );
+    $custom{-rows}               //= $DEFAULT{-rows};
+    $custom{-columns}            //= $DEFAULT{-columns};
+    $custom{-scrollbars}         //= $DEFAULT{-scrollbars};
+    $custom{-fixedrows}          //= $DEFAULT{-fixedrows};
+    $custom{-fixedcolumns}       //= $DEFAULT{-fixedcolumns};
+    $custom{-lazycells}          //= $DEFAULT{-lazycells};
+    $custom{-takefocus}          //= $DEFAULT{-takefocus};
+    $custom{-highlightthickness} //= $DEFAULT{-highlightthickness};
+    my $self = $class->_frame_new (
+        $parent, 'frame', 'table',
+        -takefocus          => $custom{-takefocus},
+        -highlightthickness => $custom{-highlightthickness},
+        %args
+    );
     $self->{_options} = {%custom};
 
     my $body   = Tk86::Frame->new ($self);
@@ -82,6 +116,7 @@ sub new ( $class, $parent, %args ) {
             return;
         }
     );
+    $class->ClassInit ( $self->MainWindow );
     return $self;
 }
 
@@ -514,15 +549,24 @@ sub _ensure_scrollbars ($self) {
     my $needy = $spec =~ /[ew]/ ? 1 : 0;
 
     if ($needx) {
+        my $side = $spec =~ /n/ ? 'top' : 'bottom';
         unless ( $self->{_xbar} ) {
             my $bar = Tk86::Scrollbar->new (
                 $self,
                 -orient  => 'horizontal',
                 -command => sub { $self->_xview (@_) },
             );
-            $bar->pack ( -side => $spec =~ /n/ ? 'top' : 'bottom', -fill => 'x' );
+            $bar->pack ( -side => $side, -fill => 'x' );
             $self->{_xbar} = $bar;
             $self->Advertise ( xscrollbar => $bar );
+        }
+        else {
+            my $path = $self->{_xbar}->PathName;
+            my $info = eval { Tk86::invoke ( 'pack', 'info', $path ) } // '';
+            if ( $info !~ /(?:^|\s)-side\s+\Q$side\E(?:\s|$)/ ) {
+                eval { Tk86::invoke ( 'pack', 'forget', $path ) };
+                $self->{_xbar}->pack ( -side => $side, -fill => 'x' );
+            }
         }
     }
     elsif ( $self->{_xbar} ) {
@@ -532,15 +576,24 @@ sub _ensure_scrollbars ($self) {
     }
 
     if ($needy) {
+        my $side = $spec =~ /w/ ? 'left' : 'right';
         unless ( $self->{_ybar} ) {
             my $bar = Tk86::Scrollbar->new (
                 $self->{_body},
                 -orient  => 'vertical',
                 -command => sub { $self->_yview (@_) },
             );
-            $bar->pack ( -side => $spec =~ /w/ ? 'left' : 'right', -fill => 'y' );
+            $bar->pack ( -side => $side, -fill => 'y' );
             $self->{_ybar} = $bar;
             $self->Advertise ( yscrollbar => $bar );
+        }
+        else {
+            my $path = $self->{_ybar}->PathName;
+            my $info = eval { Tk86::invoke ( 'pack', 'info', $path ) } // '';
+            if ( $info !~ /(?:^|\s)-side\s+\Q$side\E(?:\s|$)/ ) {
+                eval { Tk86::invoke ( 'pack', 'forget', $path ) };
+                $self->{_ybar}->pack ( -side => $side, -fill => 'y' );
+            }
         }
     }
     elsif ( $self->{_ybar} ) {
@@ -763,16 +816,47 @@ sub update ($self) {
     return $self->SUPER::update;
 }
 
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
 sub configure ( $self, @args ) {
     if ( !@args ) {
         my $native = Tk86::Widget::configure ($self);
         my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ();
-        my %have   = map { $_->[0] => 1 } @rows;
-        for my $option ( sort keys %{ $self->{_options} } ) {
-            next if $have{$option};
-            push @rows, $self->_custom_option_row ($option);
+        my @out;
+        my %have;
+        for my $row (@rows) {
+            if (   ref($row) eq 'ARRAY'
+                && defined( $row->[0] )
+                && exists $META{ $row->[0] } )
+            {
+                next if $have{ $row->[0] }++;
+                push @out, $self->_custom_option_row ( $row->[0] );
+            }
+            else {
+                $have{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+                push @out, $row;
+            }
         }
-        return wantarray ? @rows : \@rows;
+        for my $option ( sort keys %{ $self->{_options} } ) {
+            next if $have{$option}++;
+            push @out, $self->_custom_option_row ($option);
+        }
+        return wantarray ? @out : \@out;
     }
     if ( @args == 1 ) {
         my $option = $args[0];
@@ -787,10 +871,15 @@ sub configure ( $self, @args ) {
         $custom{$name} = delete $args{$name} if exists $self->{_options}{$name};
     }
     $self->{_options}{$_} = $custom{$_} for keys %custom;
+    my %native_custom;
+    for my $name (qw(-takefocus -highlightthickness)) {
+        $native_custom{$name} = $custom{$name} if exists $custom{$name};
+    }
     $self->_ensure_scrollbars if exists $custom{-scrollbars};
     $self->_layout_cells
         if grep { exists $custom{$_} } qw(-fixedrows -fixedcolumns -rows -columns);
-    $self->SUPER::configure (%args) if %args;
+    Tk86::Widget::configure ( $self, %native_custom ) if %native_custom;
+    $self->SUPER::configure (%args)                   if %args;
     return $self;
 }
 
