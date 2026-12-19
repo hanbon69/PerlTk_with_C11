@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **107개 프로그램·13124건 통과**, 8.6.0에서 **107개 프로그램·13121건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **108개 프로그램·13203건 통과**, 8.6.0에서 **108개 프로그램·13200건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -577,6 +577,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **107개 프로그램·13
 13단계 콜백 인자·Ev·XEvent·bindDump 패리티 보강에서는 Widget 옵션 callback wrapper가 Tcl command name을 제거하고 CODE·ARRAY·객체 메서드·`Tk86::Callback`을 Tk 8.4 규약대로 호출하도록 했다. Entry `-validatecommand`/`-invalidcommand`는 Tk 8.6 placeholder script로 5인자를 전달하며 Tk 8.4 type enum을 복원하고, Spinbox value/direction·Text dump 3인자·Listbox scroll·Scale·Menu callback 인자를 맞췄다. `Tk86::Ev`는 field·format·arrayref/multi-arg nested callback을 지원하고 bind script의 `%` 필드로 `Tk86::XEvent` 객체를 구성해 위젯 우선 인자와 `Ev` 치환·`$w->XEvent` 필드를 제공한다. `cget`/configure callback 행은 `Tk86::Callback` 객체로 반환하고 `bindDump`가 callback 인자와 Ev를 상세히 출력하며, `Text::dump -command`와 `_find_widget` 객체 경로도 정리했다. 회귀 `t/stage13-compat.t` 73건을 추가했다.
 14단계 옵션 별칭·Tk 8.4 레거시/파생 옵션 노출 패리티 보강에서는 `Widget::configure` 전체 조회의 Tcl synonym 2필드 행을 정식 5필드 별칭 행으로 보존하고 `-bd`/`-bg`/`-fg`/`-vcmd`/`-invcmd` alias configure/cget/조회를 정규화했다. Entry/Spinbox의 `-vcmd`/`-invcmd` callback을 canonical validatecommand/invalidcommand로 연결하고 빈 기본값을 Tk 8.4(`undef`/`''`/`undef`)에 맞췄다. Frame/Labelframe foreground/fg와 전체 `-label*` 위임, Labelframe 레거시 label 자식, Toplevel/MainWindow `-title`·foreground/fg·Wm popup 옵션, Menu `-overanchor`/`-popanchor`/`-popover`, Canvas·ProgressBar `-activegroup`/`-tile`/`-disabledtile`을 추가했다. ColorSelect/ColorEditor/Pane/Table/Tiler/IconList/Adjuster/ErrorDialog/MsgBox/FileSelect 파생 옵션과 FileSelect 버튼·파일 레이블·listbox 위임·scrollbars·popup, HList/Dirlist exportselection/fg, TList fg를 보강하고 Pane/Table 등 단일 configure 조회를 정리했다. 회귀 `t/stage14-compat.t` 704건을 추가했다.
 15단계 파생·복합 위젯 색상 옵션 전파·생성자 적용 패리티 보강에서는 `Tk86::Derived::ConfigDefault`에 Tk 8.4의 자동 background/foreground ConfigSpecs와 `ConfigAlias(-bg/-fg)` 규칙을 복원하고, 공통 색상 전파 계층으로 LabEntry·Pane·ColorSelect·FileSelect·BrowseEntry·IconList·ErrorDialog·ColorEditor·ColorDialog·Optionmenu·HList·TList·Dirlist의 생성자·런타임 배경/전경 옵션과 별칭을 직계 자식에 반영했다. Labelframe 생성자 foreground/fg 전달, LabEntry 라벨 색상, Pane 내부 위젯, FileSelect/FBox 목록, HList/TList/Dirlist 내부 Canvas/Listbox 배경을 정리하고 Frame/Tiler 등은 후속 자식에 자동 전파하지 않는 Tk 8.4 규칙을 유지했다. 회귀 `t/stage15-compat.t` 177건을 추가했다.
+16단계 Optionmenu·Menu·ROText 옵션·메뉴·바인딩 패리티 보강에서는 Tk 8.4 Optionmenu 기본값(`-relief`/`-highlightthickness`/`-takefocus`/`-borderwidth`)과 생성자·런타임 `-font`의 자식 메뉴 전파, `Menu::entrycget`/`entryconfigure`의 `-menu` `Tk86::Menu` 객체 반환, ROText의 Search Replace 제거·Copy-only Edit 메뉴·Next/space·Prior/BackSpace 페이지 스크롤 재매핑·`<<Copy>>` 복사·KeyPress/Paste/Cut/Clear 차단, `Clipboard::clipboardOperations` 위젯/클래스 호출 형식을 구현했다. 회귀 `t/stage16-compat.t` 78건을 추가했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -687,6 +688,7 @@ man page를 함께 설치한다.
   - `Tk86::Ev` field/format/nested callback, bind script `%` 필드 기반 `Tk86::XEvent`, `bindDump` 상세 출력과 회귀 `t/stage13-compat.t` 73건 추가
 - 옵션 별칭 5필드 행·`-vcmd`/`-invcmd` callback/default, Frame/Labelframe/Toplevel/MainWindow/Menu/Canvas·ProgressBar 레거시 옵션, LabEntry/FileSelect `-label*`·FileSelect label/listbox 위임, 파생 foreground/fg와 HList/Dirlist/TList 옵션 보강 및 회귀 `t/stage14-compat.t` 704건 추가
 - Derived 자동 background/foreground ConfigSpecs·ConfigAlias 복원, 파생·복합 위젯 생성자/런타임 색상 전파와 `-bg`/`-fg` 별칭, Labelframe 생성자 foreground·Pane/FileSelect/HList 내부 위젯 색상 적용 보강 및 회귀 `t/stage15-compat.t` 177건 추가
+- Optionmenu 기본값·`-font` 메뉴 전파, Menu `entrycget`/`entryconfigure` `-menu` 객체 반환, ROText Replace 제거 Search·Copy-only Edit 메뉴·Next/space·Prior/BackSpace 스크롤 재매핑·편집/Paste 차단, Clipboard `clipboardOperations` 호환 보강 및 회귀 `t/stage16-compat.t` 78건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

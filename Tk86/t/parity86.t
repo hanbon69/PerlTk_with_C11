@@ -143,8 +143,13 @@ is ( Tk86::invoke ( 'bind', $readOnly->PathName, '<BackSpace>' ),
 is ( Tk86::ROText->ClassInit ($mw), 'Tk86::ROText', 'ROText ClassInit returns the class' );
 is (
     Tk86::invoke ( 'bind', 'Tk86::ROText', '<BackSpace>' ),
-    'break',
-    'ROText ClassInit blocks BackSpace on the class tag'
+    Tk86::invoke ( 'bind', 'Tk86::ROText', '<Prior>' ),
+    'ROText ClassInit remaps BackSpace to Prior on the class tag'
+);
+is (
+    Tk86::invoke ( 'bind', 'Tk86::ROText', '<space>' ),
+    Tk86::invoke ( 'bind', 'Tk86::ROText', '<Next>' ),
+    'ROText ClassInit remaps space to Next on the class tag'
 );
 ok ( length( Tk86::invoke ( 'bind', 'Tk86::ROText', '<Escape>' ) ),
     'ROText ClassInit binds Escape' );

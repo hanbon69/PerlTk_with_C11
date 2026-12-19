@@ -51,10 +51,11 @@ LabEntry·LabFrame·LabRadiobutton은 생성·옵션 위임·이벤트/수명 �
 - `MainWindow`/`MainLoop` 진입점과 `Tk86::Wm`·`winfo` 편의 API
 - 컨텍스트별 리스트·배열 참조·위젯 객체 반환 기반
 
-`ConfigSpecs` 조합·`ConfigChanged` 계약·callback widget-first 경계·외부 bind 교체 통지·P3 공개 호환 helper와 8단계 잔여 P3(`Tk_cmd`·`form`·`propertyRoot`·`Trace`), 9단계 Tix/Tixish 옵션·이미지·상호작용·수명, 10단계 업스트림 Tk 반환형·타이머·변수·위젯 옵션, 11~13단계 메서드·리스트·콜백 패리티, 14단계 옵션 별칭·레거시/파생 옵션 노출 패리티, 15단계 파생·복합 위젯 색상 옵션 전파·생성자 적용 패리티 보강까지 완료했다. 상세 근거는 `TK86-PARITY.md`에 있다.
+`ConfigSpecs` 조합·`ConfigChanged` 계약·callback widget-first 경계·외부 bind 교체 통지·P3 공개 호환 helper와 8단계 잔여 P3(`Tk_cmd`·`form`·`propertyRoot`·`Trace`), 9단계 Tix/Tixish 옵션·이미지·상호작용·수명, 10단계 업스트림 Tk 반환형·타이머·변수·위젯 옵션, 11~13단계 메서드·리스트·콜백 패리티, 14단계 옵션 별칭·레거시/파생 옵션 노출 패리티, 15단계 파생·복합 위젯 색상 옵션 전파·생성자 적용 패리티, 16단계 Optionmenu·Menu·ROText 옵션·메뉴·바인딩 패리티 보강까지 완료했다. 상세 근거는 `TK86-PARITY.md`에 있다.
 
 - 옵션 노출 패리티: Widget 전체 configure의 Tcl synonym 별칭 행(`-bd`/`-bg`/`-fg`/`-vcmd`/`-invcmd`)을 5필드 행으로 보존하고, Frame/Labelframe/LabEntry/FileSelect의 `-label*` 위임·Toplevel/MainWindow title/foreground·Menu/Canvas/ProgressBar 레거시 옵션·주요 파생 위젯 foreground/FileSelect/HList/Dirlist/TList 옵션을 노출한다.
 - 색상 옵션 전파 패리티: `Tk86::Derived::ConfigDefault` 자동 background/foreground ConfigSpecs와 `-bg`/`-fg` ConfigAlias를 복원하고 LabEntry·Pane·ColorSelect·FileSelect·BrowseEntry·IconList·ErrorDialog·ColorEditor·ColorDialog·Optionmenu·HList·TList·Dirlist의 직계 자식에 생성자/런타임 색상 옵션을 전파한다. Frame·Tiler 등 구성 시 자식이 없는 위젯은 후속 자식에 자동 전파하지 않는다.
+- Optionmenu·Menu·ROText 패리티: Optionmenu Tk 8.4 기본값(`-relief`/`-highlightthickness`/`-takefocus`/`-borderwidth`)과 `-font`의 메뉴 전파, Menu `entrycget`/`entryconfigure` `-menu`의 Menu 객체 반환, ROText Search Replace 제거·Copy-only Edit 메뉴·Next/space·Prior/BackSpace 페이지 스크롤 재매핑·`<<Copy>>`·편집/Paste/Cut/Clear 차단을 지원한다.
 
 ## 3. 우선순위 1 완료
 
@@ -103,6 +104,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **107개 프로그램·13124건 통과**
-- 시스템 Tcl/Tk 8.6.17: **107개 프로그램·13124건 통과**
+- Tcl/Tk 8.6.18: **108개 프로그램·13203건 통과**
+- 시스템 Tcl/Tk 8.6.17: **108개 프로그램·13203건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**

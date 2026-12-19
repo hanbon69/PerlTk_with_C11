@@ -694,7 +694,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 콜백 인자·Ev·XEvent·bindDump 패리티: 위젯 옵션 callback의 command-name 누출을 제거하고 CODE·ARRAY·객체 메서드·`Tk86::Callback` 호출 규약, Entry validate/invalidcommand 5인자·Tk 8.4 type enum, Spinbox/Text dump/Listbox/Scale/Menu callback 인자를 보강했다. `Tk86::Ev` field·format·arrayref/nested callback, bind script `%` 필드로 구성하는 `Tk86::XEvent` 이벤트 객체, `cget`/configure callback 행의 `Tk86::Callback` 객체, `bindDump` 상세 callback/Ev 출력을 구현하고 회귀 `t/stage13-compat.t` 73건을 추가했다.
 - 옵션 별칭·Tk 8.4 레거시/파생 옵션 노출 패리티: Widget 전체 configure의 synonym 별칭 행 5필드 보존, `-bd`/`-bg`/`-fg`/`-vcmd`/`-invcmd` configure/cget 정규화, Entry/Spinbox validate/invalidcommand callback·기본값, Frame/Labelframe/LabEntry/FileSelect `-label*` 위임, Labelframe 레거시 label, Toplevel/MainWindow/Menu/Canvas/ProgressBar 레거시·popup 옵션, ColorSelect/ColorEditor/Pane/Table/Tiler/IconList/Adjuster/ErrorDialog/MsgBox/FileSelect 파생 옵션, HList/Dirlist/TList 옵션을 보강하고 회귀 `t/stage14-compat.t` 704건을 추가했다.
 - 파생·복합 위젯 색상 옵션 전파·생성자 적용 패리티: `Tk86::Derived::ConfigDefault` 자동 background/foreground ConfigSpecs·`-bg`/`-fg` ConfigAlias를 복원하고 LabEntry·Pane·ColorSelect·FileSelect·BrowseEntry·IconList·ErrorDialog·ColorEditor·ColorDialog·Optionmenu·HList·TList·Dirlist의 생성자/런타임 색상 전파, Labelframe 생성자 foreground/fg, Pane/FileSelect/HList 내부 위젯 색상 적용을 보강하고 회귀 `t/stage15-compat.t` 177건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **107개 프로그램·13124건 통과**. 8.6.17·8.6.0에서도 전체 통과(13124·13121건).
+- Optionmenu·Menu·ROText 옵션·메뉴·바인딩 패리티: Optionmenu Tk 8.4 기본값·생성자/런타임 `-font` 메뉴 전파, Menu `entrycget`/`entryconfigure` `-menu` `Tk86::Menu` 객체 반환, ROText Search Replace 제거·Copy-only Edit 메뉴·Next/space·Prior/BackSpace 스크롤 재매핑·`<<Copy>>`·KeyPress/Cut/Paste/Clear 차단, Clipboard `clipboardOperations` 위젯/클래스 형식 호환을 보강하고 회귀 `t/stage16-compat.t` 78건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **108개 프로그램·13203건 통과**. 8.6.17·8.6.0에서도 전체 통과(13203·13200건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -716,9 +717,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **107개 프로그램·13124건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **107개 프로그램·13124건 통과**
-- 번들 JPEG 6b: **107개 프로그램·13124건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **108개 프로그램·13203건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **108개 프로그램·13203건 통과**
+- 번들 JPEG 6b: **108개 프로그램·13203건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

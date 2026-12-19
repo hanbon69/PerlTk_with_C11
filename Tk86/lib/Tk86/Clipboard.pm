@@ -1,13 +1,45 @@
 package Tk86::Clipboard;
 use v5.44;
+use Scalar::Util qw(blessed);
 require Tk86::Widget;
 
-sub clipboardOperations ( $mw, @operations ) {
-    for my $operation (@operations) {
-        my $method = 'clipboard' . $operation;
-        $mw->bind ( "<<$operation>>", sub { $mw->$method } );
-    }
+sub _bind_class_operation ( $mw, $class, $operation ) {
+    my $method = 'clipboard' . $operation;
+    $mw->bindClass (
+        $class,
+        "<<$operation>>",
+        sub {
+            my ($widget) = @_;
+            $widget->$method if blessed ($widget) && $widget->can ($method);
+            return 'break';
+        }
+    );
     return;
+}
+
+sub clipboardOperations {
+    my $first = shift;
+    if ( ref($first) ) {
+        my $widget = eval { $first->DelegateFor ('bind') } || $first;
+        for my $operation (@_) {
+            my $method = 'clipboard' . $operation;
+            $widget->bind (
+                "<<$operation>>",
+                sub {
+                    my ($event_widget) = @_;
+                    $event_widget->$method
+                        if blessed ($event_widget) && $event_widget->can ($method);
+                    return 'break';
+                }
+            );
+        }
+        return $widget;
+    }
+    my $mw = shift;
+    for my $operation (@_) {
+        _bind_class_operation ( $mw, $first, $operation );
+    }
+    return $first;
 }
 
 *Tk86::Widget::clipboardOperations = \&clipboardOperations;
@@ -17,22 +49,8 @@ sub clipEvents {
 }
 
 sub ClassInit ( $class, $mw ) {
-    require Tk86::Ev;
     for my $operation ( $class->clipEvents ) {
-        my $method = 'clipboard' . $operation;
-        $mw->bindClass (
-            $class,
-            "<<$operation>>",
-            [
-                sub {
-                    my ($path) = @_;
-                    my $widget = $mw->MainWindow->_find_widget ($path);
-                    $widget->$method if $widget && $widget->can ($method);
-                    return;
-                },
-                Tk86::Ev->new ('W'),
-            ]
-        );
+        _bind_class_operation ( $mw, $class, $operation );
     }
     return $class;
 }

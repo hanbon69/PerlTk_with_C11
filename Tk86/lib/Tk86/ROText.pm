@@ -2,7 +2,8 @@ package Tk86::ROText;
 use v5.44;
 use utf8;
 use parent 'Tk86::Text';
-use Tk86 ();
+use Scalar::Util qw(blessed);
+use Tk86         ();
 
 my @READ_ONLY_EVENTS = qw(
     <BackSpace> <Delete> <Control-h> <Control-d> <Control-k> <Control-o>
@@ -11,7 +12,19 @@ my @READ_ONLY_EVENTS = qw(
 );
 
 sub ClassInit ( $class, $mw ) {
-    return $class->bindRdOnly ($mw);
+    return $class unless defined($mw);
+    my $val  = $class->bindRdOnly ($mw);
+    my $next = 'tk::TextSetCursor %W [tk::TextScrollPages %W 1]; break';
+    my $prev = 'tk::TextSetCursor %W [tk::TextScrollPages %W -1]; break';
+    $mw->bindClass ( $class, '<Next>',      $next );
+    $mw->bindClass ( $class, '<Prior>',     $prev );
+    $mw->bindClass ( $class, '<space>',     $next );
+    $mw->bindClass ( $class, '<BackSpace>', $prev );
+    $mw->bindClass ( $class, '<<Cut>>',     'break' );
+    $mw->bindClass ( $class, '<<Paste>>',   'break' );
+    $mw->bindClass ( $class, '<<Clear>>',   'break' );
+    $mw->bindClass ( $class, '<<Copy>>',    'tk_textCopy %W; break' );
+    return $val;
 }
 
 sub new ( $class, $parent, %args ) {
@@ -23,6 +36,31 @@ sub new ( $class, $parent, %args ) {
 
 sub clipEvents ($self) {
     return qw(Copy);
+}
+
+sub menu ( $self, @args ) {
+    return $self->SUPER::menu (@args) if @args;
+    my $needs_prune = !$self->{_menu_object};
+    my $menu        = $self->SUPER::menu;
+    if ( $needs_prune && $menu ) {
+        my $search_index = eval { $menu->index ('Search') };
+        if ( defined($search_index) && $search_index =~ /^\d+\z/ ) {
+            my $search = eval { $menu->entrycget ( $search_index, '-menu' ) };
+            $search = $self->MainWindow->_find_widget ($search)
+                if defined($search) && !blessed ($search);
+            if ( blessed ($search) && eval { $search->isa ('Tk86::Menu') } ) {
+                my $last = eval { $search->index ('end') };
+                if ( defined($last) && $last =~ /^\d+\z/ ) {
+                    for ( my $index = $last ; $index >= 0 ; $index-- ) {
+                        my $label = eval { $search->entrycget ( $index, '-label' ) };
+                        $search->delete ($index)
+                            if defined($label) && $label eq 'Replace';
+                    }
+                }
+            }
+        }
+    }
+    return $menu;
 }
 
 1;

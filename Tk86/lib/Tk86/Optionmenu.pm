@@ -10,7 +10,13 @@ sub new ( $class, $parent, %args ) {
     my $command      = delete $args{-command};
     my $variable     = delete $args{-variable};
     my $textvariable = delete $args{-textvariable};
-    my $self         = $class->_create (
+    my $has_font     = exists $args{-font};
+    $args{-relief}             = 'raised' unless exists $args{-relief};
+    $args{-highlightthickness} = 1        unless exists $args{-highlightthickness};
+    $args{-takefocus}          = 1        unless exists $args{-takefocus};
+    $args{-borderwidth}        = 2        unless exists $args{-borderwidth} || exists $args{-bd};
+    $args{-bd}                 = 2        unless exists $args{-borderwidth} || exists $args{-bd};
+    my $self = $class->_create (
         $parent, 'menubutton', 'optionmenu',
         -indicatoron => 1,
         %args
@@ -40,6 +46,16 @@ sub new ( $class, $parent, %args ) {
     $self->configure                ( -textvariable => $textRef );
     $self->options                  ($options) if defined($options);
     $self->_propagate_color_options ( '-background', '-foreground' );
+    $self->_propagate_font_to_menu if $has_font;
+    return $self;
+}
+
+sub _propagate_font_to_menu ($self) {
+    my $menu = $self->{_menu};
+    return $self unless $menu && eval { $menu->Exists };
+    my $font = Tk86::invoke ( $self->{_path}, 'cget', '-font' );
+    return $self unless defined($font);
+    $menu->configure ( -font => $font );
     return $self;
 }
 
@@ -149,8 +165,9 @@ sub configure ( $self, @args ) {
         return $self->SUPER::configure ($option);
     }
     croak ('odd number of arguments to configure') if @args % 2;
-    my %args   = @args;
-    my @colors = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
+    my %args     = @args;
+    my $has_font = exists $args{-font};
+    my @colors   = grep { exists $args{$_} } qw(-background -bg -foreground -fg);
     for my $name (qw(-textvariable -variable)) {
         next unless exists $args{$name};
         next if ref( $args{$name} );
@@ -167,6 +184,7 @@ sub configure ( $self, @args ) {
     $self->SUPER::configure         (%args)    if %args;
     $self->options                  ($options) if defined($options);
     $self->_propagate_color_options (@colors)  if @colors;
+    $self->_propagate_font_to_menu if $has_font;
     return $self;
 }
 

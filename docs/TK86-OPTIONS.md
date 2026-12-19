@@ -30,7 +30,7 @@
 - 복합 위젯
   - 기존 `configure`/`cget`을 유지하면서 등록 옵션을 목록·조회에 병합
   - 처리되지 않는 등록 옵션은 `_exposed_options`에 보존
-  - Frame/Labelframe/LabEntry/FileSelect의 전체 `-label*` 위임, Toplevel/MainWindow title·foreground·Wm popup 옵션, Menu popup anchor, Canvas/ProgressBar legacy tile/activegroup 및 파생 위젯 foreground/FileSelect·HList·Dirlist·TList 옵션 노출
+  - Frame/Labelframe/LabEntry/FileSelect의 전체 `-label*` 위임, Toplevel/MainWindow title·foreground·Wm popup 옵션, Menu popup anchor과 entry `-menu` Menu 객체 반환, Optionmenu Tk 8.4 기본값·`-font` 메뉴 전파, Canvas/ProgressBar legacy tile/activegroup 및 파생 위젯 foreground/FileSelect·HList·Dirlist·TList 옵션 노출
 
 ## 3. 검증
 
@@ -41,8 +41,9 @@
   - 현재 값으로 재설정
   - 네이티브 Frame 옵션과 5필드 행 구조 검증
 - `t/stage15-compat.t` 177건: Derived 색상 ConfigSpecs, 생성자/런타임 색상 전파, 별칭, 기본값, 생성 시 자식 유무 경계
-- Tcl/Tk 8.6.18: **107개 프로그램·13124건 통과**
-- 시스템 Tcl/Tk 8.6.17: **107개 프로그램·13124건 통과**
+- `t/stage16-compat.t` 78건: Optionmenu Tk 8.4 기본값·`-font` 메뉴 전파, Menu `-menu` 객체 반환, ROText 메뉴/바인딩/편집 차단, Clipboard `clipboardOperations` 형식
+- Tcl/Tk 8.6.18: **108개 프로그램·13203건 통과**
+- 시스템 Tcl/Tk 8.6.17: **108개 프로그램·13203건 통과**
 
 ## 4. 적용 위젯
 

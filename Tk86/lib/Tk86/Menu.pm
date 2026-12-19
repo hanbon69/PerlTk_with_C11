@@ -154,6 +154,9 @@ sub entryconfigure ( $self, $index, @args ) {
             if ( @row && $row[0] eq '-command' ) {
                 $row[4] = $self->entrycget ( $index, '-command' );
             }
+            elsif ( @row && $row[0] eq '-menu' ) {
+                $row[4] = $self->_menu_from_entry_value ( $row[4] );
+            }
             elsif ( @row && $row[0] =~ /variable\z/ ) {
                 $row[4] = $self->entrycget ( $index, $row[0] );
             }
@@ -200,6 +203,13 @@ sub entryconfigure ( $self, $index, @args ) {
     return $self;
 }
 
+sub _menu_from_entry_value ( $self, $value ) {
+    return $value unless defined($value) && !ref($value) && length($value);
+    my $menu = eval { $self->MainWindow->_find_widget ($value) };
+    return $menu if $menu && eval { $menu->isa ('Tk86::Menu') };
+    return $value;
+}
+
 sub entrycget ( $self, $index, $option ) {
     $self->_require_alive;
     $index = $self->index ($index);
@@ -211,7 +221,9 @@ sub entrycget ( $self, $index, $option ) {
         my $variable = $self->{_entry_variables}{$index}{$option};
         return $variable->Ref if $variable;
     }
-    return Tk86::invoke ( $self->{_path}, 'entrycget', $index, $option );
+    my $value = Tk86::invoke ( $self->{_path}, 'entrycget', $index, $option );
+    return $self->_menu_from_entry_value ($value) if $option eq '-menu';
+    return $value;
 }
 
 sub delete ( $self, $first, $last = undef ) {

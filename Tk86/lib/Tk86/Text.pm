@@ -240,7 +240,7 @@ sub bindRdOnly ( $class, $mw ) {
     for my $sequence (
         qw(
         <Meta-B1-Motion> <Meta-1> <Alt-KeyPress> <Meta-KeyPress>
-        <BackSpace> <Delete> <Control-h> <Control-d> <Control-k>
+        <Delete> <Control-h> <Control-d> <Control-k>
         <Control-o> <Control-t> <Control-v> <Control-x> <Shift-Insert>
         <ButtonPress-2> <ButtonRelease-2>
         )
@@ -248,6 +248,9 @@ sub bindRdOnly ( $class, $mw ) {
     {
         $mw->bindClass ( $class, $sequence, 'break' );
     }
+    $mw->bindClass ( $class, '<KeyPress>',
+        'if {"%K" ni {Left Right Up Down Home End Prior Next Shift_L Shift_R Control_L Control_R Alt_L Alt_R Meta_L Meta_R}} {break}'
+    );
     $mw->bindClass ( $class, '<Escape>',            '%W tag remove sel 1.0 end' );
     $mw->bindClass ( $class, '<Control-slash>',     '%W tag add sel 1.0 end' );
     $mw->bindClass ( $class, '<Control-backslash>', '%W tag remove sel 1.0 end' );
