@@ -53,8 +53,9 @@
 - `t/stage25-compat.t` 156건: Balloon Tk 8.4 기본값·configure 메타데이터, ClassInit all 태그 전역 바인딩, Motion/Popup/Deactivate/Subclient/Verify/타이머/파괴 정리
 - `t/stage26-compat.t` 149건: ProgressBar Tk 8.4 기본값·configure DB/class/default 행, ClassInit XYscrollBind/Configure 바인딩, 0 크기 자동 기하, 미설정 value의 from 추적, 색상/전경 별칭
 - `t/stage27-compat.t` 106건: Table Tk 8.4 기본값·configure DB/class/default 행, ClassInit Configure/FocusIn/XYscrollBind 바인딩, 네이티브 Frame 옵션, scrollbars n/s·e/w 방향 재배치
-- Tcl/Tk 8.6.18: **119개 프로그램·14188건 통과**
-- 시스템 Tcl/Tk 8.6.17: **119개 프로그램·14188건 통과**
+- `t/stage28-compat.t` 127건: Pane·Tiler Tk 8.4 기본값·configure DB/class/default 행, ClassInit Configure/FocusIn/YscrollBind 바인딩, 네이티브 Frame 옵션, 생성자 옵션 추출
+- Tcl/Tk 8.6.18: **120개 프로그램·14315건 통과**
+- 시스템 Tcl/Tk 8.6.17: **120개 프로그램·14315건 통과**
 
 ## 4. 적용 위젯
 

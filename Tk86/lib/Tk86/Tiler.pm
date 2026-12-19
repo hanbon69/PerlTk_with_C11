@@ -5,16 +5,18 @@ use Carp     ();
 use Tk86     ();
 use Tk86::Ev ();
 
+my %META = (
+    '-takefocus'          => [ 'takeFocus',          'TakeFocus',          1 ],
+    '-highlightthickness' => [ 'highlightThickness', 'HighlightThickness', 2 ],
+    '-yscrollcommand'     => [ undef,                undef,                undef ],
+    '-columns'            => [ 'columns',            'Columns',            5 ],
+    '-rows'               => [ 'rows',               'Rows',               10 ],
+    '-propagate'          => [ 'propagate',          'Propagate',          1 ],
+);
+
 sub ClassInit ( $class, $mw = undef ) {
     return $class unless defined($mw);
-    my @bindings = (
-        [ '<Configure>', 'QueueLayout', 8 ],
-        [ '<FocusIn>',   'FocusIn', () ],
-        [ '<Up>',        'scroll', -1, 'units' ],
-        [ '<Down>',      'scroll',  1, 'units' ],
-        [ '<Prior>',     'scroll', -1, 'pages' ],
-        [ '<Next>',      'scroll',  1, 'pages' ],
-    );
+    my @bindings = ( [ '<Configure>', 'QueueLayout', 8 ], [ '<FocusIn>', 'FocusIn', () ], );
     for my $spec (@bindings) {
         my ( $sequence, $method, @args ) = @{$spec};
         $mw->bindClass (
@@ -31,6 +33,7 @@ sub ClassInit ( $class, $mw = undef ) {
             ]
         );
     }
+    $mw->YscrollBind ($class);
     return $class;
 }
 
@@ -39,9 +42,22 @@ sub FocusIn ($self) {
 }
 
 sub new ( $class, $parent, %args ) {
-    my $rows = delete $args{-rows}    // 10;
-    my $cols = delete $args{-columns} // 5;
-    my $self = $class->_frame_new ( $parent, 'frame', 'tiler', %args );
+    my %custom;
+    for my $name (qw(-rows -columns -propagate -yscrollcommand -takefocus -highlightthickness)) {
+        $custom{$name} = delete $args{$name} if exists $args{$name};
+    }
+    my $rows      = exists $custom{-rows}               ? $custom{-rows}               : 10;
+    my $cols      = exists $custom{-columns}            ? $custom{-columns}            : 5;
+    my $propagate = exists $custom{-propagate}          ? $custom{-propagate}          : 1;
+    my $yscroll   = exists $custom{-yscrollcommand}     ? $custom{-yscrollcommand}     : undef;
+    my $takefocus = exists $custom{-takefocus}          ? $custom{-takefocus}          : 1;
+    my $highlight = exists $custom{-highlightthickness} ? $custom{-highlightthickness} : 2;
+    my $self      = $class->_frame_new (
+        $parent, 'frame', 'tiler',
+        -takefocus          => $takefocus,
+        -highlightthickness => $highlight,
+        %args
+    );
     $self->{_slaves}      = [];
     $self->{_rows}        = $rows;
     $self->{_columns}     = $cols;
@@ -50,11 +66,14 @@ sub new ( $class, $parent, %args ) {
     $self->{_weight_rows} = 0;
     $self->{_weight_cols} = 0;
     $self->{_options}     = {
-        -rows           => $rows,
-        -columns        => $cols,
-        -propagate      => 1,
-        -yscrollcommand => undef,
+        -rows               => $rows,
+        -columns            => $cols,
+        -propagate          => $propagate,
+        -yscrollcommand     => $yscroll,
+        -takefocus          => $takefocus,
+        -highlightthickness => $highlight,
     };
+    eval { $self->gridPropagate ( $propagate ? 1 : 0 ) };
     $class->ClassInit ( $self->MainWindow );
     return $self;
 }
@@ -241,15 +260,46 @@ sub _report_yview ($self) {
     return;
 }
 
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
 sub configure ( $self, @args ) {
     if ( !@args ) {
         my @rows = Tk86::Widget::configure ($self);
-        my %have = map { ref($_) eq 'ARRAY' ? ( $_->[0] => 1 ) : () } @rows;
-        for my $option ( sort keys %{ $self->{_options} } ) {
-            next if $have{$option};
-            push @rows, $self->_custom_option_row ($option);
+        my @out;
+        my %have;
+        for my $row (@rows) {
+            if (   ref($row) eq 'ARRAY'
+                && defined( $row->[0] )
+                && exists $self->{_options}{ $row->[0] } )
+            {
+                next if $have{ $row->[0] }++;
+                push @out, $self->_custom_option_row ( $row->[0] );
+            }
+            else {
+                $have{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+                push @out, $row;
+            }
         }
-        return wantarray ? @rows : \@rows;
+        for my $option ( sort keys %{ $self->{_options} } ) {
+            next if $have{$option}++;
+            push @out, $self->_custom_option_row ($option);
+        }
+        return wantarray ? @out : \@out;
     }
     if ( @args == 1 && !ref( $args[0] ) ) {
         return Tk86::list_result ( $self->_custom_option_row ( $args[0] ) )
@@ -257,7 +307,11 @@ sub configure ( $self, @args ) {
         return $self->SUPER::configure ( $args[0] );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
-    my %args    = @args;
+    my %args = @args;
+    my %custom;
+    for my $name (qw(-takefocus -highlightthickness)) {
+        $custom{$name} = delete $args{$name} if exists $args{$name};
+    }
     my $rows    = delete $args{-rows};
     my $columns = delete $args{-columns};
     my $prop    = delete $args{-propagate};
@@ -272,7 +326,9 @@ sub configure ( $self, @args ) {
     if ( exists( $args{-yscrollcommand} ) || defined($yscroll) ) {
         $self->{_options}{-yscrollcommand} = $yscroll;
     }
-    $self->SUPER::configure (%args) if %args;
+    $self->{_options}{$_} = $custom{$_} for keys %custom;
+    $self->SUPER::configure (%args)            if %args;
+    Tk86::Widget::configure ( $self, %custom ) if %custom;
     $self->_report_yview;
     return $self;
 }

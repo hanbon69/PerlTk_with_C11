@@ -8,14 +8,43 @@ use Tk86::Canvas    ();
 use Tk86::Scrollbar ();
 use Tk86::Frame     ();
 
+my %META = (
+    '-sticky'         => [ 'sticky',         'Sticky',         undef ],
+    '-gridded'        => [ 'gridded',        'Gridded',        undef ],
+    '-xscrollcommand' => [ 'xScrollCommand', 'XScrollCommand', undef ],
+    '-yscrollcommand' => [ 'yScrollCommand', 'YScrollCommand', undef ],
+    '-scrollbars'     => [ 'scrollbars',     'Scrollbars',     'se' ],
+    '-autohidetime'   => [ 'autoHideTime',   'AutoHideTime',   0 ],
+);
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined $mw;
+    $mw->bindClass (
+        $class,
+        '<Configure>',
+        sub {
+            my ($widget) = @_;
+            return unless ref($widget) && eval { $widget->can ('QueueLayout') };
+            $widget->QueueLayout (4);
+            return;
+        }
+    );
+    $mw->bindClass ( $class, '<FocusIn>', sub { return; } );
+    return $class;
+}
+
 sub new ( $class, $parent, %args ) {
+    my %custom;
+    for my $name (qw(-sticky -gridded -xscrollcommand -yscrollcommand -scrollbars -autohidetime)) {
+        $custom{$name} = delete $args{$name} if exists $args{$name};
+    }
     my %frame_args;
     for my $name ( keys %args ) {
         $frame_args{$name} = delete $args{$name}
             if $name =~ /\A-(?:background|borderwidth|relief|width|height|fg|foreground|label.*)\z/;
     }
-    my $scrollbars   = delete $args{-scrollbars}   // 'se';
-    my $autohidetime = delete $args{-autohidetime} // 0;
+    my $scrollbars   = defined $custom{-scrollbars}   ? $custom{-scrollbars}   : 'se';
+    my $autohidetime = defined $custom{-autohidetime} ? $custom{-autohidetime} : 0;
     my $self         = $class->_frame_new ( $parent, 'frame', 'pane', %frame_args );
     my $canvas       = Tk86::Canvas->new    ( $self, -highlightthickness => 0 );
     my $xsb          = Tk86::Scrollbar->new ( $self, -orient             => 'horizontal' );
@@ -36,14 +65,13 @@ sub new ( $class, $parent, %args ) {
     $self->{_visible}      = { x => 0,     y => 0 };
     $self->{_hide_after}   = { x => undef, y => undef };
     $self->{_options}      = {
-        -sticky         => '',
-        -gridded        => 1,
-        -xscrollcommand => undef,
-        -yscrollcommand => undef,
+        -sticky         => exists $custom{-sticky}         ? $custom{-sticky}         : undef,
+        -gridded        => exists $custom{-gridded}        ? $custom{-gridded}        : undef,
+        -xscrollcommand => exists $custom{-xscrollcommand} ? $custom{-xscrollcommand} : undef,
+        -yscrollcommand => exists $custom{-yscrollcommand} ? $custom{-yscrollcommand} : undef,
         -scrollbars     => $scrollbars,
         -autohidetime   => $autohidetime,
     };
-    $self->{_options}{$_} = $args{$_} for keys %args;
     $self->_wire_scrollbars;
     $self->_apply_visibility (1);
     $self->Advertise ( 'frame'      => $inner );
@@ -65,6 +93,7 @@ sub new ( $class, $parent, %args ) {
     );
     $self->_layout;
     $self->_propagate_color_options ( '-background', '-foreground' );
+    $class->ClassInit               ( $self->MainWindow );
     return $self;
 }
 
@@ -422,9 +451,13 @@ sub configure ( $self, @args ) {
     }
     $self->{_options}{$_} = $pane{$_} for keys %pane;
     my $rewire = exists $pane{-xscrollcommand} || exists $pane{-yscrollcommand};
-    $self->{_scrollbars}   = $pane{-scrollbars}   if exists $pane{-scrollbars};
+    $self->{_scrollbars} =
+        defined $pane{-scrollbars}
+        ? $pane{-scrollbars}
+        : ''
+        if exists $pane{-scrollbars};
     $self->{_autohidetime} = $pane{-autohidetime} if exists $pane{-autohidetime};
-    $self->_wire_scrollbars if $rewire || exists $pane{-scrollbars};
+    $self->_wire_scrollbars                       if $rewire || exists $pane{-scrollbars};
     $self->_apply_visibility (1)
         if $rewire || exists $pane{-scrollbars} || exists $pane{-autohidetime};
     $self->SUPER::configure         (%args)   if %args;
@@ -436,6 +469,23 @@ sub configure ( $self, @args ) {
 sub cget ( $self, $option ) {
     return $self->{_options}{$option} if exists $self->{_options}{$option};
     return $self->SUPER::cget ($option);
+}
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
 }
 
 use Tk86::WidgetOptions ();
@@ -465,10 +515,6 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
         }
         for ( my $index = 0 ; $index < @args ; $index += 2 ) {
             my ( $option, $value ) = @args[ $index, $index + 1 ];
-            if ( $self->_custom_option_registered ($option) && !defined($value) ) {
-                $self->_exposed_option_set ( $option, $value );
-                next;
-            }
             my $ok = eval { $self->$tk86_original_configure ( $option => $value ); 1 };
             if ( !$ok ) {
                 my $error = $@;
