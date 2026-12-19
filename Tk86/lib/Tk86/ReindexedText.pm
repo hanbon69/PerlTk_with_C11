@@ -124,7 +124,12 @@ for my $method ( sort keys %REINDEX_ARGS ) {
     no strict 'refs';
     *{$method} = sub {
         my ( $self, @args ) = @_;
-        my @positions     = grep { $_ <= $#args } $argsub-> (@args);
+        my @found = $argsub-> (@args);
+        my @positions =
+            ( @found == 1 && ref( $found[0] ) eq 'ARRAY' )
+            ? @{ $found[0] }
+            : @found;
+        @positions = grep { $_ <= $#args } @positions;
         my $returns_index = 0;
         if ( @positions && $positions[0] == -1 ) {
             $returns_index = 1;

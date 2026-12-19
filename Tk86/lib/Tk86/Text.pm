@@ -1314,22 +1314,22 @@ sub EditMenuItems ($self) {
 
 sub tagNextrange {
     my $self = shift;
-    return Tk86::list_result ( scalar $self->_dispatch ( 'tagNextrange', @_ ) );
+    return Tk86::list_result ( scalar $self->tag ( 'nextrange', @_ ) );
 }
 
 sub tagNextRange {
     my $self = shift;
-    return Tk86::list_result ( scalar $self->_dispatch ( 'tagNextrange', @_ ) );
+    return Tk86::list_result ( scalar $self->tag ( 'nextrange', @_ ) );
 }
 
 sub tagPrevrange {
     my $self = shift;
-    return Tk86::list_result ( scalar $self->_dispatch ( 'tagPrevrange', @_ ) );
+    return Tk86::list_result ( scalar $self->tag ( 'prevrange', @_ ) );
 }
 
 sub tagPrevRange {
     my $self = shift;
-    return Tk86::list_result ( scalar $self->_dispatch ( 'tagPrevrange', @_ ) );
+    return Tk86::list_result ( scalar $self->tag ( 'prevrange', @_ ) );
 }
 
 sub tagRanges {
@@ -1340,7 +1340,7 @@ sub tagRanges {
 
 sub tagNames {
     my $self = shift;
-    return Tk86::list_result ( scalar $self->_dispatch ( 'tagNames', @_ ) );
+    return Tk86::list_result ( scalar $self->tag ( 'names', @_ ) );
 }
 
 sub markNames {

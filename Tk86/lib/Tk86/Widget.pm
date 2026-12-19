@@ -691,11 +691,18 @@ sub _install_aliases ( $class, $aliases ) {
     no strict 'refs';
     for my $method ( sort keys %{$aliases} ) {
         next if defined &{"${class}::${method}"};
-        my $target = lcfirst($method);
-        if ( $target ne $method && $class->can ($target) ) {
+        my $spec = $aliases->{$method};
+        my ( $target, @prefix );
+        if ( ref($spec) eq 'ARRAY' && @{$spec} ) {
+            ( $target, @prefix ) = @{$spec};
+        }
+        else {
+            $target = lcfirst($method);
+        }
+        if ( defined($target) && $target ne $method && $class->can ($target) ) {
             *{"${class}::${method}"} = sub {
                 my $self = shift;
-                return $self->$target (@_);
+                return $self->$target ( @prefix, @_ );
             };
             next;
         }
