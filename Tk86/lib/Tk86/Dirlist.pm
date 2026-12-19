@@ -5,6 +5,31 @@ use Cwd       qw(getcwd);
 use DirHandle ();
 use parent 'Tk86::HList';
 
+my %META = (
+    '-directory'    => [ 'directory',    'Directory',    '.' ],
+    '-sort'         => [ 'sort',         'Sort',         'name' ],
+    '-showsymlinks' => [ 'showsymlinks', 'Showsymlinks', 0 ],
+    '-lazyload'     => [ 'lazyload',     'Lazyload',     0 ],
+    '-batchsize'    => [ 'batchsize',    'Batchsize',    200 ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
 sub new ( $class, $parent, %args ) {
     my $directory    = delete $args{-directory}    // '.';
     my $sort         = delete $args{-sort}         // 'name';
@@ -13,6 +38,7 @@ sub new ( $class, $parent, %args ) {
     my $batchsize    = delete $args{-batchsize}    // 200;
     $args{-separator} = '/' unless exists $args{-separator};
     my $self = $class->SUPER::new ( $parent, %args );
+    $self->{_options}{-directory}    = $directory;
     $self->{_options}{-sort}         = $sort;
     $self->{_options}{-showsymlinks} = $showsymlinks;
     $self->{_options}{-lazyload}     = $lazyload;
@@ -233,31 +259,16 @@ sub directory ( $self, $value = undef ) {
             $self->itemConfigure ( $full, 0, -image => $self->getimage ('act_fold') );
         }
         $self->{_directory} = $full;
+        $self->{_options}{-directory} = $full;
         $self->_exposed_option_set ( -directory => $full );
     }
     return $self->{_directory};
 }
 
 sub configure ( $self, @args ) {
-    if ( @args == 1 && $args[0] eq '-directory' ) {
-        return [ '-directory', 'directory', 'Directory', undef, $self->{_directory} ];
-    }
-    if ( @args == 1 && $args[0] eq '-sort' ) {
-        return [ '-sort', 'sort', 'Sort', undef, $self->{_options}{-sort} ];
-    }
-    if ( @args == 1 && $args[0] eq '-showsymlinks' ) {
-        return [
-            '-showsymlinks', 'showsymlinks', 'Showsymlinks',
-            undef,           $self->{_options}{-showsymlinks}
-        ];
-    }
-    if ( @args == 1 && $args[0] eq '-lazyload' ) {
-        return [ '-lazyload', 'lazyload', 'Lazyload', undef, $self->{_options}{-lazyload} ];
-    }
-    if ( @args == 1 && $args[0] eq '-batchsize' ) {
-        return [ '-batchsize', 'batchsize', 'Batchsize', undef, $self->{_options}{-batchsize} ];
-    }
-    if ( @args == 1 ) {
+    if ( @args == 1 && !ref( $args[0] ) ) {
+        return Tk86::list_result ( $self->_custom_option_row ( $args[0] ) )
+            if exists $META{ $args[0] };
         return $self->SUPER::configure ( $args[0] );
     }
     if ( !@args ) {

@@ -6,6 +6,33 @@ use DirHandle  ();
 use File::Spec ();
 use parent 'Tk86::Tree';
 
+my %META = (
+    '-dircmd'       => [ 'dirCmd',       'DirCmd',       undef ],
+    '-directory'    => [ 'directory',    'Directory',    '.' ],
+    '-value'        => [ '-directory',   'Directory',    '.' ],
+    '-showhidden'   => [ 'showHidden',   'ShowHidden',   0 ],
+    '-image'        => [ 'image',        'Image',        'folder' ],
+    '-sort'         => [ 'sort',         'Sort',         'name' ],
+    '-showsymlinks' => [ 'showsymlinks', 'Showsymlinks', 0 ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
 sub new ( $class, $parent, %args ) {
     my $directory = delete $args{-directory};
     my $value     = delete $args{-value};
@@ -53,13 +80,15 @@ sub _sort_names ( $self, $dir, @names ) {
     return @names if $mode eq 'none';
     if ( $mode eq 'size' ) {
         return CORE::sort {
-            ( -s File::Spec->catfile ( $dir, $b ) ) <=> ( -s File::Spec->catfile ( $dir, $a ) )
+            ( ( -s File::Spec->catfile ( $dir, $b ) ) // 0 )
+                <=> ( ( -s File::Spec->catfile ( $dir, $a ) ) // 0 )
                 || lc($a) cmp lc($b)
         } @names;
     }
     if ( $mode eq 'date' ) {
         return CORE::sort {
-            ( -M File::Spec->catfile ( $dir, $a ) ) <=> ( -M File::Spec->catfile ( $dir, $b ) )
+            ( ( -M File::Spec->catfile ( $dir, $a ) ) // 0 )
+                <=> ( ( -M File::Spec->catfile ( $dir, $b ) ) // 0 )
                 || lc($a) cmp lc($b)
         } @names;
     }
@@ -184,15 +213,8 @@ sub OpenCmd ( $self, $dir ) {
 
 sub configure ( $self, @args ) {
     if ( @args == 1 && !ref( $args[0] ) ) {
-        if ( $args[0] eq '-value' ) {
-            return [ '-value', '-directory', 'Directory', undef, $self->{_directory} ];
-        }
-        if ( $args[0] =~ /\A-(?:directory|showhidden|dircmd|image|sort|showsymlinks)\z/ ) {
-            return [
-                $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
-                undef,    $self->cget ( $args[0] )
-            ];
-        }
+        return Tk86::list_result ( $self->_custom_option_row ( $args[0] ) )
+            if exists $META{ $args[0] };
         return $self->SUPER::configure ( $args[0] );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
@@ -267,10 +289,6 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
         }
         for ( my $index = 0 ; $index < @args ; $index += 2 ) {
             my ( $option, $value ) = @args[ $index, $index + 1 ];
-            if ( $self->_custom_option_registered ($option) && !defined($value) ) {
-                $self->_exposed_option_set ( $option, $value );
-                next;
-            }
             my $ok = eval { $self->$tk86_original_configure ( $option => $value ); 1 };
             if ( !$ok ) {
                 my $error = $@;
