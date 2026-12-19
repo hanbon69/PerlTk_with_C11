@@ -4,8 +4,63 @@ use Carp ();
 use parent 'Tk86::Canvas';
 use Tk86 ();
 
+my %DEFAULT = (
+    -width              => 0,
+    -length             => 0,
+    -from               => 0,
+    -to                 => 100,
+    -blocks             => 10,
+    -padx               => 0,
+    -pady               => 0,
+    -gap                => 1,
+    -colors             => undef,
+    -relief             => 'sunken',
+    -anchor             => 'w',
+    -resolution         => 1.0,
+    -highlightthickness => 0,
+    -troughcolor        => 'grey55',
+    -foreground         => 'Black',
+);
+
+my %META = (
+    '-width'              => [ undef,                undef,                0 ],
+    '-length'             => [ undef,                undef,                0 ],
+    '-from'               => [ undef,                undef,                0 ],
+    '-to'                 => [ undef,                undef,                100 ],
+    '-blocks'             => [ undef,                undef,                10 ],
+    '-padx'               => [ 'padX',               'Pad',                0 ],
+    '-pady'               => [ 'padY',               'Pad',                0 ],
+    '-gap'                => [ undef,                undef,                1 ],
+    '-colors'             => [ undef,                undef,                undef ],
+    '-relief'             => [ 'relief',             'Relief',             'sunken' ],
+    '-value'              => [ undef,                undef,                undef ],
+    '-variable'           => [ undef,                undef,                undef ],
+    '-anchor'             => [ 'anchor',             'Anchor',             'w' ],
+    '-resolution'         => [ undef,                undef,                1.0 ],
+    '-highlightthickness' => [ 'highlightThickness', 'HighlightThickness', 0 ],
+    '-troughcolor'        => [ 'troughColor',        'Background',         'grey55' ],
+    '-foreground'         => [ 'foreground',         'Foreground',         'Black' ],
+    '-fg'                 => [ 'foreground',         'Foreground',         'Black' ],
+);
+
+sub ClassInit ( $class, $mw = undef ) {
+    return $class unless defined $mw;
+    Tk86::Canvas::ClassInit ( $class, $mw );
+    $mw->bindClass (
+        $class,
+        '<Configure>',
+        sub {
+            my ($widget) = @_;
+            return unless ref($widget) && eval { $widget->can ('_layoutRequest') };
+            $widget->_layoutRequest (1);
+            return;
+        }
+    );
+    return $class;
+}
+
 my @CUSTOM = qw(
-    -from -to -blocks -gap -colors -length -padx -pady -anchor
+    -from -to -blocks -gap -colors -length -width -padx -pady -anchor
     -resolution -value -variable -troughcolor -foreground
 );
 
@@ -15,32 +70,45 @@ sub new ( $class, $parent, %args ) {
     for my $key (@CUSTOM) {
         $custom{$key} = delete $args{$key} if exists $args{$key};
     }
-    $custom{-foreground} = delete $args{-fg}    if exists $args{-fg};
-    $custom{-width}      = delete $args{-width} if exists $args{-width};
-    my $thickness  = $custom{-width}  // 20;
-    my $length     = $custom{-length} // 100;
-    my $anchor     = $custom{-anchor} // 'w';
+    $custom{-foreground} = delete $args{-fg} if exists $args{-fg};
+    my $thickness  = exists $custom{-width}  ? $custom{-width}  : $DEFAULT{-width};
+    my $length     = exists $custom{-length} ? $custom{-length} : $DEFAULT{-length};
+    my $anchor     = exists $custom{-anchor} ? $custom{-anchor} : $DEFAULT{-anchor};
     my $horizontal = $anchor =~ /[ew]/;
-    my $self       = $class->_create (
+    my %defaults   = (
+        -relief             => $DEFAULT{-relief},
+        -highlightthickness => $DEFAULT{-highlightthickness},
+    );
+    my $self = $class->_create (
         $parent, 'canvas', 'progressBar',
         -width  => $horizontal ? $length    : $thickness,
         -height => $horizontal ? $thickness : $length,
-        %args
+        %defaults,
+        %args,
     );
-    $self->{_from}        = $custom{-from}   // 0;
-    $self->{_to}          = $custom{-to}     // 100;
-    $self->{_blocks}      = $custom{-blocks} // 10;
-    $self->{_gap}         = $custom{-gap}    // 1;
-    $self->{_colors}      = $custom{-colors};
-    $self->{_length}      = $length;
-    $self->{_width}       = $thickness;
-    $self->{_padx}        = $custom{-padx} // 0;
-    $self->{_pady}        = $custom{-pady} // 0;
-    $self->{_anchor}      = $anchor;
-    $self->{_resolution}  = $custom{-resolution}  // 1;
-    $self->{_troughcolor} = $custom{-troughcolor} // '#bdbdbd';
-    $self->{_foreground}  = $custom{-foreground}  // 'blue';
-    $self->{_value}       = $custom{-value}       // $self->{_from};
+    $self->{_from}   = exists $custom{-from}   ? $custom{-from}   : $DEFAULT{-from};
+    $self->{_to}     = exists $custom{-to}     ? $custom{-to}     : $DEFAULT{-to};
+    $self->{_blocks} = exists $custom{-blocks} ? $custom{-blocks} : $DEFAULT{-blocks};
+    $self->{_gap}    = exists $custom{-gap}    ? $custom{-gap}    : $DEFAULT{-gap};
+    $self->{_colors} = $custom{-colors};
+    $self->{_length} = $length;
+    $self->{_width}  = $thickness;
+    $self->{_padx}   = exists $custom{-padx} ? $custom{-padx} : $DEFAULT{-padx};
+    $self->{_pady}   = exists $custom{-pady} ? $custom{-pady} : $DEFAULT{-pady};
+    $self->{_anchor} = $anchor;
+    $self->{_resolution} =
+        exists $custom{-resolution}
+        ? $custom{-resolution}
+        : $DEFAULT{-resolution};
+    $self->{_troughcolor} =
+        exists $custom{-troughcolor}
+        ? $custom{-troughcolor}
+        : $DEFAULT{-troughcolor};
+    $self->{_foreground} =
+        exists $custom{-foreground}
+        ? $custom{-foreground}
+        : $DEFAULT{-foreground};
+    $self->{_value} = exists $custom{-value} ? $custom{-value} : undef;
 
     if ( $custom{-variable} ) {
         $self->{_variable} = Tk86::variable ( $custom{-variable} );
@@ -51,7 +119,7 @@ sub new ( $class, $parent, %args ) {
     $self->value ( $self->{_value} ) if exists $custom{-value};
     $self->_apply_geometry;
     $self->_draw;
-    $self->bind ( '<Configure>', sub { $self->_draw } );
+    $class->ClassInit ( $self->MainWindow );
     return $self;
 }
 
@@ -61,7 +129,7 @@ sub _current_value ($self) {
         my $value = $self->{_variable}->Get;
         return defined($value) ? $value : $self->{_from};
     }
-    return $self->{_value};
+    return defined( $self->{_value} ) ? $self->{_value} : $self->{_from};
 }
 
 sub _trace_draw ( $self, $index, $value, @extra ) {
@@ -197,8 +265,11 @@ sub _dimension_pixels ( $self, $value, $fallback = 0 ) {
 sub _geometry_dimensions ($self) {
     my $border = $self->cget ('-borderwidth') + $self->cget ('-highlightthickness');
     my $length = $self->_dimension_pixels ( $self->{_length}, 0 );
-    $length = abs( $self->{_to} - $self->{_from} ) + 2 * abs( $self->{_padx} ) + 2 * $border
-        if $length <= 0;
+    if ( $length <= 0 ) {
+        my $range = abs( $self->{_to} - $self->{_from} );
+        $length = $range + 2 * abs( $self->{_padx} ) + 2 * $border;
+        $length = $range + 1 if $length <= $range;
+    }
     my $width = $self->_dimension_pixels ( $self->{_width}, 0 );
     $width = 10 + 2 * abs( $self->{_pady} ) + 2 * $border
         if $width <= 0;
@@ -302,9 +373,10 @@ sub variable ( $self, $ref = undef ) {
 
 sub configure ( $self, @args ) {
     if ( @args > 1 ) {
-        my %args           = @args;
-        my $needs_geometry = 0;
-        my $needs_draw     = 0;
+        my %args             = @args;
+        my $needs_geometry   = 0;
+        my $needs_draw       = 0;
+        my $needs_regeometry = 0;
         if ( exists $args{-length} ) {
             $self->{_length} = delete $args{-length};
             $needs_geometry = 1;
@@ -347,10 +419,20 @@ sub configure ( $self, @args ) {
             $self->{_variable}->AddTrace ( 'w', $self->{_trace} );
             $needs_draw = 1;
         }
+        if (   exists $args{-highlightthickness}
+            || exists $args{-borderwidth}
+            || exists $args{-bd} )
+        {
+            $needs_regeometry = 1;
+        }
         $self->_apply_geometry if $needs_geometry;
-        return $self           if !%args && ( $needs_geometry || $needs_draw );
+        $self->_draw           if $needs_geometry || $needs_draw;
+        return $self           if !%args;
         my $result = Tk86::Widget::configure ( $self, %args );
-        $self->_draw if $needs_draw;
+        if ($needs_regeometry) {
+            $self->_apply_geometry;
+            $self->_draw;
+        }
         return $result;
     }
     return Tk86::Widget::configure ( $self, @args );
@@ -378,6 +460,47 @@ sub cget ( $self, $option ) {
     return $self->{_foreground}    if $option eq '-foreground' || $option eq '-fg';
     return $self->{_variable}->Ref if $option eq '-variable' && $self->{_variable};
     return Tk86::Widget::cget ( $self, $option );
+}
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
 }
 
 use Tk86::WidgetOptions ();

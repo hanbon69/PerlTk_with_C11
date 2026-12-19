@@ -51,8 +51,9 @@
 - `t/stage23-compat.t` 119건: NoteBook configure list/scalar 반환형, NBFrame 옵션 노출·탭/본문 스타일 전파, NoteBook/NBFrame Tk 8.4 기본값
 - `t/stage24-compat.t` 80건: IconList Tk 8.4 기본 옵션, Canvas bindtags, 마우스·키보드·스캔·Home/End 바인딩, CancelRepeat
 - `t/stage25-compat.t` 156건: Balloon Tk 8.4 기본값·configure 메타데이터, ClassInit all 태그 전역 바인딩, Motion/Popup/Deactivate/Subclient/Verify/타이머/파괴 정리
-- Tcl/Tk 8.6.18: **117개 프로그램·13933건 통과**
-- 시스템 Tcl/Tk 8.6.17: **117개 프로그램·13933건 통과**
+- `t/stage26-compat.t` 149건: ProgressBar Tk 8.4 기본값·configure DB/class/default 행, ClassInit XYscrollBind/Configure 바인딩, 0 크기 자동 기하, 미설정 value의 from 추적, 색상/전경 별칭
+- Tcl/Tk 8.6.18: **118개 프로그램·14082건 통과**
+- 시스템 Tcl/Tk 8.6.17: **118개 프로그램·14082건 통과**
 
 ## 4. 적용 위젯
 
