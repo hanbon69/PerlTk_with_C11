@@ -69,8 +69,9 @@
 - `t/stage41-compat.t` 632건: HList Tk 8.4 기본값(10/0/#ececec/Black/20/10/5/2/1/1)·separator/selectMode/selectBackground/selectForeground/itemType/columns/browseCmd/command/dragCmd/dropCmd/drawBranch/gap/padX/padY/selectBorderWidth/sizeCmd/wideSelection/indicatorCmd/exportSelection/foreground/xScrollCommand/yScrollCommand/ignoreInvoke/openCmd/closeCmd configure 행, 단일 configure 오류 해소
 - `t/stage42-compat.t` 540건: TList Tk 8.4 기본값(selectbackground #ececec/selectforeground Black/foreground Black/height 10/width 20/selectborderwidth 1/padx·pady 2)·selectMode/selectBackground/selectForeground/itemType/separator/indent/indicator/browseCmd/command/orient/state/selectBorderWidth/padX/padY/sizeCmd/data/xScrollCommand/yScrollCommand configure 행, 텍스트/이미지 모드 전체 행 5필드·고유성
 - `t/stage43-compat.t` 310건: Menu Tk 8.4 기본값(borderwidth 2/selectcolor #b03060)·borderwidth/selectcolor/foreground configure 5필드 DB/class/default 행·`-bd` canonical `-borderwidth` 조회·생성자 `-bd` 별칭 보존·전체 행 5필드·고유성·현재값 갱신
-- Tcl/Tk 8.6.18: **135개 프로그램·18853건 통과**
-- 시스템 Tcl/Tk 8.6.17: **135개 프로그램·18853건 통과**
+- `t/stage44-compat.t` 862건: TixGrid Tk 8.4 기본값(selectunit row/selectbackground #ececec/selectforeground Black/selectborderwidth 1/leftmargin·topmargin 1/width 4/height 10/font Helvetica -12 bold/borderwidth 2/relief sunken)·Tk 8.4 및 확장 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-format` canonical 조회·5필드 별칭 행·`-xscrollcommand`/`-yscrollcommand` 콜백·`-font` Font 객체 반환·전체 행 5필드·고유성·현재값 갱신
+- Tcl/Tk 8.6.18: **136개 프로그램·19720건 통과**
+- 시스템 Tcl/Tk 8.6.17: **136개 프로그램·19720건 통과**
 
 ## 4. 적용 위젯
 

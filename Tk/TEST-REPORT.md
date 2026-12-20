@@ -722,7 +722,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - HList Tk 8.4 기본값·옵션 메타데이터 패리티: HList indent 10/indicator 0/selectbackground #ececec/selectforeground Black/width 20/height 10/gap 5/padx·pady 2/selectborderwidth 1/wideselection 1/foreground Black 기본값과 separator/selectMode/selectBackground/selectForeground/itemType/columns/browseCmd/command/dragCmd/dropCmd/drawBranch/gap/padX/padY/selectBorderWidth/sizeCmd/wideSelection/indicatorCmd/exportSelection/foreground/xScrollCommand/yScrollCommand/ignoreInvoke/openCmd/closeCmd configure 5필드 DB/class/default 행을 보강하고 `-ignoreinvoke`/`-opencmd`/`-closecmd` 단일 configure 오류를 해소했다. Tree가 Tk 8.4 Tree 기본값 indicator 1/indent 20을 유지하도록 보강하고 회귀 `t/stage41-compat.t` 632건을 추가했다. 기존 HList indicator 기능 회귀는 명시적 `-indicator 1`로 유지했다.
 - TList Tk 8.4 기본값·옵션 메타데이터 패리티: TList selectbackground #ececec/selectforeground Black/foreground Black/height 10/width 20/selectborderwidth 1/padx·pady 2 기본값과 selectMode/selectBackground/selectForeground/foreground/height/width/itemType/separator/indent/indicator/browseCmd/command/orient/state/selectBorderWidth/padX/padY/sizeCmd/data/xScrollCommand/yScrollCommand configure 5필드 DB/class/default 행을 보강하고 x/y scrollcommand 기본 cget·내부 Listbox/HList 전달을 정리했다. 텍스트/이미지 모드 전체 행 5필드·고유성·현재값 갱신을 검증하고, Tk 버전별 Listbox 행 높이 차이에 맞춰 tlist.t 좌표 계산을 실제 bbox 기반으로 정리하며 회귀 `t/stage42-compat.t` 540건을 추가했다.
 - Menu Tk 8.4 기본값·옵션 메타데이터 패리티: Menu borderwidth 2/selectcolor #b03060 기본값과 borderwidth(borderWidth/BorderWidth/2)·selectcolor(selectColor/Background/#b03060)·foreground(foreground/undef/undef, 현재 #000000) configure 5필드 DB/class/default 행, `-bd` canonical `-borderwidth` 조회, activebackground #ececec·activeforeground #000000·background #d9d9d9·disabledforeground #a3a3a3·relief raised·takefocus 0·tearoff 1·type normal·cursor arrow·font TkMenuFont 기본값, 전체 configure 행 5필드·고유성·현재값 갱신을 검증하고 회귀 `t/stage43-compat.t` 310건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **135개 프로그램·18853건 통과**. 8.6.17·8.6.0에서도 전체 통과(18853·18850건).
+- TixGrid Tk 8.4 기본값·옵션 메타데이터 패리티: TixGrid selectunit row/selectmode single/selectbackground #ececec/selectforeground Black/selectborderwidth 1/font Helvetica -12 bold/foreground Black/background #d9d9d9/height 10/width 4/leftmargin·topmargin 1/borderwidth 2/relief sunken/padx·pady 2/highlightthickness 2/highlightcolor Black/takefocus 1 기본값과 selectUnit/selectMode/selectBackground/selectForeground/selectBorderWidth/font/foreground/background/height/width/leftMargin/topMargin/browseCmd/command/itemType/floatingCols/floatingRows/sizeCmd/editNotifyCmd/editDoneCmd/formatCmd/state/padX/padY/relief/highlight*/takeFocus/cursor/xScrollCommand/yScrollCommand configure 5필드 DB/class/default 행을 정렬하고 `-bd`/`-bg`/`-format` canonical 조회·5필드 별칭 행·`-xscrollcommand`/`-yscrollcommand` 콜백·`-font` Tk86::Font 반환·`-width`/`-height` canvas 반영을 검증했다. 기존 `t/tixgrid.t`의 셀 선택·포맷 회귀는 명시적 `-selectunit cell`·`-leftmargin 0 -topmargin 0`로 유지하고 `t/stage12-compat.t` TixGrid 픽스처도 명시적 cell 단위를 사용하도록 정리하며 회귀 `t/stage44-compat.t` 862건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **136개 프로그램·19720건 통과**. 8.6.17·8.6.0에서도 전체 통과(19720·19717건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -744,9 +745,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **135개 프로그램·18853건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **135개 프로그램·18853건 통과**
-- 번들 JPEG 6b: **135개 프로그램·18853건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **136개 프로그램·19720건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **136개 프로그램·19720건 통과**
+- 번들 JPEG 6b: **136개 프로그램·19720건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

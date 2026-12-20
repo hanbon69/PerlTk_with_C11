@@ -380,7 +380,7 @@ sub shape_row {
     shape_empty ( 'TList infoSelection after clear', sub { $tlist->infoSelection } );
     $tlist->destroy;
 
-    my $grid = $mw->TixGrid;
+    my $grid = $mw->TixGrid ( -selectunit => 'cell' );
     $grid->set          ( 1, 1, -text => 'cell' );
     $grid->anchorSet    ( 1, 1 );
     $grid->selectionSet ( 1, 1 );

@@ -111,7 +111,7 @@ $grid->selection ( 'set', 1, 1 );
 my @selection_items =
     Tk86::splitList ( $grid->Subwidget ('canvas')->find ( 'withtag', 'selection' ) );
 ok ( scalar @selection_items, 'selection is drawn on the canvas' );
-is ( $grid->cget ('-selectbackground'), '#a0a0ff', 'selectbackground option' );
+is ( $grid->cget ('-selectbackground'), '#ececec', 'selectbackground option' );
 
 my ( $browse_x, $browse_y );
 $grid->configure ( -browsecmd => sub { $browse_x = $_[1]; $browse_y = $_[2] } );
@@ -350,7 +350,7 @@ $mover->move ( 'row', 2, 3, -1 );
 is ( $mover->get ( 0, 1, '-text' ), 'r1', 'negative range move shifts rows back' );
 is ( $mover->get ( 0, 2, '-text' ), 'r2', 'negative range move keeps row order' );
 
-my $sized = $mw->TixGrid;
+my $sized = $mw->TixGrid ( -selectunit => 'cell' );
 $sized->pack;
 $sized->set ( 0, 0, -text => 'w0' );
 $sized->set ( 1, 0, -text => 'w1' );
@@ -408,7 +408,7 @@ my $bad_size_index = eval { $sized->size ( 'column', -1 ); 1 };
 ok   ( !$bad_size_index, 'negative size index is rejected' );
 like ( $@, qr/non-negative integer/, 'negative size index reports an error' );
 
-my $fmt = $mw->TixGrid;
+my $fmt = $mw->TixGrid ( -leftmargin => 0, -topmargin => 0, -selectunit => 'cell' );
 $fmt->pack;
 $fmt->set ( 0, 0, -text => 'f0' );
 $fmt->set ( 1, 0, -text => 'f1' );
@@ -610,7 +610,13 @@ is_deeply (
     'top margin calls x_margin and main only'
 );
 
-my $frozen = $mw->TixGrid ( -leftmargin => 1, -topmargin => 1, -width => 300, -height => 150 );
+my $frozen = $mw->TixGrid (
+    -leftmargin => 1,
+    -topmargin  => 1,
+    -selectunit => 'cell',
+    -width      => 300,
+    -height     => 150
+);
 $frozen->pack;
 $frozen->set ( $_, $_, -text => "z$_" ) for 0 .. 19;
 $mw->update;
@@ -665,7 +671,7 @@ is ( $frozen->{_editor}{canvas}->PathName,
     $frozen_top->PathName, 'top margin editor uses the overlay canvas' );
 $frozen->editCancel;
 
-my $no_margin = $mw->TixGrid;
+my $no_margin = $mw->TixGrid ( -leftmargin => 0, -topmargin => 0 );
 $no_margin->pack;
 $no_margin->set ( 0, 0, -text => 'plain' );
 $mw->update;
@@ -1023,6 +1029,7 @@ is_deeply (
 
 my $select_calls = 0;
 my $api          = $mw->TixGrid (
+    -selectunit => 'cell',
     -selectmode => 'multiple',
     -browsecmd  => sub { $select_calls++ },
 );
@@ -1174,6 +1181,7 @@ is_deeply ( [ grep { !Tk86::TixGrid->can ($_) } @state_handlers ],
 
 my ( @state_browse, @state_command, @state_sizecmd );
 my $state_api = $mw->TixGrid (
+    -selectunit   => 'cell',
     -selectmode   => 'extended',
     -itemtype     => 'text',
     -floatingcols => 2,
@@ -1192,7 +1200,7 @@ is ( $state_api->cget ('-itemtype'),          'text', 'TixGrid itemtype option' 
 is ( $state_api->cget ('-floatingcols'),      2,      'TixGrid floatingcols option' );
 is ( $state_api->cget ('-floatingrows'),      1,      'TixGrid floatingrows option' );
 is ( ref( $state_api->cget ('-sizecmd') ),    'CODE', 'TixGrid sizecmd option' );
-is ( $state_api->cget ('-selectborderwidth'), 0,      'TixGrid selectborderwidth option' );
+is ( $state_api->cget ('-selectborderwidth'), 1,      'TixGrid selectborderwidth option' );
 ok ( scalar @state_sizecmd, 'TixGrid sizecmd callback runs on redraw' );
 $state_api->configure ( -selectborderwidth => 2 );
 is ( $state_api->cget ('-selectborderwidth'), 2, 'TixGrid selectborderwidth can be reconfigured' );

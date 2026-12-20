@@ -6,20 +6,204 @@ use Tk86            ();
 use Tk86::Canvas    ();
 use Tk86::Entry     ();
 use Tk86::Ev        ();
+use Tk86::Font      ();
 use Tk86::Scrollbar ();
 
 my %PASSIVE = map { $_ => 1 } qw(
     -bordercolor -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand
-    -editdonecmd -editnotifycmd -formatcmd -format -gridded -selectmode -selectunit
+    -editdonecmd -editnotifycmd -formatcmd -gridded -selectmode -selectunit
     -state -anchor -width -height -font -foreground -leftmargin -topmargin
 );
 
+my %DEFAULT = (
+    -selectunit        => 'row',
+    -selectmode        => 'single',
+    -state             => 'normal',
+    -gridded           => 1,
+    -bordercolor       => 'black',
+    -font              => 'Helvetica -12 bold',
+    -foreground        => 'Black',
+    -formatcmd         => undef,
+    -leftmargin        => 1,
+    -topmargin         => 1,
+    -selectbackground  => '#ececec',
+    -selectforeground  => 'Black',
+    -selectborderwidth => 1,
+    -itemtype          => 'text',
+    -floatingcols      => 0,
+    -floatingrows      => 0,
+    -sizecmd           => undef,
+    -browsecmd         => undef,
+    -command           => undef,
+    -width             => 4,
+    -height            => 10,
+    -xscrollcommand    => undef,
+    -yscrollcommand    => undef,
+    -dragcmd           => undef,
+    -dragcommand       => undef,
+    -dropcmd           => undef,
+    -dropcommand       => undef,
+    -editnotifycmd     => undef,
+    -editstartcmd      => undef,
+    -editclass         => 'Entry',
+    -editdonecmd       => undef,
+    -xdndcommand       => undef,
+    -xdndexport        => 0,
+);
+
+my %META = (
+    '-background'          => [ 'background',          'Background',    '#d9d9d9' ],
+    '-bd'                  => [ 'borderWidth',         'BorderWidth',   2 ],
+    '-bg'                  => [ 'background',          'Background',    '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',   2 ],
+    '-browsecmd'           => [ 'browseCmd',           'BrowseCmd',     '' ],
+    '-command'             => [ 'command',             'Command',       '' ],
+    '-cursor'              => [ 'cursor',              'Cursor',        '' ],
+    '-editdonecmd'         => [ 'editDoneCmd',         'EditDoneCmd',   '' ],
+    '-editnotifycmd'       => [ 'editNotifyCmd',       'EditNotifyCmd', '' ],
+    '-fg'                  => [ 'foreground',          'Foreground',    'Black' ],
+    '-floatingcols'        => [ 'floatingCols',        'FloatingCols',  0 ],
+    '-floatingrows'        => [ 'floatingRows',        'FloatingRows',  0 ],
+    '-font'                => [ 'font',                'Font',          'Helvetica -12 bold' ],
+    '-foreground'          => [ 'foreground',          'Foreground',    'Black' ],
+    '-formatcmd'           => [ 'formatCmd',           'FormatCmd',     '' ],
+    '-height'              => [ 'height',              'Height',        10 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  2 ],
+    '-itemtype'            => [ 'itemType',            'ItemType',            'text' ],
+    '-leftmargin'          => [ 'leftMargin',          'LeftMargin',          1 ],
+    '-padx'                => [ 'padX',                'Pad',                 2 ],
+    '-pady'                => [ 'padY',                'Pad',                 2 ],
+    '-relief'              => [ 'relief',              'Relief',              'sunken' ],
+    '-selectbackground'    => [ 'selectBackground',    'Foreground',          '#ececec' ],
+    '-selectborderwidth'   => [ 'selectBorderWidth',   'BorderWidth',         1 ],
+    '-selectforeground'    => [ 'selectForeground',    'Background',          'Black' ],
+    '-selectmode'          => [ 'selectMode',          'SelectMode',          'single' ],
+    '-selectunit'          => [ 'selectUnit',          'SelectUnit',          'row' ],
+    '-sizecmd'             => [ 'sizeCmd',             'SizeCmd',             '' ],
+    '-state'               => [ undef,                 undef,                 'normal' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           1 ],
+    '-topmargin'           => [ 'topMargin',           'TopMargin',           1 ],
+    '-width'               => [ 'width',               'Width',               4 ],
+    '-xscrollcommand'      => [ 'xScrollCommand',      'ScrollCommand',       '' ],
+    '-yscrollcommand'      => [ 'yScrollCommand',      'ScrollCommand',       '' ],
+    '-gridded'             => [ 'gridded',             'Gridded',             1 ],
+    '-bordercolor'         => [ 'bordercolor',         'Bordercolor',         'black' ],
+    '-dragcmd'             => [ 'dragCmd',             'DragCmd',             undef ],
+    '-dragcommand'         => [ 'dragCommand',         'DragCommand',         undef ],
+    '-dropcmd'             => [ 'dropCmd',             'DropCmd',             undef ],
+    '-dropcommand'         => [ 'dropCommand',         'DropCommand',         undef ],
+    '-editstartcmd'        => [ 'editStartCmd',        'EditStartCmd',        undef ],
+    '-editclass'           => [ 'editClass',           'EditClass',           'Entry' ],
+    '-xdndcommand'         => [ 'xdndCommand',         'XdndCommand',         undef ],
+    '-xdndexport'          => [ 'xdndExport',          'XdndExport',          0 ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    if ( my $meta = $META{$option} ) {
+        return @{$meta};
+    }
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    if ( $option eq '-bd' ) {
+        return $self->_custom_option_row ('-borderwidth');
+    }
+    if ( $option eq '-bg' ) {
+        return $self->_custom_option_row ('-background');
+    }
+    if ( $option eq '-format' ) {
+        return $self->_custom_option_row ('-formatcmd');
+    }
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    $value = undef if $option eq '-cursor' && defined($value) && $value eq '';
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if ( ref($row) eq 'ARRAY' && defined( $row->[0] ) ) {
+            my $option = $row->[0];
+            if ( $option eq '-bd' ) {
+                next if $placed{'-bd'}++;
+                my $value = eval { $self->cget ('-borderwidth') };
+                push @out, [ '-bd', 'borderWidth', 'BorderWidth', 2, $value ];
+                next;
+            }
+            if ( $option eq '-bg' ) {
+                next if $placed{'-bg'}++;
+                my $value = eval { $self->cget ('-background') };
+                push @out, [ '-bg', 'background', 'Background', '#d9d9d9', $value ];
+                next;
+            }
+            if ( $meta{$option} ) {
+                next if $placed{$option}++;
+                push @out, $self->_custom_option_row ($option);
+                next;
+            }
+        }
+        $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+        push @out, $row;
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, %args ) {
+    if ( exists $args{-bd} && !exists $args{-borderwidth} ) {
+        $args{-borderwidth} = delete $args{-bd};
+    }
+    else {
+        delete $args{-bd};
+    }
+    if ( exists $args{-bg} && !exists $args{-background} ) {
+        $args{-background} = delete $args{-bg};
+    }
+    else {
+        delete $args{-bg};
+    }
+    if ( exists $args{-fg} && !exists $args{-foreground} ) {
+        $args{-foreground} = delete $args{-fg};
+    }
+    else {
+        delete $args{-fg};
+    }
+    if ( exists $args{-format} && !exists $args{-formatcmd} ) {
+        $args{-formatcmd} = delete $args{-format};
+    }
+    else {
+        delete $args{-format};
+    }
     my %frame_args;
     for my $name ( keys %args ) {
         $frame_args{$name} = delete $args{$name}
             if $name =~
-            /\A-(?:background|borderwidth|relief|width|height|takefocus|cursor|padx|pady|highlightthickness|highlightbackground|highlightcolor)\z/;
+            /\A-(?:background|borderwidth|relief|takefocus|cursor|padx|pady|highlightthickness|highlightbackground|highlightcolor)\z/;
+    }
+    my %frame_defaults = (
+        -borderwidth        => 2,
+        -relief             => 'sunken',
+        -padx               => 2,
+        -pady               => 2,
+        -highlightthickness => 2,
+        -highlightcolor     => 'Black',
+        -takefocus          => 1,
+    );
+    for my $name ( keys %frame_defaults ) {
+        $frame_args{$name} = $frame_defaults{$name}
+            unless exists $frame_args{$name};
     }
     my $self      = $class->_create ( $parent, 'frame', 'tixGrid', %frame_args );
     my $margin_bg = eval { $self->cget ('-background') } // '#d9d9d9';
@@ -54,11 +238,25 @@ sub new ( $class, $parent, %args ) {
         -yscrollincrement   => 1,
         -background         => $margin_bg,
     );
-    $canvas->pack      ( -side => 'top',    -expand => 1, -fill => 'both' );
-    $ysb->pack         ( -side => 'right',  -fill   => 'y' );
-    $xsb->pack         ( -side => 'bottom', -fill   => 'x' );
-    $canvas->configure ( -xscrollcommand => [ 'set', $xsb ] );
-    $canvas->configure ( -yscrollcommand => [ 'set', $ysb ] );
+    $canvas->pack ( -side => 'top',    -expand => 1, -fill => 'both' );
+    $ysb->pack    ( -side => 'right',  -fill   => 'y' );
+    $xsb->pack    ( -side => 'bottom', -fill   => 'x' );
+    $canvas->configure (
+        -xscrollcommand => sub {
+            my (@args) = @_;
+            $xsb->set (@args);
+            $self->_call ( $self->{_options}{-xscrollcommand}, @args )
+                if $self->{_options};
+            return;
+        },
+        -yscrollcommand => sub {
+            my (@args) = @_;
+            $ysb->set (@args);
+            $self->_call ( $self->{_options}{-yscrollcommand}, @args )
+                if $self->{_options};
+            return;
+        },
+    );
     $xsb->configure (
         -command => sub {
             $canvas->xview (@_);
@@ -85,40 +283,9 @@ sub new ( $class, $parent, %args ) {
         column => { default => { -size => 'default', -pad0 => 2, -pad1 => 2 } },
         row    => { default => { -size => 'default', -pad0 => 2, -pad1 => 2 } },
     };
-    $self->{_selection} = {};
-    $self->{_anchor}    = undef;
-    $self->{_options}   = {
-        -selectunit        => 'cell',
-        -selectmode        => 'single',
-        -state             => 'normal',
-        -gridded           => 1,
-        -bordercolor       => 'black',
-        -font              => undef,
-        -foreground        => undef,
-        -formatcmd         => undef,
-        -format            => undef,
-        -leftmargin        => 0,
-        -topmargin         => 0,
-        -selectbackground  => '#a0a0ff',
-        -selectforeground  => undef,
-        -selectborderwidth => 0,
-        -itemtype          => 'text',
-        -floatingcols      => 0,
-        -floatingrows      => 0,
-        -sizecmd           => undef,
-        -browsecmd         => undef,
-        -command           => undef,
-        -dragcmd           => undef,
-        -dragcommand       => undef,
-        -dropcmd           => undef,
-        -dropcommand       => undef,
-        -editnotifycmd     => undef,
-        -editstartcmd      => undef,
-        -editclass         => 'Entry',
-        -editdonecmd       => undef,
-        -xdndcommand       => undef,
-        -xdndexport        => 0,
-    };
+    $self->{_selection}   = {};
+    $self->{_anchor}      = undef;
+    $self->{_options}     = {%DEFAULT};
     $self->{_options}{$_} = $args{$_} for keys %args;
     $self->_sync_xdnd;
     $canvas->bind (
@@ -276,7 +443,7 @@ sub _cell ( $self, $x, $y ) {
 }
 
 sub _unit_key ( $self, $x, $y ) {
-    my $unit = $self->{_options}{-selectunit} // 'cell';
+    my $unit = $self->{_options}{-selectunit} // 'row';
     return $x if $unit eq 'column';
     return $y if $unit eq 'row';
     return _key ( $x, $y );
@@ -595,7 +762,7 @@ sub _format_blocks ( $self, $format ) {
 }
 
 sub _cell_selected ( $self, $x, $y ) {
-    my $unit = $self->{_options}{-selectunit} // 'cell';
+    my $unit = $self->{_options}{-selectunit} // 'row';
     return 1 if $unit eq 'column' && $self->{_selection}{$x};
     return 1 if $unit eq 'row'    && $self->{_selection}{$y};
     return $self->{_selection}{ _key ( $x, $y ) } ? 1 : 0;
@@ -636,7 +803,7 @@ sub _draw_format_backgrounds ( $self, $canvas ) {
                     my $color =
                         $selected
                         ? ( $opts->{-selectbackground} // $self->{_options}{-selectbackground}
-                            // '#a0a0ff' )
+                            // '#ececec' )
                         : $opts->{-background};
                     next unless defined($color) && length($color);
                     my $x0 = $self->_column_origin ($x);
@@ -879,8 +1046,8 @@ sub _sync_margin_views ($self) {
 }
 
 sub _margin_counts ( $self, $columns, $rows ) {
-    my $left = $self->{_options}{-leftmargin} // 0;
-    my $top  = $self->{_options}{-topmargin}  // 0;
+    my $left = $self->{_options}{-leftmargin} // 1;
+    my $top  = $self->{_options}{-topmargin}  // 1;
     $left = 0 unless defined($left) && $left =~ /\A\d+\z/;
     $top  = 0 unless defined($top)  && $top  =~ /\A\d+\z/;
     $left = $columns if $left > $columns;
@@ -1786,7 +1953,7 @@ sub anchor ( $self, $operation = 'get', @args ) {
 }
 
 sub _range_keys ( $self, $x1, $y1, $x2, $y2 ) {
-    my $unit = $self->{_options}{-selectunit} // 'cell';
+    my $unit = $self->{_options}{-selectunit} // 'row';
     if ( $unit eq 'column' ) {
         ( $x1, $x2 ) = ( $x2, $x1 ) if $x2 < $x1;
         return map { $_ } $x1 .. $x2;
@@ -1860,7 +2027,7 @@ sub selection ( $self, $operation, @args ) {
         return 0 unless @args >= 2;
         $x2 = $x1 unless defined($x2);
         $y2 = $y1 unless defined($y2);
-        my $unit = $self->{_options}{-selectunit} // 'cell';
+        my $unit = $self->{_options}{-selectunit} // 'row';
         if ( $unit eq 'column' ) {
             ( $x1, $x2 ) = ( $x2, $x1 ) if $x2 < $x1;
             for my $x ( $x1 .. $x2 ) {
@@ -1892,7 +2059,7 @@ sub selectionSet ( $self, @args ) { return $self->selection ( 'set', @args ) }
 
 sub selectionClear ( $self, @args ) {
     if (@args) {
-        my $unit = $self->{_options}{-selectunit} // 'cell';
+        my $unit = $self->{_options}{-selectunit} // 'row';
         if ( $unit eq 'column' ) {
             delete $self->{_selection}{ $args[0] };
         }
@@ -2783,17 +2950,40 @@ sub destroy ($self) {
 
 sub configure ( $self, @args ) {
     if ( @args == 1 && !ref( $args[0] ) ) {
-        my $option = $args[0];
-        if ( exists $self->{_options}{$option} ) {
-            return [
-                $option, $option, ucfirst( substr( $option, 1 ) ),
-                undef,   $self->{_options}{$option}
-            ];
+        if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
+            return Tk86::list_result ($row);
         }
-        return $self->SUPER::configure ($option);
+        return $self->SUPER::configure ( $args[0] );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
+    if ( exists $args{-bd} && !exists $args{-borderwidth} ) {
+        $args{-borderwidth} = delete $args{-bd};
+    }
+    else {
+        delete $args{-bd};
+    }
+    if ( exists $args{-bg} && !exists $args{-background} ) {
+        $args{-background} = delete $args{-bg};
+    }
+    else {
+        delete $args{-bg};
+    }
+    if ( exists $args{-fg} && !exists $args{-foreground} ) {
+        $args{-foreground} = delete $args{-fg};
+    }
+    else {
+        delete $args{-fg};
+    }
+    if ( exists $args{-format} && !exists $args{-formatcmd} ) {
+        $args{-formatcmd} = delete $args{-format};
+    }
+    else {
+        delete $args{-format};
+    }
+    if ( exists $args{-cursor} && !defined( $args{-cursor} ) ) {
+        $args{-cursor} = '';
+    }
     my %grid;
     for my $name ( keys %args ) {
         if ( exists $self->{_options}{$name} ) {
@@ -2806,13 +2996,11 @@ sub configure ( $self, @args ) {
         $self->{_selection} = {};
         $self->{_anchor}    = undef;
     }
-    if ( exists $args{-width} ) {
-        $self->{_grid_canvas}->configure ( -width => $args{-width} );
-        delete $args{-width};
+    if ( exists $grid{-width} ) {
+        $self->{_grid_canvas}->configure ( -width => $grid{-width} );
     }
-    if ( exists $args{-height} ) {
-        $self->{_grid_canvas}->configure ( -height => $args{-height} );
-        delete $args{-height};
+    if ( exists $grid{-height} ) {
+        $self->{_grid_canvas}->configure ( -height => $grid{-height} );
     }
     if ( exists $args{-background} ) {
         my $background = $args{-background};
@@ -2826,6 +3014,20 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
+    $option = '-foreground'  if $option eq '-fg';
+    $option = '-borderwidth' if $option eq '-bd';
+    $option = '-background'  if $option eq '-bg';
+    $option = '-formatcmd'   if $option eq '-format';
+    if ( $option eq '-cursor' ) {
+        my $value = eval { $self->SUPER::cget ($option) };
+        return undef if defined($value) && $value eq '';
+        return $value;
+    }
+    if ( $option eq '-font' ) {
+        my $value = $self->{_options}{-font};
+        return undef unless defined($value) && length("$value");
+        return ref($value) ? $value : Tk86::Font->new_named ( $self, "$value" );
+    }
     return $self->{_options}{$option} if exists $self->{_options}{$option};
     return $self->SUPER::cget ($option);
 }
@@ -2836,8 +3038,8 @@ sub _paint_canvas (
     )
 {
     $canvas->delete ('all');
-    my $selectbackground = $self->{_options}{-selectbackground} // '#a0a0ff';
-    my $unit             = $self->{_options}{-selectunit}       // 'cell';
+    my $selectbackground = $self->{_options}{-selectbackground} // '#ececec';
+    my $unit             = $self->{_options}{-selectunit}       // 'row';
     for my $key ( sort keys %{ $self->{_cells} } ) {
         my $cell = $self->{_cells}{$key};
         my $fill = $cell->{-background} // $cell->{-bg};
@@ -2946,7 +3148,8 @@ sub _paint_canvas (
             my @options = ( -text => $text, -anchor => $anchor );
             push @options, ( -fill => $fill ) if defined($fill) && length($fill);
             my $font = $cell->{-font} // $self->{_options}{-font};
-            push @options, ( -font    => $font ) if defined($font);
+            $font = "$font" if ref($font);
+            push @options, ( -font => $font ) if defined($font);
             push @options, ( -justify => $cell->{-justify} )
                 if defined( $cell->{-justify} );
             push @options, ( -underline => $cell->{-underline} )
@@ -3078,9 +3281,9 @@ use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
     qw( -selectunit -selectmode -selectbackground -selectforeground -selectborderwidth -state -gridded -editclass
-        -bordercolor -format -formatcmd -font -foreground -height -width -leftmargin -topmargin -browsecmd -command
+        -bordercolor -formatcmd -font -foreground -height -width -leftmargin -topmargin -browsecmd -command
         -dragcmd -dragcommand -dropcmd -dropcommand -itemtype -floatingcols -floatingrows -sizecmd
-        -editnotifycmd -editstartcmd -editdonecmd -xdndcommand -xdndexport )
+        -editnotifycmd -editstartcmd -editdonecmd -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
 );
 
 # Tk86 option exposure wrapper
@@ -3101,29 +3304,7 @@ Tk86::WidgetOptions::register (
                 return Tk86::list_result ($row);
             }
         }
-        if ( @args % 2 ) {
-            return $self->$tk86_original_configure (@args);
-        }
-        for ( my $index = 0 ; $index < @args ; $index += 2 ) {
-            my ( $option, $value ) = @args[ $index, $index + 1 ];
-            if ( $self->_custom_option_registered ($option) && !defined($value) ) {
-                $self->_exposed_option_set ( $option, $value );
-                $self->$tk86_original_configure ( $option => $value )
-                    if $option eq '-xdndcommand';
-                next;
-            }
-            my $ok = eval { $self->$tk86_original_configure ( $option => $value ); 1 };
-            if ( !$ok ) {
-                my $error = $@;
-                if ( $error =~ /(?:unknown|bad|invalid) option/i ) {
-                    $self->_exposed_option_set ( $option, $value );
-                }
-                else {
-                    die $error;
-                }
-            }
-        }
-        return $self;
+        return $self->$tk86_original_configure (@args);
     };
 }
 
@@ -3197,7 +3378,7 @@ C<Tk86::TixGrid>는 Tix 스타일의 2차원 셀 그리드다. 셀 값 설정·�
 
 =item C<-selectunit>
 
-C<cell>, C<column>, C<row> 중 하나.
+C<cell>, C<column>, C<row> 중 하나. 기본값은 Tk 8.4와 같은 C<row>다.
 
 =item C<-itemtype>
 
@@ -3240,18 +3421,25 @@ Tk86 확장 옵션이다.
 
 셀 편집 시작·완료 알림 콜백.
 
-=item C<-formatcmd>, C<-format>, C<-gridded>, C<-bordercolor>
+=item C<-formatcmd>, C<-gridded>, C<-bordercolor>
 
 C<-formatcmd>는 그리기 전에 영역별로 호출되며, 콜백 안에서
 C<formatGrid>·C<formatBorder>로 영역 서식을 지정할 수 있다. 마진이
 없으면 C<main>만, 마진이 있으면 C<x_margin>, C<y_margin>, C<s_margin>,
 C<main> 순서로 C<($grid, $area, $x1, $y1, $x2, $y2)>를 받는다.
+C<-format>은 Tk 8.4처럼 C<-formatcmd>의 약어로 조회·설정된다.
 C<-gridded>와 C<-bordercolor>는 기본 격자선을 제어한다.
+
+=item C<-xscrollcommand>, C<-yscrollcommand>
+
+가로·세로 스크롤 위치가 바뀔 때 C<($grid, $first, $last)>로 호출되는
+콜백. 기본값은 Tk 8.4와 같이 미설정 상태다.
 
 =item C<-leftmargin>, C<-topmargin>
 
-마진으로 사용할 왼쪽 열과 위쪽 행의 수를 지정한다. C<0>이면 마진을
-사용하지 않는다. 마진 경계와 formatcmd의 C<x_margin>/C<y_margin>/C<s_margin>
+마진으로 사용할 왼쪽 열과 위쪽 행의 수를 지정한다. Tk 8.4 기본값은
+C<1>이며 C<0>이면 마진을 사용하지 않는다. 마진 경계와 formatcmd의
+C<x_margin>/C<y_margin>/C<s_margin>
 영역을 제공하며, 메인 영역이 스크롤될 때 왼쪽·위쪽 마진은 각각
 가로·세로로 고정된다.
 
