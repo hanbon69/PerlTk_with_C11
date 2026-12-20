@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **124개 프로그램·14795건 통과**, 8.6.0에서 **124개 프로그램·14792건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **125개 프로그램·14989건 통과**, 8.6.0에서 **125개 프로그램·14986건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -594,6 +594,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **124개 프로그램·14
 30단계 Dirlist·DirTree Tk 8.4 기본값·옵션 메타데이터 패리티 보강에서는 `Tk86::Dirlist`에 Tk 8.4 `-directory` 기본값 `.`과 `configure` DB/class/default(`directory`/`Directory`·`sort`/`Sort`·`showsymlinks`/`Showsymlinks`·`lazyload`/`Lazyload`·`batchsize`/`Batchsize`)를 정렬하고 `_options{-directory}`를 현재 디렉터리와 동기화해 단일·전체 configure 행이 기본값과 현재값을 노출하도록 했다. `Tk86::DirTree`에 Tk 8.4 기본값(`-directory .`, `-value` 별칭, `-showhidden 0`, `-dircmd undef`, `-image folder`)과 `configure` DB/class/default(`dirCmd`/`DirCmd`·`directory`/`Directory`·`-value`→`-directory`·`showHidden`/`ShowHidden`·`image`/`Image`·`sort`/`Sort`·`showsymlinks`/`Showsymlinks`)를 정렬하고 `configure -dircmd undef`로 콜백을 해제하도록 했다. `size`/`date` 정렬의 undef 비교 경고도 정리했다. 회귀 `t/stage30-compat.t` 106건을 추가했다.
 31단계 BrowseEntry Tk 8.4 기본값·옵션 메타데이터·bindtags 패리티 보강에서는 `Tk86::BrowseEntry`에 Tk 8.4 ConfigSpecs 기본값(`-autolimitheight 0`, `-state normal`, `-buttontakefocus 1`, `-colorstate undef` 등)과 `configure` 5필드 행의 DB/class/default(`font`/`Font`·`listWidth`/`ListWidth`·`listHeight`/`ListHeight`·`listCmd`/`ListCmd`·`autoListWidth`/`AutoListWidth`·`autoLimitHeight`/`AutoLimitHeight`·`browseCmd`/`BrowseCmd`·`browse2Cmd`/`Browse2Cmd`·`choices`/`Choices`·`state`/`State`·`arrowImage`/`ArrowImage`·`textvariable`/`Variable`·`colorState`/`ColorState`·`buttonTakefocus`/`ButtonTakefocus`·`style`/`Style`·`labelFont`/`labelForeground`/`labelBackground`)을 정렬하고 `-command`/`-options` 별칭 행을 보강했다. `SetBindings`가 bindtags를 `[widget path, Tk86::BrowseEntry, toplevel, all]`로 설정하도록 맞췄다. 회귀 `t/stage31-compat.t` 145건을 추가했다.
 32단계 ColorSelect·ColorEditor Tk 8.4 기본값·옵션 메타데이터·기본 위젯 대상 패리티 보강에서는 `Tk86::ColorSelect`에 `configure` 5필드 DB/class/default(`-color`/`-initialcolor`→`background`/`Background`/`#d9d9d9`, `-color_space`→`color_space`/`ColorSpace`/`hsb`, `-palette`→`palette`/`Palette`/undef, `-selectmode`→`selectmode`/`Selectmode`/undef)를 정렬하고 palette/color/color_space 별칭 왕복을 검증했다. `Tk86::ColorEditor`에 `color`/`initialcolor`/`color_space`/`highlight`/`widgets`/`command`/`title`/`displayStatus`/`cursor` 메타데이터 행을 보강하고 기본 `-widgets`를 부모 `Descendants`, 기본 `-cursor`를 `left_ptr`로 맞췄다. 회귀 `t/stage32-compat.t` 147건을 추가했다.
+33단계 DialogBox·MsgBox·ErrorDialog Tk 8.4 기본값·옵션 메타데이터 패리티 보강에서는 `Tk86::DialogBox`에 `configure` 5필드 DB/class/default(`title`/`Title`/`Dialog`·`buttons`/`Buttons`·`default_button`/`Default_button`/`OK`·`cancel_button`/`Cancel_button`·`command`/`Command`·`showCommand`/`ShowCommand`·`focus`/`Focus`·`foreground`/`Foreground`/`black`·`background`/`Background`/undef)를 정렬했다. `Tk86::MsgBox`에 `message`/`detail`/`title`/`default`/`icon`/`type`/`separator`/`justify`/`wraplength` 메타데이터 행과 Tk 8.4 기본값을 정렬하고, `Tk86::ErrorDialog`에 `cleanupcode`/`appendtraceback`/`title` 메타데이터 행과 `configure -cleanupcode undef` 해제를 보강했다. 회귀 `t/stage33-compat.t` 194건을 추가했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -721,6 +722,7 @@ man page를 함께 설치한다.
 - Dirlist·DirTree Tk 8.4 기본값·configure DB/class/default 행·directory/value/dircmd/image 옵션 동기화·dircmd undef 해제·정렬 경고 정리 보강 및 회귀 `t/stage30-compat.t` 106건 추가
 - BrowseEntry Tk 8.4 기본값·configure DB/class/default 행·`-command`/`-options` 별칭 행·`SetBindings` bindtags 보강 및 회귀 `t/stage31-compat.t` 145건 추가
 - ColorSelect·ColorEditor Tk 8.4 configure DB/class/default 행·ColorEditor 부모 Descendants 기본 widgets·left_ptr 기본 커서 보강 및 회귀 `t/stage32-compat.t` 147건 추가
+- DialogBox·MsgBox·ErrorDialog Tk 8.4 configure DB/class/default 행·MsgBox 기본값·ErrorDialog cleanupcode undef 해제 보강 및 회귀 `t/stage33-compat.t` 194건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

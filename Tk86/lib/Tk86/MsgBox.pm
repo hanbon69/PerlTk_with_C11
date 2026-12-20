@@ -9,6 +9,59 @@ use Tk86::Label  ();
 use Tk86::Button ();
 use Tk86::Ev     ();
 
+my %META = (
+    '-message'    => [ 'message',    'Message',    '' ],
+    '-detail'     => [ 'detail',     'Detail',     '' ],
+    '-title'      => [ 'title',      'Title',      ' ' ],
+    '-default'    => [ 'default',    'Default',    '' ],
+    '-icon'       => [ 'icon',       'Icon',       'info' ],
+    '-type'       => [ 'type',       'Type',       'ok' ],
+    '-separator'  => [ 'separator',  'Separator',  1 ],
+    '-justify'    => [ 'justify',    'Justify',    'left' ],
+    '-wraplength' => [ 'wraplength', 'Wraplength', '3i' ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 my %TYPES = (
     abortretryignore => [ [ abort => 'Abort' ], [ retry => 'Retry' ], [ ignore => 'Ignore' ] ],
     ok               => [ [ ok    => 'OK' ] ],

@@ -7,6 +7,59 @@ use Time::HiRes  qw(sleep);
 use parent 'Tk86::Toplevel';
 use Tk86 ();
 
+my %META = (
+    '-title'          => [ 'title',          'Title',          'Dialog' ],
+    '-buttons'        => [ 'buttons',        'Buttons',        ['OK'] ],
+    '-default_button' => [ 'default_button', 'Default_button', 'OK' ],
+    '-cancel_button'  => [ 'cancel_button',  'Cancel_button',  undef ],
+    '-command'        => [ 'command',        'Command',        undef ],
+    '-showcommand'    => [ 'showCommand',    'ShowCommand',    undef ],
+    '-focus'          => [ 'focus',          'Focus',          undef ],
+    '-foreground'     => [ 'foreground',     'Foreground',     'black' ],
+    '-background'     => [ 'background',     'Background',     undef ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, %args ) {
     my $title         = delete $args{-title}          // 'Dialog';
     my $buttons       = delete $args{-buttons}        // ['OK'];
