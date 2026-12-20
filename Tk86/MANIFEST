@@ -386,6 +386,7 @@ t/stage30-compat.t
 t/stage31-compat.t
 t/stage32-compat.t
 t/stage33-compat.t
+t/stage34-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

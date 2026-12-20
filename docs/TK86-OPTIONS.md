@@ -59,8 +59,9 @@
 - `t/stage31-compat.t` 145건: BrowseEntry Tk 8.4 기본값·configure DB/class/default 행, `-command`/`-options` 별칭 행, `SetBindings` bindtags
 - `t/stage32-compat.t` 147건: ColorSelect·ColorEditor Tk 8.4 configure DB/class/default 행, ColorEditor 부모 Descendants 기본 widgets·left_ptr 기본 커서
 - `t/stage33-compat.t` 194건: DialogBox·MsgBox·ErrorDialog Tk 8.4 configure DB/class/default 행, MsgBox 기본값, ErrorDialog cleanupcode undef 해제
-- Tcl/Tk 8.6.18: **125개 프로그램·14989건 통과**
-- 시스템 Tcl/Tk 8.6.17: **125개 프로그램·14989건 통과**
+- `t/stage34-compat.t` 96건: Scrolled Tk 8.4 configure DB/class/default 행·대상 위젯 옵션 행 위임, AddScrollbars 초기 배치 default/current 행
+- Tcl/Tk 8.6.18: **126개 프로그램·15116건 통과**
+- 시스템 Tcl/Tk 8.6.17: **126개 프로그램·15116건 통과**
 
 ## 4. 적용 위젯
 

@@ -7,6 +7,55 @@ use Tk86 ();
 
 our $AUTOLOAD;
 
+my %META = (
+    '-scrollbars'   => [ 'scrollbars',   'Scrollbars',   'sw' ],
+    '-autohidetime' => [ 'autoHideTime', 'AutoHideTime', 0 ],
+    '-background'   => [ 'background',   'Background',   undef ],
+    '-foreground'   => [ 'foreground',   'Foreground',   undef ],
+    '-fg'           => [ 'foreground',   'Foreground',   undef ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, $type, %args ) {
     my $scrollbars   = delete $args{-scrollbars}   // 'se';
     my $autohidetime = delete $args{-autohidetime} // 0;
@@ -259,7 +308,24 @@ sub sync_corner_color ($self) {
 }
 
 sub configure ( $self, @args ) {
-    return $self->SUPER::configure ( $args[0] ) if @args == 1;
+    if ( !@args ) {
+        $self->_require_alive;
+        my @rows  = $self->{_scrolled}->configure;
+        my %have  = map { ref($_) eq 'ARRAY' ? ( $_->[0] => 1 ) : () } @rows;
+        my $frame = Tk86::Widget::configure ($self);
+        for my $row ( @{ ref($frame) eq 'ARRAY' ? $frame : [] } ) {
+            my $option = ref($row) eq 'ARRAY' ? $row->[0] : undef;
+            next if defined($option) && $have{$option}++;
+            push @rows, $row;
+        }
+        return @rows;
+    }
+    if ( @args == 1 && !ref( $args[0] ) ) {
+        if ( exists $META{ $args[0] } ) {
+            return Tk86::list_result ( $self->_custom_option_row ( $args[0] ) );
+        }
+        return $self->{_scrolled}->configure ( $args[0] );
+    }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
     $self->_require_alive;

@@ -278,13 +278,14 @@ sub AddScrollbars ( $self, $widget ) {
         : undef;
 
     my $corner = Tk86::Frame->new ( $self, -bd => 0, -highlightthickness => 0 );
-    $self->{_corner}            = $corner;
-    $self->{_scrollbars_widget} = $widget;
-    $self->{_xscrollbar}        = $xsb;
-    $self->{_yscrollbar}        = $ysb;
-    $self->{_scrollbars}        = ( $xsb ? 's' : '' ) . ( $ysb ? 'w' : '' );
-    $self->{_needed}            = { x => 1, y => 1 };
-    $self->{_in_layout}         = 0;
+    $self->{_corner}             = $corner;
+    $self->{_scrollbars_widget}  = $widget;
+    $self->{_xscrollbar}         = $xsb;
+    $self->{_yscrollbar}         = $ysb;
+    $self->{_scrollbars}         = ( $xsb ? 's' : '' ) . ( $ysb ? 'w' : '' );
+    $self->{_scrollbars_default} = $self->{_scrollbars};
+    $self->{_needed}             = { x => 1, y => 1 };
+    $self->{_in_layout}          = 0;
 
     $self->Advertise ( 'scrolled'   => $widget );
     $self->Advertise ( 'xscrollbar' => $xsb ) if $xsb;
@@ -555,6 +556,9 @@ sub cget ( $self, $option ) {
 }
 
 sub _custom_option_meta ( $self, $option ) {
+    if ( $option eq '-scrollbars' ) {
+        return ( 'scrollbars', 'Scrollbars', $self->{_scrollbars_default} // $self->{_scrollbars} );
+    }
     if ( $option eq '-foreground' || $option eq '-fg' ) {
         return ( 'foreground', 'Foreground', '#000000' );
     }
