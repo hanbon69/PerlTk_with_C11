@@ -49,10 +49,10 @@ sub configure ( $self, @args ) {
             ? ( @rows, map { $self->_reindex_row ($_) } qw(-linestart -toindexcmd -fromindexcmd) )
             : [ @rows, map { $self->_reindex_row ($_) } qw(-linestart -toindexcmd -fromindexcmd) ];
     }
-    if (   @args == 1
-        && $args[0] =~ /\A-(?:linestart|toindexcmd|fromindexcmd)\z/ )
-    {
-        return $self->_reindex_row ( $args[0] );
+    if ( @args == 1 ) {
+        return $self->_reindex_row ( $args[0] )
+            if $args[0] =~ /\A-(?:linestart|toindexcmd|fromindexcmd)\z/;
+        return $self->SUPER::configure ( $args[0] );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;

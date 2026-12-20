@@ -4,8 +4,70 @@ use Carp ();
 use parent 'Tk86::ReindexedROText';
 use Tk86 ();
 
+my %META = (
+    '-selectmode'         => [ 'selectMode',         'SelectMode',         'browse' ],
+    '-takefocus'          => [ 'takeFocus',          'TakeFocus',          1 ],
+    '-spacing3'           => [ undef,                undef,                3 ],
+    '-insertwidth'        => [ undef,                undef,                0 ],
+    '-borderwidth'        => [ 'borderWidth',        'BorderWidth',        2 ],
+    '-background'         => [ undef,                undef,                undef ],
+    '-foreground'         => [ undef,                undef,                undef ],
+    '-selectbackground'   => [ 'selectBackground',   'Foreground',         '#c3c3c3' ],
+    '-selectforeground'   => [ 'selectForeground',   'Background',         '#000000' ],
+    '-highlightthickness' => [ 'highlightThickness', 'HighlightThickness', 1 ],
+    '-exportselection'    => [ 'exportSelection',    'ExportSelection',    1 ],
+    '-state'              => [ 'state',              'State',              'normal' ],
+    '-width'              => [ 'width',              'Width',              80 ],
+    '-height'             => [ 'height',             'Height',             24 ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, %args ) {
     $args{-state} //= 'normal';
+    $args{-takefocus}   = 1 unless exists $args{-takefocus};
+    $args{-spacing3}    = 3 unless exists $args{-spacing3};
+    $args{-insertwidth} = 0 unless exists $args{-insertwidth};
+    $args{-borderwidth} = 2
+        unless exists $args{-borderwidth} || exists $args{-bd};
+    $args{-background} = '#d9d9d9'
+        unless exists $args{-background} || exists $args{-bg};
     my $selectmode = delete $args{-selectmode} // 'browse';
     my $self       = $class->SUPER::new ( $parent, %args );
     $self->{_selection}  = {};
@@ -543,6 +605,7 @@ sub _button1 ($self) {
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw(-selectmode) );
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw(-selectmode -takefocus -spacing3 -insertwidth -borderwidth) );
 
 1;
