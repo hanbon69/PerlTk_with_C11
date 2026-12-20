@@ -21,6 +21,23 @@ my %DEFAULT = (
     -dynamicgeometry    => 0,
 );
 
+my %META = (
+    '-ipadx'              => [ 'ipadX',              'Pad',                0 ],
+    '-ipady'              => [ 'ipadY',              'Pad',                0 ],
+    '-takefocus'          => [ 'takeFocus',          'TakeFocus',          0 ],
+    '-dynamicgeometry'    => [ 'dynamicGeometry',    'DynamicGeometry',    0 ],
+    '-backpagecolor'      => [ 'backPageColor',      'BackPageColor',      '#d9d9d9' ],
+    '-disabledforeground' => [ 'disabledForeground', 'DisabledForeground', '#a3a3a3' ],
+    '-focuscolor'         => [ 'focusColor',         'FocusColor',         'Black' ],
+    '-font'               => [ 'font',               'Font',               'TkDefaultFont' ],
+    '-inactivebackground' => [ 'inactiveBackground', 'Background',         '#c3c3c3' ],
+    '-slave'              => [ 'slave',              'Slave',              1 ],
+    '-tabpadx'            => [ 'tabPadX',            'Pad',                6 ],
+    '-tabpady'            => [ 'tabPadY',            'Pad',                5 ],
+    '-borderwidth'        => [ 'borderWidth',        'BorderWidth',        2 ],
+    '-relief'             => [ 'relief',             'Relief',             'sunken' ],
+);
+
 sub ClassInit ( $class, $mw = undef ) {
     return $class unless defined($mw);
     my @bindings = (
@@ -713,9 +730,43 @@ sub InitTabSize ($self) {
 }
 
 sub _custom_option_meta ( $self, $option ) {
-    return unless exists $DEFAULT{$option};
-    my $name = $option =~ s/\A-//r;
-    return ( $name, ucfirst($name), $DEFAULT{$option} );
+    if ( my $meta = $META{$option} ) {
+        return @{$meta};
+    }
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
 }
 
 sub configure ( $self, @args ) {
@@ -756,7 +807,7 @@ Tk86::WidgetOptions::register (
     __PACKAGE__,
     qw( -ipadx -ipady -takefocus -dynamicgeometry -backpagecolor
         -disabledforeground -focuscolor -font -inactivebackground -slave
-        -tabpadx -tabpady )
+        -tabpadx -tabpady -borderwidth -relief )
 );
 
 1;

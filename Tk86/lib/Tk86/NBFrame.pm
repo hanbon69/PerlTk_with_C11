@@ -23,6 +23,25 @@ my %DEFAULT = (
     -tabpady            => 5,
 );
 
+my %META = (
+    '-font'               => [ 'font',               'Font',               'TkDefaultFont' ],
+    '-gap'                => [ 'gap',                'Gap',                1 ],
+    '-underline'          => [ 'underline',          'Underline',          undef ],
+    '-dynamiclayout'      => [ 'dynamiclayout',      'Dynamiclayout',      0 ],
+    '-tabscroll'          => [ 'tabscroll',          'Tabscroll',          0 ],
+    '-takefocus'          => [ 'takeFocus',          'TakeFocus',          1 ],
+    '-backpagecolor'      => [ 'backPageColor',      'BackPageColor',      '#d9d9d9' ],
+    '-disabledforeground' => [ 'disabledForeground', 'DisabledForeground', '#a3a3a3' ],
+    '-focuscolor'         => [ 'focusColor',         'FocusColor',         'Black' ],
+    '-foreground'         => [ 'foreground',         'Foreground',         'Black' ],
+    '-inactivebackground' => [ 'inactiveBackground', 'Background',         '#c3c3c3' ],
+    '-slave'              => [ 'slave',              'Slave',              1 ],
+    '-tabpadx'            => [ 'tabPadX',            'Pad',                6 ],
+    '-tabpady'            => [ 'tabPadY',            'Pad',                5 ],
+    '-borderwidth'        => [ 'borderWidth',        'BorderWidth',        2 ],
+    '-relief'             => [ 'relief',             'Relief',             'sunken' ],
+);
+
 my @TAB_OPTIONS = qw(-label -underline -state -anchor -bitmap -image -justify -wraplength);
 
 sub new ( $class, $parent, %args ) {
@@ -36,7 +55,9 @@ sub new ( $class, $parent, %args ) {
             if $name =~
             /\A-(?:background|borderwidth|relief|width|height|cursor|highlightbackground|highlightcolor|highlightthickness)\z/;
     }
-    $frame_args{-takefocus} = 1 unless exists $frame_args{-takefocus};
+    $frame_args{-borderwidth} = 2        unless exists $frame_args{-borderwidth};
+    $frame_args{-relief}      = 'sunken' unless exists $frame_args{-relief};
+    $frame_args{-takefocus}   = 1        unless exists $frame_args{-takefocus};
     my $self = $class->_create ( $parent, 'frame', 'nbFrame', %frame_args );
     my $tabs = Tk86::Frame->new ($self);
     my $body = Tk86::Frame->new ($self);
@@ -397,6 +418,46 @@ sub focus ( $self, $name = undef ) {
     return $self->{_active};
 }
 
+sub _custom_option_meta ( $self, $option ) {
+    if ( my $meta = $META{$option} ) {
+        return @{$meta};
+    }
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub configure ( $self, @args ) {
     if ( !@args ) {
         my $native = Tk86::Widget::configure ($self);
@@ -442,7 +503,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -font -gap -underline -dynamiclayout -tabscroll -takefocus -backpagecolor -disabledforeground -focuscolor -foreground -inactivebackground -slave -tabpadx -tabpady )
+    qw( -font -gap -underline -dynamiclayout -tabscroll -takefocus -backpagecolor -disabledforeground -focuscolor -foreground -inactivebackground -slave -tabpadx -tabpady -borderwidth -relief )
 );
 
 1;

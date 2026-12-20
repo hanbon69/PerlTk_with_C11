@@ -8,7 +8,7 @@ my $mw = Tk86::MainWindow->new;
 $mw->geometry ('800x600');
 $mw->update;
 
-my $nb = $mw->NBFrame ( -tabscroll => 1 );
+my $nb = $mw->NBFrame ( -tabscroll => 1, -borderwidth => 0, -relief => 'flat' );
 $nb->configure ( -width => 140 );
 $nb->pack;
 $nb->packPropagate (0);

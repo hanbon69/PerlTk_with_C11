@@ -62,8 +62,9 @@
 - `t/stage34-compat.t` 96건: Scrolled Tk 8.4 configure DB/class/default 행·대상 위젯 옵션 행 위임, AddScrollbars 초기 배치 default/current 행
 - `t/stage35-compat.t` 254건: FileSelect Tk 8.4 configure DB/class/default 행·`-width`/`-height` 목록 전달, FBox title/type/force/sortcmd 행·type별 title
 - `t/stage36-compat.t` 384건: ColorDialog Tk 8.4 configure DB/class/default·기본 title, FloatEntry value/command/highlightthickness 행, LabEntry label METHOD/packInfo·Frame 위임, LabFrame labelside/borderwidth/relief/background 행, LabRadiobutton radiobuttons/variable/value·기본 scalar ref/default 추적
-- Tcl/Tk 8.6.18: **128개 프로그램·15766건 통과**
-- 시스템 Tcl/Tk 8.6.17: **128개 프로그램·15766건 통과**
+- `t/stage37-compat.t` 608건: NoteBook Tk 8.4 ipadX/dynamicGeometry/backPageColor/tabPadX/tabPadY/borderWidth/relief/foreground 행, NBFrame `-borderwidth 2`·`-relief sunken` 기본값·Tk 8.4/확장 17개 옵션 행 메타데이터
+- Tcl/Tk 8.6.18: **129개 프로그램·16390건 통과**
+- 시스템 Tcl/Tk 8.6.17: **129개 프로그램·16390건 통과**
 
 ## 4. 적용 위젯
 
