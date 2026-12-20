@@ -68,14 +68,15 @@
 - `t/stage40-compat.t` 374건: ReindexedText 단일 configure SUPER 위임, TextList Tk 8.4 selectmode/takefocus/spacing3/insertwidth/borderwidth/background/foreground/selectbackground/selectforeground/highlightthickness/exportselection/state/width/height 행·전체 행 5필드/고유성
 - `t/stage41-compat.t` 632건: HList Tk 8.4 기본값(10/0/#ececec/Black/20/10/5/2/1/1)·separator/selectMode/selectBackground/selectForeground/itemType/columns/browseCmd/command/dragCmd/dropCmd/drawBranch/gap/padX/padY/selectBorderWidth/sizeCmd/wideSelection/indicatorCmd/exportSelection/foreground/xScrollCommand/yScrollCommand/ignoreInvoke/openCmd/closeCmd configure 행, 단일 configure 오류 해소
 - `t/stage42-compat.t` 540건: TList Tk 8.4 기본값(selectbackground #ececec/selectforeground Black/foreground Black/height 10/width 20/selectborderwidth 1/padx·pady 2)·selectMode/selectBackground/selectForeground/itemType/separator/indent/indicator/browseCmd/command/orient/state/selectBorderWidth/padX/padY/sizeCmd/data/xScrollCommand/yScrollCommand configure 행, 텍스트/이미지 모드 전체 행 5필드·고유성
-- Tcl/Tk 8.6.18: **134개 프로그램·18543건 통과**
-- 시스템 Tcl/Tk 8.6.17: **134개 프로그램·18543건 통과**
+- `t/stage43-compat.t` 310건: Menu Tk 8.4 기본값(borderwidth 2/selectcolor #b03060)·borderwidth/selectcolor/foreground configure 5필드 DB/class/default 행·`-bd` canonical `-borderwidth` 조회·생성자 `-bd` 별칭 보존·전체 행 5필드·고유성·현재값 갱신
+- Tcl/Tk 8.6.18: **135개 프로그램·18853건 통과**
+- 시스템 Tcl/Tk 8.6.17: **135개 프로그램·18853건 통과**
 
 ## 4. 적용 위젯
 
 Balloon, BrowseEntry, ColorDialog, ColorEditor, ColorSelect, Dialog, DialogBox,
 DirTree, Dirlist, ErrorDialog, FBox, FDialog, FileSelect, FloatEntry, Frame,
-HList, IconList, LabEntry, LabFrame, LabRadiobutton, MsgBox, NBFrame, NoteBook,
+HList, IconList, LabEntry, LabFrame, LabRadiobutton, Menu, MsgBox, NBFrame, NoteBook,
 Optionmenu, Pane, ProgressBar, Scrolled, TList, Table, Tiler, TixGrid, Tree 등.
 
 ## 5. 후속 보완

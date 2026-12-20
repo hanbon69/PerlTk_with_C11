@@ -10,6 +10,62 @@ use overload
     fallback => 1;
 use Tk86 ();
 
+my %META = (
+    '-borderwidth' => [ 'borderWidth', 'BorderWidth', 2 ],
+    '-selectcolor' => [ 'selectColor', 'Background',  '#b03060' ],
+    '-foreground'  => [ 'foreground',  undef,         undef ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    if ( $option eq '-bd' ) {
+        my $value = eval { $self->cget ('-borderwidth') };
+        return [ '-borderwidth', 'borderWidth', 'BorderWidth', 2, $value ];
+    }
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $row->[0] eq '-bd' )
+        {
+            next if $placed{'-bd'}++;
+            my $value = eval { $self->cget ('-borderwidth') };
+            push @out, [ '-bd', 'borderWidth', 'BorderWidth', 2, $value ];
+        }
+        elsif (ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub CreateArgs {
     my ( $package, $parent, $args ) = @_;
     my @result;
@@ -26,6 +82,8 @@ sub new ( $class, $parent, %args ) {
     for my $option (qw(-popover -popanchor -overanchor)) {
         $popup{$option} = delete $args{$option} if exists $args{$option};
     }
+    $args{-borderwidth} = 2         unless exists $args{-borderwidth} || exists $args{-bd};
+    $args{-selectcolor} = '#b03060' unless exists $args{-selectcolor};
     my $self = $class->_create ( $parent, 'menu', 'menu', %args );
     $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
     $self->AddItems ( @{$items} ) if defined($items);
@@ -965,6 +1023,7 @@ sub index       { my $self = shift; return $self->_dispatch ( 'index',       @_ 
 sub postcascade { my $self = shift; return $self->_dispatch ( 'postcascade', @_ ); }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -popover -popanchor -overanchor ) );
+Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -popover -popanchor -overanchor -borderwidth -selectcolor -foreground ) );
 
 1;
