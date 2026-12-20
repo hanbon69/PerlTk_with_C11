@@ -725,7 +725,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - TixGrid Tk 8.4 기본값·옵션 메타데이터 패리티: TixGrid selectunit row/selectmode single/selectbackground #ececec/selectforeground Black/selectborderwidth 1/font Helvetica -12 bold/foreground Black/background #d9d9d9/height 10/width 4/leftmargin·topmargin 1/borderwidth 2/relief sunken/padx·pady 2/highlightthickness 2/highlightcolor Black/takefocus 1 기본값과 selectUnit/selectMode/selectBackground/selectForeground/selectBorderWidth/font/foreground/background/height/width/leftMargin/topMargin/browseCmd/command/itemType/floatingCols/floatingRows/sizeCmd/editNotifyCmd/editDoneCmd/formatCmd/state/padX/padY/relief/highlight*/takeFocus/cursor/xScrollCommand/yScrollCommand configure 5필드 DB/class/default 행을 정렬하고 `-bd`/`-bg`/`-format` canonical 조회·5필드 별칭 행·`-xscrollcommand`/`-yscrollcommand` 콜백·`-font` Tk86::Font 반환·`-width`/`-height` canvas 반영을 검증했다. 기존 `t/tixgrid.t`의 셀 선택·포맷 회귀는 명시적 `-selectunit cell`·`-leftmargin 0 -topmargin 0`로 유지하고 `t/stage12-compat.t` TixGrid 픽스처도 명시적 cell 단위를 사용하도록 정리하며 회귀 `t/stage44-compat.t` 862건을 추가했다.
 - ItemStyle Tk 8.4 타입별 기본값·옵션 메타데이터 패리티: ItemStyle text/image/imagetext/window 타입별 anchor/font/justify/padx·pady/wraplength/background/foreground/active*/select*/disabled*/gap/textanchor 기본값과 configure 5필드 DB/class/default 행을 정리하고 `-bg`/`-fg` 5필드 별칭 행·canonical 조회·`-refwindow`/`-stylename` 생성자 옵션·미지원 타입/옵션 오류·Font 객체 반환·HList style 기본값 적용·delete 수명을 검증하며 회귀 `t/stage45-compat.t` 886건을 추가했다.
 - Dialog Tk 8.4 기본값·옵션 메타데이터·라벨 위임 패리티: Dialog borderwidth 2/background #d9d9d9/foreground black/font 기본 패턴/justify center·left/wraplength 0·3i/anchor center/padx·pady 1/highlightcolor Black 기본값과 메시지·아이콘 라벨 위임 옵션 configure 5필드 DB/class/default 행, `-bd`/`-bg`/`-fg` 별칭 행·canonical 조회, 배경/전경 전파, 미지원 옵션 오류를 검증하고 회귀 `t/stage46-compat.t` 863건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **138개 프로그램·21469건 통과**. 8.6.17·8.6.0에서도 전체 통과(21469·21466건).
+- Menubutton Tk 8.4 기본값·옵션 메타데이터 패리티: Menubutton borderwidth 2/activeforeground Black/foreground Black/highlightcolor Black/font Helvetica -12 bold 기본값과 activebackground/activeforeground/anchor/background/bitmap/borderwidth/compound/cursor/direction/disabledforeground/font/foreground/height/highlight*/image/indicatoron/justify/menu/padx·pady/relief/state/takefocus/text/textvariable/underline/width/wraplength configure 5필드 DB/class/default 행, `-bd`/`-bg`/`-fg` 5필드 별칭 행·canonical 조회, 빈 bitmap·cursor·image·menu·textvariable undef 반환, Menu 객체 `-menu` 반환을 검증하고 회귀 `t/stage47-compat.t` 791건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **139개 프로그램·22260건 통과**. 8.6.17·8.6.0에서도 전체 통과(22260·22257건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -747,9 +748,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **138개 프로그램·21469건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **138개 프로그램·21469건 통과**
-- 번들 JPEG 6b: **138개 프로그램·21469건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **139개 프로그램·22260건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **139개 프로그램·22260건 통과**
+- 번들 JPEG 6b: **139개 프로그램·22260건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

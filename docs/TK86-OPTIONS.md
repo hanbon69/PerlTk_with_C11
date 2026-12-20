@@ -72,8 +72,9 @@
 - `t/stage44-compat.t` 862건: TixGrid Tk 8.4 기본값(selectunit row/selectbackground #ececec/selectforeground Black/selectborderwidth 1/leftmargin·topmargin 1/width 4/height 10/font Helvetica -12 bold/borderwidth 2/relief sunken)·Tk 8.4 및 확장 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-format` canonical 조회·5필드 별칭 행·`-xscrollcommand`/`-yscrollcommand` 콜백·`-font` Font 객체 반환·전체 행 5필드·고유성·현재값 갱신
 - `t/stage45-compat.t` 886건: ItemStyle Tk 8.4 text/image/imagetext/window 타입별 기본값·configure 5필드 DB/class/default 행·`-bg`/`-fg` 5필드 별칭 행·canonical 조회·`-refwindow`/`-stylename` 생성자 옵션·Font 객체 반환·미지원 타입/옵션 오류·HList style 적용·delete 수명
 - `t/stage46-compat.t` 863건: Dialog Tk 8.4 기본값(borderwidth 2/background #d9d9d9/foreground black/font 기본 패턴/justify center·left/wraplength 0·3i/anchor center/padx·pady 1/highlightcolor Black)·메시지·아이콘 라벨 위임 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·배경/전경 전파·미지원 옵션 오류
-- Tcl/Tk 8.6.18: **138개 프로그램·21469건 통과**
-- 시스템 Tcl/Tk 8.6.17: **138개 프로그램·21469건 통과**
+- `t/stage47-compat.t` 791건: Menubutton Tk 8.4 기본값(borderwidth 2/activeforeground·foreground·highlightcolor Black/font Helvetica -12 bold)·전체 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 bitmap·cursor·image·menu·textvariable undef 반환·Menu 객체 반환
+- Tcl/Tk 8.6.18: **139개 프로그램·22260건 통과**
+- 시스템 Tcl/Tk 8.6.17: **139개 프로그램·22260건 통과**
 
 ## 4. 적용 위젯
 

@@ -7,6 +7,108 @@ use Tk86::Ev ();
 
 our $IN_MENUBUTTON;
 
+my %META = (
+    '-activebackground'    => [ 'activeBackground',    'Foreground',         '#ececec' ],
+    '-activeforeground'    => [ 'activeForeground',    'Background',         'Black' ],
+    '-anchor'              => [ 'anchor',              'Anchor',             'center' ],
+    '-background'          => [ 'background',          'Background',         '#d9d9d9' ],
+    '-bitmap'              => [ 'bitmap',              'Bitmap',             '' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',        2 ],
+    '-compound'            => [ 'compound',            'Compound',           'none' ],
+    '-cursor'              => [ 'cursor',              'Cursor',             '' ],
+    '-direction'           => [ 'direction',           'Direction',          'below' ],
+    '-disabledforeground'  => [ 'disabledForeground',  'DisabledForeground', '#a3a3a3' ],
+    '-font'                => [ 'font',                'Font',               'Helvetica -12 bold' ],
+    '-foreground'          => [ 'foreground',          'Foreground',         'Black' ],
+    '-height'              => [ 'height',              'Height',             0 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  0 ],
+    '-image'               => [ 'image',               'Image',               undef ],
+    '-indicatoron'         => [ 'indicatorOn',         'IndicatorOn',         0 ],
+    '-justify'             => [ 'justify',             'Justify',             'center' ],
+    '-menu'                => [ 'menu',                'Menu',                '' ],
+    '-padx'                => [ 'padX',                'Pad',                 '4p' ],
+    '-pady'                => [ 'padY',                'Pad',                 '3p' ],
+    '-relief'              => [ 'relief',              'Relief',              'flat' ],
+    '-state'               => [ 'state',               'State',               'normal' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           0 ],
+    '-text'                => [ 'text',                'Text',                '' ],
+    '-textvariable'        => [ 'textVariable',        'Variable',            '' ],
+    '-underline'           => [ 'underline',           'Underline',           -1 ],
+    '-width'               => [ 'width',               'Width',                0 ],
+    '-wraplength'          => [ 'wrapLength',          'WrapLength',           0 ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    if ( my $meta = $META{$option} ) {
+        return @{$meta};
+    }
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return $self->_custom_option_row ('-borderwidth') if $option eq '-bd';
+    return $self->_custom_option_row ('-background')  if $option eq '-bg';
+    return $self->_custom_option_row ('-foreground')  if $option eq '-fg';
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if ( ref($row) eq 'ARRAY' && defined( $row->[0] ) ) {
+            my $option = $row->[0];
+            if ( $option eq '-bd' ) {
+                next if $placed{'-bd'}++;
+                my $value = eval { $self->cget ('-borderwidth') };
+                push @out, [ '-bd', 'borderWidth', 'BorderWidth', 2, $value ];
+                next;
+            }
+            if ( $option eq '-bg' ) {
+                next if $placed{'-bg'}++;
+                my $value = eval { $self->cget ('-background') };
+                push @out, [ '-bg', 'background', 'Background', '#d9d9d9', $value ];
+                next;
+            }
+            if ( $option eq '-fg' ) {
+                next if $placed{'-fg'}++;
+                my $value = eval { $self->cget ('-foreground') };
+                push @out, [ '-fg', 'foreground', 'Foreground', 'Black', $value ];
+                next;
+            }
+            if ( $meta{$option} ) {
+                next if $placed{$option}++;
+                push @out, $self->_custom_option_row ($option);
+                next;
+            }
+        }
+        $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+        push @out, $row;
+    }
+    return @out;
+}
+
+sub cget ( $self, $option ) {
+    $option = '-borderwidth' if $option eq '-bd';
+    $option = '-background'  if $option eq '-bg';
+    $option = '-foreground'  if $option eq '-fg';
+    my $value = $self->SUPER::cget ($option);
+    return undef
+        if defined($value)
+        && !ref($value)
+        && $value eq ''
+        && $option =~ /\A-(?:bitmap|cursor|image|menu|textvariable)\z/;
+    return $value;
+}
+
 sub ClassInit ( $class, $mw = undef ) {
     return $class unless defined($mw);
     $mw->bindClass ( $class, '<Return>', 'tk::MbPost %W; tk::MenuFirstEntry [%W cget -menu]' );
@@ -14,6 +116,29 @@ sub ClassInit ( $class, $mw = undef ) {
 }
 
 sub new ( $class, $parent, %args ) {
+    if ( exists $args{-bd} && !exists $args{-borderwidth} ) {
+        $args{-borderwidth} = delete $args{-bd};
+    }
+    else {
+        delete $args{-bd};
+    }
+    if ( exists $args{-bg} && !exists $args{-background} ) {
+        $args{-background} = delete $args{-bg};
+    }
+    else {
+        delete $args{-bg};
+    }
+    if ( exists $args{-fg} && !exists $args{-foreground} ) {
+        $args{-foreground} = delete $args{-fg};
+    }
+    else {
+        delete $args{-fg};
+    }
+    $args{-borderwidth}      = 2                    unless exists $args{-borderwidth};
+    $args{-activeforeground} = 'Black'              unless exists $args{-activeforeground};
+    $args{-foreground}       = 'Black'              unless exists $args{-foreground};
+    $args{-highlightcolor}   = 'Black'              unless exists $args{-highlightcolor};
+    $args{-font}             = 'Helvetica -12 bold' unless exists $args{-font};
     my $items   = delete $args{-menuitems};
     my $tearoff = delete $args{-tearoff};
     my $menu    = $args{-menu};
