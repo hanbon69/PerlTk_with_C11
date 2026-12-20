@@ -270,7 +270,10 @@ sub _call_callback ( $self, $callback, @args ) {
         my ( $target, $method, @extra ) = @{$callback};
         return $target->$method ( @extra, @args );
     }
-    return $callback->Call ( $self, @args ) if $callback->can ('Call');
+    return $callback->Call ( $self, @args ) if ref($callback) && $callback->can ('Call');
+    if ( !ref($callback) && length($callback) && $self->can ($callback) ) {
+        return $self->$callback (@args);
+    }
     return;
 }
 

@@ -4,11 +4,73 @@ use Carp         ();
 use Scalar::Util qw(blessed);
 use parent 'Tk86::HList';
 
+my %META = (
+    '-ignoreinvoke' => [ 'ignoreInvoke', 'IgnoreInvoke', 0 ],
+    '-opencmd'      => [ 'openCmd',      'OpenCmd',      'OpenCmd' ],
+    '-indicatorcmd' => [ 'indicatorCmd', 'IndicatorCmd', 'IndicatorCmd' ],
+    '-closecmd'     => [ 'closeCmd',     'CloseCmd',     'CloseCmd' ],
+    '-indicator'    => [ 'indicator',    'Indicator',    1 ],
+    '-indent'       => [ 'indent',       'Indent',       20 ],
+    '-width'        => [ 'width',        'Width',        20 ],
+    '-height'       => [ 'height',       'Height',       10 ],
+    '-itemtype'     => [ 'itemtype',     'Itemtype',     'imagetext' ],
+    '-foreground'   => [ undef,          undef,          undef ],
+    '-separator'    => [ 'separator',    'Separator',    '.' ],
+    '-browsecmd'    => [ 'browseCmd',    'BrowseCmd',    '' ],
+    '-command'      => [ 'command',      'Command',      '' ],
+    '-openwait'     => [ 'openwait',     'Openwait',     0 ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
+sub _is_default_callback ( $self, $callback, $method ) {
+    return defined($callback) && !ref($callback) && $callback eq $method;
+}
+
 sub new ( $class, $parent, %args ) {
     my %tree_options;
     for my $name (qw(-openwait)) {
         $tree_options{$name} = delete $args{$name} if exists $args{$name};
     }
+    $args{-width}    = 20          unless exists $args{-width};
+    $args{-height}   = 10          unless exists $args{-height};
+    $args{-itemtype} = 'imagetext' unless exists $args{-itemtype};
     my $self = $class->SUPER::new ( $parent, %args );
     $self->{Images}                 = [];
     $self->{_tree_mode}             = {};
@@ -16,7 +78,9 @@ sub new ( $class, $parent, %args ) {
     $self->{_pending_open_after}    = {};
     $self->{_options}{-openwait}    = $tree_options{-openwait}    // 0;
     $self->{_options}{-loadingtext} = $tree_options{-loadingtext} // '...';
-    $self->{_options}{-indicatorcmd} //= [ $self, 'IndicatorCmd' ];
+    $self->{_options}{-opencmd}      //= 'OpenCmd';
+    $self->{_options}{-closecmd}     //= 'CloseCmd';
+    $self->{_options}{-indicatorcmd} //= 'IndicatorCmd';
     my $canvas = $self->Subwidget ('canvas');
     $canvas->bind ( '<Up>',     sub { $self->UpDown (-1) } );
     $canvas->bind ( '<Down>',   sub { $self->UpDown (1) } );
@@ -235,28 +299,37 @@ sub _finish_open ( $self, $ent ) {
     delete $self->{_pending_open}{$ent};
     return unless $self->Exists;
     return unless $self->getmode ($ent) eq 'close';
-    $self->_call_callback ( $self->_option ('-opencmd'), $ent );
-    $self->OpenCmd        ($ent);
+    my $opencmd = $self->_option ('-opencmd');
+    $self->_call_callback ( $opencmd, $ent )
+        unless $self->_is_default_callback ( $opencmd, 'OpenCmd' );
+    $self->OpenCmd ($ent);
     return;
 }
 
 sub Activate ( $self, $ent, $mode ) {
     if ( $mode eq 'open' ) {
         $self->_cancel_pending_open ($ent);
-        $self->_call_callback       ( $self->_option ('-closecmd'), $ent );
-        $self->CloseCmd             ($ent);
+        my $closecmd = $self->_option ('-closecmd');
+        $self->_call_callback ( $closecmd, $ent )
+            unless $self->_is_default_callback ( $closecmd, 'CloseCmd' );
+        $self->CloseCmd ($ent);
     }
     elsif ( $mode eq 'close' ) {
-        my $wait = $self->_option ('-openwait') // 0;
-        if ( $wait > 0 && defined( $self->_option ('-opencmd') ) ) {
+        my $wait    = $self->_option ('-openwait') // 0;
+        my $opencmd = $self->_option ('-opencmd');
+        if (   $wait > 0
+            && defined($opencmd)
+            && !$self->_is_default_callback ( $opencmd, 'OpenCmd' ) )
+        {
             return if $self->{_pending_open}{$ent};
             $self->{_pending_open}{$ent} = 1;
             $self->{_pending_open_after}{$ent} =
                 Tk86::after ( $wait, sub { $self->_finish_open ($ent); return }, );
             return;
         }
-        $self->_call_callback ( $self->_option ('-opencmd'), $ent );
-        $self->OpenCmd        ($ent);
+        $self->_call_callback ( $opencmd, $ent )
+            unless $self->_is_default_callback ( $opencmd, 'OpenCmd' );
+        $self->OpenCmd ($ent);
     }
     return;
 }
