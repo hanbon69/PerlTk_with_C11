@@ -720,7 +720,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tree Tk 8.4 기본값·옵션 메타데이터 패리티: Tree ignoreInvoke/openCmd/indicatorCmd/closeCmd/indicator/indent/width(20)/height(10)/itemtype(imagetext)/foreground/separator/browseCmd/command/openwait configure 5필드 DB/class/default 행, 기본 문자열 콜백과 HList 문자열 메서드 콜백 처리, OpenCmd/CloseCmd 중복 호출 방지, 전체 행 5필드·고유성·현재값 갱신을 보강하고 회귀 `t/stage39-compat.t` 310건을 추가했다.
 - TextList·ReindexedText Tk 8.4 기본값·옵션 메타데이터·configure 위임 패리티: ReindexedText 단일 네이티브 옵션 configure를 SUPER로 위임해 ReindexedText/ReindexedROText/TextList 오류를 해소하고, TextList selectmode/takefocus/spacing3/insertwidth/borderwidth/background/foreground/selectbackground/selectforeground/highlightthickness/exportselection/state/width/height 기본값과 configure 5필드 DB/class/default 행·전체 행 5필드·고유성·현재값 갱신을 보강하고 회귀 `t/stage40-compat.t` 374건을 추가했다.
 - HList Tk 8.4 기본값·옵션 메타데이터 패리티: HList indent 10/indicator 0/selectbackground #ececec/selectforeground Black/width 20/height 10/gap 5/padx·pady 2/selectborderwidth 1/wideselection 1/foreground Black 기본값과 separator/selectMode/selectBackground/selectForeground/itemType/columns/browseCmd/command/dragCmd/dropCmd/drawBranch/gap/padX/padY/selectBorderWidth/sizeCmd/wideSelection/indicatorCmd/exportSelection/foreground/xScrollCommand/yScrollCommand/ignoreInvoke/openCmd/closeCmd configure 5필드 DB/class/default 행을 보강하고 `-ignoreinvoke`/`-opencmd`/`-closecmd` 단일 configure 오류를 해소했다. Tree가 Tk 8.4 Tree 기본값 indicator 1/indent 20을 유지하도록 보강하고 회귀 `t/stage41-compat.t` 632건을 추가했다. 기존 HList indicator 기능 회귀는 명시적 `-indicator 1`로 유지했다.
-- 현재 8.6.18 빌드에서 Tk86 **133개 프로그램·18003건 통과**. 8.6.17·8.6.0에서도 전체 통과(18003·18000건).
+- TList Tk 8.4 기본값·옵션 메타데이터 패리티: TList selectbackground #ececec/selectforeground Black/foreground Black/height 10/width 20/selectborderwidth 1/padx·pady 2 기본값과 selectMode/selectBackground/selectForeground/foreground/height/width/itemType/separator/indent/indicator/browseCmd/command/orient/state/selectBorderWidth/padX/padY/sizeCmd/data/xScrollCommand/yScrollCommand configure 5필드 DB/class/default 행을 보강하고 x/y scrollcommand 기본 cget·내부 Listbox/HList 전달을 정리했다. 텍스트/이미지 모드 전체 행 5필드·고유성·현재값 갱신을 검증하고, Tk 버전별 Listbox 행 높이 차이에 맞춰 tlist.t 좌표 계산을 실제 bbox 기반으로 정리하며 회귀 `t/stage42-compat.t` 540건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **134개 프로그램·18543건 통과**. 8.6.17·8.6.0에서도 전체 통과(18543·18540건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -742,9 +743,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **133개 프로그램·18003건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **133개 프로그램·18003건 통과**
-- 번들 JPEG 6b: **133개 프로그램·18003건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **134개 프로그램·18543건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **134개 프로그램·18543건 통과**
+- 번들 JPEG 6b: **134개 프로그램·18543건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

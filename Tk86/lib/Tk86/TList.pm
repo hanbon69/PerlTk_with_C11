@@ -10,12 +10,12 @@ use Tk86::Scrollbar ();
 
 my %DEFAULT = (
     -selectmode        => 'browse',
-    -selectbackground  => undef,
-    -selectforeground  => undef,
+    -selectbackground  => '#ececec',
+    -selectforeground  => 'Black',
     -font              => undef,
-    -foreground        => '#000000',
-    -height            => undef,
-    -width             => undef,
+    -foreground        => 'Black',
+    -height            => 10,
+    -width             => 20,
     -itemtype          => 'text',
     -separator         => '.',
     -indent            => 2,
@@ -28,9 +28,9 @@ my %DEFAULT = (
     -dropcmd           => undef,
     -orient            => 'vertical',
     -state             => 'normal',
-    -selectborderwidth => 0,
-    -padx              => 0,
-    -pady              => 0,
+    -selectborderwidth => 1,
+    -padx              => 2,
+    -pady              => 2,
     -sizecmd           => undef,
     -data              => undef,
     -xscrollcommand    => undef,
@@ -38,6 +38,70 @@ my %DEFAULT = (
     -xdndcommand       => undef,
     -xdndexport        => 0,
 );
+
+my %META = (
+    '-selectmode'        => [ 'selectMode',        'SelectMode',    'browse' ],
+    '-selectbackground'  => [ 'selectBackground',  'Foreground',    '#ececec' ],
+    '-selectforeground'  => [ 'selectForeground',  'Background',    'Black' ],
+    '-foreground'        => [ 'foreground',        'Foreground',    'Black' ],
+    '-height'            => [ 'height',            'Height',        10 ],
+    '-width'             => [ 'width',             'Width',         20 ],
+    '-itemtype'          => [ 'itemType',          'ItemType',      'text' ],
+    '-separator'         => [ 'separator',         'Separator',     '.' ],
+    '-indent'            => [ 'indent',            'Indent',        2 ],
+    '-indicator'         => [ 'indicator',         'Indicator',     1 ],
+    '-browsecmd'         => [ 'browseCmd',         'BrowseCmd',     '' ],
+    '-command'           => [ 'command',           'Command',       '' ],
+    '-orient'            => [ 'orient',            'Orient',        'vertical' ],
+    '-state'             => [ undef,               undef,           'normal' ],
+    '-selectborderwidth' => [ 'selectBorderWidth', 'BorderWidth',   1 ],
+    '-padx'              => [ 'padX',              'Pad',           2 ],
+    '-pady'              => [ 'padY',              'Pad',           2 ],
+    '-sizecmd'           => [ 'sizeCmd',           'SizeCmd',       '' ],
+    '-data'              => [ 'data',              'Data',          undef ],
+    '-xscrollcommand'    => [ 'xScrollCommand',    'ScrollCommand', '' ],
+    '-yscrollcommand'    => [ 'yScrollCommand',    'ScrollCommand', '' ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    if ( my $meta = $META{$option} ) {
+        return @{$meta};
+    }
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
 
 sub _options_from_args ($args) {
     if ( exists $args->{-fg} ) {
@@ -98,14 +162,18 @@ sub new ( $class, $parent, %args ) {
     my $options      = _options_from_args ( \%args );
     my $self         = $class->_create ( $parent, 'frame', 'tlist', %args );
     my %list_options = ( -selectmode => $options->{-selectmode} );
-    for my $name (qw(-selectbackground -selectforeground -font -foreground -height -width)) {
+    for my $name (
+        qw(-selectbackground -selectforeground -font -foreground -height -width
+        -selectborderwidth)
+        )
+    {
         $list_options{$name} = $options->{$name} if defined $options->{$name};
     }
     if ( index( $options->{-itemtype} // 'text', 'image' ) >= 0 ) {
         my %hlist_options;
         for my $name (
             qw(-selectbackground -selectforeground -font -foreground -height -width
-            -selectmode -xdndexport)
+            -selectmode -selectborderwidth -padx -pady -itemtype -xdndexport)
             )
         {
             $hlist_options{$name} = $options->{$name} if defined $options->{$name};
@@ -1257,6 +1325,9 @@ sub configure ( $self, @args ) {
 
 sub cget ( $self, $option ) {
     $option = '-foreground' if $option eq '-fg';
+    if ( $option eq '-xscrollcommand' || $option eq '-yscrollcommand' ) {
+        return $self->{_options}{$option};
+    }
     if ( exists $self->{_options}{$option} ) {
         return $self->{_options}{$option} if defined $self->{_options}{$option};
         my $value = eval { $self->{_list}->cget ($option) };

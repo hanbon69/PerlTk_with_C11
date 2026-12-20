@@ -67,8 +67,9 @@
 - `t/stage39-compat.t` 310건: Tree Tk 8.4 ignoreInvoke/openCmd/indicatorCmd/closeCmd/indicator/indent/width/height/itemtype/foreground/separator/browseCmd/command/openwait configure 행, 기본 문자열 콜백·HList 문자열 메서드 콜백, 전체 행 5필드·고유성
 - `t/stage40-compat.t` 374건: ReindexedText 단일 configure SUPER 위임, TextList Tk 8.4 selectmode/takefocus/spacing3/insertwidth/borderwidth/background/foreground/selectbackground/selectforeground/highlightthickness/exportselection/state/width/height 행·전체 행 5필드/고유성
 - `t/stage41-compat.t` 632건: HList Tk 8.4 기본값(10/0/#ececec/Black/20/10/5/2/1/1)·separator/selectMode/selectBackground/selectForeground/itemType/columns/browseCmd/command/dragCmd/dropCmd/drawBranch/gap/padX/padY/selectBorderWidth/sizeCmd/wideSelection/indicatorCmd/exportSelection/foreground/xScrollCommand/yScrollCommand/ignoreInvoke/openCmd/closeCmd configure 행, 단일 configure 오류 해소
-- Tcl/Tk 8.6.18: **133개 프로그램·18003건 통과**
-- 시스템 Tcl/Tk 8.6.17: **133개 프로그램·18003건 통과**
+- `t/stage42-compat.t` 540건: TList Tk 8.4 기본값(selectbackground #ececec/selectforeground Black/foreground Black/height 10/width 20/selectborderwidth 1/padx·pady 2)·selectMode/selectBackground/selectForeground/itemType/separator/indent/indicator/browseCmd/command/orient/state/selectBorderWidth/padX/padY/sizeCmd/data/xScrollCommand/yScrollCommand configure 행, 텍스트/이미지 모드 전체 행 5필드·고유성
+- Tcl/Tk 8.6.18: **134개 프로그램·18543건 통과**
+- 시스템 Tcl/Tk 8.6.17: **134개 프로그램·18543건 통과**
 
 ## 4. 적용 위젯
 

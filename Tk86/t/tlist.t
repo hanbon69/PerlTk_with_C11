@@ -53,10 +53,12 @@ is ( $listbox->get (1), '  root.a', 'child entry is indented' );
 is ( $listbox->get (0), '-root',    'open parent shows a minus indicator' );
 
 $mw->update;
+my @row_one_bbox = $listbox->bbox (1);
+my $row_one_y    = $row_one_bbox[1] + int( $row_one_bbox[3] / 2 );
 $list->selection ( 'set', 1 );
 is_deeply ( [ $list->info ('selection') ],
     [1], 'selection maps visible rows back to entry indices' );
-is ( $list->nearest (20), 1, 'nearest maps a row back to an entry index' );
+is ( $list->nearest ($row_one_y), 1, 'nearest maps a row back to an entry index' );
 $list->close (0);
 is ( $listbox->Size, 2, 'close hides children again' );
 $list->open (0);
@@ -70,8 +72,8 @@ $list->selection ( 'set', 1 );
 $list->_browse_selection;
 is ( $browse_index, 1, 'browsecmd receives the entry index' );
 $list->_invoke_selection;
-is ( $command_index,         1, 'command receives the selected entry index' );
-is ( $list->GetNearest (20), 1, 'GetNearest maps a y coordinate to an entry' );
+is ( $command_index,                 1, 'command receives the selected entry index' );
+is ( $list->GetNearest ($row_one_y), 1, 'GetNearest maps a y coordinate to an entry' );
 ok ( $list->can ('Next'),  'Next page helper is available' );
 ok ( $list->can ('Prior'), 'Prior page helper is available' );
 $list->KeyboardBrowse;
@@ -90,9 +92,11 @@ is ( $browse_index,          2, 'Down invokes browsecmd' );
 $listbox->eventGenerate ('<Control-Home>');
 is ( $list->info ('anchor'), 0, 'Control-Home moves to the first visible row' );
 $listbox->eventGenerate ('<Control-End>');
+my @last_row_bbox = $listbox->bbox ( $listbox->Size - 1 );
+my $last_row_y    = $last_row_bbox[1] + int( $last_row_bbox[3] / 2 );
 is (
     $list->info ('anchor'),
-    $list->nearest ( ( $listbox->Size - 1 ) * 20 ),
+    $list->nearest ($last_row_y),
     'Control-End moves to the last visible row'
 );
 $listbox->eventGenerate ('<Return>');
