@@ -1,7 +1,69 @@
 package Tk86::Scale;
 use v5.44;
-use parent 'Tk86::Widget';
+use parent 'Tk86::CoreWidget';
 use Tk86 ();
+
+my %META = (
+    '-activebackground'    => [ 'activeBackground',    'Foreground',   '#ececec' ],
+    '-background'          => [ 'background',          'Background',   '#d9d9d9' ],
+    '-bigincrement'        => [ 'bigIncrement',        'BigIncrement', 0 ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',  2 ],
+    '-command'             => [ 'command',             'Command',      '' ],
+    '-cursor'              => [ 'cursor',              'Cursor',       '' ],
+    '-digits'              => [ 'digits',              'Digits',       0 ],
+    '-font'                => [ 'font',                'Font',         'Helvetica -12 bold' ],
+    '-foreground'          => [ 'foreground',          'Foreground',   'Black' ],
+    '-from'                => [ 'from',                'From',         0 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  1 ],
+    '-label'               => [ 'label',               'Label',               '' ],
+    '-length'              => [ 'length',              'Length',              100 ],
+    '-orient'              => [ 'orient',              'Orient',              'vertical' ],
+    '-relief'              => [ 'relief',              'Relief',              'flat' ],
+    '-repeatdelay'         => [ 'repeatDelay',         'RepeatDelay',         300 ],
+    '-repeatinterval'      => [ 'repeatInterval',      'RepeatInterval',      100 ],
+    '-resolution'          => [ 'resolution',          'Resolution',          1 ],
+    '-showvalue'           => [ 'showValue',           'ShowValue',           1 ],
+    '-sliderlength'        => [ 'sliderLength',        'SliderLength',        '10m' ],
+    '-sliderrelief'        => [ 'sliderRelief',        'SliderRelief',        'raised' ],
+    '-state'               => [ 'state',               'State',               'normal' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           undef ],
+    '-tickinterval'        => [ 'tickInterval',        'TickInterval',        0 ],
+    '-to'                  => [ 'to',                  'To',                  100 ],
+    '-troughcolor'         => [ 'troughColor',         'Background',          '#c3c3c3' ],
+    '-variable'            => [ 'variable',            'Variable',            '' ],
+    '-width'               => [ 'width',               'Width',               '5m' ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 } qw(-command -cursor -label -takefocus -variable) };
+}
+
+sub _core_defaults {
+    return (
+        -borderwidth    => 2,
+        -font           => 'Helvetica -12 bold',
+        -foreground     => 'Black',
+        -highlightcolor => 'Black',
+        -sliderlength   => '10m',
+        -troughcolor    => '#c3c3c3',
+        -width          => '5m',
+    );
+}
+
+sub _normalize_option_value ( $self, $option, $value ) {
+    if (   $option =~ /\A-(?:bigincrement|from|resolution|tickinterval|to)\z/
+        && defined($value)
+        && !ref($value)
+        && $value =~ /\A([+-]?\d+)\.0+\z/ )
+    {
+        return 0 + $1;
+    }
+    return $value;
+}
 
 sub Activate ( $self, $x, $y ) {
     $self->_require_alive;

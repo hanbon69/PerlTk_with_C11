@@ -1,7 +1,51 @@
 package Tk86::Scrollbar;
 use v5.44;
-use parent 'Tk86::Widget';
+use parent 'Tk86::CoreWidget';
 use Tk86 ();
+
+my %META = (
+    '-activebackground'    => [ 'activeBackground',    'Foreground',          '#ececec' ],
+    '-activerelief'        => [ 'activeRelief',        'Relief',              'raised' ],
+    '-background'          => [ 'background',          'Background',          '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',         2 ],
+    '-command'             => [ 'command',             'Command',             '' ],
+    '-cursor'              => [ 'cursor',              'Cursor',              '' ],
+    '-elementborderwidth'  => [ 'elementBorderWidth',  'BorderWidth',         -1 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  1 ],
+    '-jump'                => [ 'jump',                'Jump',                0 ],
+    '-orient'              => [ 'orient',              'Orient',              'vertical' ],
+    '-relief'              => [ 'relief',              'Relief',              'sunken' ],
+    '-repeatdelay'         => [ 'repeatDelay',         'RepeatDelay',         300 ],
+    '-repeatinterval'      => [ 'repeatInterval',      'RepeatInterval',      100 ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           undef ],
+    '-troughcolor'         => [ 'troughColor',         'Background',          '#c3c3c3' ],
+    '-width'               => [ 'width',               'Width',               '4m' ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 } qw(-command -cursor) };
+}
+
+sub _core_defaults {
+    return (
+        -borderwidth        => 2,
+        -highlightcolor     => 'Black',
+        -highlightthickness => 1,
+        -troughcolor        => '#c3c3c3',
+        -width              => '4m',
+    );
+}
+
+sub _option_aliases {
+    return {
+        '-bd' => '-borderwidth',
+        '-bg' => '-background',
+    };
+}
 
 sub get ($self) {
     my @values = Tk86::splitList ( $self->_invoke_parts ('get') );

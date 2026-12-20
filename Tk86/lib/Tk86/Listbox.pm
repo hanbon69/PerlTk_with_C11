@@ -1,7 +1,53 @@
 package Tk86::Listbox;
 use v5.44;
-use parent 'Tk86::Widget';
+use parent 'Tk86::CoreWidget';
 use Tk86 ();
+
+my %META = (
+    '-activestyle'         => [ 'activeStyle',         'ActiveStyle',        'underline' ],
+    '-background'          => [ 'background',          'Background',         '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',        2 ],
+    '-cursor'              => [ 'cursor',              'Cursor',             '' ],
+    '-disabledforeground'  => [ 'disabledForeground',  'DisabledForeground', '#a3a3a3' ],
+    '-exportselection'     => [ 'exportSelection',     'ExportSelection',    1 ],
+    '-font'                => [ 'font',                'Font',               'Helvetica -12 bold' ],
+    '-foreground'          => [ 'foreground',          'Foreground',         'Black' ],
+    '-height'              => [ 'height',              'Height',             10 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  1 ],
+    '-relief'              => [ 'relief',              'Relief',              'sunken' ],
+    '-selectbackground'    => [ 'selectBackground',    'Foreground',          '#c3c3c3' ],
+    '-selectborderwidth'   => [ 'selectBorderWidth',   'BorderWidth',         1 ],
+    '-selectforeground'    => [ 'selectForeground',    'Background',          'Black' ],
+    '-selectmode'          => [ 'selectMode',          'SelectMode',          'browse' ],
+    '-setgrid'             => [ 'setGrid',             'SetGrid',             0 ],
+    '-state'               => [ 'state',               'State',               'normal' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           undef ],
+    '-width'               => [ 'width',               'Width',               20 ],
+    '-xscrollcommand'      => [ 'xScrollCommand',      'ScrollCommand',       '' ],
+    '-yscrollcommand'      => [ 'yScrollCommand',      'ScrollCommand',       '' ],
+    '-listvariable'        => [ 'listVariable',        'Variable',            '' ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 } qw(-cursor -takefocus -xscrollcommand -yscrollcommand -listvariable) };
+}
+
+sub _core_defaults {
+    return (
+        -activestyle       => 'underline',
+        -background        => '#d9d9d9',
+        -borderwidth       => 2,
+        -font              => 'Helvetica -12 bold',
+        -foreground        => 'Black',
+        -highlightcolor    => 'Black',
+        -selectborderwidth => 1,
+        -selectforeground  => 'Black',
+    );
+}
 
 my %ALIASES = (
     activate          => ['activate'],
