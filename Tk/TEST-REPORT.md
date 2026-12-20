@@ -714,7 +714,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - DialogBox·MsgBox·ErrorDialog Tk 8.4 기본값·옵션 메타데이터 패리티: DialogBox 9개 옵션 configure 행, MsgBox message/detail/title/default/icon/type/separator/justify/wraplength 행·기본값, ErrorDialog cleanupcode/appendtraceback/title 행·cleanupcode undef 해제를 보강하고 회귀 `t/stage33-compat.t` 194건을 추가했다.
 - Scrolled·AddScrollbars Tk 8.4 기본값·옵션 메타데이터·대상 위젯 위임 패리티: Scrolled scrollbars/autohidetime/background/foreground configure 행·대상 위젯 옵션 행 위임, AddScrollbars 초기 배치 default/current 보존을 보강하고 회귀 `t/stage34-compat.t` 96건을 추가했다.
 - FileSelect·FBox Tk 8.4 기본값·옵션 메타데이터 패리티: FileSelect width/height/directory/initialdir/filelabel/initialfile/filelistlabel/filter/defaultextension/regexp/dirlistlabel/dirlabel/accept/command/transient/verify/create/acceptlabel/cancellabel/resetlabel/homelabel/scrollbars/filetypes/selectmode/multiple/confirmoverwrite/directoryonly/typevariable/title configure DB/class/default 행과 `-width`/`-height` 목록 전달, FBox title/type/force/sortcmd 행·type별 title을 보강하고 회귀 `t/stage35-compat.t` 254건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **127개 프로그램·15370건 통과**. 8.6.17·8.6.0에서도 전체 통과(15370·15367건).
+- ColorDialog·FloatEntry·LabEntry·LabFrame·LabRadiobutton Tk 8.4 기본값·옵션 메타데이터 패리티: ColorDialog color/initialcolor/color_space/title 행·기본 title, FloatEntry value/command/highlightthickness 행, LabEntry label/labelPack/labelVariable METHOD 행·labelPack 조회·Frame 메타데이터 위임, LabFrame labelside/borderwidth/relief/background/labelVariable 행, LabRadiobutton radiobuttons/variable/value 행·기본 scalar ref/마지막 라벨 default·value 추적을 보강하고 회귀 `t/stage36-compat.t` 384건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **128개 프로그램·15766건 통과**. 8.6.17·8.6.0에서도 전체 통과(15766·15763건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -736,9 +737,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **127개 프로그램·15370건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **127개 프로그램·15370건 통과**
-- 번들 JPEG 6b: **127개 프로그램·15370건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **128개 프로그램·15766건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **128개 프로그램·15766건 통과**
+- 번들 JPEG 6b: **128개 프로그램·15766건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

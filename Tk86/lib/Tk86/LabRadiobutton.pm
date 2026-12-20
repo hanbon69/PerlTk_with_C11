@@ -7,13 +7,61 @@ use Tk86::Radiobutton ();
 
 our $AUTOLOAD;
 
+my %META = (
+    '-radiobuttons' => [ undef, undef, undef ],
+    '-variable'     => [ undef, undef, undef ],
+    '-value'        => [ undef, undef, undef ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    return ( undef, undef, $self->{_value_slot} )    if $option eq '-variable';
+    return ( undef, undef, $self->{_value_default} ) if $option eq '-value';
+    return ( undef, undef, undef )                   if $option eq '-radiobuttons';
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = $self->_custom_option_meta ($option);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, %args ) {
     my $labels = delete $args{-radiobuttons};
     croak ('LabRadiobutton requires -radiobuttons') unless ref($labels) eq 'ARRAY' && @{$labels};
-    my $value = delete $args{-value};
-    $value = $labels->[-1] unless defined($value);
-    my $variable = delete $args{-variable};
-    $variable = \$value unless defined($variable);
+    my $last_label = $labels->[-1];
+    my $value      = delete $args{-value};
+    $value = $last_label unless defined($value);
+    my $variable   = delete $args{-variable};
+    my $value_slot = \$value;
+    $variable = $value_slot unless defined($variable);
     my $self = $class->_create ( $parent, 'frame', 'labRadiobutton' );
     my @buttons;
 
@@ -29,10 +77,11 @@ sub new ( $class, $parent, %args ) {
         push @buttons, $button;
         $self->Advertise ( $label => $button );
     }
-    $self->{_buttons}  = \@buttons;
-    $self->{_labels}   = [ @{$labels} ];
-    $self->{_variable} = $variable;
-    $self->{_value}    = $value;
+    $self->{_buttons}       = \@buttons;
+    $self->{_labels}        = [ @{$labels} ];
+    $self->{_variable}      = $variable;
+    $self->{_value_slot}    = $value_slot;
+    $self->{_value_default} = $last_label;
     $self->Advertise ( buttons => \@buttons );
     return $self;
 }
@@ -56,14 +105,16 @@ sub configure ( $self, @args ) {
         $self->{_variable} = $variable;
         $_->configure ( -variable => $variable ) for @{ $self->{_buttons} };
     }
-    $self->{_value} = $value if defined($value);
+    if ( defined($value) ) {
+        ${ $self->{_value_slot} } = $value;
+    }
     return $self;
 }
 
 sub cget ( $self, $option ) {
     return [ @{ $self->{_labels} } ] if $option eq '-radiobuttons';
     return $self->{_variable}        if $option eq '-variable';
-    return $self->{_value}           if $option eq '-value';
+    return ${ $self->{_value_slot} } if $option eq '-value';
     return $self->{_buttons}[0]->cget ($option);
 }
 

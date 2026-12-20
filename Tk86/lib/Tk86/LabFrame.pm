@@ -8,6 +8,57 @@ use Tk86::Label ();
 
 our $AUTOLOAD;
 
+my %META = (
+    '-label'         => [ 'label',       'Label',      undef ],
+    '-labelVariable' => [ undef,         undef,        undef ],
+    '-labelside'     => [ 'labelSide',   'LabelSide',  'acrosstop' ],
+    '-font'          => [ 'font',        'Font',       undef ],
+    '-foreground'    => [ 'foreground',  'Foreground', '#000000' ],
+    '-borderwidth'   => [ 'borderWidth', 'Border',     2 ],
+    '-relief'        => [ 'relief',      'Relief',     'groove' ],
+    '-background'    => [ 'background',  'Background', undef ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    if ( my $meta = $META{$option} ) {
+        return @{$meta};
+    }
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, %args ) {
     my $label         = delete $args{-label};
     my $labelVariable = delete $args{-labelVariable};
@@ -200,7 +251,9 @@ sub cget ( $self, $option ) {
         return $self->{_label} ? $self->{_label}->cget ('-text') : undef;
     }
     if ( $option eq '-labelVariable' || $option eq '-labelvariable' ) {
-        return $self->{_label} ? $self->{_label}->cget ('-textvariable') : undef;
+        return undef unless $self->{_label};
+        my $value = $self->{_label}->cget ('-textvariable');
+        return ( ref($value) || ( defined($value) && length($value) ) ) ? $value : undef;
     }
     if ( $option eq '-font' || $option eq '-foreground' ) {
         return $self->{_label} ? $self->{_label}->cget ($option) : undef;
@@ -251,7 +304,7 @@ sub DESTROY ($self) { return }
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -label -labelVariable -labelside -font -foreground ) );
+    qw( -label -labelVariable -labelside -font -foreground -borderwidth -relief -background ) );
 
 # Tk86 option exposure wrapper
 {

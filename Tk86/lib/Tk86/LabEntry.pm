@@ -15,6 +15,8 @@ my @LABEL_DELEGATE_NAMES = qw(
     Takefocus Underline Width Wraplength
 );
 my %LABEL_DELEGATE = map { ( "-label$_" => '-' . lcfirst($_) ) } @LABEL_DELEGATE_NAMES;
+my %LABEL_METHOD_META =
+    map { $_ => [ undef, undef, undef ] } qw( -label -labelPack -labelVariable );
 
 sub new ( $class, $parent, %args ) {
     my $label         = delete $args{-label};
@@ -178,10 +180,14 @@ sub cget ( $self, $option ) {
         return defined( $self->{_label} ) ? $self->{_label}->cget ('-text') : undef;
     }
     if ( $option eq '-labelVariable' ) {
-        return defined( $self->{_label} ) ? $self->{_label}->cget ('-textvariable') : undef;
+        return undef unless defined( $self->{_label} );
+        my $value = $self->{_label}->cget ('-textvariable');
+        return ( ref($value) || ( defined($value) && length($value) ) ) ? $value : undef;
     }
     if ( $option eq '-labelPack' ) {
-        return undef;
+        return undef unless defined( $self->{_label} );
+        my @info = eval { $self->{_label}->packInfo };
+        return \@info;
     }
     return $self->SUPER::cget ($option) if $option eq '-scrollbars';
     return $self->{_entry}->cget ($option);
@@ -205,6 +211,9 @@ sub AUTOLOAD ( $self, @args ) {
 sub DESTROY ($self) { return }
 
 sub _custom_option_meta ( $self, $option ) {
+    if ( my $meta = $LABEL_METHOD_META{$option} ) {
+        return @{$meta};
+    }
     if ( my $target = $LABEL_DELEGATE{$option} ) {
         if ( my $label = $self->{_label} ) {
             my @row = eval { $label->configure ($target) };
@@ -213,7 +222,39 @@ sub _custom_option_meta ( $self, $option ) {
         my $name = $target =~ s/\A-//r;
         return ( $name, ucfirst($name), undef );
     }
-    return;
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $LABEL_METHOD_META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    return [ $option, undef, undef, undef, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %LABEL_METHOD_META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
 }
 
 use Tk86::WidgetOptions ();

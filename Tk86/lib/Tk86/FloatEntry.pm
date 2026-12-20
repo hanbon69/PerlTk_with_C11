@@ -4,6 +4,26 @@ use Carp ();
 use parent 'Tk86::Entry';
 use Tk86 ();
 
+my %META = (
+    '-value'              => [ 'value',              'Value',              undef ],
+    '-command'            => [ 'command',            'Command',            undef ],
+    '-highlightthickness' => [ 'highlightThickness', 'HighlightThickness', 0 ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
 sub new ( $class, $parent, %args ) {
     $args{-highlightthickness} //= 0;
     my $command = delete $args{-command};
