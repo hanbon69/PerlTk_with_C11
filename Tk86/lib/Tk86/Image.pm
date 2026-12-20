@@ -8,6 +8,49 @@ use Tk86 ();
 my $AUTO_NAME = 0;
 our $AUTOLOAD;
 
+my %META = (
+    '-data'    => [ undef,     undef,     undef ],
+    '-format'  => [ undef,     undef,     undef ],
+    '-file'    => [ undef,     undef,     undef ],
+    '-gamma'   => [ 'gamma',   'Gamma',   1 ],
+    '-height'  => [ undef,     undef,     0 ],
+    '-palette' => [ 'palette', 'Palette', '' ],
+    '-width'   => [ undef,     undef,     0 ],
+);
+
+sub _normalize_option_value ( $self, $option, $value ) {
+    if (   defined($value)
+        && !ref($value)
+        && $value eq ''
+        && $option =~ /\A-(?:data|format|file)\z/ )
+    {
+        return undef;
+    }
+    if (   $option eq '-gamma'
+        && defined($value)
+        && !ref($value)
+        && $value =~ /\A([+-]?\d+)\.0+\z/ )
+    {
+        return 0 + $1;
+    }
+    return $value;
+}
+
+sub _configure_row ( $self, $row ) {
+    my $option = $row->[0];
+    my @row    = @{$row};
+    $row[1] = undef unless @row > 1;
+    $row[2] = undef unless @row > 2;
+    $row[3] = undef unless @row > 3;
+    $row[4] = undef unless @row > 4;
+    if ( my $meta = $META{$option} ) {
+        my ( $db, $class, $default ) = @{$meta};
+        my $value = $self->_normalize_option_value ( $option, $row[4] );
+        return [ $option, $db, $class, $default, $value ];
+    }
+    return \@row;
+}
+
 sub ClassInit {
     my ( $package, $mw ) = @_;
     return $package;
@@ -116,10 +159,12 @@ sub configure ( $self, @args ) {
     if ( !@args ) {
         my @rows = map { [ Tk86::splitList ($_) ] }
             Tk86::splitList ( Tk86::invoke ( $self->{_name}, 'configure' ) );
+        @rows = map { $self->_configure_row ($_) } @rows;
         return wantarray ? @rows : \@rows;
     }
     if ( @args == 1 ) {
         my @row = Tk86::splitList ( Tk86::invoke ( $self->{_name}, 'configure', $args[0] ) );
+        @row = @{ $self->_configure_row ( \@row ) } if @row;
         return wantarray ? @row : \@row;
     }
     Carp::croak ('Tk86 image configure requires option/value pairs')
@@ -129,7 +174,7 @@ sub configure ( $self, @args ) {
 }
 
 sub cget ( $self, $option ) {
-    return $self->_dispatch ( 'cget', $option );
+    return $self->_normalize_option_value ( $option, $self->_dispatch ( 'cget', $option ) );
 }
 
 sub data ( $self, @args ) {
