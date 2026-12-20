@@ -368,7 +368,7 @@ sub row_count {
     is ( $frame->cget ('-labelVariable'), undef,       'LabFrame unset labelVariable is undef' );
     is ( $frame->cget ('-labelside'),     'acrosstop', 'LabFrame labelside default' );
     is ( $frame->labelside,               'acrosstop', 'LabFrame labelside accessor default' );
-    is ( $frame->cget ('-foreground'),    '#000000',   'LabFrame foreground default' );
+    is ( $frame->cget ('-foreground'),    'black',     'LabFrame foreground default' );
     is ( $frame->cget ('-borderwidth'),   2,           'LabFrame borderwidth default' );
     is ( $frame->cget ('-relief'),        'groove',    'LabFrame relief default' );
     is ( $frame->cget ('-background'),    '#d9d9d9',   'LabFrame background default' );
@@ -403,8 +403,8 @@ sub row_count {
     my $foreground_row = $frame->configure ('-foreground');
     is ( $foreground_row->[1], 'foreground', 'LabFrame foreground database name' );
     is ( $foreground_row->[2], 'Foreground', 'LabFrame foreground class name' );
-    is ( $foreground_row->[3], '#000000',    'LabFrame foreground row default' );
-    is ( $foreground_row->[4], '#000000',    'LabFrame foreground row current' );
+    is ( $foreground_row->[3], 'black',      'LabFrame foreground row default' );
+    is ( $foreground_row->[4], 'black',      'LabFrame foreground row current' );
 
     my $border_row = $frame->configure ('-borderwidth');
     is ( $border_row->[0], '-borderwidth', 'LabFrame borderwidth row option' );
@@ -461,7 +461,7 @@ sub row_count {
     is ( $frame->configure ('-labelside')->[4], 'top', 'LabFrame labelside row current updates' );
     is ( $frame->cget ('-foreground'),          'red', 'LabFrame foreground reconfigures' );
     is ( $frame->configure ('-foreground')->[3],
-        '#000000', 'LabFrame foreground row default stays' );
+        'black', 'LabFrame foreground row default stays' );
     is ( $frame->configure ('-foreground')->[4], 'red', 'LabFrame foreground row current updates' );
     is ( $frame->cget ('-borderwidth'),          4,     'LabFrame borderwidth reconfigures' );
     is ( $frame->configure ('-borderwidth')->[3], 2, 'LabFrame borderwidth row default stays' );

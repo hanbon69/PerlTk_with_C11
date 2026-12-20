@@ -1,7 +1,58 @@
 package Tk86::Button;
 use v5.44;
-use parent 'Tk86::Widget';
+use parent 'Tk86::CoreWidget';
 use Tk86 ();
+
+my %META = (
+    '-activebackground'    => [ 'activeBackground',    'Foreground',         '#ececec' ],
+    '-activeforeground'    => [ 'activeForeground',    'Background',         'Black' ],
+    '-anchor'              => [ 'anchor',              'Anchor',             'center' ],
+    '-background'          => [ 'background',          'Background',         '#d9d9d9' ],
+    '-bitmap'              => [ 'bitmap',              'Bitmap',             '' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',        2 ],
+    '-command'             => [ 'command',             'Command',            '' ],
+    '-compound'            => [ 'compound',            'Compound',           'none' ],
+    '-cursor'              => [ 'cursor',              'Cursor',             '' ],
+    '-default'             => [ 'default',             'Default',            'disabled' ],
+    '-disabledforeground'  => [ 'disabledForeground',  'DisabledForeground', '#a3a3a3' ],
+    '-font'                => [ 'font',                'Font',               'Helvetica -12 bold' ],
+    '-foreground'          => [ 'foreground',          'Foreground',         'Black' ],
+    '-height'              => [ 'height',              'Height',             0 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  1 ],
+    '-image'               => [ 'image',               'Image',               undef ],
+    '-justify'             => [ 'justify',             'Justify',             'center' ],
+    '-overrelief'          => [ 'overRelief',          'OverRelief',          '' ],
+    '-padx'                => [ 'padX',                'Pad',                 '3m' ],
+    '-pady'                => [ 'padY',                'Pad',                 '1m' ],
+    '-relief'              => [ 'relief',              'Relief',              'raised' ],
+    '-repeatdelay'         => [ 'repeatDelay',         'RepeatDelay',         0 ],
+    '-repeatinterval'      => [ 'repeatInterval',      'RepeatInterval',      0 ],
+    '-state'               => [ 'state',               'State',               'normal' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           undef ],
+    '-text'                => [ 'text',                'Text',                '' ],
+    '-textvariable'        => [ 'textVariable',        'Variable',            '' ],
+    '-underline'           => [ 'underline',           'Underline',           -1 ],
+    '-width'               => [ 'width',               'Width',                0 ],
+    '-wraplength'          => [ 'wrapLength',          'WrapLength',           0 ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 } qw(-bitmap -command -cursor -image -takefocus -textvariable) };
+}
+
+sub _core_defaults {
+    return (
+        -borderwidth      => 2,
+        -activeforeground => 'Black',
+        -foreground       => 'Black',
+        -highlightcolor   => 'Black',
+        -font             => 'Helvetica -12 bold',
+    );
+}
 
 sub new ( $class, $parent, %args ) {
     my $self = $class->SUPER::new ( $parent, %args );

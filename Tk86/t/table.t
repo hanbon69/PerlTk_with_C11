@@ -81,7 +81,7 @@ my $scroll = $mw->Table (
     -scrollbars => 'se',
 )->pack ( -fill => 'both', -expand => 1 );
 for my $row ( 0 .. 19 ) {
-    for my $column ( 0 .. 9 ) {
+    for my $column ( 0 .. 19 ) {
         $scroll->put ( $row, $column, "r${row}c${column}" );
     }
 }
@@ -94,7 +94,7 @@ cmp_ok ( scalar( $scroll->visibleCells ), '<', 200, 'off-viewport table cells ar
 
 my ( $x0, $x0end ) = $scroll->xview;
 my ( $y0, $y0end ) = $scroll->yview;
-$scroll->see ( 19, 9 );
+$scroll->see ( 19, 19 );
 my ( $x1, $x1end ) = $scroll->xview;
 my ( $y1, $y1end ) = $scroll->yview;
 cmp_ok ( $x1, '>', $x0, 'see scrolls horizontally' );

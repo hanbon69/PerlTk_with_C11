@@ -727,7 +727,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Dialog Tk 8.4 기본값·옵션 메타데이터·라벨 위임 패리티: Dialog borderwidth 2/background #d9d9d9/foreground black/font 기본 패턴/justify center·left/wraplength 0·3i/anchor center/padx·pady 1/highlightcolor Black 기본값과 메시지·아이콘 라벨 위임 옵션 configure 5필드 DB/class/default 행, `-bd`/`-bg`/`-fg` 별칭 행·canonical 조회, 배경/전경 전파, 미지원 옵션 오류를 검증하고 회귀 `t/stage46-compat.t` 863건을 추가했다.
 - Menubutton Tk 8.4 기본값·옵션 메타데이터 패리티: Menubutton borderwidth 2/activeforeground Black/foreground Black/highlightcolor Black/font Helvetica -12 bold 기본값과 activebackground/activeforeground/anchor/background/bitmap/borderwidth/compound/cursor/direction/disabledforeground/font/foreground/height/highlight*/image/indicatoron/justify/menu/padx·pady/relief/state/takefocus/text/textvariable/underline/width/wraplength configure 5필드 DB/class/default 행, `-bd`/`-bg`/`-fg` 5필드 별칭 행·canonical 조회, 빈 bitmap·cursor·image·menu·textvariable undef 반환, Menu 객체 `-menu` 반환을 검증하고 회귀 `t/stage47-compat.t` 791건을 추가했다.
 - Photo·Image Tk 8.4 옵션 메타데이터 패리티: Image configure/cget에서 Photo/Pixmap/TixPixmap 공유 옵션(`-data`/`-format`/`-file` undef, `-gamma` gamma/Gamma/1, `-height`/`-width` undef/undef/0, `-palette` palette/Palette/'') 5필드 행을 정리하고 빈 data·format·file undef 반환과 gamma 정수 정규화, 생성자·configure width/height/gamma/palette 갱신, 데이터 로드 메타데이터, Pixmap/TixPixmap 공유 메타데이터를 검증하며 회귀 `t/stage48-compat.t` 266건을 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **140개 프로그램·22526건 통과**. 8.6.17·8.6.0에서도 전체 통과(22526·22523건).
+- Button·Label·Checkbutton·Radiobutton·Message Tk 8.4 기본값·옵션 메타데이터 패리티 보강: 공통 `Tk86::CoreWidget`을 추가해 다섯 위젯의 `configure`/`cget`을 Tk 8.4 5필드 DB/class/default 행으로 정렬하고 `-bd`/`-bg`/`-fg` 5필드 별칭 행·canonical 조회를 제공했다. 기본값은 `borderwidth 2`·`activeforeground`/`foreground`/`highlightcolor Black`·`font 'Helvetica -12 bold'`이며 Checkbutton·Radiobutton은 `selectcolor '#b03060'`과 기본 variable scalar ref(`''`/`selectedButton` default)를 유지한다. 빈 bitmap·command·cursor·image·selectimage·takefocus·textvariable의 undef 반환, 생성자·configure 옵션 갱신, Tk 8.6 tristate 옵션 노출을 검증하고 LabFrame 기본 foreground를 Tk 8.4 literal `black`으로 정렬했다. 회귀 `t/stage49-compat.t` 3116건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **141개 프로그램·25642건 통과**. 8.6.17·8.6.0에서도 전체 통과(25642·25639건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -749,9 +750,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **140개 프로그램·22526건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **140개 프로그램·22526건 통과**
-- 번들 JPEG 6b: **140개 프로그램·22526건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **141개 프로그램·25642건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **141개 프로그램·25642건 통과**
+- 번들 JPEG 6b: **141개 프로그램·25642건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

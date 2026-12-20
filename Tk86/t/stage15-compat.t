@@ -379,14 +379,14 @@ sub color_values {
     my $label = $frame->Subwidget ('label');
     $frame->configure ( -background => '#101010', -foreground => '#202020' );
     is ( $label->cget ('-background'), '#d9d9d9', 'Frame label background stays independent' );
-    is ( $label->cget ('-foreground'), '#000000', 'Frame label foreground stays independent' );
+    is ( $label->cget ('-foreground'), 'Black', 'Frame label foreground stays independent' );
     $frame->destroy;
 
     my $tiler = $mw->Tiler;
     my $child = $tiler->Label ( -text => 'child' );
     $tiler->configure ( -background => '#101010', -foreground => '#202020' );
     is ( $child->cget ('-background'), '#d9d9d9', 'Tiler configure does not recolor later child' );
-    is ( $child->cget ('-foreground'), '#000000', 'Tiler foreground does not recolor later child' );
+    is ( $child->cget ('-foreground'), 'Black', 'Tiler foreground does not recolor later child' );
     $tiler->destroy;
 }
 

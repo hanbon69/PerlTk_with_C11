@@ -453,7 +453,7 @@ sub row_map {
 
     $dialog->configure ( -bitmap => undef );
     is ( $dialog->cget ('-bitmap'), undef, 'Dialog configure bitmap undef clears bitmap' );
-    is ( $icon->cget ('-bitmap'),   '',    'Dialog bitmap undef clears icon label' );
+    is ( $icon->cget ('-bitmap'),   undef, 'Dialog bitmap undef clears icon label' );
     $dialog->configure ( -image => $photo );
     is ( $dialog->cget ('-image'),           $photo->Name, 'Dialog configure image' );
     is ( $icon->cget ('-image'),             $photo->Name, 'Dialog configure image reaches icon' );

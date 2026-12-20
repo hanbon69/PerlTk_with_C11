@@ -13,7 +13,7 @@ my %META = (
     '-labelVariable' => [ undef,         undef,        undef ],
     '-labelside'     => [ 'labelSide',   'LabelSide',  'acrosstop' ],
     '-font'          => [ 'font',        'Font',       undef ],
-    '-foreground'    => [ 'foreground',  'Foreground', '#000000' ],
+    '-foreground'    => [ 'foreground',  'Foreground', 'black' ],
     '-borderwidth'   => [ 'borderWidth', 'Border',     2 ],
     '-relief'        => [ 'relief',      'Relief',     'groove' ],
     '-background'    => [ 'background',  'Background', undef ],
@@ -70,7 +70,7 @@ sub new ( $class, $parent, %args ) {
     my $labelWidget;
 
     if ( defined($label) || defined($labelVariable) ) {
-        my %labelArgs = ( -text => defined($label) ? $label : '' );
+        my %labelArgs = ( -text => defined($label) ? $label : '', -foreground => 'black' );
         $labelArgs{-textvariable} = $labelVariable if defined($labelVariable);
         $labelWidget = Tk86::Label->new ( $self, %labelArgs );
     }
@@ -91,7 +91,7 @@ sub new ( $class, $parent, %args ) {
 
 sub _ensure_label ($self) {
     return $self->{_label} if $self->{_label};
-    my $label = Tk86::Label->new ( $self, -text => '' );
+    my $label = Tk86::Label->new ( $self, -text => '', -foreground => 'black' );
     $self->{_label} = $label;
     $self->Advertise ( label => $label );
     return $label;

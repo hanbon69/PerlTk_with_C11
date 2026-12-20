@@ -185,6 +185,7 @@ lib/Tk86/ColorDialog.pm
 lib/Tk86/ColorEditor.pm
 lib/Tk86/ColorSelect.pm
 lib/Tk86/Configure.pm
+lib/Tk86/CoreWidget.pm
 lib/Tk86/Derived.pm
 lib/Tk86/Dialog.pm
 lib/Tk86/DialogBox.pm
@@ -401,6 +402,7 @@ t/stage45-compat.t
 t/stage46-compat.t
 t/stage47-compat.t
 t/stage48-compat.t
+t/stage49-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t
