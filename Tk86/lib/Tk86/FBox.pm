@@ -91,6 +91,13 @@ sub _update_ok_label ($self) {
     return;
 }
 
+sub _custom_option_meta ( $self, $option ) {
+    if ( $option eq '-title' ) {
+        return ( 'title', 'Title', 'Open' );
+    }
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
 sub configure ( $self, @args ) {
     return $self->SUPER::configure (@args) if @args == 1;
     if ( !@args ) {

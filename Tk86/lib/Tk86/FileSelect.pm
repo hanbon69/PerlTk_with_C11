@@ -35,6 +35,41 @@ my %TEXT_OPTION_DEFAULT = (
     '-dirlistlabel'  => 'Directories',
 );
 
+my %META = (
+    '-width'            => [ 'width',            'Width',            14 ],
+    '-height'           => [ 'height',           'Height',           14 ],
+    '-directory'        => [ 'directory',        'Directory',        '.' ],
+    '-initialdir'       => [ '-directory',       'Directory',        '.' ],
+    '-filelabel'        => [ 'fileLabel',        'FileLabel',        'File' ],
+    '-initialfile'      => [ 'initialfile',      'Initialfile',      '' ],
+    '-filelistlabel'    => [ 'filelistlabel',    'Filelistlabel',    'Files' ],
+    '-filter'           => [ 'filter',           'Filter',           undef ],
+    '-defaultextension' => [ 'defaultextension', 'Defaultextension', undef ],
+    '-regexp'           => [ 'regexp',           'Regexp',           undef ],
+    '-dirlistlabel'     => [ 'dirlistlabel',     'Dirlistlabel',     'Directories' ],
+    '-dirlabel'         => [ 'dirlabel',         'Dirlabel',         'Directory' ],
+    '-accept'           => [ 'accept',           'Accept',           undef ],
+    '-command'          => [ 'command',          'Command',          undef ],
+    '-transient'        => [ 'transient',        'Transient',        1 ],
+    '-verify'           => [ 'verify',           'Verify',           ['!-d'] ],
+    '-create'           => [ 'create',           'Create',           0 ],
+    '-acceptlabel'      => [ 'acceptlabel',      'Acceptlabel',      'Accept' ],
+    '-cancellabel'      => [ 'cancellabel',      'Cancellabel',      'Cancel' ],
+    '-resetlabel'       => [ 'resetlabel',       'Resetlabel',       'Reset' ],
+    '-homelabel'        => [ 'homelabel',        'Homelabel',        'Home' ],
+    '-scrollbars'       => [ 'scrollbars',       'Scrollbars',       'se' ],
+    '-filetypes'        => [ 'filetypes',        'Filetypes',        undef ],
+    '-selectmode'       => [ 'selectMode',       'SelectMode',       'browse' ],
+    '-multiple'         => [ 'multiple',         'Multiple',         0 ],
+    '-confirmoverwrite' => [ 'confirmoverwrite', 'Confirmoverwrite', 0 ],
+    '-directoryonly'    => [ 'directoryonly',    'Directoryonly',    0 ],
+    '-typevariable'     => [ 'typevariable',     'Typevariable',     undef ],
+    '-title'            => [ 'title',            'Title',            'FileSelect' ],
+    '-type'             => [ 'type',             'Type',             'open' ],
+    '-force'            => [ 'force',            'Force',            0 ],
+    '-sortcmd'          => [ 'sortcmd',          'Sortcmd',          undef ],
+);
+
 sub translate ( $prefix, $char ) {
     return "\\$char" if length($prefix);
     return '.*'      if $char eq '*';
@@ -67,6 +102,8 @@ sub new ( $class, $parent, %args ) {
     my $dir_only    = delete $args{-directoryonly} // 0;
     my $title       = delete $args{-title};
     my $scrollbars  = delete $args{-scrollbars} // 'se';
+    my $width       = delete $args{-width}      // 14;
+    my $height      = delete $args{-height}     // 14;
 
     my $foreground;
     my $has_foreground = 0;
@@ -122,6 +159,8 @@ sub new ( $class, $parent, %args ) {
     $self->{_done}             = 0;
     $self->{_dir_text}         = $directory;
     $self->{_scrollbars}       = $scrollbars;
+    $self->{_width}            = $width;
+    $self->{_height}           = $height;
 
     for my $option ( keys %text_options ) {
         my $key = $option;
@@ -144,15 +183,15 @@ sub new ( $class, $parent, %args ) {
     my $dirList = $self->Scrolled (
         'Listbox',
         -scrollbars      => $scrollbars,
-        -width           => 24,
-        -height          => 14,
+        -width           => $width,
+        -height          => $height,
         -exportselection => 0
     );
     $dirList->pack ( -in => $middle, -side => 'left', -expand => 1, -fill => 'both' );
     my %file_list_args = (
         -scrollbars      => $scrollbars,
-        -width           => 24,
-        -height          => 14,
+        -width           => $width,
+        -height          => $height,
         -exportselection => 0,
         -selectmode      => $multiple ? 'extended' : 'browse',
         %listbox_options,
@@ -716,6 +755,19 @@ sub configure ( $self, @args ) {
         if exists $args{-defaultextension};
     $self->{_directory_only} = $args{-directoryonly} ? 1 : 0
         if exists $args{-directoryonly};
+
+    if ( exists $args{-width} || exists $args{-height} ) {
+        my $width  = delete $args{-width};
+        my $height = delete $args{-height};
+        $self->{_width}  = $width  if defined($width);
+        $self->{_height} = $height if defined($height);
+        for my $list ( $self->{_file_list}, $self->{_dir_list} ) {
+            next unless $list;
+            my $lb = $list->Subwidget ('scrolled');
+            eval { $lb->configure ( -width  => $self->{_width} ) }  if defined($width);
+            eval { $lb->configure ( -height => $self->{_height} ) } if defined($height);
+        }
+    }
     $self->{_create}    = $args{-create}    if exists $args{-create};
     $self->{_verify}    = $args{-verify}    if exists $args{-verify};
     $self->{_accept}    = $args{-accept}    if exists $args{-accept};
@@ -768,6 +820,8 @@ sub cget ( $self, $option ) {
     return $self->{_typevariable}     if $option eq '-typevariable';
     return $self->{_confirmoverwrite} if $option eq '-confirmoverwrite';
     return $self->{_directory_only}   if $option eq '-directoryonly';
+    return $self->{_width}            if $option eq '-width';
+    return $self->{_height}           if $option eq '-height';
     return $self->SUPER::cget ($option);
 }
 
@@ -809,6 +863,9 @@ sub FDialog {
 }
 
 sub _custom_option_meta ( $self, $option ) {
+    if ( my $meta = $META{$option} ) {
+        return @{$meta};
+    }
     if ( my $target = $LABEL_DELEGATE{$option} ) {
         if ( my $label = $self->{_label} ) {
             my @row = eval { $label->configure ($target) };
@@ -820,6 +877,42 @@ sub _custom_option_meta ( $self, $option ) {
         return @row[ 1 .. 3 ] if @row >= 5;
     }
     return;
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = $self->_custom_option_meta ($option);
+    my $name = $option =~ s/\A-//r;
+    $db    //= $name;
+    $class //= ucfirst($name);
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
 }
 
 use Tk86::WidgetOptions ();
