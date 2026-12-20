@@ -5,6 +5,69 @@ use Carp;
 use parent 'Tk86::Menubutton';
 use Tk86 ();
 
+my %META = (
+    '-command'            => [ undef,                undef,                undef ],
+    '-options'            => [ undef,                undef,                undef ],
+    '-variable'           => [ undef,                undef,                undef ],
+    '-textvariable'       => [ 'textVariable',       'Variable',           '' ],
+    '-font'               => [ undef,                undef,                undef ],
+    '-foreground'         => [ undef,                undef,                undef ],
+    '-takefocus'          => [ 'takefocus',          'Takefocus',          1 ],
+    '-highlightthickness' => [ 'highlightThickness', 'HighlightThickness', 1 ],
+    '-relief'             => [ 'relief',             'Relief',             'raised' ],
+    '-borderwidth'        => [ 'borderWidth',        'BorderWidth',        2 ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    my $meta = $META{$option} or return;
+    return @{$meta};
+}
+
+sub _custom_option_row ( $self, $option ) {
+    if ( $option eq '-bd' ) {
+        my $value = eval { $self->cget ('-borderwidth') };
+        return [ '-borderwidth', 'borderWidth', 'BorderWidth', 2, $value ];
+    }
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $row->[0] eq '-bd' )
+        {
+            next if $placed{'-bd'}++;
+            my $value = eval { $self->cget ('-borderwidth') };
+            push @out, [ '-bd', 'borderWidth', 'BorderWidth', 2, $value ];
+        }
+        elsif (ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
+
 sub new ( $class, $parent, %args ) {
     my $options      = delete $args{-options};
     my $command      = delete $args{-command};
@@ -151,7 +214,9 @@ sub _option_row ( $self, $option ) {
         '-variable'     => $self->{_option_value_ref},
     );
     return unless exists $value{$option};
-    return [ $option, $option, 'Optionmenu', undef, $value{$option} ];
+    my ( $db, $class, $default ) =
+        exists $META{$option} ? @{ $META{$option} } : ( undef, undef, undef );
+    return [ $option, $db, $class, $default, $value{$option} ];
 }
 
 sub configure ( $self, @args ) {
@@ -199,7 +264,11 @@ sub configure ( $self, @args ) {
 }
 
 use Tk86::WidgetOptions ();
-Tk86::WidgetOptions::register ( __PACKAGE__, qw( -command -options -textvariable -variable ) );
+Tk86::WidgetOptions::register (
+    __PACKAGE__,
+    qw( -command -options -textvariable -variable -foreground
+        -takefocus -highlightthickness -relief -borderwidth )
+);
 
 # Tk86 option exposure wrapper
 {

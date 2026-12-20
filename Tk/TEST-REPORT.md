@@ -716,7 +716,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - FileSelect·FBox Tk 8.4 기본값·옵션 메타데이터 패리티: FileSelect width/height/directory/initialdir/filelabel/initialfile/filelistlabel/filter/defaultextension/regexp/dirlistlabel/dirlabel/accept/command/transient/verify/create/acceptlabel/cancellabel/resetlabel/homelabel/scrollbars/filetypes/selectmode/multiple/confirmoverwrite/directoryonly/typevariable/title configure DB/class/default 행과 `-width`/`-height` 목록 전달, FBox title/type/force/sortcmd 행·type별 title을 보강하고 회귀 `t/stage35-compat.t` 254건을 추가했다.
 - ColorDialog·FloatEntry·LabEntry·LabFrame·LabRadiobutton Tk 8.4 기본값·옵션 메타데이터 패리티: ColorDialog color/initialcolor/color_space/title 행·기본 title, FloatEntry value/command/highlightthickness 행, LabEntry label/labelPack/labelVariable METHOD 행·labelPack 조회·Frame 메타데이터 위임, LabFrame labelside/borderwidth/relief/background/labelVariable 행, LabRadiobutton radiobuttons/variable/value 행·기본 scalar ref/마지막 라벨 default·value 추적을 보강하고 회귀 `t/stage36-compat.t` 384건을 추가했다.
 - NoteBook·NBFrame Tk 8.4 기본값·옵션 메타데이터 패리티: NoteBook ipadX/Pad·dynamicGeometry/BackPageColor/DisabledForeground/FocusColor/inactiveBackground(Background)/tabPadX/tabPadY/borderWidth(BorderWidth)/relief/foreground 행과 `-borderwidth`/`-relief` 노출, NBFrame `-borderwidth 2`·`-relief sunken` 기본값과 Tk 8.4/확장 옵션 17개 configure DB/class/default 행을 보강하고 회귀 `t/stage37-compat.t` 608건을 추가했다. 기존 NBFrame 탭 오버플로 기하 회귀는 명시적 `-borderwidth 0 -relief flat` 케이스로 유지했다.
-- 현재 8.6.18 빌드에서 Tk86 **129개 프로그램·16390건 통과**. 8.6.17·8.6.0에서도 전체 통과(16390·16387건).
+- Optionmenu Tk 8.4 기본값·옵션 메타데이터 패리티: Optionmenu command/options/variable/textvariable/font/foreground/takefocus/highlightthickness/relief/borderwidth configure 5필드 DB/class/default 행, `-bd` canonical `-borderwidth` 조회(기본 2/현재값), 전체 행 5필드·고유성·현재값 갱신을 보강하고 회귀 `t/stage38-compat.t` 251건을 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **130개 프로그램·16641건 통과**. 8.6.17·8.6.0에서도 전체 통과(16641·16638건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -738,9 +739,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **129개 프로그램·16390건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **129개 프로그램·16390건 통과**
-- 번들 JPEG 6b: **129개 프로그램·16390건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **130개 프로그램·16641건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **130개 프로그램·16641건 통과**
+- 번들 JPEG 6b: **130개 프로그램·16641건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

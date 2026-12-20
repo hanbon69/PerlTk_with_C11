@@ -63,8 +63,9 @@
 - `t/stage35-compat.t` 254건: FileSelect Tk 8.4 configure DB/class/default 행·`-width`/`-height` 목록 전달, FBox title/type/force/sortcmd 행·type별 title
 - `t/stage36-compat.t` 384건: ColorDialog Tk 8.4 configure DB/class/default·기본 title, FloatEntry value/command/highlightthickness 행, LabEntry label METHOD/packInfo·Frame 위임, LabFrame labelside/borderwidth/relief/background 행, LabRadiobutton radiobuttons/variable/value·기본 scalar ref/default 추적
 - `t/stage37-compat.t` 608건: NoteBook Tk 8.4 ipadX/dynamicGeometry/backPageColor/tabPadX/tabPadY/borderWidth/relief/foreground 행, NBFrame `-borderwidth 2`·`-relief sunken` 기본값·Tk 8.4/확장 17개 옵션 행 메타데이터
-- Tcl/Tk 8.6.18: **129개 프로그램·16390건 통과**
-- 시스템 Tcl/Tk 8.6.17: **129개 프로그램·16390건 통과**
+- `t/stage38-compat.t` 251건: Optionmenu Tk 8.4 command/options/variable/textvariable/font/foreground/takefocus/highlightthickness/relief/borderwidth configure 행, `-bd` canonical `-borderwidth` 조회, 전체 행 5필드·고유성
+- Tcl/Tk 8.6.18: **130개 프로그램·16641건 통과**
+- 시스템 Tcl/Tk 8.6.17: **130개 프로그램·16641건 통과**
 
 ## 4. 적용 위젯
 
