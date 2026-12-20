@@ -12,6 +12,78 @@ my %WM_METHODS = map { $_ => $_ } qw(
     title transient withdraw wrapper
 );
 
+my %NATIVE_META = (
+    '-background'          => [ 'background',          'Background',          '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',         0 ],
+    '-class'               => [ 'class',               'Class',               'Toplevel' ],
+    '-colormap'            => [ 'colormap',            'Colormap',            '' ],
+    '-container'           => [ 'container',           'Container',           0 ],
+    '-cursor'              => [ 'cursor',              'Cursor',              '' ],
+    '-fg'                  => [ 'foreground',          'Foreground',          'Black' ],
+    '-foreground'          => [ 'foreground',          'Foreground',          'Black' ],
+    '-height'              => [ 'height',              'Height',              0 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  0 ],
+    '-menu'                => [ 'menu',                'Menu',                '' ],
+    '-overanchor'          => [ undef,                 undef,                 undef ],
+    '-padx'                => [ 'padX',                'Pad',                 0 ],
+    '-pady'                => [ 'padY',                'Pad',                 0 ],
+    '-popanchor'           => [ undef,                 undef,                 undef ],
+    '-popover'             => [ undef,                 undef,                 undef ],
+    '-relief'              => [ 'relief',              'Relief',              'flat' ],
+    '-screen'              => [ 'screen',              'Screen',              '' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           0 ],
+    '-title'               => [ undef,                 undef,                 'Toplevel' ],
+    '-use'                 => [ 'use',                 'Use',                 '' ],
+    '-visual'              => [ 'visual',              'Visual',              '' ],
+    '-width'               => [ 'width',               'Width',               0 ],
+);
+
+sub _toplevel_tk84_meta {
+    my ($self) = @_;
+    return ref($self) eq 'Tk86::Toplevel' ? \%NATIVE_META : undef;
+}
+
+sub _custom_option_row ( $self, $option ) {
+    my $meta = $self->_toplevel_tk84_meta;
+    if (   $meta
+        && exists $meta->{$option}
+        && $option !~ /\A-(?:bd|bg)\z/ )
+    {
+        my ( $db, $class, $default ) = @{ $meta->{$option} };
+        my $value = eval { $self->cget ($option) };
+        $value = $self->{_exposed_options}{$option} if $@;
+        return [ $option, $db, $class, $default, $value ];
+    }
+    return $self->SUPER::_custom_option_row ($option);
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my $meta = $self->_toplevel_tk84_meta;
+    if ($meta) {
+        for my $row (@rows) {
+            next unless ref($row) eq 'ARRAY' && defined( $row->[0] );
+            my $option = $row->[0];
+            if ( $option eq '-bd' ) {
+                my $value = eval { $self->cget ('-borderwidth') };
+                $row = [ '-bd', 'borderWidth', 'BorderWidth', $meta->{'-borderwidth'}[2], $value ];
+            }
+            elsif ( $option eq '-bg' ) {
+                my $value = eval { $self->cget ('-background') };
+                $row = [ '-bg', 'background', 'Background', $meta->{'-background'}[2], $value ];
+            }
+            elsif ( exists $meta->{$option} ) {
+                my ( $db, $class, $default ) = @{ $meta->{$option} };
+                my $value = eval { $self->cget ($option) };
+                $value = $self->{_exposed_options}{$option} if $@;
+                $row   = [ $option, $db, $class, $default, $value ];
+            }
+        }
+    }
+    return $self->SUPER::_merge_custom_option_rows (@rows);
+}
+
 sub CreateOptions {
     return ( shift->SUPER::CreateOptions, '-colormap', '-visual', '-container', '-screen', '-use' );
 }
@@ -197,11 +269,14 @@ sub new ( $class, $parent, %args ) {
     for my $option (qw(-popover -popanchor -overanchor)) {
         $popup{$option} = delete $args{$option} if exists $args{$option};
     }
+    if ( $class eq 'Tk86::Toplevel' ) {
+        $args{-highlightcolor} = 'Black' unless exists $args{-highlightcolor};
+    }
     my $self = $class->_create ( $parent, 'toplevel', 'toplevel', %args );
     $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
     $self->_exposed_option_set ( -foreground => $foreground )
         if $has_foreground;
-    $self->{_exposed_options}{-foreground} //= '#000000';
+    $self->{_exposed_options}{-foreground} //= $class eq 'Tk86::Toplevel' ? 'Black' : '#000000';
     my $default_title = Tk86::invoke ( 'winfo', 'class', $self->{_path} );
     $self->title    ( defined($title) ? $title : $default_title );
     $self->geometry ($geometry) if defined($geometry);
@@ -235,9 +310,19 @@ sub configure ( $self, @args ) {
 sub cget ( $self, $option ) {
     return $self->title if $option eq '-title';
     if ( $option eq '-foreground' || $option eq '-fg' ) {
-        return $self->{_exposed_options}{-foreground} // '#000000';
+        return $self->{_exposed_options}{-foreground}
+            // ( ref($self) eq 'Tk86::Toplevel' ? 'Black' : '#000000' );
     }
-    return $self->SUPER::cget ($option);
+    my $value = $self->SUPER::cget ($option);
+    if (   ref($self) eq 'Tk86::Toplevel'
+        && defined($value)
+        && !ref($value)
+        && $value eq ''
+        && $option =~ /\A-(?:colormap|cursor|menu|screen|use|visual)\z/ )
+    {
+        return undef;
+    }
+    return $value;
 }
 
 sub title ( $self, @args ) {
@@ -374,7 +459,8 @@ sub _custom_option_meta ( $self, $option ) {
         return ( undef, undef, $class );
     }
     if ( $option eq '-foreground' || $option eq '-fg' ) {
-        return ( 'foreground', 'Foreground', '#000000' );
+        my $default = ref($self) eq 'Tk86::Toplevel' ? 'Black' : '#000000';
+        return ( 'foreground', 'Foreground', $default );
     }
     if ( $option eq '-popover' || $option eq '-popanchor' || $option eq '-overanchor' ) {
         return ( undef, undef, undef );

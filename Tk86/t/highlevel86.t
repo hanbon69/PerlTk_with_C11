@@ -68,7 +68,7 @@ ok ( grep { $_ eq 'Busy' } $busy_child->bindtags, 'Busy recurses into children' 
 is ( $busy_frame->grabCurrent, $busy_frame->{_path}, 'Busy holds a local grab' );
 $busy_frame->Unbusy;
 $mw->update;
-is ( $busy_frame->cget ('-cursor'),     '',        'Unbusy restores the cursor' );
+is ( $busy_frame->cget ('-cursor'),     undef,     'Unbusy restores the cursor' );
 is ( $busy_frame->cget ('-background'), '#111111', 'Unbusy restores widget options' );
 ok ( !grep { $_ eq 'Busy' } $busy_frame->bindtags, 'Unbusy removes the Busy bindtag' );
 ok ( !grep { $_ eq 'Busy' } $busy_child->bindtags,
@@ -82,8 +82,8 @@ $busy_frame->Busy (
         is ( $busy_frame->cget ('-cursor'), 'watch', 'Busy callback runs while busy' );
     }
 );
-is ( $busy_calls,                   1,  'Busy invokes its callback once' );
-is ( $busy_frame->cget ('-cursor'), '', 'Busy callback restores the cursor' );
+is ( $busy_calls,                   1,     'Busy invokes its callback once' );
+is ( $busy_frame->cget ('-cursor'), undef, 'Busy callback restores the cursor' );
 
 my $busy_error_frame = $mw->Frame ( -width => 20, -height => 10 )->pack;
 $mw->update;
@@ -93,7 +93,7 @@ my $busy_ok = eval {
 };
 ok   ( !$busy_ok, 'Busy propagates callback errors' );
 like ( $@, qr/busy failure/, 'Busy reports the callback error' );
-is   ( $busy_error_frame->cget ('-cursor'), '', 'Busy restores state after a callback error' );
+is   ( $busy_error_frame->cget ('-cursor'), undef, 'Busy restores state after a callback error' );
 ok (
     !grep { $_ eq 'Busy' } $busy_error_frame->bindtags,
     'Busy removes its bindtag after a callback error'
@@ -104,7 +104,7 @@ $mw->update;
 $nested_busy->Busy ( -cursor => 'watch' );
 $nested_busy->Busy;
 $nested_busy->Unbusy;
-is ( $nested_busy->cget ('-cursor'), '', 'nested Busy restores on Unbusy' );
+is ( $nested_busy->cget ('-cursor'), undef, 'nested Busy restores on Unbusy' );
 ok ( !grep { $_ eq 'Busy' } $nested_busy->bindtags, 'nested Busy removes its bindtag on Unbusy' );
 
 my $wait_value = 'waiting';

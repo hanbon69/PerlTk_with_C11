@@ -731,7 +731,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Entry·Spinbox Tk 8.4 기본값·옵션 메타데이터 패리티 보강: 공통 `Tk86::CoreWidget`의 별칭·값 정규화 훅을 확장해 Entry 31개·Spinbox 44개 옵션의 `configure`/`cget`을 Tk 8.4 5필드 DB/class/default 행으로 정렬하고 `-bd`/`-bg`/`-fg`/`-vcmd`/`-invcmd` 5필드 별칭 행·canonical 조회를 제공했다. 기본값은 `background #d9d9d9`·`borderwidth 2`·`foreground Black`·`font 'Helvetica -12'`·`highlightcolor`/`insertbackground Black`·`selectborderwidth 1`·`selectforeground Black`이며 Spinbox는 `Button.background`/`Button.cursor`/`Button.relief` 메타데이터와 `-from`/`-to`/`-increment` 정수 정규화를 유지한다. Entry/Spinbox의 빈 show·takefocus·textvariable·validatecommand·invalidcommand·xscrollcommand와 Spinbox buttoncursor·command·format·values의 undef 반환, 생성자·configure 갱신, validation callback alias를 검증했다. 회귀 `t/stage50-compat.t` 1597건 추가.
 - Scale·Scrollbar·Listbox Tk 8.4 기본값·옵션 메타데이터 패리티 보강: Scale 30개·Scrollbar 18개·Listbox 24개 옵션의 `configure`/`cget`을 Tk 8.4 5필드 DB/class/default 행으로 정렬하고 `-bd`/`-bg`/`-fg`(Scrollbar는 `-bd`/`-bg`) 별칭 행·canonical 조회를 제공했다. 기본값은 Scale `borderwidth 2`·`font 'Helvetica -12 bold'`·`foreground`/`highlightcolor Black`·`sliderlength 10m`·`troughcolor #c3c3c3`·`width 5m`, Scrollbar `borderwidth 2`·`highlightcolor Black`·`highlightthickness 1`·`troughcolor #c3c3c3`·`width 4m`, Listbox `activestyle underline`·`background #d9d9d9`·`borderwidth 2`·`font 'Helvetica -12 bold'`·`foreground`/`highlightcolor`/`selectforeground Black`·`selectborderwidth 1`이다. 빈 command·cursor·label·takefocus·variable·xscrollcommand·yscrollcommand·listvariable의 undef 반환, Scale `-bigincrement`/`-from`/`-resolution`/`-tickinterval`/`-to` 정수 정규화, callback 메타데이터, Tk 8.6 Listbox `-justify` 노출을 검증했다. 회귀 `t/stage51-compat.t` 1513건 추가.
 - Canvas·Text Tk 8.4 기본값·옵션 메타데이터 패리티 보강: Canvas 30개·Text 34개 옵션의 `configure`/`cget`을 Tk 8.4 5필드 DB/class/default 행으로 정렬하고 Canvas `-bd`/`-bg`(=`-fg` 제외)·Text `-bd`/`-bg`/`-fg` 별칭 행·canonical 조회를 제공했다. Canvas 기본값은 `highlightcolor`/`insertbackground`/`selectforeground Black`, Text는 `background #d9d9d9`·`borderwidth 2`·`font 'Courier -12'`·`foreground Black`·`highlightcolor`/`insertbackground`/`selectforeground Black`·`selectborderwidth 1`이다. Canvas 빈 cursor·scrollregion·xscrollcommand·yscrollcommand와 Text 빈 tabs·xscrollcommand·yscrollcommand의 undef 반환, Canvas `-offset` 2요소 목록화·`-closeenough` 정수 정규화, Tk 8.6 Text 확장 옵션 6개 노출을 검증했다. 회귀 `t/stage52-compat.t` 1323건 추가.
-- 현재 8.6.18 빌드에서 Tk86 **144개 프로그램·30045건 통과**. 8.6.17·8.6.0에서도 전체 통과(30045·30042건).
+- Frame·Labelframe·Panedwindow·Toplevel Tk 8.4 기본값·옵션 메타데이터 패리티 보강: Frame 20개·Labelframe 24개·Panedwindow 15개·Toplevel 24개 Tk 8.4 옵션의 `configure`/`cget`을 5필드 DB/class/default 행으로 정렬하고 `-bd`/`-bg` 별칭 행·canonical 조회와 Frame/Labelframe/Toplevel의 `-fg` 별칭 행을 제공했다. 기본값은 Frame `foreground`/`highlightcolor Black`, Labelframe `borderwidth 2`·`font 'Helvetica -12 bold'`·`foreground`/`highlightcolor Black`·`relief groove`, Panedwindow `borderwidth 2`·`opaqueresize 0`·`sashpad 2`·`sashrelief raised`·`sashwidth 2`·`showhandle 1`, Toplevel `foreground`/`highlightcolor Black`이다. Frame/Labelframe의 빈 cursor·colormap·visual·text·labelwidget, Panedwindow의 빈 cursor·height·sashcursor·width, Toplevel의 빈 colormap·cursor·menu·screen·use·visual undef 반환과 Tk 8.6 Panedwindow proxy 옵션 노출을 검증했다. 회귀 `t/stage53-compat.t` 1703건 추가.
+- 현재 8.6.18 빌드에서 Tk86 **145개 프로그램·31748건 통과**. 8.6.17·8.6.0에서도 전체 통과(31748·31745건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -753,9 +754,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **144개 프로그램·30045건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **144개 프로그램·30045건 통과**
-- 번들 JPEG 6b: **144개 프로그램·30045건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **145개 프로그램·31748건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **145개 프로그램·31748건 통과**
+- 번들 JPEG 6b: **145개 프로그램·31748건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

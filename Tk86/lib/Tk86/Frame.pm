@@ -13,6 +13,77 @@ my @LABEL_DELEGATE_NAMES = qw(
 );
 my %LABEL_DELEGATE = map { ( "-label$_" => '-' . lcfirst($_) ) } @LABEL_DELEGATE_NAMES;
 
+my %NATIVE_META = (
+    '-background'          => [ 'background',          'Background',          '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',         0 ],
+    '-class'               => [ 'class',               'Class',               'Frame' ],
+    '-colormap'            => [ 'colormap',            'Colormap',            '' ],
+    '-container'           => [ 'container',           'Container',           0 ],
+    '-cursor'              => [ 'cursor',              'Cursor',              '' ],
+    '-fg'                  => [ 'foreground',          'Foreground',          'Black' ],
+    '-foreground'          => [ 'foreground',          'Foreground',          'Black' ],
+    '-height'              => [ 'height',              'Height',              0 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  0 ],
+    '-label'               => [ undef,                 undef,                 undef ],
+    '-labelPack'           => [ undef,                 undef,                 undef ],
+    '-labelVariable'       => [ undef,                 undef,                 undef ],
+    '-padx'                => [ 'padX',                'Pad',                 0 ],
+    '-pady'                => [ 'padY',                'Pad',                 0 ],
+    '-relief'              => [ 'relief',              'Relief',              'flat' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           0 ],
+    '-visual'              => [ 'visual',              'Visual',              '' ],
+    '-width'               => [ 'width',               'Width',               0 ],
+);
+
+sub _frame_base_meta { return \%NATIVE_META }
+
+sub _frame_tk84_meta {
+    my ($self) = @_;
+    return \%NATIVE_META if ref($self) eq 'Tk86::Frame';
+    return undef;
+}
+
+sub _custom_option_row ( $self, $option ) {
+    my $meta = $self->_frame_tk84_meta;
+    if (   $meta
+        && exists $meta->{$option}
+        && $option !~ /\A-(?:bd|bg)\z/ )
+    {
+        my ( $db, $class, $default ) = @{ $meta->{$option} };
+        my $value = eval { $self->cget ($option) };
+        $value = $self->{_exposed_options}{$option} if $@;
+        return [ $option, $db, $class, $default, $value ];
+    }
+    return $self->SUPER::_custom_option_row ($option);
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my $meta = $self->_frame_tk84_meta;
+    if ($meta) {
+        for my $row (@rows) {
+            next unless ref($row) eq 'ARRAY' && defined( $row->[0] );
+            my $option = $row->[0];
+            if ( $option eq '-bd' ) {
+                my $value = eval { $self->cget ('-borderwidth') };
+                $row = [ '-bd', 'borderWidth', 'BorderWidth', $meta->{'-borderwidth'}[2], $value ];
+            }
+            elsif ( $option eq '-bg' ) {
+                my $value = eval { $self->cget ('-background') };
+                $row = [ '-bg', 'background', 'Background', $meta->{'-background'}[2], $value ];
+            }
+            elsif ( exists $meta->{$option} ) {
+                my ( $db, $class, $default ) = @{ $meta->{$option} };
+                my $value = eval { $self->cget ($option) };
+                $value = $self->{_exposed_options}{$option} if $@;
+                $row   = [ $option, $db, $class, $default, $value ];
+            }
+        }
+    }
+    return $self->SUPER::_merge_custom_option_rows (@rows);
+}
+
 sub _frame_native_foreground { return 0 }
 
 sub _frame_new ( $class, $parent, $command, $path_name, %args ) {
@@ -67,6 +138,11 @@ sub _frame_new ( $class, $parent, $command, $path_name, %args ) {
 }
 
 sub new ( $class, $parent, %args ) {
+    if ( $class eq 'Tk86::Frame' ) {
+        $args{-foreground} = 'Black'
+            unless exists $args{-foreground} || exists $args{-fg};
+        $args{-highlightcolor} = 'Black' unless exists $args{-highlightcolor};
+    }
     return $class->_frame_new ( $parent, 'frame', 'frame', %args );
 }
 
@@ -552,7 +628,18 @@ sub cget ( $self, $option ) {
     return $self->label         if defined($label_option) && $label_option eq '-label';
     return $self->labelVariable if defined($label_option) && $label_option eq '-labelVariable';
     return $self->labelPack     if defined($label_option) && $label_option eq '-labelPack';
-    return $self->SUPER::cget ($option);
+    my $value = $self->SUPER::cget ($option);
+    my $meta  = $self->_frame_tk84_meta;
+    if (   $meta
+        && exists $meta->{$option}
+        && defined($value)
+        && !ref($value)
+        && $value eq ''
+        && $option =~ /\A-(?:cursor|colormap|visual|text|labelwidget)\z/ )
+    {
+        return undef;
+    }
+    return $value;
 }
 
 sub _custom_option_meta ( $self, $option ) {
@@ -560,7 +647,8 @@ sub _custom_option_meta ( $self, $option ) {
         return ( 'scrollbars', 'Scrollbars', $self->{_scrollbars_default} // $self->{_scrollbars} );
     }
     if ( $option eq '-foreground' || $option eq '-fg' ) {
-        return ( 'foreground', 'Foreground', '#000000' );
+        my $default = $self->_frame_tk84_meta ? 'Black' : '#000000';
+        return ( 'foreground', 'Foreground', $default );
     }
     if ( my $target = $LABEL_DELEGATE{$option} ) {
         if ( my $label = $self->Subwidget ('label') ) {

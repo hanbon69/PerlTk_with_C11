@@ -1,7 +1,49 @@
 package Tk86::Panedwindow;
 use v5.44;
-use parent 'Tk86::Widget';
+use parent 'Tk86::CoreWidget';
 use Tk86 ();
+
+my %META = (
+    '-background'   => [ 'background',   'Background',   '#d9d9d9' ],
+    '-borderwidth'  => [ 'borderWidth',  'BorderWidth',  2 ],
+    '-cursor'       => [ 'cursor',       'Cursor',       '' ],
+    '-handlepad'    => [ 'handlePad',    'HandlePad',    8 ],
+    '-handlesize'   => [ 'handleSize',   'HandleSize',   8 ],
+    '-height'       => [ 'height',       'Height',       '' ],
+    '-opaqueresize' => [ 'opaqueResize', 'OpaqueResize', 0 ],
+    '-orient'       => [ 'orient',       'Orient',       'horizontal' ],
+    '-relief'       => [ 'relief',       'Relief',       'flat' ],
+    '-sashcursor'   => [ 'sashCursor',   'Cursor',       '' ],
+    '-sashpad'      => [ 'sashPad',      'SashPad',      2 ],
+    '-sashrelief'   => [ 'sashRelief',   'Relief',       'raised' ],
+    '-sashwidth'    => [ 'sashWidth',    'Width',        2 ],
+    '-showhandle'   => [ 'showHandle',   'ShowHandle',   1 ],
+    '-width'        => [ 'width',        'Width',        '' ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 } qw(-cursor -height -sashcursor -width) };
+}
+
+sub _core_defaults {
+    return (
+        -borderwidth  => 2,
+        -opaqueresize => 0,
+        -sashpad      => 2,
+        -sashrelief   => 'raised',
+        -sashwidth    => 2,
+        -showhandle   => 1,
+    );
+}
+
+sub _option_aliases {
+    return {
+        '-bd' => '-borderwidth',
+        '-bg' => '-background',
+    };
+}
 
 sub MarkSash ( $self, $x, $y, $proxy = 1 ) {
     $self->_require_alive;

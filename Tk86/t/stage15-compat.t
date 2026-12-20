@@ -92,7 +92,7 @@ sub color_values {
     my $query = $lf->configure ('-foreground');
     is ( $query->[4], '#102030', 'Labelframe configure -foreground query value' );
     my $default = $mw->Labelframe;
-    is ( $default->cget ('-foreground'), '#000000', 'Labelframe default foreground' );
+    is ( $default->cget ('-foreground'), 'Black', 'Labelframe default foreground' );
     $default->destroy;
     $lf_alias->destroy;
     $lf->destroy;
@@ -379,14 +379,14 @@ sub color_values {
     my $label = $frame->Subwidget ('label');
     $frame->configure ( -background => '#101010', -foreground => '#202020' );
     is ( $label->cget ('-background'), '#d9d9d9', 'Frame label background stays independent' );
-    is ( $label->cget ('-foreground'), 'Black', 'Frame label foreground stays independent' );
+    is ( $label->cget ('-foreground'), 'Black',   'Frame label foreground stays independent' );
     $frame->destroy;
 
     my $tiler = $mw->Tiler;
     my $child = $tiler->Label ( -text => 'child' );
     $tiler->configure ( -background => '#101010', -foreground => '#202020' );
     is ( $child->cget ('-background'), '#d9d9d9', 'Tiler configure does not recolor later child' );
-    is ( $child->cget ('-foreground'), 'Black', 'Tiler foreground does not recolor later child' );
+    is ( $child->cget ('-foreground'), 'Black',   'Tiler foreground does not recolor later child' );
     $tiler->destroy;
 }
 

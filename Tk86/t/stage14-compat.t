@@ -134,8 +134,8 @@ sub row_map {
 # 3. Frame and Labelframe foreground and label options.
 {
     my $frame = $mw->Frame;
-    is ( $frame->cget ('-foreground'), '#000000', 'Frame foreground has a default' );
-    is ( $frame->cget ('-fg'),         '#000000', 'Frame fg aliases foreground' );
+    is ( $frame->cget ('-foreground'), 'Black', 'Frame foreground has a default' );
+    is ( $frame->cget ('-fg'),         'Black', 'Frame fg aliases foreground' );
     $frame->configure ( -foreground => '#123456' );
     is ( $frame->cget ('-foreground'), '#123456', 'Frame configure foreground' );
     is ( $frame->cget ('-fg'),         '#123456', 'Frame fg follows foreground' );
@@ -157,7 +157,7 @@ sub row_map {
 
     my $label_frame = $mw->Labelframe ( -label => 'Caption' );
     is ( $label_frame->cget ('-label'), 'Caption', 'Labelframe -label is accepted' );
-    is ( $label_frame->cget ('-text'),  '',        'Labelframe native text remains separate' );
+    is ( $label_frame->cget ('-text'),  undef,     'Labelframe native text remains separate' );
     my $label_widget = $label_frame->Subwidget ('label');
     isa_ok ( $label_widget, 'Tk86::Label', 'Labelframe -label creates a label child' );
     like ( $label_widget->PathName, qr/\.labelframe\d*\.label\z/,
