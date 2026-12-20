@@ -10,7 +10,7 @@ isa_ok ( $style, 'Tk86::ItemStyle' );
 is     ( $style->type,             'text', 'ItemStyle type' );
 is     ( $style->cget ('-anchor'), 'nw',   'ItemStyle cget' );
 $style->configure ( -foreground => 'blue' );
-is ( $style->configure ('-foreground'), 'blue', 'ItemStyle configure query' );
+is ( $style->configure ('-foreground')->[4], 'blue', 'ItemStyle configure query' );
 
 my $list = $mw->HList;
 $list->add          ( 'one', -text => 'one' );
