@@ -403,6 +403,7 @@ t/stage46-compat.t
 t/stage47-compat.t
 t/stage48-compat.t
 t/stage49-compat.t
+t/stage50-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

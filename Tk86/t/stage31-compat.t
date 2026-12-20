@@ -23,31 +23,31 @@ sub row_map {
 # 1. BrowseEntry Tk 8.4 defaults and option metadata.
 {
     my $be = $mw->BrowseEntry;
-    is ( $be->cget ('-font'),            'TkTextFont', 'BrowseEntry font default' );
-    is ( $be->cget ('-listwidth'),       undef,        'BrowseEntry listwidth default' );
-    is ( $be->cget ('-listheight'),      undef,        'BrowseEntry listheight default' );
-    is ( $be->cget ('-listcmd'),         undef,        'BrowseEntry listcmd default' );
-    is ( $be->cget ('-autolistwidth'),   undef,        'BrowseEntry autolistwidth default' );
-    is ( $be->cget ('-autolimitheight'), 0,            'BrowseEntry autolimitheight default' );
-    is ( $be->cget ('-browsecmd'),       undef,        'BrowseEntry browsecmd default' );
-    is ( $be->cget ('-browse2cmd'),      undef,        'BrowseEntry browse2cmd default' );
-    is ( $be->cget ('-state'),           'normal',     'BrowseEntry state default' );
-    is ( $be->cget ('-arrowimage'),      undef,        'BrowseEntry arrowimage default' );
-    is ( $be->cget ('-variable'),        '',           'BrowseEntry variable default' );
-    is ( $be->cget ('-colorstate'),      undef,        'BrowseEntry colorstate default' );
-    is ( $be->cget ('-label'),           undef,        'BrowseEntry label default' );
-    is ( $be->cget ('-labelPack'),       undef,        'BrowseEntry labelPack default' );
-    is ( $be->cget ('-buttontakefocus'), 1,            'BrowseEntry buttontakefocus default' );
-    is ( $be->cget ('-style'),           'unix',       'BrowseEntry style default' );
-    is ( $be->cget ('-labelFont'),       undef,        'BrowseEntry labelFont default' );
-    is ( $be->cget ('-labelForeground'), undef,        'BrowseEntry labelForeground default' );
-    is ( $be->cget ('-labelBackground'), undef,        'BrowseEntry labelBackground default' );
+    is ( $be->cget ('-font'),            'Helvetica -12', 'BrowseEntry font default' );
+    is ( $be->cget ('-listwidth'),       undef,           'BrowseEntry listwidth default' );
+    is ( $be->cget ('-listheight'),      undef,           'BrowseEntry listheight default' );
+    is ( $be->cget ('-listcmd'),         undef,           'BrowseEntry listcmd default' );
+    is ( $be->cget ('-autolistwidth'),   undef,           'BrowseEntry autolistwidth default' );
+    is ( $be->cget ('-autolimitheight'), 0,               'BrowseEntry autolimitheight default' );
+    is ( $be->cget ('-browsecmd'),       undef,           'BrowseEntry browsecmd default' );
+    is ( $be->cget ('-browse2cmd'),      undef,           'BrowseEntry browse2cmd default' );
+    is ( $be->cget ('-state'),           'normal',        'BrowseEntry state default' );
+    is ( $be->cget ('-arrowimage'),      undef,           'BrowseEntry arrowimage default' );
+    is ( $be->cget ('-variable'),        undef,           'BrowseEntry variable default' );
+    is ( $be->cget ('-colorstate'),      undef,           'BrowseEntry colorstate default' );
+    is ( $be->cget ('-label'),           undef,           'BrowseEntry label default' );
+    is ( $be->cget ('-labelPack'),       undef,           'BrowseEntry labelPack default' );
+    is ( $be->cget ('-buttontakefocus'), 1,               'BrowseEntry buttontakefocus default' );
+    is ( $be->cget ('-style'),           'unix',          'BrowseEntry style default' );
+    is ( $be->cget ('-labelFont'),       undef,           'BrowseEntry labelFont default' );
+    is ( $be->cget ('-labelForeground'), undef,           'BrowseEntry labelForeground default' );
+    is ( $be->cget ('-labelBackground'), undef,           'BrowseEntry labelBackground default' );
 
     my $font_row = $be->configure ('-font');
-    is ( $font_row->[1], 'font',       'BrowseEntry font database name' );
-    is ( $font_row->[2], 'Font',       'BrowseEntry font class name' );
-    is ( $font_row->[3], undef,        'BrowseEntry font row default' );
-    is ( $font_row->[4], 'TkTextFont', 'BrowseEntry font row current' );
+    is ( $font_row->[1], 'font',          'BrowseEntry font database name' );
+    is ( $font_row->[2], 'Font',          'BrowseEntry font class name' );
+    is ( $font_row->[3], undef,           'BrowseEntry font row default' );
+    is ( $font_row->[4], 'Helvetica -12', 'BrowseEntry font row current' );
 
     my $listwidth_row = $be->configure ('-listwidth');
     is ( $listwidth_row->[1], 'listWidth', 'BrowseEntry listwidth database name' );

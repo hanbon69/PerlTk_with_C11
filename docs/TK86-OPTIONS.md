@@ -75,8 +75,9 @@
 - `t/stage47-compat.t` 791건: Menubutton Tk 8.4 기본값(borderwidth 2/activeforeground·foreground·highlightcolor Black/font Helvetica -12 bold)·전체 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 bitmap·cursor·image·menu·textvariable undef 반환·Menu 객체 반환
 - `t/stage48-compat.t` 266건: Photo·Image Tk 8.4 옵션 메타데이터(`-data`/`-format`/`-file` undef·`-gamma` gamma/Gamma/1·`-height`/`-width` undef/undef/0·`-palette` palette/Palette/'')·빈 값 undef 반환·gamma 정규화·생성자/configure 갱신·Pixmap/TixPixmap 공유 메타데이터
 - `t/stage49-compat.t` 3116건: Button·Label·Checkbutton·Radiobutton·Message Tk 8.4 기본값(borderwidth 2/activeforeground·foreground·highlightcolor Black/font Helvetica -12 bold/Checkbutton·Radiobutton selectcolor #b03060)·전체 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 bitmap·command·cursor·image·selectimage·takefocus·textvariable undef 반환·기본 variable scalar ref·Tk 8.6 tristate 옵션 노출
-- Tcl/Tk 8.6.18: **141개 프로그램·25642건 통과**
-- 시스템 Tcl/Tk 8.6.17: **141개 프로그램·25642건 통과**
+- `t/stage50-compat.t` 1597건: Entry·Spinbox Tk 8.4 기본값(background #d9d9d9/borderwidth 2/foreground Black/font Helvetica -12/highlightcolor·insertbackground Black/selectborderwidth 1/selectforeground Black)·전체 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg`/`-vcmd`/`-invcmd` 별칭 행·canonical 조회·빈 show/takefocus/textvariable/validatecommand/invalidcommand/xscrollcommand/buttoncursor/command/format/values undef 반환·Spinbox Button.* 메타데이터와 -from/-to/-increment 정수 정규화
+- Tcl/Tk 8.6.18: **142개 프로그램·27209건 통과**
+- 시스템 Tcl/Tk 8.6.17: **142개 프로그램·27209건 통과**
 
 ## 4. 적용 위젯
 

@@ -211,6 +211,9 @@ sub AUTOLOAD ( $self, @args ) {
 sub DESTROY ($self) { return }
 
 sub _custom_option_meta ( $self, $option ) {
+    if ( $option eq '-foreground' || $option eq '-fg' ) {
+        return ( 'foreground', 'Foreground', 'Black' );
+    }
     if ( my $meta = $LABEL_METHOD_META{$option} ) {
         return @{$meta};
     }

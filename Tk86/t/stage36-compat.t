@@ -266,15 +266,15 @@ sub row_count {
     is ( $foreground_row->[0], '-foreground', 'LabEntry foreground row option' );
     is ( $foreground_row->[1], 'foreground',  'LabEntry foreground database name' );
     is ( $foreground_row->[2], 'Foreground',  'LabEntry foreground class name' );
-    is ( $foreground_row->[3], '#000000',     'LabEntry foreground row default' );
-    is ( $foreground_row->[4], '#000000',     'LabEntry foreground row current' );
+    is ( $foreground_row->[3], 'Black',       'LabEntry foreground row default' );
+    is ( $foreground_row->[4], 'Black',       'LabEntry foreground row current' );
 
     my $fg_row = $entry->configure ('-fg');
     is ( $fg_row->[0], '-fg',        'LabEntry fg row option' );
     is ( $fg_row->[1], 'foreground', 'LabEntry fg database name' );
     is ( $fg_row->[2], 'Foreground', 'LabEntry fg class name' );
-    is ( $fg_row->[3], '#000000',    'LabEntry fg row default' );
-    is ( $fg_row->[4], '#000000',    'LabEntry fg row current' );
+    is ( $fg_row->[3], 'Black',      'LabEntry fg row default' );
+    is ( $fg_row->[4], 'Black',      'LabEntry fg row current' );
 
     my $scrollbar_row = $entry->configure ('-scrollbars');
     is ( $scrollbar_row->[0], '-scrollbars', 'LabEntry scrollbars row option' );
@@ -303,10 +303,10 @@ sub row_count {
         ok ( exists $map->{$option}, "LabEntry configure exposes $option" );
         is ( row_count ( $entry, $option ), 1, "LabEntry configure lists $option once" );
     }
-    is ( $map->{'-label'}->[3],         undef,     'LabEntry configure list label default' );
-    is ( $map->{'-label'}->[4],         'Name',    'LabEntry configure list label value' );
-    is ( $map->{'-labelVariable'}->[3], undef,     'LabEntry configure list variable default' );
-    is ( $map->{'-foreground'}->[3],    '#000000', 'LabEntry configure list foreground default' );
+    is ( $map->{'-label'}->[3],         undef,   'LabEntry configure list label default' );
+    is ( $map->{'-label'}->[4],         'Name',  'LabEntry configure list label value' );
+    is ( $map->{'-labelVariable'}->[3], undef,   'LabEntry configure list variable default' );
+    is ( $map->{'-foreground'}->[3],    'Black', 'LabEntry configure list foreground default' );
     is ( $map->{'-scrollbars'}->[2],    'Scrollbars', 'LabEntry configure list scrollbars class' );
 
     $entry->configure (
@@ -325,9 +325,8 @@ sub row_count {
     ok ( ( grep { $_ eq 'left' } @{$left_pack} ), 'LabEntry labelPack reconfigure reaches label' );
 
     $entry->configure ( -foreground => '#123456' );
-    is ( $entry->cget ('-foreground'), '#123456', 'LabEntry foreground reconfigures' );
-    is ( $entry->configure ('-foreground')->[3],
-        '#000000', 'LabEntry foreground row default stays' );
+    is ( $entry->cget ('-foreground'),           '#123456', 'LabEntry foreground reconfigures' );
+    is ( $entry->configure ('-foreground')->[3], 'Black', 'LabEntry foreground row default stays' );
     is ( $entry->configure ('-foreground')->[4],
         '#123456', 'LabEntry foreground row current updates' );
     is ( $entry->Subwidget ('label')->cget ('-foreground'),
@@ -458,10 +457,9 @@ sub row_count {
     is ( $frame->labelside, 'top', 'LabFrame labelside accessor follows configure' );
     is ( $frame->configure ('-labelside')->[3],
         'acrosstop', 'LabFrame labelside row default stays' );
-    is ( $frame->configure ('-labelside')->[4], 'top', 'LabFrame labelside row current updates' );
-    is ( $frame->cget ('-foreground'),          'red', 'LabFrame foreground reconfigures' );
-    is ( $frame->configure ('-foreground')->[3],
-        'black', 'LabFrame foreground row default stays' );
+    is ( $frame->configure ('-labelside')->[4],  'top', 'LabFrame labelside row current updates' );
+    is ( $frame->cget ('-foreground'),           'red', 'LabFrame foreground reconfigures' );
+    is ( $frame->configure ('-foreground')->[3], 'black', 'LabFrame foreground row default stays' );
     is ( $frame->configure ('-foreground')->[4], 'red', 'LabFrame foreground row current updates' );
     is ( $frame->cget ('-borderwidth'),          4,     'LabFrame borderwidth reconfigures' );
     is ( $frame->configure ('-borderwidth')->[3], 2, 'LabFrame borderwidth row default stays' );

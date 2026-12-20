@@ -3,10 +3,83 @@ use v5.44;
 use parent 'Tk86::Entry';
 use Tk86 ();
 
-sub new ( $class, $parent, %args ) {
-    my $self = $class->_create ( $parent, 'spinbox', 'spinbox', %args );
-    $class->ClassInit ( $self->MainWindow );
-    return $self;
+my %META = (
+    '-activebackground'    => [ 'activeBackground',    'Background',          '#ececec' ],
+    '-background'          => [ 'background',          'Background',          '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',         2 ],
+    '-buttonbackground'    => [ 'Button.background',   'Background',          '#d9d9d9' ],
+    '-buttoncursor'        => [ 'Button.cursor',       'Cursor',              '' ],
+    '-buttondownrelief'    => [ 'Button.relief',       'Relief',              'raised' ],
+    '-buttonuprelief'      => [ 'Button.relief',       'Relief',              'raised' ],
+    '-command'             => [ 'command',             'Command',             '' ],
+    '-cursor'              => [ 'cursor',              'Cursor',              'xterm' ],
+    '-disabledbackground'  => [ 'disabledBackground',  'DisabledBackground',  '#d9d9d9' ],
+    '-disabledforeground'  => [ 'disabledForeground',  'DisabledForeground',  '#a3a3a3' ],
+    '-exportselection'     => [ 'exportSelection',     'ExportSelection',     1 ],
+    '-font'                => [ 'font',                'Font',                'Helvetica -12' ],
+    '-foreground'          => [ 'foreground',          'Foreground',          'Black' ],
+    '-format'              => [ 'format',              'Format',              '' ],
+    '-from'                => [ 'from',                'From',                0 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  1 ],
+    '-increment'           => [ 'increment',           'Increment',           1 ],
+    '-insertbackground'    => [ 'insertBackground',    'Foreground',          'Black' ],
+    '-insertborderwidth'   => [ 'insertBorderWidth',   'BorderWidth',         0 ],
+    '-insertofftime'       => [ 'insertOffTime',       'OffTime',             300 ],
+    '-insertontime'        => [ 'insertOnTime',        'OnTime',              600 ],
+    '-insertwidth'         => [ 'insertWidth',         'InsertWidth',         2 ],
+    '-invalidcommand'      => [ 'invalidCommand',      'InvalidCommand',      '' ],
+    '-justify'             => [ 'justify',             'Justify',             'left' ],
+    '-relief'              => [ 'relief',              'Relief',              'sunken' ],
+    '-readonlybackground'  => [ 'readonlyBackground',  'ReadonlyBackground',  '#d9d9d9' ],
+    '-repeatdelay'         => [ 'repeatDelay',         'RepeatDelay',         400 ],
+    '-repeatinterval'      => [ 'repeatInterval',      'RepeatInterval',      100 ],
+    '-selectbackground'    => [ 'selectBackground',    'Foreground',          '#c3c3c3' ],
+    '-selectborderwidth'   => [ 'selectBorderWidth',   'BorderWidth',         1 ],
+    '-selectforeground'    => [ 'selectForeground',    'Background',          'Black' ],
+    '-state'               => [ 'state',               'State',               'normal' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           undef ],
+    '-textvariable'        => [ 'textVariable',        'Variable',            '' ],
+    '-to'                  => [ 'to',                  'To',                  0 ],
+    '-validate'            => [ 'validate',            'Validate',            'none' ],
+    '-validatecommand'     => [ 'validateCommand',     'ValidateCommand',     undef ],
+    '-values'              => [ 'values',              'Values',              '' ],
+    '-width'               => [ 'width',               'Width',               20 ],
+    '-wrap'                => [ 'wrap',                'Wrap',                0 ],
+    '-xscrollcommand'      => [ 'xScrollCommand',      'ScrollCommand',       '' ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 }
+            qw(-buttoncursor -command -format -invalidcommand -takefocus -textvariable -validatecommand -values -xscrollcommand)
+    };
+}
+
+sub _core_defaults {
+    return (
+        -background        => '#d9d9d9',
+        -borderwidth       => 2,
+        -foreground        => 'Black',
+        -font              => 'Helvetica -12',
+        -highlightcolor    => 'Black',
+        -insertbackground  => 'Black',
+        -selectborderwidth => 1,
+        -selectforeground  => 'Black',
+    );
+}
+
+sub _normalize_option_value ( $self, $option, $value ) {
+    if (   $option =~ /\A-(?:from|to|increment)\z/
+        && defined($value)
+        && !ref($value)
+        && $value =~ /\A([+-]?\d+)\.0+\z/ )
+    {
+        return 0 + $1;
+    }
+    return $value;
 }
 
 sub ClassInit ( $class, $mw = undef ) {

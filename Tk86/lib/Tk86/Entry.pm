@@ -1,6 +1,6 @@
 package Tk86::Entry;
 use v5.44;
-use parent 'Tk86::Widget';
+use parent 'Tk86::CoreWidget';
 use Tk86 ();
 
 my %ALIASES = (
@@ -33,8 +33,72 @@ my %ALIASES = (
     xviewScroll      => [ 'xview', 'scroll' ],
 );
 
+my %META = (
+    '-background'          => [ 'background',          'Background',          '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',         2 ],
+    '-cursor'              => [ 'cursor',              'Cursor',              'xterm' ],
+    '-disabledbackground'  => [ 'disabledBackground',  'DisabledBackground',  '#d9d9d9' ],
+    '-disabledforeground'  => [ 'disabledForeground',  'DisabledForeground',  '#a3a3a3' ],
+    '-exportselection'     => [ 'exportSelection',     'ExportSelection',     1 ],
+    '-font'                => [ 'font',                'Font',                'Helvetica -12' ],
+    '-foreground'          => [ 'foreground',          'Foreground',          'Black' ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  1 ],
+    '-insertbackground'    => [ 'insertBackground',    'Foreground',          'Black' ],
+    '-insertborderwidth'   => [ 'insertBorderWidth',   'BorderWidth',         0 ],
+    '-insertofftime'       => [ 'insertOffTime',       'OffTime',             300 ],
+    '-insertontime'        => [ 'insertOnTime',        'OnTime',              600 ],
+    '-insertwidth'         => [ 'insertWidth',         'InsertWidth',         2 ],
+    '-invalidcommand'      => [ 'invalidCommand',      'InvalidCommand',      '' ],
+    '-justify'             => [ 'justify',             'Justify',             'left' ],
+    '-readonlybackground'  => [ 'readonlyBackground',  'ReadonlyBackground',  '#d9d9d9' ],
+    '-relief'              => [ 'relief',              'Relief',              'sunken' ],
+    '-selectbackground'    => [ 'selectBackground',    'Foreground',          '#c3c3c3' ],
+    '-selectborderwidth'   => [ 'selectBorderWidth',   'BorderWidth',         1 ],
+    '-selectforeground'    => [ 'selectForeground',    'Background',          'Black' ],
+    '-show'                => [ 'show',                'Show',                undef ],
+    '-state'               => [ 'state',               'State',               'normal' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           undef ],
+    '-textvariable'        => [ 'textVariable',        'Variable',            '' ],
+    '-validate'            => [ 'validate',            'Validate',            'none' ],
+    '-validatecommand'     => [ 'validateCommand',     'ValidateCommand',     undef ],
+    '-width'               => [ 'width',               'Width',               20 ],
+    '-xscrollcommand'      => [ 'xScrollCommand',      'ScrollCommand',       '' ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 }
+            qw(-invalidcommand -show -takefocus -textvariable -validatecommand -xscrollcommand) };
+}
+
+sub _core_defaults {
+    return (
+        -background        => '#d9d9d9',
+        -borderwidth       => 2,
+        -foreground        => 'Black',
+        -font              => 'Helvetica -12',
+        -highlightcolor    => 'Black',
+        -insertbackground  => 'Black',
+        -selectborderwidth => 1,
+        -selectforeground  => 'Black',
+    );
+}
+
+sub _option_aliases {
+    my ($self) = @_;
+    my $aliases = $self->SUPER::_option_aliases;
+    return {
+        %{$aliases},
+        '-vcmd'   => '-validatecommand',
+        '-invcmd' => '-invalidcommand',
+    };
+}
+
 sub new ( $class, $parent, %args ) {
-    my $self = $class->_create ( $parent, 'entry', 'entry', %args );
+    my $self = $class->SUPER::new ( $parent, %args );
     $class->ClassInit ( $self->MainWindow );
     return $self;
 }
