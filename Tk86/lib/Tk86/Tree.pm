@@ -68,9 +68,11 @@ sub new ( $class, $parent, %args ) {
     for my $name (qw(-openwait)) {
         $tree_options{$name} = delete $args{$name} if exists $args{$name};
     }
-    $args{-width}    = 20          unless exists $args{-width};
-    $args{-height}   = 10          unless exists $args{-height};
-    $args{-itemtype} = 'imagetext' unless exists $args{-itemtype};
+    $args{-width}     = 20          unless exists $args{-width};
+    $args{-height}    = 10          unless exists $args{-height};
+    $args{-indicator} = 1           unless exists $args{-indicator};
+    $args{-indent}    = 20          unless exists $args{-indent};
+    $args{-itemtype}  = 'imagetext' unless exists $args{-itemtype};
     my $self = $class->SUPER::new ( $parent, %args );
     $self->{Images}                 = [];
     $self->{_tree_mode}             = {};

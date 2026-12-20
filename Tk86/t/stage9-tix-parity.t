@@ -16,7 +16,7 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 my $mw = Tk86::MainWindow->new;
 
 {
-    my $hlist = $mw->HList ( -width => 200, -height => 100 );
+    my $hlist = $mw->HList ( -width => 200, -height => 100, -indicator => 1 );
     $hlist->pack;
     $mw->update;
 

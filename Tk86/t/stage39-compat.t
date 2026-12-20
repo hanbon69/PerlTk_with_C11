@@ -31,7 +31,7 @@ my @tree_meta = (
     [ '-width',        'width',        'Width',        20,             20 ],
     [ '-height',       'height',       'Height',       10,             10 ],
     [ '-itemtype',     'itemtype',     'Itemtype',     'imagetext',    'imagetext' ],
-    [ '-foreground',   undef,          undef,          undef,          '#000000' ],
+    [ '-foreground',   undef,          undef,          undef,          'Black' ],
     [ '-separator',    'separator',    'Separator',    '.',            '.' ],
     [ '-browsecmd',    'browseCmd',    'BrowseCmd',    '',             undef ],
     [ '-command',      'command',      'Command',      '',             undef ],
@@ -51,7 +51,7 @@ my @tree_meta = (
     is     ( $tree->cget ('-width'),        20,             'Tree width default' );
     is     ( $tree->cget ('-height'),       10,             'Tree height default' );
     is     ( $tree->cget ('-itemtype'),     'imagetext',    'Tree itemtype default' );
-    is     ( $tree->cget ('-foreground'),   '#000000',      'Tree foreground default' );
+    is     ( $tree->cget ('-foreground'),   'Black',        'Tree foreground default' );
     is     ( $tree->cget ('-separator'),    '.',            'Tree separator default' );
     is     ( $tree->cget ('-browsecmd'),    undef,          'Tree browsecmd default' );
     is     ( $tree->cget ('-command'),      undef,          'Tree command default' );

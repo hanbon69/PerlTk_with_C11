@@ -11,15 +11,15 @@ use Tk86::Scrollbar ();
 
 my %DEFAULT = (
     -separator         => '.',
-    -indent            => 20,
-    -indicator         => 1,
+    -indent            => 10,
+    -indicator         => 0,
     -selectmode        => 'browse',
-    -selectbackground  => '#a0a0ff',
-    -selectforeground  => '',
+    -selectbackground  => '#ececec',
+    -selectforeground  => 'Black',
     -header            => 0,
     -itemtype          => 'text',
-    -width             => 300,
-    -height            => 160,
+    -width             => 20,
+    -height            => 10,
     -columns           => 1,
     -browsecmd         => undef,
     -command           => undef,
@@ -30,12 +30,12 @@ my %DEFAULT = (
     -drawbranch        => 1,
     -dropcommand       => undef,
     -dropcmd           => undef,
-    -gap               => 0,
-    -padx              => 0,
-    -pady              => 0,
-    -selectborderwidth => 0,
+    -gap               => 5,
+    -padx              => 2,
+    -pady              => 2,
+    -selectborderwidth => 1,
     -sizecmd           => undef,
-    -wideselection     => 0,
+    -wideselection     => 1,
     -ignoreinvoke      => 0,
     -opencmd           => undef,
     -closecmd          => undef,
@@ -44,10 +44,83 @@ my %DEFAULT = (
     -xdndexport        => 0,
     -exportselection   => 0,
     -font              => undef,
-    -foreground        => '#000000',
+    -foreground        => 'Black',
     -xscrollcommand    => undef,
     -yscrollcommand    => undef,
 );
+
+my %META = (
+    '-separator'         => [ 'separator',         'Separator',       '.' ],
+    '-indent'            => [ 'indent',            'Indent',          10 ],
+    '-indicator'         => [ 'indicator',         'Indicator',       0 ],
+    '-selectmode'        => [ 'selectMode',        'SelectMode',      'browse' ],
+    '-selectbackground'  => [ 'selectBackground',  'Foreground',      '#ececec' ],
+    '-selectforeground'  => [ 'selectForeground',  'Background',      'Black' ],
+    '-header'            => [ 'header',            'Header',          0 ],
+    '-itemtype'          => [ 'itemType',          'ItemType',        'text' ],
+    '-width'             => [ 'width',             'Width',           20 ],
+    '-height'            => [ 'height',            'Height',          10 ],
+    '-columns'           => [ 'columns',           'Columns',         1 ],
+    '-browsecmd'         => [ 'browseCmd',         'BrowseCmd',       '' ],
+    '-command'           => [ 'command',           'Command',         '' ],
+    '-dragcmd'           => [ 'dragCmd',           'DragCmd',         '' ],
+    '-dropcmd'           => [ 'dropCmd',           'DropCmd',         '' ],
+    '-drawbranch'        => [ 'drawBranch',        'DrawBranch',      'true' ],
+    '-gap'               => [ 'gap',               'Gap',             5 ],
+    '-padx'              => [ 'padX',              'Pad',             2 ],
+    '-pady'              => [ 'padY',              'Pad',             2 ],
+    '-selectborderwidth' => [ 'selectBorderWidth', 'BorderWidth',     1 ],
+    '-sizecmd'           => [ 'sizeCmd',           'SizeCmd',         '' ],
+    '-wideselection'     => [ 'wideSelection',     'WideSelection',   'true' ],
+    '-indicatorcmd'      => [ 'indicatorCmd',      'IndicatorCmd',    '' ],
+    '-exportselection'   => [ 'exportSelection',   'ExportSelection', 0 ],
+    '-foreground'        => [ 'foreground',        'Foreground',      'Black' ],
+    '-xscrollcommand'    => [ 'xScrollCommand',    'ScrollCommand',   '' ],
+    '-yscrollcommand'    => [ 'yScrollCommand',    'ScrollCommand',   '' ],
+    '-ignoreinvoke'      => [ 'ignoreInvoke',      'IgnoreInvoke',    0 ],
+    '-opencmd'           => [ 'openCmd',           'OpenCmd',         undef ],
+    '-closecmd'          => [ 'closeCmd',          'CloseCmd',        undef ],
+);
+
+sub _custom_option_meta ( $self, $option ) {
+    if ( my $meta = $META{$option} ) {
+        return @{$meta};
+    }
+    return $self->SUPER::_custom_option_meta ($option);
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return Tk86::Widget::_custom_option_row ( $self, $option )
+        unless exists $META{$option};
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my ( $db, $class, $default ) = @{ $META{$option} };
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %meta = map { $_ => 1 } keys %META;
+    my @out;
+    my %placed;
+    for my $row (@rows) {
+        if (   ref($row) eq 'ARRAY'
+            && defined( $row->[0] )
+            && $meta{ $row->[0] } )
+        {
+            next if $placed{ $row->[0] }++;
+            push @out, $self->_custom_option_row ( $row->[0] );
+        }
+        else {
+            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
+            push @out, $row;
+        }
+    }
+    for my $option ( $self->_custom_option_names ) {
+        next if $placed{$option}++;
+        push @out, $self->_custom_option_row ($option);
+    }
+    return @out;
+}
 
 sub _options_from_args ($args) {
     if ( exists $args->{-fg} ) {
@@ -1932,7 +2005,7 @@ sub cget ( $self, $option ) {
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -drawbranch -gap -padx -pady -selectborderwidth -sizecmd -wideselection -indicator -indicatorcmd -font -foreground -fg -exportselection -indent -width -height -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
+    qw( -browsecmd -command -dragcmd -dragcommand -dropcmd -dropcommand -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -drawbranch -gap -padx -pady -selectborderwidth -sizecmd -wideselection -ignoreinvoke -opencmd -closecmd -indicator -indicatorcmd -font -foreground -fg -exportselection -indent -width -height -xdndcommand -xdndexport -xscrollcommand -yscrollcommand )
 );
 
 sub column ( $self, @args ) {
