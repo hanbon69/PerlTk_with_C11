@@ -77,8 +77,9 @@
 - `t/stage49-compat.t` 3116건: Button·Label·Checkbutton·Radiobutton·Message Tk 8.4 기본값(borderwidth 2/activeforeground·foreground·highlightcolor Black/font Helvetica -12 bold/Checkbutton·Radiobutton selectcolor #b03060)·전체 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 bitmap·command·cursor·image·selectimage·takefocus·textvariable undef 반환·기본 variable scalar ref·Tk 8.6 tristate 옵션 노출
 - `t/stage50-compat.t` 1597건: Entry·Spinbox Tk 8.4 기본값(background #d9d9d9/borderwidth 2/foreground Black/font Helvetica -12/highlightcolor·insertbackground Black/selectborderwidth 1/selectforeground Black)·전체 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg`/`-vcmd`/`-invcmd` 별칭 행·canonical 조회·빈 show/takefocus/textvariable/validatecommand/invalidcommand/xscrollcommand/buttoncursor/command/format/values undef 반환·Spinbox Button.* 메타데이터와 -from/-to/-increment 정수 정규화
 - `t/stage51-compat.t` 1513건: Scale·Scrollbar·Listbox Tk 8.4 기본값(Scale borderwidth 2/font Helvetica -12 bold/foreground·highlightcolor Black/sliderlength 10m/troughcolor #c3c3c3/width 5m, Scrollbar borderwidth 2/highlightcolor Black/highlightthickness 1/troughcolor #c3c3c3/width 4m, Listbox activestyle underline/background #d9d9d9/borderwidth 2/font Helvetica -12 bold/foreground·highlightcolor·selectforeground Black/selectborderwidth 1)·전체 옵션 configure 5필드 DB/class/default 행·별칭 행·canonical 조회·빈 값 undef 반환·Scale 정수 정규화·Tk 8.6 Listbox -justify 노출
-- Tcl/Tk 8.6.18: **143개 프로그램·28722건 통과**
-- 시스템 Tcl/Tk 8.6.17: **143개 프로그램·28722건 통과**
+- `t/stage52-compat.t` 1323건: Canvas·Text Tk 8.4 기본값(Canvas highlightcolor/insertbackground/selectforeground Black, Text background #d9d9d9/borderwidth 2/font Courier -12/foreground Black/highlightcolor·insertbackground·selectforeground Black/selectborderwidth 1)·전체 옵션 configure 5필드 DB/class/default 행·Canvas -bd/-bg·Text -bd/-bg/-fg 별칭 행·canonical 조회·빈 값 undef 반환·Canvas offset 목록화·closeenough 정수 정규화·Tk 8.6 Text 확장 옵션 노출
+- Tcl/Tk 8.6.18: **144개 프로그램·30045건 통과**
+- 시스템 Tcl/Tk 8.6.17: **144개 프로그램·30045건 통과**
 
 ## 4. 적용 위젯
 

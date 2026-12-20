@@ -1,8 +1,77 @@
 package Tk86::Canvas;
 use v5.44;
 use Carp ();
-use parent 'Tk86::Widget';
+use parent 'Tk86::CoreWidget';
 use Tk86 ();
+
+my %META = (
+    '-activegroup'         => [ 'activeGroup',         'ActiveGroup',         0 ],
+    '-background'          => [ 'background',          'Background',          '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',         0 ],
+    '-closeenough'         => [ 'closeEnough',         'CloseEnough',         1 ],
+    '-confine'             => [ 'confine',             'Confine',             1 ],
+    '-cursor'              => [ 'cursor',              'Cursor',              '' ],
+    '-disabledtile'        => [ 'disabledtile',        'Tile',                undef ],
+    '-height'              => [ 'height',              'Height',              '7c' ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  1 ],
+    '-insertbackground'    => [ 'insertBackground',    'Foreground',          'Black' ],
+    '-insertborderwidth'   => [ 'insertBorderWidth',   'BorderWidth',         0 ],
+    '-insertofftime'       => [ 'insertOffTime',       'OffTime',             300 ],
+    '-insertontime'        => [ 'insertOnTime',        'OnTime',              600 ],
+    '-insertwidth'         => [ 'insertWidth',         'InsertWidth',         2 ],
+    '-offset'              => [ 'offset',              'Offset',              '0 0' ],
+    '-relief'              => [ 'relief',              'Relief',              'flat' ],
+    '-scrollregion'        => [ 'scrollRegion',        'ScrollRegion',        '' ],
+    '-selectbackground'    => [ 'selectBackground',    'Foreground',          '#c3c3c3' ],
+    '-selectborderwidth'   => [ 'selectBorderWidth',   'BorderWidth',         1 ],
+    '-selectforeground'    => [ 'selectForeground',    'Background',          'Black' ],
+    '-state'               => [ 'state',               'State',               'normal' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           undef ],
+    '-tile'                => [ 'tile',                'Tile',                undef ],
+    '-width'               => [ 'width',               'Width',               '10c' ],
+    '-xscrollcommand'      => [ 'xScrollCommand',      'ScrollCommand',       '' ],
+    '-xscrollincrement'    => [ 'xScrollIncrement',    'ScrollIncrement',     0 ],
+    '-yscrollcommand'      => [ 'yScrollCommand',      'ScrollCommand',       '' ],
+    '-yscrollincrement'    => [ 'yScrollIncrement',    'ScrollIncrement',     0 ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 } qw(-cursor -scrollregion -xscrollcommand -yscrollcommand) };
+}
+
+sub _core_defaults {
+    return (
+        -highlightcolor   => 'Black',
+        -insertbackground => 'Black',
+        -selectforeground => 'Black',
+    );
+}
+
+sub _option_aliases {
+    return {
+        '-bd' => '-borderwidth',
+        '-bg' => '-background',
+    };
+}
+
+sub _normalize_option_value ( $self, $option, $value ) {
+    if ( $option eq '-offset' && defined($value) && !ref($value) ) {
+        my @parts = $value =~ /,/ ? split /,/, $value : Tk86::splitList ($value);
+        return \@parts if @parts >= 2;
+    }
+    if (   $option eq '-closeenough'
+        && defined($value)
+        && !ref($value)
+        && $value =~ /\A([+-]?\d+)\.0+\z/ )
+    {
+        return 0 + $1;
+    }
+    return $value;
+}
 
 my %ALIASES = (
     AddTag          => ['addtag'],
@@ -69,7 +138,7 @@ my %COMPAT_DEFAULTS = (
 );
 
 sub new ( $class, $parent, %args ) {
-    my $self = $class->_create ( $parent, 'canvas', 'canvas', %args );
+    my $self = $class->SUPER::new ( $parent, %args );
     $class->ClassInit ( $self->MainWindow );
     return $self;
 }
@@ -1068,13 +1137,6 @@ sub _dispatch ( $self, $method, @args ) {
 }
 
 Tk86::Widget::_install_aliases ( __PACKAGE__, \%ALIASES );
-
-sub _custom_option_meta ( $self, $option ) {
-    return ( 'activeGroup',  'ActiveGroup', 0 )     if $option eq '-activegroup';
-    return ( 'tile',         'Tile',        undef ) if $option eq '-tile';
-    return ( 'disabledtile', 'Tile',        undef ) if $option eq '-disabledtile';
-    return;
-}
 
 use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register ( __PACKAGE__, qw( -activegroup -tile -disabledtile ) );

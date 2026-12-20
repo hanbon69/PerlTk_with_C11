@@ -1,9 +1,66 @@
 package Tk86::Text;
 use v5.44;
 use Carp ();
-use parent 'Tk86::Widget';
+use parent 'Tk86::CoreWidget';
 use Text::Tabs ();
 use Tk86       ();
+
+my %META = (
+    '-autoseparators'      => [ 'autoSeparators',      'AutoSeparators',      1 ],
+    '-background'          => [ 'background',          'Background',          '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',         2 ],
+    '-cursor'              => [ 'cursor',              'Cursor',              'xterm' ],
+    '-exportselection'     => [ 'exportSelection',     'ExportSelection',     1 ],
+    '-font'                => [ 'font',                'Font',                'Courier -12' ],
+    '-foreground'          => [ 'foreground',          'Foreground',          'Black' ],
+    '-height'              => [ 'height',              'Height',              24 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  1 ],
+    '-insertbackground'    => [ 'insertBackground',    'Foreground',          'Black' ],
+    '-insertborderwidth'   => [ 'insertBorderWidth',   'BorderWidth',         0 ],
+    '-insertofftime'       => [ 'insertOffTime',       'OffTime',             300 ],
+    '-insertontime'        => [ 'insertOnTime',        'OnTime',              600 ],
+    '-insertwidth'         => [ 'insertWidth',         'InsertWidth',         2 ],
+    '-maxundo'             => [ 'maxUndo',             'MaxUndo',             0 ],
+    '-padx'                => [ 'padX',                'Pad',                 1 ],
+    '-pady'                => [ 'padY',                'Pad',                 1 ],
+    '-relief'              => [ 'relief',              'Relief',              'sunken' ],
+    '-selectbackground'    => [ 'selectBackground',    'Foreground',          '#c3c3c3' ],
+    '-selectborderwidth'   => [ 'selectBorderWidth',   'BorderWidth',         1 ],
+    '-selectforeground'    => [ 'selectForeground',    'Background',          'Black' ],
+    '-setgrid'             => [ 'setGrid',             'SetGrid',             0 ],
+    '-spacing1'            => [ 'spacing1',            'Spacing',             0 ],
+    '-spacing2'            => [ 'spacing2',            'Spacing',             0 ],
+    '-spacing3'            => [ 'spacing3',            'Spacing',             0 ],
+    '-state'               => [ 'state',               'State',               'normal' ],
+    '-tabs'                => [ 'tabs',                'Tabs',                '' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           undef ],
+    '-undo'                => [ 'undo',                'Undo',                0 ],
+    '-width'               => [ 'width',               'Width',               80 ],
+    '-wrap'                => [ 'wrap',                'Wrap',                'char' ],
+    '-xscrollcommand'      => [ 'xScrollCommand',      'ScrollCommand',       '' ],
+    '-yscrollcommand'      => [ 'yScrollCommand',      'ScrollCommand',       '' ],
+);
+
+sub _option_meta { return \%META }
+
+sub _empty_options {
+    return { map { $_ => 1 } qw(-tabs -xscrollcommand -yscrollcommand) };
+}
+
+sub _core_defaults {
+    return (
+        -background        => '#d9d9d9',
+        -borderwidth       => 2,
+        -font              => 'Courier -12',
+        -foreground        => 'Black',
+        -highlightcolor    => 'Black',
+        -insertbackground  => 'Black',
+        -selectborderwidth => 1,
+        -selectforeground  => 'Black',
+    );
+}
 
 my %ALIASES = (
     Compare         => ['compare'],
@@ -238,7 +295,7 @@ sub yview ( $self, @args ) {
 }
 
 sub new ( $class, $parent, %args ) {
-    my $self = $class->_create ( $parent, 'text', 'text', %args );
+    my $self = $class->SUPER::new ( $parent, %args );
     $class->ClassInit ( $self->MainWindow );
     return $self;
 }
