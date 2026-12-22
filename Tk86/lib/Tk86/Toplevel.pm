@@ -40,9 +40,18 @@ my %NATIVE_META = (
     '-width'               => [ 'width',               'Width',               0 ],
 );
 
+sub _toplevel_tk84_enabled ($class) {
+    my $name = ref($class) || $class;
+    return $name eq 'Tk86::Toplevel';
+}
+
+sub _toplevel_tk84_native_meta ($class) {
+    return \%NATIVE_META;
+}
+
 sub _toplevel_tk84_meta {
     my ($self) = @_;
-    return ref($self) eq 'Tk86::Toplevel' ? \%NATIVE_META : undef;
+    return $self->_toplevel_tk84_enabled ? $self->_toplevel_tk84_native_meta : undef;
 }
 
 sub _custom_option_row ( $self, $option ) {
@@ -269,14 +278,15 @@ sub new ( $class, $parent, %args ) {
     for my $option (qw(-popover -popanchor -overanchor)) {
         $popup{$option} = delete $args{$option} if exists $args{$option};
     }
-    if ( $class eq 'Tk86::Toplevel' ) {
+    my $tk84 = $class->_toplevel_tk84_enabled;
+    if ($tk84) {
         $args{-highlightcolor} = 'Black' unless exists $args{-highlightcolor};
     }
     my $self = $class->_create ( $parent, 'toplevel', 'toplevel', %args );
     $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
     $self->_exposed_option_set ( -foreground => $foreground )
         if $has_foreground;
-    $self->{_exposed_options}{-foreground} //= $class eq 'Tk86::Toplevel' ? 'Black' : '#000000';
+    $self->{_exposed_options}{-foreground} //= $tk84 ? 'Black' : '#000000';
     my $default_title = Tk86::invoke ( 'winfo', 'class', $self->{_path} );
     $self->title    ( defined($title) ? $title : $default_title );
     $self->geometry ($geometry) if defined($geometry);
@@ -311,10 +321,10 @@ sub cget ( $self, $option ) {
     return $self->title if $option eq '-title';
     if ( $option eq '-foreground' || $option eq '-fg' ) {
         return $self->{_exposed_options}{-foreground}
-            // ( ref($self) eq 'Tk86::Toplevel' ? 'Black' : '#000000' );
+            // ( $self->_toplevel_tk84_enabled ? 'Black' : '#000000' );
     }
     my $value = $self->SUPER::cget ($option);
-    if (   ref($self) eq 'Tk86::Toplevel'
+    if (   $self->_toplevel_tk84_enabled
         && defined($value)
         && !ref($value)
         && $value eq ''
@@ -459,7 +469,7 @@ sub _custom_option_meta ( $self, $option ) {
         return ( undef, undef, $class );
     }
     if ( $option eq '-foreground' || $option eq '-fg' ) {
-        my $default = ref($self) eq 'Tk86::Toplevel' ? 'Black' : '#000000';
+        my $default = $self->_toplevel_tk84_enabled ? 'Black' : '#000000';
         return ( 'foreground', 'Foreground', $default );
     }
     if ( $option eq '-popover' || $option eq '-popanchor' || $option eq '-overanchor' ) {

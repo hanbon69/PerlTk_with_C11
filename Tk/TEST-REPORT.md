@@ -734,7 +734,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Frame·Labelframe·Panedwindow·Toplevel Tk 8.4 기본값·옵션 메타데이터 패리티 보강: Frame 20개·Labelframe 24개·Panedwindow 15개·Toplevel 24개 Tk 8.4 옵션의 `configure`/`cget`을 5필드 DB/class/default 행으로 정렬하고 `-bd`/`-bg` 별칭 행·canonical 조회와 Frame/Labelframe/Toplevel의 `-fg` 별칭 행을 제공했다. 기본값은 Frame `foreground`/`highlightcolor Black`, Labelframe `borderwidth 2`·`font 'Helvetica -12 bold'`·`foreground`/`highlightcolor Black`·`relief groove`, Panedwindow `borderwidth 2`·`opaqueresize 0`·`sashpad 2`·`sashrelief raised`·`sashwidth 2`·`showhandle 1`, Toplevel `foreground`/`highlightcolor Black`이다. Frame/Labelframe의 빈 cursor·colormap·visual·text·labelwidget, Panedwindow의 빈 cursor·height·sashcursor·width, Toplevel의 빈 colormap·cursor·menu·screen·use·visual undef 반환과 Tk 8.6 Panedwindow proxy 옵션 노출을 검증했다. 회귀 `t/stage53-compat.t` 1703건 추가.
 - MainWindow Tk 8.4 기본값·옵션 메타데이터·생성자 옵션 패리티 보강: MainWindow 27개 옵션의 `configure`/`cget`을 Tk 8.4 행 순서와 5필드 DB/class/default 행으로 정렬하고 `-bd`/`-bg`/`-fg` 5필드 별칭 행·canonical 조회를 제공했다. 기본값은 background `#d9d9d9`, borderwidth 0, foreground/highlightcolor `Black`, relief `flat`, container 0, screen `$DISPLAY`, title은 스크립트 파생 앱 클래스(첫 글자 대문자)이며 빈 colormap·cursor·menu·use·visual은 undef로 반환한다. 생성자에서 background·borderwidth·cursor·foreground·height·highlight*·menu·overanchor·pad*·popanchor·popover·relief·takefocus·title·width 등 네이티브 옵션을 적용하고 `-class`·`-colormap`·`-container`·`-screen`·`-use`·`-visual` 생성 전용 옵션과 `-name` 앱 이름 변경을 지원하며 생성 후 변경은 Tk 8.4처럼 거부한다. `class`/`winfo class`·기본 title·appname 변경 후 클래스 유지·`Tk86::MainWindow,.,all` bindtags를 검증하고 회귀 `t/stage54-compat.t` 582건 추가. Menubutton Tk 8.4 `4p`/`3p` 기본 padx·pady 회귀 기대값을 Tk scaling 기반으로 정리해 96/100 DPI 모두 통과하도록 보강.
 - Text 파생 위젯 Tk 8.4 기본값·옵션 메타데이터 패리티 보강: 공통 `_normalize_text_args`로 Text 생성자 별칭(`-bd`/`-bg`/`-fg`)·기본값(`background #d9d9d9`, `foreground Black`, `borderwidth 2`, `font Courier -12`, `highlightcolor`/`insertbackground`/`selectforeground Black`, `selectborderwidth 1`)·빈 tabs/xscrollcommand/yscrollcommand undef 정규화를 ROText·TextUndo·TextEdit·ReindexedText·ReindexedROText·TextList 생성자에 적용했다. ROText·ReindexedROText·TextList의 `-background`/`-foreground` configure DB/class/default 행을 Tk 8.4 ConfigSpecs SELF처럼 undef로 정렬하고 ReindexedROText state disabled, TextList selectmode/takefocus/spacing3/insertwidth 행과 selectforeground Black·font Courier -12 기본값을 정렬했다. TextList `_custom_option_row` fallback과 전체 configure 병합을 CoreWidget Text 메타데이터 경유로 통일해 단일·전체 configure 행을 일치시켰다. 회귀 `t/stage55-compat.t` 4727건 추가 및 기존 `t/stage40-compat.t` TextList 기대값을 Tk 8.4 값(Black/Courier -12)으로 갱신.
-- 현재 8.6.18 빌드에서 Tk86 **147개 프로그램·37057건 통과**. 8.6.17·8.6.0에서도 전체 통과(37057·37054건).
+- DirTreeDialog Tk 8.4 옵션·트리/버튼·Show 수명 패리티 보강: `-class DirTreeDialog`, title 기본 `Choose directory:`, transient parent toplevel, 23개 Tk 8.4 Toplevel 옵션 5필드 DB/class/default 행과 `-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 colormap/cursor/menu/screen/use/visual undef 반환을 정렬했다. `Scrolled DirTree`(`-scrollbars osoe`, `-width 35`, `-height 20`, `-selectmode browse`, `-exportselection 1`, `-browsecmd`/`-command`)와 하단 `Ok`/`Cancel` 버튼(left pack)을 Tk 8.4 구성에 맞추고 showhidden/sort/showsymlinks/dircmd 전달을 유지했다. `Show`는 focus/grab 저장·복원 후 현재 디렉터리 또는 undef를 반환하고 대화상자를 파괴하며 OnDestroy cancel 상태를 반영한다. Tk86 확장 `-mustexist`·`-title`·`tree`/`directory` 접근자·Return/Escape 바인딩을 유지하고 회귀 `t/stage56-compat.t` 385건 추가.
+- 현재 8.6.18 빌드에서 Tk86 **148개 프로그램·37442건 통과**. 8.6.17·8.6.0에서도 전체 통과(37442·37439건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -756,9 +757,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **147개 프로그램·37057건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **147개 프로그램·37057건 통과**
-- 번들 JPEG 6b: **147개 프로그램·37057건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **148개 프로그램·37442건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **148개 프로그램·37442건 통과**
+- 번들 JPEG 6b: **148개 프로그램·37442건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한
