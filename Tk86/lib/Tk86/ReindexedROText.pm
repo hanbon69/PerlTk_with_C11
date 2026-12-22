@@ -3,6 +3,15 @@ use v5.44;
 use parent 'Tk86::ReindexedText';
 use Tk86 ();
 
+sub _option_meta ($self) {
+    my $meta = $self->SUPER::_option_meta;
+    return {
+        %{$meta},
+        '-background' => [ undef, undef, undef ],
+        '-foreground' => [ undef, undef, undef ],
+    };
+}
+
 sub new ( $class, $parent, %args ) {
     $args{-state} //= 'disabled';
     return $class->SUPER::new ( $parent, %args );

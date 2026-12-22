@@ -28,8 +28,18 @@ sub ClassInit ( $class, $mw ) {
     return $val;
 }
 
+sub _option_meta ($self) {
+    my $meta = $self->SUPER::_option_meta;
+    return {
+        %{$meta},
+        '-background' => [ undef, undef, undef ],
+        '-foreground' => [ undef, undef, undef ],
+    };
+}
+
 sub new ( $class, $parent, %args ) {
-    my $self = $class->_create ( $parent, 'text', 'rotext', %args );
+    my %normalized = $class->_normalize_text_args (%args);
+    my $self       = $class->_create ( $parent, 'text', 'rotext', %normalized );
     $class->ClassInit ( $self->MainWindow );
     $self->bind       ( $_, 'break' ) for @READ_ONLY_EVENTS;
     return $self;

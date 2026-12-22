@@ -30,9 +30,9 @@ my @textlist_meta = (
     [ '-insertwidth',        undef,                undef,                0,         0 ],
     [ '-borderwidth',        'borderWidth',        'BorderWidth',        2,         2 ],
     [ '-background',         undef,                undef,                undef,     '#d9d9d9' ],
-    [ '-foreground',         undef,                undef,                undef,     '#000000' ],
+    [ '-foreground',         undef,                undef,                undef,     'Black' ],
     [ '-selectbackground',   'selectBackground',   'Foreground',         '#c3c3c3', '#c3c3c3' ],
-    [ '-selectforeground',   'selectForeground',   'Background',         '#000000', '#000000' ],
+    [ '-selectforeground',   'selectForeground',   'Background',         'Black',   'Black' ],
     [ '-highlightthickness', 'highlightThickness', 'HighlightThickness', 1,         1 ],
     [ '-exportselection',    'exportSelection',    'ExportSelection',    1,         1 ],
     [ '-state',              'state',              'State',              'normal',  'normal' ],
@@ -131,9 +131,9 @@ my @textlist_meta = (
     is ( $list->cget ('-insertwidth'),        0,            'TextList insertwidth default' );
     is ( $list->cget ('-borderwidth'),        2,            'TextList borderwidth default' );
     is ( $list->cget ('-background'),         '#d9d9d9',    'TextList background default' );
-    is ( $list->cget ('-foreground'),         '#000000',    'TextList foreground default' );
+    is ( $list->cget ('-foreground'),         'Black',      'TextList foreground default' );
     is ( $list->cget ('-selectbackground'),   '#c3c3c3',    'TextList selectbackground default' );
-    is ( $list->cget ('-selectforeground'),   '#000000',    'TextList selectforeground default' );
+    is ( $list->cget ('-selectforeground'),   'Black',      'TextList selectforeground default' );
     is ( $list->cget ('-highlightthickness'), 1,            'TextList highlightthickness default' );
     is ( $list->cget ('-exportselection'),    1,            'TextList exportselection default' );
     is ( $list->cget ('-state'),              'normal',     'TextList state default' );
@@ -155,7 +155,7 @@ my @textlist_meta = (
     is ( $font_row->[0],        '-font',       'TextList font row option' );
     is ( $font_row->[1],        'font',        'TextList font row database' );
     is ( $font_row->[2],        'Font',        'TextList font row class' );
-    is ( $font_row->[3],        'TkFixedFont', 'TextList font row default' );
+    is ( $font_row->[3],        'Courier -12', 'TextList font row default' );
     is ( ref( $font_row->[4] ), 'Tk86::Font',  'TextList font row current object' );
 
     my $rows = $list->configure;

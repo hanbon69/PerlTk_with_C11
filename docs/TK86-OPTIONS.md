@@ -80,8 +80,9 @@
 - `t/stage52-compat.t` 1323건: Canvas·Text Tk 8.4 기본값(Canvas highlightcolor/insertbackground/selectforeground Black, Text background #d9d9d9/borderwidth 2/font Courier -12/foreground Black/highlightcolor·insertbackground·selectforeground Black/selectborderwidth 1)·전체 옵션 configure 5필드 DB/class/default 행·Canvas -bd/-bg·Text -bd/-bg/-fg 별칭 행·canonical 조회·빈 값 undef 반환·Canvas offset 목록화·closeenough 정수 정규화·Tk 8.6 Text 확장 옵션 노출
 - `t/stage53-compat.t` 1703건: Frame·Labelframe·Panedwindow·Toplevel Tk 8.4 기본값(Frame foreground/highlightcolor Black, Labelframe borderwidth 2/font Helvetica -12 bold/foreground·highlightcolor Black/relief groove, Panedwindow borderwidth 2/opaqueresize 0/sashpad 2/sashrelief raised/sashwidth 2/showhandle 1, Toplevel foreground/highlightcolor Black)·전체 옵션 configure 5필드 DB/class/default 행·별칭 행·canonical 조회·빈 값 undef 반환·Tk 8.6 Panedwindow proxy 옵션 노출
 - `t/stage54-compat.t` 582건: MainWindow Tk 8.4 기본값(background #d9d9d9/borderwidth 0/foreground·highlightcolor Black/relief flat/container 0/screen $DISPLAY/파생 앱 클래스 title)·27개 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 5필드 별칭 행·canonical 조회·빈 colormap/cursor/menu/use/visual undef 반환·생성자 네이티브/생성 전용 옵션·`-name`·생성 후 생성 전용 옵션 거부·`class`/`winfo class`·`Tk86::MainWindow,.,all` bindtags
-- Tcl/Tk 8.6.18: **146개 프로그램·32330건 통과**
-- 시스템 Tcl/Tk 8.6.17: **146개 프로그램·32330건 통과**
+- `t/stage55-compat.t` 4727건: ROText·TextUndo·TextEdit·ReindexedText·ReindexedROText·TextList Tk 8.4 Text 기본값·35개 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 tabs/xscrollcommand/yscrollcommand undef 반환·ROText/ReindexedROText/TextList `-background`/`-foreground` DB/class/default undef 행·ReindexedROText `-state disabled`·TextList `-selectmode browse`/`-takefocus 1`/`-spacing3 3`/`-insertwidth 0`/`-selectforeground Black`/`-font Courier -12`·reindex 옵션 행·단일/전체 configure 정합
+- Tcl/Tk 8.6.18: **147개 프로그램·37057건 통과**
+- 시스템 Tcl/Tk 8.6.17: **147개 프로그램·37057건 통과**
 
 ## 4. 적용 위젯
 

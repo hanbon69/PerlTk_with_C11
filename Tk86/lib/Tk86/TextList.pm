@@ -13,7 +13,7 @@ my %META = (
     '-background'         => [ undef,                undef,                undef ],
     '-foreground'         => [ undef,                undef,                undef ],
     '-selectbackground'   => [ 'selectBackground',   'Foreground',         '#c3c3c3' ],
-    '-selectforeground'   => [ 'selectForeground',   'Background',         '#000000' ],
+    '-selectforeground'   => [ 'selectForeground',   'Background',         'Black' ],
     '-highlightthickness' => [ 'highlightThickness', 'HighlightThickness', 1 ],
     '-exportselection'    => [ 'exportSelection',    'ExportSelection',    1 ],
     '-state'              => [ 'state',              'State',              'normal' ],
@@ -27,7 +27,7 @@ sub _custom_option_meta ( $self, $option ) {
 }
 
 sub _custom_option_row ( $self, $option ) {
-    return Tk86::Widget::_custom_option_row ( $self, $option )
+    return $self->SUPER::_custom_option_row ($option)
         unless exists $META{$option};
     my $value = eval { $self->cget ($option) };
     $value = $self->{_exposed_options}{$option} if $@;
@@ -36,22 +36,8 @@ sub _custom_option_row ( $self, $option ) {
 }
 
 sub _merge_custom_option_rows ( $self, @rows ) {
-    my %meta = map { $_ => 1 } keys %META;
-    my @out;
-    my %placed;
-    for my $row (@rows) {
-        if (   ref($row) eq 'ARRAY'
-            && defined( $row->[0] )
-            && $meta{ $row->[0] } )
-        {
-            next if $placed{ $row->[0] }++;
-            push @out, $self->_custom_option_row ( $row->[0] );
-        }
-        else {
-            $placed{ $row->[0] }++ if ref($row) eq 'ARRAY' && defined( $row->[0] );
-            push @out, $row;
-        }
-    }
+    my @out    = $self->SUPER::_merge_custom_option_rows (@rows);
+    my %placed = map { $_->[0] => 1 } grep { ref($_) eq 'ARRAY' && defined $_->[0] } @out;
     for my $option ( $self->_custom_option_names ) {
         next if $placed{$option}++;
         push @out, $self->_custom_option_row ($option);

@@ -294,6 +294,24 @@ sub yview ( $self, @args ) {
     return Tk86::list_result ( scalar $self->_dispatch ( 'yview', @args ) );
 }
 
+sub _normalize_text_args ( $class, %args ) {
+    my $aliases = $class->_option_aliases;
+    for my $alias ( keys %{$aliases} ) {
+        my $canonical = $aliases->{$alias};
+        if ( exists $args{$alias} && !exists $args{$canonical} ) {
+            $args{$canonical} = delete $args{$alias};
+        }
+        else {
+            delete $args{$alias};
+        }
+    }
+    my %defaults = $class->_core_defaults;
+    for my $option ( keys %defaults ) {
+        $args{$option} = $defaults{$option} unless exists $args{$option};
+    }
+    return %args;
+}
+
 sub new ( $class, $parent, %args ) {
     my $self = $class->SUPER::new ( $parent, %args );
     $class->ClassInit ( $self->MainWindow );

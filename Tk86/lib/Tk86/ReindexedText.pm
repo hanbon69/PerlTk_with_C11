@@ -5,10 +5,11 @@ use parent 'Tk86::Text';
 use Tk86::Reindex ();
 
 sub new ( $class, $parent, %args ) {
-    my $linestart = delete $args{-linestart};
-    my $to        = delete $args{-toindexcmd};
-    my $from      = delete $args{-fromindexcmd};
-    my $self      = $class->_create ( $parent, 'text', 'text', %args );
+    my $linestart  = delete $args{-linestart};
+    my $to         = delete $args{-toindexcmd};
+    my $from       = delete $args{-fromindexcmd};
+    my %normalized = $class->_normalize_text_args (%args);
+    my $self       = $class->_create ( $parent, 'text', 'text', %normalized );
     $self->{_linestart}    = defined($linestart) ? $linestart : 0;
     $self->{_toindexcmd}   = $to;
     $self->{_fromindexcmd} = $from;

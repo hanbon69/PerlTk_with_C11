@@ -6,7 +6,8 @@ use parent 'Tk86::Text';
 use Tk86 ();
 
 sub new ( $class, $parent, %args ) {
-    my $self = $class->_create ( $parent, 'text', 'textundo', %args );
+    my %normalized = $class->_normalize_text_args (%args);
+    my $self       = $class->_create ( $parent, 'text', 'textundo', %normalized );
     $self->{UNDO}         = [];
     $self->{REDO}         = [];
     $self->{GLOB_COUNT}   = 0;
