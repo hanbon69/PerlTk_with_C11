@@ -9,6 +9,9 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 my $mw = Tk86::MainWindow->new;
 
+my $padx_default = int( 4 * $mw->scaling + 0.5 );
+my $pady_default = int( 3 * $mw->scaling + 0.5 );
+
 my @mb_meta = (
     [ '-activebackground',    'activeBackground',   'Foreground',         '#ececec',   '#ececec' ],
     [ '-activeforeground',    'activeForeground',   'Background',         'Black',     'Black' ],
@@ -30,16 +33,16 @@ my @mb_meta = (
     [ '-indicatoron',         'indicatorOn',         'IndicatorOn',         0,         0 ],
     [ '-justify',             'justify',             'Justify',             'center',  'center' ],
     [ '-menu',                'menu',                'Menu',                '',        undef ],
-    [ '-padx',                'padX',                'Pad',                 '4p',      6 ],
-    [ '-pady',                'padY',                'Pad',                 '3p',      4 ],
-    [ '-relief',              'relief',              'Relief',              'flat',    'flat' ],
-    [ '-state',               'state',               'State',               'normal',  'normal' ],
-    [ '-takefocus',           'takeFocus',           'TakeFocus',           0,         0 ],
-    [ '-text',                'text',                'Text',                '',        '' ],
-    [ '-textvariable',        'textVariable',        'Variable',            '',        undef ],
-    [ '-underline',           'underline',           'Underline',           -1,        -1 ],
-    [ '-width',               'width',               'Width',                0,         0 ],
-    [ '-wraplength',          'wrapLength',          'WrapLength',           0,         0 ],
+    [ '-padx',                'padX',                'Pad',        '4p',     $padx_default ],
+    [ '-pady',                'padY',                'Pad',        '3p',     $pady_default ],
+    [ '-relief',              'relief',              'Relief',     'flat',   'flat' ],
+    [ '-state',               'state',               'State',      'normal', 'normal' ],
+    [ '-takefocus',           'takeFocus',           'TakeFocus',  0,        0 ],
+    [ '-text',                'text',                'Text',       '',       '' ],
+    [ '-textvariable',        'textVariable',        'Variable',   '',       undef ],
+    [ '-underline',           'underline',           'Underline',  -1,       -1 ],
+    [ '-width',               'width',               'Width',       0,        0 ],
+    [ '-wraplength',          'wrapLength',          'WrapLength',  0,        0 ],
 );
 
 sub check_row_values {
@@ -96,17 +99,17 @@ sub row_map {
     is ( $button->cget ('-indicatoron'),        0,        'Menubutton indicatoron default' );
     is ( $button->cget ('-justify'),            'center', 'Menubutton justify default' );
     is ( $button->cget ('-menu'),               undef,    'Menubutton menu default' );
-    is ( $button->cget ('-padx'),               6,        'Menubutton padx default' );
-    is ( $button->cget ('-pady'),               4,        'Menubutton pady default' );
-    is ( $button->cget ('-relief'),             'flat',   'Menubutton relief default' );
-    is ( $button->cget ('-state'),              'normal', 'Menubutton state default' );
-    is ( $button->cget ('-takefocus'),          0,        'Menubutton takefocus default' );
-    is ( $button->cget ('-text'),               '',       'Menubutton text default' );
-    is ( $button->cget ('-textvariable'),       undef,    'Menubutton textvariable default' );
-    is ( $button->cget ('-underline'),          -1,       'Menubutton underline default' );
-    is ( $button->cget ('-width'),               0,       'Menubutton width default' );
-    is ( $button->cget ('-wraplength'),          0,       'Menubutton wraplength default' );
-    is ( $button->cget ('-bg'),                 '#d9d9d9', 'Menubutton bg default' );
+    is ( $button->cget ('-padx'),               $padx_default, 'Menubutton padx default' );
+    is ( $button->cget ('-pady'),               $pady_default, 'Menubutton pady default' );
+    is ( $button->cget ('-relief'),             'flat',        'Menubutton relief default' );
+    is ( $button->cget ('-state'),              'normal',      'Menubutton state default' );
+    is ( $button->cget ('-takefocus'),          0,             'Menubutton takefocus default' );
+    is ( $button->cget ('-text'),               '',            'Menubutton text default' );
+    is ( $button->cget ('-textvariable'),       undef,         'Menubutton textvariable default' );
+    is ( $button->cget ('-underline'),          -1,            'Menubutton underline default' );
+    is ( $button->cget ('-width'),               0,            'Menubutton width default' );
+    is ( $button->cget ('-wraplength'),          0,            'Menubutton wraplength default' );
+    is ( $button->cget ('-bg'),                 '#d9d9d9',     'Menubutton bg default' );
 
     for my $spec (@mb_meta) {
         my $row = $button->configure ( $spec->[0] );

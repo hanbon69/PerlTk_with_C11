@@ -10,6 +10,47 @@ use Tk86::Wm     ();
 my @WINDOWS;
 our $DISPATCH_MW;
 
+my %NATIVE_META = (
+    '-background'          => [ 'background',          'Background',          '#d9d9d9' ],
+    '-borderwidth'         => [ 'borderWidth',         'BorderWidth',         0 ],
+    '-class'               => [ 'class',               'Class',               'Toplevel' ],
+    '-colormap'            => [ 'colormap',            'Colormap',            '' ],
+    '-container'           => [ 'container',           'Container',           0 ],
+    '-cursor'              => [ 'cursor',              'Cursor',              '' ],
+    '-fg'                  => [ 'foreground',          'Foreground',          'Black' ],
+    '-foreground'          => [ 'foreground',          'Foreground',          'Black' ],
+    '-height'              => [ 'height',              'Height',              0 ],
+    '-highlightbackground' => [ 'highlightBackground', 'HighlightBackground', '#d9d9d9' ],
+    '-highlightcolor'      => [ 'highlightColor',      'HighlightColor',      'Black' ],
+    '-highlightthickness'  => [ 'highlightThickness',  'HighlightThickness',  0 ],
+    '-menu'                => [ 'menu',                'Menu',                '' ],
+    '-overanchor'          => [ undef,                 undef,                 undef ],
+    '-padx'                => [ 'padX',                'Pad',                 0 ],
+    '-pady'                => [ 'padY',                'Pad',                 0 ],
+    '-popanchor'           => [ undef,                 undef,                 undef ],
+    '-popover'             => [ undef,                 undef,                 undef ],
+    '-relief'              => [ 'relief',              'Relief',              'flat' ],
+    '-screen'              => [ 'screen',              'Screen',              '' ],
+    '-takefocus'           => [ 'takeFocus',           'TakeFocus',           0 ],
+    '-title'               => [ undef,                 undef,                 undef ],
+    '-use'                 => [ 'use',                 'Use',                 '' ],
+    '-visual'              => [ 'visual',              'Visual',              '' ],
+    '-width'               => [ 'width',               'Width',               0 ],
+);
+
+my %OPTION_ALIAS = (
+    '-bd' => '-borderwidth',
+    '-bg' => '-background',
+    '-fg' => '-foreground',
+);
+
+my @ROW_ORDER = qw(
+    -background -bd -bg -borderwidth -class -colormap -container -cursor
+    -fg -foreground -height -highlightbackground -highlightcolor
+    -highlightthickness -menu -overanchor -padx -pady -popanchor -popover
+    -relief -screen -takefocus -title -use -visual -width
+);
+
 sub _ensure_mainwindow_dispatch ($mw) {
     my $existing = eval { Tk86::invoke ( 'info', 'commands', '::tk86MainWindowAction' ) };
     return if defined($existing) && length($existing);
@@ -48,23 +89,33 @@ sub new ( $class, %args ) {
     Tk86::new                 ();
     Tk86::resetAfterCallbacks ();
     Tk86::resetFileEvents     ();
-    my $self = bless {
-        _path         => '.',
-        _command      => [],
-        _destroyed    => 0,
-        _child_counts => {},
-        _children     => {},
-        _images       => {},
-    }, $class;
+    require Tk86::Tk;
+    my $script_name;
     if ( defined($0) && length($0) && $0 ne '-' && $0 !~ /\A-/ ) {
         my $name = $0;
         $name =~ s{.*[/\\]}{};
         $name =~ s/\.[^.]*\z//;
         if ( length($name) ) {
-            require Tk86::Tk;
+            $script_name = $name;
             Tk86::Tk->appname ($name);
         }
     }
+    my $default_class = defined($script_name) ? ucfirst($script_name) : '';
+    if ( !length($default_class) ) {
+        my $app = Tk86::Tk->appname;
+        $default_class = defined($app) && length($app) ? ucfirst($app) : 'Tk';
+    }
+    my $class_name = delete $args{-class};
+    my $virtual_class =
+        defined($class_name) && length($class_name) ? ucfirst($class_name) : $default_class;
+    my $name_arg = delete $args{-name};
+    my $screen   = delete $args{-screen};
+    my %creation;
+    for my $option (qw(-colormap -container -use -visual)) {
+        $creation{$option} = delete $args{$option} if exists $args{$option};
+    }
+    my $title    = delete $args{-title};
+    my $geometry = delete $args{-geometry};
     my $foreground;
     my $has_foreground = 0;
     if ( exists $args{-foreground} ) {
@@ -75,14 +126,39 @@ sub new ( $class, %args ) {
         $foreground     = delete $args{-fg};
         $has_foreground = 1;
     }
+    my %popup;
     for my $option (qw(-popover -popanchor -overanchor)) {
-        $self->{_exposed_options}{$option} = delete $args{$option}
-            if exists $args{$option};
+        $popup{$option} = delete $args{$option} if exists $args{$option};
     }
+    $args{-highlightcolor} = 'Black'
+        unless exists $args{-highlightcolor} || exists $args{-highlightColor};
+    my $self = bless {
+        _path         => '.',
+        _command      => [],
+        _destroyed    => 0,
+        _child_counts => {},
+        _children     => {},
+        _images       => {},
+        _tk86_class   => $virtual_class,
+    }, $class;
+    $self->{_exposed_options}{$_} = $popup{$_} for keys %popup;
     $self->{_exposed_options}{-foreground} = $foreground if $has_foreground;
-    $self->{_exposed_options}{-foreground} //= '#000000';
-    $self->title    ( $args{-title} )    if exists $args{-title};
-    $self->geometry ( $args{-geometry} ) if exists $args{-geometry};
+    $self->{_exposed_options}{-foreground} //= 'Black';
+    $self->{_exposed_options}{$_} = $creation{$_} for keys %creation;
+    my $actual_screen = defined($screen) ? $screen : $ENV{DISPLAY};
+
+    if ( !defined($actual_screen) || !length($actual_screen) ) {
+        $actual_screen = eval { Tk86::invoke ( 'winfo', 'screen', '.' ) } // '';
+        $actual_screen =~ s/\.\d+\z//;
+    }
+    $self->{_tk86_screen} = $actual_screen;
+    if ( defined($name_arg) && length($name_arg) ) {
+        Tk86::Tk->appname ($name_arg);
+    }
+    $self->SUPER::configure (%args) if %args;
+    $self->title            ( defined($title) ? $title : $virtual_class );
+    $self->geometry         ($geometry) if defined $geometry;
+    $self->bindtags         ( [ ref($self), '.', 'all' ] );
     $DISPATCH_MW = $self;
     weaken ($DISPATCH_MW);
     $self->InitBindings;
@@ -115,25 +191,95 @@ sub configure ( $self, @args ) {
     return $result;
 }
 
+sub class ($self) {
+    return $self->{_tk86_class} // 'Tk';
+}
+
+sub winfo ( $self, $subcommand, @args ) {
+    return $self->class if defined($subcommand) && $subcommand eq 'class';
+    return $self->SUPER::winfo ( $subcommand, @args );
+}
+
+sub _winfo_value ( $self, $subcommand, @args ) {
+    return $self->class if defined($subcommand) && $subcommand eq 'class';
+    return $self->SUPER::_winfo_value ( $subcommand, @args );
+}
+
 sub cget ( $self, $option ) {
-    return $self->title if $option eq '-title';
-    if ( $option eq '-foreground' || $option eq '-fg' ) {
-        return $self->{_exposed_options}{-foreground} // '#000000';
+    my $canonical = $OPTION_ALIAS{$option} // $option;
+    return $self->title if $canonical eq '-title';
+    if ( $canonical eq '-foreground' ) {
+        return $self->{_exposed_options}{-foreground} // 'Black';
     }
-    return $self->SUPER::cget ($option);
+    return $self->class if $canonical eq '-class';
+    if ( $canonical eq '-screen' ) {
+        return $self->{_tk86_screen} if defined $self->{_tk86_screen};
+    }
+    if ( $canonical =~ /\A-(?:colormap|container|use|visual)\z/
+        && exists $self->{_exposed_options}{$canonical} )
+    {
+        my $value = $self->{_exposed_options}{$canonical};
+        return undef
+            if defined($value)
+            && !ref($value)
+            && $value eq ''
+            && $canonical ne '-container';
+        return $value;
+    }
+    my $value = $self->SUPER::cget ($canonical);
+    if (   defined($value)
+        && !ref($value)
+        && $value eq ''
+        && $canonical =~ /\A-(?:colormap|cursor|menu|use|visual)\z/ )
+    {
+        return undef;
+    }
+    return $value;
 }
 
 sub _custom_option_meta ( $self, $option ) {
-    if ( $option eq '-title' ) {
-        my $class = eval { Tk86::invoke ( 'winfo', 'class', '.' ) } // 'Tk';
-        return ( undef, undef, $class );
-    }
-    if ( $option eq '-foreground' || $option eq '-fg' ) {
-        return ( 'foreground', 'Foreground', '#000000' );
+    my $canonical = $OPTION_ALIAS{$option} // $option;
+    if ( my $meta = $NATIVE_META{$canonical} ) {
+        my ( $db, $class, $default ) = @{$meta};
+        $default = $self->class if $canonical eq '-title';
+        return ( $db, $class, $default );
     }
     return ( undef, undef, undef )
-        if $option eq '-popover' || $option eq '-popanchor' || $option eq '-overanchor';
+        if $canonical eq '-popover'
+        || $canonical eq '-popanchor'
+        || $canonical eq '-overanchor';
     return;
+}
+
+sub _mainwindow_row ( $self, $option ) {
+    my $canonical = $OPTION_ALIAS{$option} // $option;
+    my ( $db, $class, $default ) = @{ $NATIVE_META{$canonical} };
+    $default = $self->class if $canonical eq '-title';
+    my $value = eval { $self->cget ($canonical) };
+    $value = $self->{_exposed_options}{$canonical} if $@;
+    return [ $option, $db, $class, $default, $value ];
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return unless defined($option);
+    my $canonical = $OPTION_ALIAS{$option} // $option;
+    if ( exists $NATIVE_META{$canonical} ) {
+        if ( $option eq '-bd' || $option eq '-bg' ) {
+            return $self->_mainwindow_row ($canonical);
+        }
+        return $self->_mainwindow_row ($option);
+    }
+    return $self->SUPER::_custom_option_row ($option);
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my @out  = map { $self->_mainwindow_row ($_) } @ROW_ORDER;
+    my %seen = map { $_->[0] => 1 } @out;
+    for my $row (@rows) {
+        next unless ref($row) eq 'ARRAY' && defined $row->[0];
+        push @out, $row unless $seen{ $row->[0] }++;
+    }
+    return @out;
 }
 
 use Tk86::WidgetOptions ();
