@@ -85,8 +85,9 @@
 - `t/stage57-compat.t` 169건: Animation Photo/Image 옵션 메타데이터 상속·7행 configure 5필드·기본값, `-format gif` 생성자 `-file`/`-data` 자동 프레임 분해, Tk 8.4 호환 `_frames_`/`_frame_index_`/`_period_`/`_loop_`/`_blank_`/`_delta_`/`_playing_`/`_NextId_` 상태 동기화, frame_count -1/list context, set_image 범위 초과 처리, next_image/prev_image boolean 반환, next_image_in_animation 반환형, disposal/재생/정지/fast_forward/set_period·load_gif/add_gif/gif_sequence/clear_frames 수명
 - `t/stage58-compat.t` 38건: MainWindow/Toplevel Menubar `-type menubar` Menu 생성·`.menu`/`<top>.menu` 경로·`-menu` 옵션 연결/조회·`Subwidget('menubar')` advertise·재호출 재사용·인자 configure(`-tearoff`)·미리 설정된 Toplevel `-menu` 재사용·Frame Menubar 확장·`Tk86::Menubar` 호환 클래스·menubar entry 추가/조회
 - `t/stage59-compat.t` 142건: Font configure 12항목 목록/스칼라 arrayref/단일 옵션·쌍 호출 undef, Tk 8.4 `actual -size` 음수 실제 픽셀 정규화(point scaling 변환·negative pixel 유지·기본/픽셀/포인트/패밀리 전용), actual 전체/단일/스칼라 arrayref, metrics 목록/스칼라 arrayref/단일 옵션, ascent/descent/measure/Pixel/Point, Clone 실제 pixel size 상속/override, X field getter·Pattern·Name·families/names/create
-- Tcl/Tk 8.6.18: **151개 프로그램·37797건 통과**
-- 시스템 Tcl/Tk 8.6.17: **151개 프로그램·37797건 통과**
+- `t/stage60-compat.t` 133건: FontChooser `-parent`/`-title`/`-font`/`-command`/`-visible` 옵션 목록/스칼라 configure·단일 조회·read-only/unknown/odd 오류, CODE·ARRAY·객체·`Tk86::Callback` 콜백 변환·Tcl 명령명 제외·추가 인자·선택 글꼴 스펙·raw script, 콜백 교체/실패 롤백/외부 교체/파괴 토큰 정리, 비루트 부모 show/hide·reparent·부모 파괴·destroy 수명, Tk 8.6.0 옵션 보존·롤백
+- Tcl/Tk 8.6.18: **152개 프로그램·37930건 통과**
+- 시스템 Tcl/Tk 8.6.17: **152개 프로그램·37930건 통과**
 
 ## 4. 적용 위젯
 

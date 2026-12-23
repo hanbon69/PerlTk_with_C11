@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **151개 프로그램·37797건 통과**, 8.6.0에서 **151개 프로그램·37794건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **152개 프로그램·37930건 통과**, 8.6.0에서 **152개 프로그램·37927건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -621,6 +621,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **151개 프로그램·37
 57단계 Animation Tk 8.4 GIF 자동 분해·프레임/재생 수명 패리티 보강에서는 `-format gif` 생성자에서 `-file`과 `-data`(raw/base64) GIF를 자동 분해해 프레임을 적재하도록 `load_gif`·`load_gif_data`와 `_gif_photo_frames`를 정리하고 `_get_gif_info`·`_apply_gif_bytes`가 `_frames_`·`_frame_index_`·`_period_`·`_loop_`·`_blank_`·`_delta_`·`_playing_`·`_NextId_` Tk 8.4 호환 상태를 유지하도록 했다. 빈 Animation `frame_count -1`·list context frame 목록 반환·`set_image` 범위 초과 시 첫 프레임·`next_image`/`prev_image` boolean 1 반환·`next_image_in_animation` 반환형·`set_disposal_method` blank 동기화·재생/일시정지/재개/정지/`fast_forward`/`set_period` 상태 동기화를 Tk 8.4에 맞췄다. 회귀 `t/stage57-compat.t` 169건을 추가하고 기존 `t/animation.t`·`t/widgets2.t`·`t/p3-compat.t` 기대값 일부를 Tk 8.4 반환형으로 갱신했다.
 58단계 Menubar Tk 8.4 계약 패리티 보강에서는 `MainWindow`·`Toplevel`에 `Menubar`를 추가하고 Tk 8.4처럼 `-type menubar` Menu(`.menu`/`<top>.menu`)를 생성해 `-menu` 옵션에 연결하고 `Subwidget('menubar')`로 advertise하며, 재호출 시 기존 menu를 재사용하고 인자 configure를 적용하도록 했다. 기존 `-menu`가 미리 설정된 Toplevel에서도 해당 menu를 재사용하며 `Frame::Menubar` 확장과 `Tk86::Menubar` 호환 클래스를 유지했다. `t/widgets2.t` MainWindow Menubar 기대값을 Tk 8.4 `Tk86::Menu`/`-type menubar`로 갱신하고 회귀 `t/stage58-compat.t` 38건을 추가했다.
 59단계 Font Tk 8.4 actual/metrics/configure 패리티 보강에서는 `Font::actual`의 `-size`를 Tk 8.4처럼 실제 픽셀 크기(음수)로 정규화하고 전체 actual 결과·단일 `-size` 조회·스칼라 문맥 arrayref 반환을 정렬했다. 설정된 음수 pixel size는 그대로 유지하고 양수 point size는 `tk scaling` 기반 `-int(size*scaling+0.5)`로 변환하며 기본/픽셀/포인트/패밀리 전용 폰트를 검증했다. `metrics` 스칼라 문맥 arrayref 반환, `configure` 옵션 쌍 호출 undef 반환, `Clone`의 실제 pixel size 상속·override를 Tk 8.4에 맞췄다. 회귀 `t/stage59-compat.t` 142건을 추가했다.
+60단계 FontChooser Tk 8.6 옵션·콜백·수명 패리티 보강에서는 `Tk86::FontChooser`가 `-parent`·`-title`·`-font`·`-command`·`-visible` 옵션과 목록/스칼라 configure 반환을 유지하고, CODE·ARRAY·객체·`Tk86::Callback` 콜백을 Tcl 명령명 없이 선택 글꼴 스펙과 추가 인자로 호출하도록 정렬했다. 콜백 교체·실패·외부 교체·파괴 시 Perl 콜백 토큰을 정리하고, 비루트 부모 경로의 `show`/`hide`·부모 파괴 후 hide·reparent 후 hide·destroy 후 메서드 차단을 검증했다. Tk 8.6.0의 `tclParseConfigSpec` 기본값 초기화 문제를 옵션 스냅샷·복원과 병합으로 보완해 8.6.18과 동일한 옵션 보존·롤백을 제공한다. 회귀 `t/stage60-compat.t` 133건을 추가했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -775,6 +776,7 @@ man page를 함께 설치한다.
 - Animation Tk 8.4 GIF 자동 분해·프레임/재생 수명 패리티 보강 및 회귀 `t/stage57-compat.t` 169건 추가
 - Menubar Tk 8.4 계약 패리티 보강(MainWindow/Toplevel Menubar Menu 생성·-menu 옵션 연결·Subwidget advertise·재사용/configure·기존 -menu 재사용) 및 회귀 `t/stage58-compat.t` 38건 추가
 - Font Tk 8.4 actual `-size` 음수 픽셀 정규화·actual/metrics 스칼라 arrayref/목록 반환·configure 쌍 호출 undef·Clone 실제 pixel size 상속/override 보강 및 회귀 `t/stage59-compat.t` 142건 추가
+- FontChooser Tk 8.6 옵션·콜백·수명 패리티 보강 및 회귀 `t/stage60-compat.t` 133건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

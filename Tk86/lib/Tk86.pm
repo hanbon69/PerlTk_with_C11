@@ -383,9 +383,9 @@ sub afterInfo ( $id = undef ) {
     return $@ ? '' : $info;
 }
 
-sub fontChooser (%args) {
+sub fontChooser (@args) {
     require Tk86::FontChooser;
-    return Tk86::FontChooser->new (%args);
+    return Tk86::FontChooser->new (@args);
 }
 
 sub mainLoop () {

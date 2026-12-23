@@ -102,4 +102,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Canvas·Text 전체 주요 명령과 Photo get/copy/transparency/blank/redither
 - `tk_messageBox`·`tk_getOpenFile`·`tk_getSaveFile`·`tk_chooseDirectory`·
   `tk_chooseColor`·`tk_dialog` 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **151개 프로그램·37797건 통과**
+- FontChooser Tk 8.6 `tk fontchooser` 옵션·콜백·수명 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **152개 프로그램·37930건 통과**
