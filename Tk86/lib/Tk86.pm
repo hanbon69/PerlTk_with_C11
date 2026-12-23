@@ -775,19 +775,38 @@ sub DialogWrapper {
     my ( $method, $kind, %args ) = @_;
     my $created = 0;
     my $parent  = delete $args{-parent};
-    unless ( defined $parent ) {
+    if ( defined $parent ) {
+        $args{-popover} = $parent;
+    }
+    else {
         require Tk86::MainWindow;
         $parent = Tk86::MainWindow->new;
         $parent->withdraw;
         $created = 1;
     }
+    my $mw    = $parent->toplevel;
     my $class = "Tk86::$method";
     require "Tk86/$method.pm";
-    my $dialog = $class->new ( $parent, %args );
-    my $value  = $dialog->Show;
-    $dialog->destroy if $dialog && eval { $dialog->Exists };
-    $parent->destroy if $created;
-    return $value;
+    my $dialog = $mw->{$kind};
+    if ( defined($dialog) && eval { $dialog->Exists } ) {
+        $dialog->configure (%args) if %args;
+    }
+    else {
+        $mw->{$kind} = $dialog = $class->new ( $mw, %args );
+    }
+    my $want = wantarray;
+    my ( @result, $scalar );
+    my $ok = eval {
+        if   ($want) { @result = $dialog->Show }
+        else         { $scalar = $dialog->Show }
+        1;
+    };
+    my $error = $@;
+    delete $mw->{$kind}
+        if defined $kind && !eval { $dialog->Exists };
+    eval { $parent->destroy } if $created && eval { $parent->Exists };
+    die $error unless $ok;
+    return $want ? @result : $scalar;
 }
 
 sub ColorDialog {

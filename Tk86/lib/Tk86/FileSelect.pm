@@ -859,7 +859,7 @@ sub FDialog {
     }
     delete $args{-filetypes};
     delete $args{-force};
-    return _run_dialog ( 'Tk86::FileSelect', %args );
+    return Tk86::DialogWrapper ( 'FileSelect', $cmd, %args );
 }
 
 sub _custom_option_meta ( $self, $option ) {

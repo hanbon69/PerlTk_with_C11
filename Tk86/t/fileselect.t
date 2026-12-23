@@ -328,8 +328,7 @@ my $fd_mw = $mw;
 $fd_mw->after (
     1,
     sub {
-        my ($fs) = grep { ref($_) && $_->isa ('Tk86::FileSelect') && !$_->isa ('Tk86::FBox') }
-            values %{ $fd_mw->{_children} };
+        my $fs = $fd_mw->{'tk_getOpenFile'};
         $fs->Accept if $fs;
         return;
     }
@@ -348,7 +347,7 @@ is (
 $fd_mw->after (
     1,
     sub {
-        my ($fs) = grep { ref($_) && $_->isa ('Tk86::FileSelect') } values %{ $fd_mw->{_children} };
+        my $fs = $fd_mw->{'tk_getSaveFile'};
         $fs->Accept if $fs;
         return;
     }
@@ -364,10 +363,14 @@ is (
     "$dir/fd-saved.txt",
     'FileSelect::FDialog save wrapper creates a new path'
 );
+for my $kind (qw(tk_getOpenFile tk_getSaveFile)) {
+    my $dialog = delete $fd_mw->{$kind};
+    $dialog->destroy if $dialog && eval { $dialog->Exists };
+}
 $fd_mw->after (
     1,
     sub {
-        my ($fs) = grep { ref($_) && $_->isa ('Tk86::FBox') } values %{ $fd_mw->{_children} };
+        my $fs = $fd_mw->{'tk_getOpenFile'};
         $fs->Accept if $fs;
         return;
     }
@@ -386,7 +389,7 @@ is (
 $fd_mw->after (
     1,
     sub {
-        my ($fs) = grep { ref($_) && $_->isa ('Tk86::FBox') } values %{ $fd_mw->{_children} };
+        my $fs = $fd_mw->{'tk_chooseDirectory'};
         $fs->OkCmd if $fs;
         return;
     }
@@ -396,6 +399,10 @@ is ( Tk86::FBox::FDialog ( 'tk_chooseDirectory', -parent => $fd_mw, -directory =
 my $class_fbox = Tk86::FBox->FDialog ( $fd_mw, -directory => $dir );
 isa_ok ( $class_fbox, 'Tk86::FBox', 'FBox::FDialog keeps class-method construction' );
 $class_fbox->destroy;
+for my $kind (qw(tk_getOpenFile tk_chooseDirectory)) {
+    my $dialog = delete $fd_mw->{$kind};
+    $dialog->destroy if $dialog && eval { $dialog->Exists };
+}
 is ( callback_count (), 0, 'FileSelect releases widget and dialog callbacks' );
 $mw->destroy;
 done_testing;

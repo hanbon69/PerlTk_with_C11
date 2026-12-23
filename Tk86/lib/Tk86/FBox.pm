@@ -710,10 +710,7 @@ sub FDialog ( $first, @args ) {
     elsif ( $cmd =~ /Directory/ ) {
         $args{-type} = 'dir';
     }
-    else {
-        $args{-type} //= 'open';
-    }
-    return Tk86::FileSelect::_run_dialog ( 'Tk86::FBox', %args );
+    return Tk86::DialogWrapper ( 'FBox', $cmd, %args );
 }
 
 use Tk86::WidgetOptions ();
