@@ -737,7 +737,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - DirTreeDialog Tk 8.4 옵션·트리/버튼·Show 수명 패리티 보강: `-class DirTreeDialog`, title 기본 `Choose directory:`, transient parent toplevel, 23개 Tk 8.4 Toplevel 옵션 5필드 DB/class/default 행과 `-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 colormap/cursor/menu/screen/use/visual undef 반환을 정렬했다. `Scrolled DirTree`(`-scrollbars osoe`, `-width 35`, `-height 20`, `-selectmode browse`, `-exportselection 1`, `-browsecmd`/`-command`)와 하단 `Ok`/`Cancel` 버튼(left pack)을 Tk 8.4 구성에 맞추고 showhidden/sort/showsymlinks/dircmd 전달을 유지했다. `Show`는 focus/grab 저장·복원 후 현재 디렉터리 또는 undef를 반환하고 대화상자를 파괴하며 OnDestroy cancel 상태를 반영한다. Tk86 확장 `-mustexist`·`-title`·`tree`/`directory` 접근자·Return/Escape 바인딩을 유지하고 회귀 `t/stage56-compat.t` 385건 추가.
 - Animation Tk 8.4 GIF 자동 분해·프레임/재생 수명 패리티 보강: `-format gif` 생성자에서 `-file`/`-data`(raw/base64) GIF를 자동 분해해 프레임을 적재하도록 `load_gif`·`load_gif_data`와 `_gif_photo_frames`를 정리하고 `_get_gif_info`·`_apply_gif_bytes`가 `_frames_`·`_frame_index_`·`_period_`·`_loop_`·`_blank_`·`_delta_`·`_playing_`·`_NextId_` Tk 8.4 호환 상태를 유지하도록 했다. 빈 Animation `frame_count -1`·list context frame 목록 반환·`set_image` 범위 초과 시 첫 프레임·`next_image`/`prev_image` boolean 1 반환·`next_image_in_animation` 반환형·`set_disposal_method` blank 동기화·재생/일시정지/재개/정지/`fast_forward`/`set_period` 상태 동기화를 Tk 8.4에 맞췄다. 회귀 `t/stage57-compat.t` 169건 추가 및 기존 `t/animation.t`·`t/widgets2.t`·`t/p3-compat.t` 기대값을 Tk 8.4 반환형으로 갱신.
 - Menubar Tk 8.4 계약 패리티 보강: `MainWindow`·`Toplevel`에 `Menubar`를 추가하고 Tk 8.4처럼 `-type menubar` Menu(`.menu`/`<top>.menu`)를 생성해 `-menu` 옵션에 연결·`Subwidget('menubar')`로 advertise하며 재호출 시 기존 menu를 재사용하고 인자 configure를 적용하도록 했다. 기존 `-menu`가 미리 설정된 Toplevel에서도 해당 menu를 재사용하며 `Frame::Menubar` 확장과 `Tk86::Menubar` 호환 클래스를 유지했다. `t/widgets2.t` MainWindow Menubar 기대값을 Tk 8.4 `Tk86::Menu`/`-type menubar`로 갱신하고 회귀 `t/stage58-compat.t` 38건 추가.
-- 현재 8.6.18 빌드에서 Tk86 **150개 프로그램·37655건 통과**. 8.6.17·8.6.0에서도 전체 통과(37655·37652건).
+- Font Tk 8.4 actual/metrics/configure 패리티 보강: `Font::actual`의 `-size`를 Tk 8.4처럼 실제 픽셀 크기(음수)로 정규화하고 전체 actual 결과·단일 `-size` 조회·스칼라 문맥 arrayref 반환을 정렬했다. 설정된 음수 pixel size는 그대로, 양수 point size는 `tk scaling` 기반 `-int(size*scaling+0.5)`로 변환하며 기본/픽셀/포인트/패밀리 전용 폰트를 검증했다. `metrics` 스칼라 문맥 arrayref 반환, `configure` 옵션 쌍 호출 undef 반환, `Clone`의 실제 pixel size 상속·override를 Tk 8.4에 맞췄다. 회귀 `t/stage59-compat.t` 142건 추가.
+- 현재 8.6.18 빌드에서 Tk86 **151개 프로그램·37797건 통과**. 8.6.17·8.6.0에서도 전체 통과(37797·37794건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -759,9 +760,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **150개 프로그램·37655건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **150개 프로그램·37655건 통과**
-- 번들 JPEG 6b: **150개 프로그램·37655건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **151개 프로그램·37797건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **151개 프로그램·37797건 통과**
+- 번들 JPEG 6b: **151개 프로그램·37797건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

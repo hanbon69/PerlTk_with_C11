@@ -96,7 +96,7 @@ sub configure ( $self, @args ) {
     }
     croak        ('Tk86 font configure requires option/value pairs') if @args % 2;
     Tk86::invoke ( 'font', 'configure', $self->{_name}, @args );
-    return $self;
+    return undef;
 }
 
 sub families ($self) {
@@ -117,16 +117,46 @@ sub cget ( $self, $option ) {
     return $self->configure ($option);
 }
 
+sub _tk84_actual_size ( $self, $size ) {
+    return $size unless defined($size) && !ref($size);
+    my $configured = eval { $self->configure ('-size') };
+    if ( defined($configured) && $configured =~ /\A-?\d+\z/ && $configured < 0 ) {
+        return 0 + $configured;
+    }
+    my $point = $size;
+    if ( defined($configured) && $configured =~ /\A\d+\z/ && $configured > 0 ) {
+        $point = 0 + $configured;
+    }
+    if ( defined($point) && $point > 0 ) {
+        my $scaling = eval { Tk86::invoke ( 'tk', 'scaling' ) } // 1;
+        $size = -int( $point * $scaling + 0.5 );
+    }
+    return $size;
+}
+
 sub actual ( $self, @args ) {
     $self->_require_alive;
     my $result = Tk86::invoke ( 'font', 'actual', $self->{_name}, @args );
-    return wantarray ? Tk86::splitList ($result) : $result;
+    if (@args) {
+        if ( @args == 1 && $args[0] eq '-size' ) {
+            return $self->_tk84_actual_size ($result);
+        }
+        return $result;
+    }
+    my @items = Tk86::splitList ($result);
+    for ( my $index = 0 ; $index + 1 < @items ; $index += 2 ) {
+        if ( $items[$index] eq '-size' ) {
+            $items[ $index + 1 ] = $self->_tk84_actual_size ( $items[ $index + 1 ] );
+        }
+    }
+    return wantarray ? @items : \@items;
 }
 
 sub metrics ( $self, @args ) {
     $self->_require_alive;
     my $result = Tk86::invoke ( 'font', 'metrics', $self->{_name}, @args );
-    return @args ? $result : ( wantarray ? Tk86::splitList ($result) : $result );
+    return $result if @args;
+    return Tk86::splitList ($result);
 }
 
 sub measure ( $self, $text ) {
