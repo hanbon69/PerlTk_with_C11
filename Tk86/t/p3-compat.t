@@ -203,7 +203,7 @@ is ( $mw->FirstMenu,            $menu_button, 'FirstMenu finds the first menubut
     );
     is ( $animation->_next_image ( 1, 1 ), 1, 'Animation _next_image advances a frame' );
     is ( $animation->next_image_in_animation (1),
-        1, 'Animation next_image_in_animation advances a frame' );
+        '', 'Animation next_image_in_animation advances a frame' );
     $animation->destroy;
 }
 

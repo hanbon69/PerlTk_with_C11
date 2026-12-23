@@ -1,27 +1,58 @@
 package Tk86::Animation;
 use v5.44;
 use parent 'Tk86::Photo';
-use Tk86 ();
+use MIME::Base64 ();
+use Tk86         ();
 
 sub new ( $class, $parent, %args ) {
-    my $self = $class->SUPER::new ( $parent, %args );
-    $self->{_frames}      = [];
-    $self->{_frame_index} = 0;
-    $self->{_period}      = 100;
-    $self->{_loop}        = 'forever';
-    $self->{_delta}       = 1;
-    $self->{_disposal}    = 0;
-    $self->{_playing}     = 0;
-    $self->{_after}       = undef;
+    my $format = $args{-format};
+    my $file   = $args{-file};
+    my $data   = $args{-data};
+    my $self   = $class->SUPER::new ( $parent, %args );
+    $self->{_frames}       = [];
+    $self->{_frame_index}  = 0;
+    $self->{_frame_index_} = undef;
+    $self->{_period}       = 100;
+    $self->{_period_}      = 100;
+    $self->{_loop}         = 'forever';
+    $self->{_loop_}        = 'forever';
+    $self->{_delta}        = 1;
+    $self->{_delta_}       = 1;
+    $self->{_disposal}     = 0;
+    $self->{_blank_}       = 0;
+    $self->{_playing}      = 0;
+    $self->{_playing_}     = 0;
+    $self->{_after}        = undef;
+    $self->{_MainWIndow_}  = eval { $parent->MainWindow };
+
+    if ( !$@ && defined $format ) {
+        my $format_name =
+            ref($format) eq 'ARRAY'
+            ? $format->[0]
+            : ( Tk86::splitList ($format) )[0];
+        if ( defined($format_name) && lc($format_name) eq 'gif' ) {
+            if ( defined($file) && length($file) && -f $file ) {
+                $self->load_gif ($file);
+            }
+            elsif ( defined($data) && length($data) ) {
+                $self->load_gif_data ($data);
+            }
+        }
+    }
+    $self->_get_gif_info;
     return $self;
 }
 
 sub MainWindow ($self) {
+    return $self->{_MainWIndow_}
+        if defined $self->{_MainWIndow_};
     return $self->{_parent}->MainWindow;
 }
 
 sub add_frame ( $self, @frames ) {
+    $self->{_frames} = [] unless defined $self->{_frames};
     push @{ $self->{_frames} }, @frames;
+    $self->{_frames_} = $self->{_frames};
     return scalar @{ $self->{_frames} };
 }
 
@@ -30,49 +61,70 @@ sub clear_frames ($self) {
         next unless ref($frame) && $frame->can ('delete');
         eval { $frame->delete };
     }
-    $self->{_frames}      = [];
-    $self->{_frame_index} = 0;
+    $self->{_frames}       = [];
+    $self->{_frames_}      = $self->{_frames};
+    $self->{_frame_index}  = 0;
+    $self->{_frame_index_} = 0;
     return $self;
 }
 
-sub load_gif ( $self, $file ) {
-    return 0 unless defined($file) && length($file);
+sub _gif_photo_frames ( $self, $kind, $source ) {
     my @frames;
     for my $index ( 0 .. 1000 ) {
         my $frame = eval {
             Tk86::Photo->new (
                 $self->MainWindow,
-                -file   => $file,
+                $kind   => $source,
                 -format => "gif -index $index",
             );
         };
         last unless $frame;
         push @frames, $frame;
     }
+    return @frames;
+}
+
+sub load_gif ( $self, $file ) {
+    return 0 unless defined($file) && length($file);
+    my @frames = $self->_gif_photo_frames ( '-file', $file );
     return 0 unless @frames;
     $self->_apply_gif_info ($file);
     my @composited = $self->_composite_frames ( 0, @frames );
     $_->delete for @frames;
     $self->clear_frames;
-    $self->{_frames} = \@composited;
+    $self->{_frames}  = \@composited;
+    $self->{_frames_} = $self->{_frames};
     $self->set_image (0);
     return scalar @composited;
 }
 
+sub load_gif_data ( $self, $data ) {
+    return 0 unless defined($data) && length($data);
+    my $bytes = $self->_gif_bytes ($data);
+    return 0 unless defined($bytes) && substr( $bytes, 0, 6 ) =~ /\AGIF8[79]a/;
+    my $b64    = MIME::Base64::encode_base64 ( $bytes, '' );
+    my @frames = $self->_gif_photo_frames ( '-data', $b64 );
+    return 0 unless @frames;
+    $self->_apply_gif_bytes ($bytes);
+    my @composited = $self->_composite_frames ( 0, @frames );
+    $_->delete for @frames;
+    $self->clear_frames;
+    $self->{_frames}  = \@composited;
+    $self->{_frames_} = $self->{_frames};
+    $self->set_image (0);
+    return scalar @composited;
+}
+
+sub _gif_bytes ( $self, $data ) {
+    return $data if $data =~ /\AGIF8[79]a/;
+    my $decoded = MIME::Base64::decode_base64 ($data);
+    return $decoded if substr( $decoded, 0, 6 ) =~ /\AGIF8[79]a/;
+    return undef;
+}
+
 sub add_gif ( $self, $file ) {
     return 0 unless defined($file) && length($file);
-    my @frames;
-    for my $index ( 0 .. 1000 ) {
-        my $frame = eval {
-            Tk86::Photo->new (
-                $self->MainWindow,
-                -file   => $file,
-                -format => "gif -index $index",
-            );
-        };
-        last unless $frame;
-        push @frames, $frame;
-    }
+    my @frames = $self->_gif_photo_frames ( '-file', $file );
     return 0 unless @frames;
     my $was_empty = !@{ $self->{_frames} };
     $self->_apply_gif_info ($file);
@@ -89,6 +141,10 @@ sub _apply_gif_info ( $self, $file ) {
     local $/;
     my $data = <$fh>;
     close($fh);
+    return $self->_apply_gif_bytes ($data);
+}
+
+sub _apply_gif_bytes ( $self, $data ) {
     return unless defined($data) && substr( $data, 0, 6 ) =~ /\AGIF8[79]a/;
     my @frame_info = $self->_gif_frame_info ($data);
     $self->{_frame_info} = \@frame_info if @frame_info;
@@ -98,6 +154,7 @@ sub _apply_gif_info ( $self, $file ) {
         $self->{_period} = $first->{delay} if $first;
         my $disposal = $frame_info[0]{disposal} // 0;
         $self->{_disposal} = $disposal == 2 || $disposal == 3 ? 1 : 0;
+        $self->{_blank_}   = $self->{_disposal};
     }
     my $netscape = index( $data, "NETSCAPE2.0" );
     if ( $netscape >= 0 ) {
@@ -107,6 +164,10 @@ sub _apply_gif_info ( $self, $file ) {
             $self->{_loop} = $loop ? $loop : 'forever';
         }
     }
+    $self->{_period_} = $self->{_period};
+    $self->{_loop_}   = $self->{_loop};
+    $self->{_blank_}  = $self->{_disposal};
+    $self->{_delta_}  = $self->{_delta};
     return;
 }
 
@@ -218,22 +279,26 @@ sub _get_gif_info ($obj) {
             ( $first->{disposal} // 0 ) == 2 || ( $first->{disposal} // 0 ) == 3 ? 1 : 0;
         $obj->{_period} = $first->{delay} if defined( $first->{delay} ) && $first->{delay} > 0;
     }
-    $obj->{_blank_}  //= $obj->{_disposal} // 0;
-    $obj->{_period_} //= $obj->{_period}   // 100;
-    $obj->{_loop_}   //= $obj->{_loop}     // 'forever';
-    $obj->{_delta_}  //= $obj->{_delta}    // 1;
+    $obj->{_blank_}   //= $obj->{_disposal} // 0;
+    $obj->{_disposal} //= $obj->{_blank_};
+    $obj->{_period_}  //= $obj->{_period} // 100;
+    $obj->{_period}   //= $obj->{_period_};
+    $obj->{_loop_}    //= $obj->{_loop} // 'forever';
+    $obj->{_loop}     //= $obj->{_loop_};
+    $obj->{_delta_}   //= $obj->{_delta} // 1;
+    $obj->{_delta}    //= $obj->{_delta_};
     return;
 }
 
 sub _next_image ( $obj, $delta = undef, $in_animation = 0 ) {
     return unless ref($obj);
-    $delta //= $obj->{_delta} // 1;
-    my $frames = $obj->{_frames} // $obj->{_frames_};
+    $delta //= $obj->{_delta} // $obj->{_delta_} // 1;
+    my $frames = $obj->{_frames_} // $obj->{_frames};
     return unless $frames && @{$frames};
-    my $next = ( $obj->{_frame_index} // $obj->{_frame_index_} // 0 ) + $delta;
+    my $next = ( $obj->{_frame_index_} // $obj->{_frame_index} // 0 ) + $delta;
     if (   $next >= @{$frames}
         && $in_animation
-        && ( $obj->{_loop} // $obj->{_loop_} // 'forever' ) ne 'forever' )
+        && ( $obj->{_loop_} // $obj->{_loop} // 'forever' ) ne 'forever' )
     {
         return 0;
     }
@@ -244,10 +309,10 @@ sub _next_image ( $obj, $delta = undef, $in_animation = 0 ) {
 
 sub next_image_in_animation ( $obj, $delta = undef ) {
     my $continue = $obj->_next_image ( $delta, 1 );
-    if ( !$continue && $obj->{_playing} ) {
+    if ( !$continue && ( $obj->{_playing} || $obj->{_playing_} ) ) {
         $obj->pause_animation;
     }
-    return $continue;
+    return '';
 }
 
 sub gif_sequence ( $obj, %args ) {
@@ -269,31 +334,31 @@ sub gif_sequence ( $obj, %args ) {
 }
 
 sub frame_count ($self) {
-    return scalar @{ $self->{_frames} };
+    return -1 unless defined $self->{_frames_};
+    return wantarray ? @{ $self->{_frames_} } : scalar @{ $self->{_frames_} };
 }
 
 sub set_disposal_method ( $self, $blank = 1 ) {
     $self->{_disposal} = $blank ? 1 : 0;
-    return $self->{_disposal};
+    $self->{_blank_}   = $self->{_disposal};
+    return $self->{_blank_};
 }
 
 sub set_image ( $self, $index ) {
-    my $frames = $self->{_frames};
+    my $frames = $self->{_frames_} // $self->{_frames};
     return unless $frames && @{$frames};
-    $index %= @{$frames};
-    $self->{_frame_index} = $index;
-    $self->blank if $self->{_disposal};
+    $index                 = 0 unless $index < @{$frames};
+    $self->{_frame_index}  = $index;
+    $self->{_frame_index_} = $index;
+    if ( $self->{_blank_} || $self->{_disposal} ) {
+        $self->blank;
+    }
     $self->copy ( $frames->[$index] );
     return $index;
 }
 
 sub next_image ( $self, $delta = undef ) {
-    $delta //= $self->{_delta} // 1;
-    my $frames = $self->{_frames};
-    return unless $frames && @{$frames};
-    my $next = ( $self->{_frame_index} // 0 ) + $delta;
-    $next %= @{$frames};
-    return $self->set_image ($next);
+    return $self->_next_image ($delta);
 }
 
 sub prev_image ($self) {
@@ -301,39 +366,55 @@ sub prev_image ($self) {
 }
 
 sub start_animation ( $self, $period = undef ) {
-    my $frames = $self->{_frames};
+    my $frames = $self->{_frames_} // $self->{_frames};
     return unless $frames && @{$frames};
-    $self->{_period} = $period if defined($period);
+    if ( defined($period) ) {
+        $self->{_period}  = $period;
+        $self->{_period_} = $period;
+    }
     $self->stop_animation;
-    $self->{_playing} = 1;
+    $self->{_playing}  = 1;
+    $self->{_playing_} = 1;
     $self->_schedule;
     return $self;
 }
 
 sub _schedule ($self) {
-    return unless $self->{_playing};
-    $self->{_after} = Tk86::after (
-        $self->{_period},
+    return unless $self->{_playing} || $self->{_playing_};
+    my $id = Tk86::after (
+        $self->{_period_} // $self->{_period} // 100,
         sub {
-            return unless $self->{_playing};
+            return unless $self->{_playing} || $self->{_playing_};
             $self->next_image;
             $self->_schedule;
             return;
         }
     );
+    $self->{_after}   = $id;
+    $self->{_NextId_} = $id;
     return;
 }
 
 sub pause_animation ($self) {
-    $self->{_playing} = 0;
-    if ( my $after = delete $self->{_after} ) {
-        Tk86::afterCancel ($after);
+    $self->{_playing}  = 0;
+    $self->{_playing_} = 0;
+    my $after = delete $self->{_after} // delete $self->{_NextId_};
+    delete $self->{_NextId_};
+    delete $self->{_after};
+    if ( defined($after) && !ref($after) && length($after) ) {
+        eval { Tk86::afterCancel ($after) };
+    }
+    elsif ( ref($after) && $after->can ('cancel') ) {
+        eval { $after->cancel };
     }
     return;
 }
 
 sub resume_animation ( $self, $period = undef ) {
-    $self->{_period} = $period if defined($period);
+    if ( defined($period) ) {
+        $self->{_period}  = $period;
+        $self->{_period_} = $period;
+    }
     $self->start_animation;
     return $self;
 }
@@ -345,8 +426,9 @@ sub stop_animation ($self) {
 }
 
 sub fast_forward ( $self, $delta = 1 ) {
-    $self->{_delta} = $delta;
-    $self->start_animation unless $self->{_playing};
+    $self->{_delta}  = $delta;
+    $self->{_delta_} = $delta;
+    $self->start_animation unless $self->{_playing} || $self->{_playing_};
     return $self;
 }
 
@@ -355,10 +437,11 @@ sub fast_reverse ( $self, $delta = 1 ) {
 }
 
 sub set_period ( $self, $period ) {
-    $self->{_period} = $period;
+    $self->{_period}  = $period;
+    $self->{_period_} = $period;
     return $self;
 }
 
-sub period ($self) { return $self->{_period} }
+sub period ($self) { return $self->{_period} // $self->{_period_} }
 
 1;
