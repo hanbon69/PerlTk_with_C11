@@ -305,6 +305,10 @@ sub Existing {
     return @live;
 }
 
+sub Menubar ( $self, @args ) {
+    return $self->_menubar (@args);
+}
+
 sub FindMenu ( $self, $char = undef ) {
     return $self->_find_menu_child ($char);
 }

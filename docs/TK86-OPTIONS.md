@@ -83,8 +83,9 @@
 - `t/stage55-compat.t` 4727건: ROText·TextUndo·TextEdit·ReindexedText·ReindexedROText·TextList Tk 8.4 Text 기본값·35개 옵션 configure 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 tabs/xscrollcommand/yscrollcommand undef 반환·ROText/ReindexedROText/TextList `-background`/`-foreground` DB/class/default undef 행·ReindexedROText `-state disabled`·TextList `-selectmode browse`/`-takefocus 1`/`-spacing3 3`/`-insertwidth 0`/`-selectforeground Black`/`-font Courier -12`·reindex 옵션 행·단일/전체 configure 정합
 - `t/stage56-compat.t` 385건: DirTreeDialog Tk 8.4 class `DirTreeDialog`·title 기본값 `Choose directory:`·parent toplevel transient·23개 Toplevel 옵션 5필드 DB/class/default 행·`-bd`/`-bg`/`-fg` 별칭 행·canonical 조회·빈 colormap/cursor/menu/screen/use/visual undef 반환·Tk86 확장 `-title`/popup 행·Scrolled DirTree `-scrollbars osoe`/width 35/height 20/selectmode browse/exportselection 1/browsecmd/command·Ok/Cancel left 배치·Show focus/grab 복원 후 파괴·OnDestroy cancel 상태·`-mustexist` 검증
 - `t/stage57-compat.t` 169건: Animation Photo/Image 옵션 메타데이터 상속·7행 configure 5필드·기본값, `-format gif` 생성자 `-file`/`-data` 자동 프레임 분해, Tk 8.4 호환 `_frames_`/`_frame_index_`/`_period_`/`_loop_`/`_blank_`/`_delta_`/`_playing_`/`_NextId_` 상태 동기화, frame_count -1/list context, set_image 범위 초과 처리, next_image/prev_image boolean 반환, next_image_in_animation 반환형, disposal/재생/정지/fast_forward/set_period·load_gif/add_gif/gif_sequence/clear_frames 수명
-- Tcl/Tk 8.6.18: **149개 프로그램·37616건 통과**
-- 시스템 Tcl/Tk 8.6.17: **149개 프로그램·37616건 통과**
+- `t/stage58-compat.t` 38건: MainWindow/Toplevel Menubar `-type menubar` Menu 생성·`.menu`/`<top>.menu` 경로·`-menu` 옵션 연결/조회·`Subwidget('menubar')` advertise·재호출 재사용·인자 configure(`-tearoff`)·미리 설정된 Toplevel `-menu` 재사용·Frame Menubar 확장·`Tk86::Menubar` 호환 클래스·menubar entry 추가/조회
+- Tcl/Tk 8.6.18: **150개 프로그램·37655건 통과**
+- 시스템 Tcl/Tk 8.6.17: **150개 프로그램·37655건 통과**
 
 ## 4. 적용 위젯
 

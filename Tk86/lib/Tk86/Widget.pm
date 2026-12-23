@@ -1853,6 +1853,24 @@ sub Subwidget ( $self, $name ) {
     return $self->{_advertised}{$name};
 }
 
+sub _menubar ( $self, @args ) {
+    $self->_require_alive;
+    my $menu = eval { $self->cget ('-menu') };
+    if ( defined($menu) && !ref($menu) && length("$menu") ) {
+        my $resolved = eval { $self->MainWindow->_find_widget ("$menu") };
+        $menu = $resolved if defined($resolved);
+    }
+    if ( ref($menu) && eval { $menu->can ('configure') } ) {
+        $menu->configure (@args) if @args;
+    }
+    else {
+        $menu = $self->Menu ( -type => 'menubar', @args );
+        $self->configure ( -menu => $menu );
+    }
+    $self->Advertise ( 'menubar' => $menu );
+    return $menu;
+}
+
 sub PathName   ($self) { return $self->{_path} }
 sub TkPathName ($self) { return $self->{_path} }
 

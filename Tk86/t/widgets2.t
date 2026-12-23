@@ -46,7 +46,8 @@ my $mw = Tk86::MainWindow->new;
 
 {
     my $menubar = $mw->Menubar;
-    isa_ok ( $menubar, 'Tk86::Menubar' );
+    isa_ok ( $menubar, 'Tk86::Menu' );
+    is     ( $menubar->cget ('-type'), 'menubar', 'MainWindow Menubar creates a menubar menu' );
 }
 
 {

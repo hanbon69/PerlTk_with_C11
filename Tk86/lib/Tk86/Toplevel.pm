@@ -209,6 +209,10 @@ sub FG_Out ( $self, $widget, $detail = undef ) {
     return $self;
 }
 
+sub Menubar ( $self, @args ) {
+    return $self->_menubar (@args);
+}
+
 sub FindMenu ( $self, $char = undef ) {
     return $self->_find_menu_child ($char);
 }
