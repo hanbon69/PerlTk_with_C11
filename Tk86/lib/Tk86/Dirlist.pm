@@ -1,8 +1,9 @@
 package Tk86::Dirlist;
 use v5.44;
-use Carp      ();
-use Cwd       qw(getcwd);
-use DirHandle ();
+use Carp       ();
+use Cwd        qw(getcwd);
+use DirHandle  ();
+use File::Spec ();
 use parent 'Tk86::HList';
 
 my %META = (
@@ -56,11 +57,12 @@ sub _cancel_pending ($self) {
 }
 
 sub _add_directory_entry ( $self, $full, $name ) {
-    my $path = "$full/$name";
+    my $path  = File::Spec->catfile ( $full, $name );
+    my $image = $self->getimage ( $self->choose_image ($path) );
     $self->add (
         $path,
         -text  => $self->_display_name ( $path, $name ),
-        -image => $self->getimage ('folder'),
+        -image => $image,
     ) unless $self->infoExists ($path);
     return;
 }

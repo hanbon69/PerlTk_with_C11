@@ -142,11 +142,21 @@ sub _resolve_image ( $self, $image ) {
 sub add_to_tree ( $self, $dir, $name = undef, $parent = undef ) {
     return $dir if $self->infoExists ($dir);
     $name //= $dir;
+    $parent = $self->_parent_name ($dir) unless defined $parent;
     my %args  = ( -text => $name );
     my $image = $self->_resolve_image ( $self->{_image} );
     $args{-image} = $image if defined($image);
+    if ( ( $self->{_sort} // 'name' ) eq 'name' ) {
+        for my $sibling ( $self->infoChildren ($parent) ) {
+            next if $sibling eq $dir;
+            if ( lc($sibling) gt lc($dir) ) {
+                $args{-before} = $sibling;
+                last;
+            }
+        }
+    }
     $self->add     ( $dir, %args );
-    $self->setmode ( $dir, 'close' ) if $self->has_subdir ($dir);
+    $self->setmode ( $dir, 'open' ) if $self->has_subdir ($dir);
     return $dir;
 }
 
@@ -156,27 +166,18 @@ sub set_dir ( $self, $value ) {
     $self->{_directory} = $full;
     $self->delete ('all');
     $self->{_tree_mode} = {};
-    my @parts = grep { length } split m{/}, $full;
-    if ( !@parts ) {
-        $self->add_to_tree ( '/', '/' );
-        $self->OpenCmd     ('/');
-        return $full;
-    }
-    my $parent = '';
-    my @chain;
+    $self->add_to_tree ( '/', '/' ) unless $self->infoExists ('/');
+    my @parts  = grep { length } split m{/}, $full;
+    my $parent = '/';
+
     for my $part (@parts) {
-        my $dir = "$parent/$part";
-        $self->add_to_tree ( $dir, $part, $parent );
-        push @chain, $dir;
+        my $dir = $parent eq '/' ? "/$part" : "$parent/$part";
+        $self->add_to_tree ( $dir, $part, $parent ) unless $self->infoExists ($dir);
         $parent = $dir;
     }
-    for my $index ( 0 .. $#chain - 1 ) {
-        my $dir = $chain[$index];
-        $self->{_tree_mode}{$dir} = 'open';
-        $self->_set_indicator ( $dir, 'open' );
-        $self->show           ( 'entry', $chain[ $index + 1 ] );
-    }
-    $self->OpenCmd ( $chain[-1] );
+    $self->OpenCmd ($parent);
+    $self->{_tree_mode}{$parent} = 'close';
+    $self->_set_indicator ( $parent, 'close' );
     return $full;
 }
 
@@ -200,7 +201,12 @@ sub OpenCmd ( $self, $dir ) {
         for my $name ( $self->dirnames ($dir) ) {
             my $subdir = File::Spec->catfile ( $dir, $name );
             next unless -d $subdir;
-            $self->add_to_tree ( $subdir, $self->_display_name ( $subdir, $name ) );
+            if ( $self->infoExists ($subdir) ) {
+                $self->show ( 'entry', $subdir );
+            }
+            else {
+                $self->add_to_tree ( $subdir, $self->_display_name ( $subdir, $name ), $dir );
+            }
         }
         $self->SUPER::OpenCmd ($dir);
         1;

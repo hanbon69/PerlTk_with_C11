@@ -97,8 +97,9 @@
 - `t/stage69-compat.t` 50건: Tk86::Tk/MainWindow/Widget appname setter·external Tcl appname 동기화·restore, After object-first/method-first/widget method/code/Callback callback 인자, Widget repeat object-first/method-first/Callback 반복·취소, After time/once/repeat/cancel/submit 반환, 위젯 파괴 후 time/submit 재예약 차단·registry 정리, one-shot/repeat callback token 정리
 - `t/stage70-compat.t` 115건: ListVariable push/pop/shift/unshift/splice 음수 길이·대체·큰 음수·scalar 반환·STORESIZE·delete/exists/clear/Set/Get, Tcl 쓰기 trace index 전달·반환값 저장, List/Hash 변이 rollback 시 Perl·Tcl 복원, HashVariable keys/values/scalar/store/delete/clear/Set/Get 및 Tcl 쓰기 trace key 전달·rollback, ScalarVariable rollback
 - `t/stage71-compat.t` 38건: Xrm wildcard/class 패턴 매칭·widgetDefault/startupFile/userDefault/interactive 숫자/약어 priority·동일 priority 최신·invalid priority 거부·raw Tcl option DB fallback·패턴/전체 clear 후 남은 자원 Tcl 재등록, Tk/Widget optionAdd/optionGet/optionClear 호환 인자, Tk caret·Widget eventInfo list/scalar 문맥 반환
-- Tcl/Tk 8.6.18: **163개 프로그램·38862건 통과**
-- 시스템 Tcl/Tk 8.6.17: **163개 프로그램·38862건 통과**
+- `t/stage72-compat.t` 91건: HList `-before`/`-after`/`-at` 삽입 순서·동일 부모/중복/누락 부모/비숫자 오류·생성 옵션 비저장·`addchild` 옵션/명명/삭제 후 번호·slash 루트 경로, Dirlist `choose_image`별 folder/textfile/srcfile/file 아이콘·루트 경로 체인, DirTree `/` 루트/경로 체인·초기 close 모드·정렬 `add_to_tree`
+- Tcl/Tk 8.6.18: **164개 프로그램·38953건 통과**
+- 시스템 Tcl/Tk 8.6.17: **164개 프로그램·38953건 통과**
 
 ## 4. 적용 위젯
 

@@ -2,7 +2,7 @@ package Tk86::HList;
 use v5.44;
 use Carp         ();
 use List::Util   qw(max);
-use Scalar::Util qw(blessed);
+use Scalar::Util qw(blessed looks_like_number);
 use parent 'Tk86::Frame';
 use Tk86            ();
 use Tk86::Canvas    ();
@@ -181,8 +181,8 @@ sub new ( $class, $parent, %args ) {
     $self->{_options}   = $options;
     $self->_apply_scroll_commands;
     $self->_propagate_color_options ( '-background', '-foreground' );
-    $self->{_header}    = $options->{-header};
-    $self->{_child_seq} = 0;
+    $self->{_header}        = $options->{-header};
+    $self->{_child_counter} = {};
     $canvas->bind (
         '<ButtonPress-1>',
         [
@@ -324,14 +324,43 @@ sub _parent_name ( $self, $name ) {
     my $separator = $self->_option ('-separator');
     return '' unless defined($name) && length($separator) && index( $name, $separator ) >= 0;
     my $index = rindex( $name, $separator );
+    return $separator if $index == 0 && $name ne $separator;
     return substr( $name, 0, $index );
 }
 
 sub _depth ( $self, $name ) {
     my $separator = $self->_option ('-separator');
     return 0 unless defined($name) && length($separator);
+    return 0 if $name eq $separator;
     my $count = () = $name =~ /\Q$separator\E/g;
     return $count;
+}
+
+sub _entry_array_index ( $self, $name ) {
+    for my $index ( 0 .. $#{ $self->{_entries} } ) {
+        return $index if $self->{_entries}[$index]{name} eq $name;
+    }
+    return;
+}
+
+sub _subtree_bounds ( $self, $name ) {
+    my $separator = $self->_option ('-separator');
+    my $prefix    = $name eq $separator ? $separator : $name . $separator;
+    my ( $min, $max );
+    for my $index ( 0 .. $#{ $self->{_entries} } ) {
+        my $entry_name = $self->{_entries}[$index]{name};
+        next unless $entry_name eq $name || index( $entry_name, $prefix ) == 0;
+        $min //= $index;
+        $max = $index;
+    }
+    return ( $min, $max );
+}
+
+sub _child_path ( $self, $parent, $serial ) {
+    my $separator = $self->_option ('-separator');
+    return "$serial" unless length $parent;
+    return $separator . $serial if $parent eq $separator;
+    return $parent . $separator . $serial;
 }
 
 sub _call_callback ( $self, $callback, @args ) {
@@ -991,6 +1020,63 @@ sub add_many ( $self, @args ) {
 
 sub add ( $self, $name, %args ) {
     Carp::croak ('HList entry name is required') unless defined($name) && length($name);
+    Carp::croak (qq{element "$name" already exists}) if exists $self->{_index}{$name};
+
+    my $parent = $self->_parent_name ($name);
+    if ( length($parent) && !exists $self->{_index}{$parent} ) {
+        Carp::croak (qq{parent element "$parent" does not exist});
+    }
+
+    my $has_before = exists $args{-before};
+    my $before     = delete $args{-before};
+    my $has_after  = exists $args{-after};
+    my $after      = delete $args{-after};
+    my $has_at     = exists $args{-at};
+    my $at         = delete $args{-at};
+
+    if ($has_before) {
+        Carp::croak (qq{Entry "$before" not found})
+            unless defined($before) && exists $self->{_index}{$before};
+        if ( $self->_parent_name ($before) ne $parent ) {
+            Carp::croak (qq{cannot add entry before "$before"});
+        }
+    }
+    if ($has_after) {
+        Carp::croak (qq{Entry "$after" not found})
+            unless defined($after) && exists $self->{_index}{$after};
+        if ( $self->_parent_name ($after) ne $parent ) {
+            Carp::croak (qq{cannot add entry after "$after"});
+        }
+    }
+    if ( $has_at && ( !defined($at) || ref($at) || !looks_like_number ($at) ) ) {
+        my $shown = defined($at) ? $at : '';
+        Carp::croak (qq{'$shown' isn't numeric});
+    }
+
+    my @siblings = $self->_children_names ($parent);
+    my $index;
+    if ($has_before) {
+        $index = $self->_entry_array_index ($before);
+    }
+    elsif ($has_after) {
+        my ( undef, $max ) = $self->_subtree_bounds ($after);
+        $index = defined($max) ? $max + 1 : undef;
+    }
+    elsif ( $has_at && $at == int($at) && $at >= 0 && $at < @siblings ) {
+        $index = $self->_entry_array_index ( $siblings[$at] );
+    }
+    elsif (@siblings) {
+        my ( undef, $max ) = $self->_subtree_bounds ( $siblings[-1] );
+        $index = defined($max) ? $max + 1 : undef;
+    }
+    elsif ( length $parent ) {
+        my ( undef, $max ) = $self->_subtree_bounds ($parent);
+        $index = defined($max) ? $max + 1 : scalar @{ $self->{_entries} };
+    }
+    else {
+        $index = scalar @{ $self->{_entries} };
+    }
+
     my $text  = delete $args{-text} // ( split /\./, $name )[-1];
     my $entry = {
         name   => $name,
@@ -999,31 +1085,32 @@ sub add ( $self, $name, %args ) {
         args   => {%args},
         items  => { 0 => { -text => $text, %args } },
     };
-    push @{ $self->{_entries} }, $entry;
-    $self->{_index}{$name} = $entry;
+    $index = scalar @{ $self->{_entries} } unless defined($index);
+    $index = 0                             if $index < 0;
+    $index = scalar @{ $self->{_entries} } if $index > scalar @{ $self->{_entries} };
+    splice @{ $self->{_entries} }, $index, 0, $entry;
+    $self->{_index}{$name}           = $entry;
+    $self->{_child_counter}{$parent} = ( $self->{_child_counter}{$parent} // 0 ) + 1;
     $self->_draw;
     return $name;
 }
 
-sub addchild ( $self, $parent = '' ) {
-    my $separator = $self->_option ('-separator');
-    my $name;
-    do {
-        $name =
-            length($parent)
-            ? $parent . $separator . 'item' . ++$self->{_child_seq}
-            : 'item' . ++$self->{_child_seq};
-    } while ( $self->_entry ($name) );
-    $self->add  ( $name, -text => 'item' . $self->{_child_seq} );
-    $self->hide ( 'entry', $name ) if length($parent);
-    return $name;
+sub addchild ( $self, $parent = '', @args ) {
+    $parent = '' unless defined $parent;
+    if ( length($parent) && !exists $self->{_index}{$parent} ) {
+        Carp::croak (qq{parent element "$parent" does not exist});
+    }
+    my $serial = $self->{_child_counter}{$parent} // 0;
+    my $name   = $self->_child_path ( $parent, $serial );
+    return $self->add ( $name, -text => '', @args );
 }
 
 sub delete ( $self, $operation, @args ) {
     if ( $operation eq 'all' ) {
-        $self->{_entries}   = [];
-        $self->{_index}     = {};
-        $self->{_selection} = [];
+        $self->{_entries}       = [];
+        $self->{_index}         = {};
+        $self->{_selection}     = [];
+        $self->{_child_counter} = {};
         $self->_draw;
         return;
     }
