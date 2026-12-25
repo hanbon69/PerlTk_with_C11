@@ -91,8 +91,9 @@
 - `t/stage63-compat.t` 65건: Trace 다중 write/read callback 원본 값·역순 실행·가장 오래된 반환 값, read trace 결과 저장·Tcl 동기화, array/hash index/key trace·`-ptr`, traceVariable CODE/ARRAY 정규화·반환 뷰·활성 flag, traceVinfo 8키·`-legible`·부분/전체 delete, 전체 delete 최종 write/undo 값 보존, ProgressBar 내부 trace 값 보존
 - `t/stage64-compat.t` 99건: Region widget/x/y/width/height·configure 전체/단일 list 행/scalar arrayref·cfgName/cfgClass/cfgDefault, bbox list/scalar·배열/다중 인자/공백 문자열·역순 정규화, rootx/rooty/rootxy 설정자·X/Y/Width/Height 별칭·rootbbox list/scalar
 - `t/stage65-compat.t` 57건: Wm Post positionfrom user·정수 좌표, FullScreen 화면 크기·origin·over 비트 1/2, protocol CODE/ARRAY/Callback 변환·getter·교체·raw Tcl script·외부 교체 stale token 정리·destroy 정리, WmDeleteWindow 인자 없는 callback/raw script/no-protocol destroy·child 위임
-- Tcl/Tk 8.6.18: **157개 프로그램·38350건 통과**
-- 시스템 Tcl/Tk 8.6.17: **157개 프로그램·38350건 통과**
+- `t/stage66-compat.t` 51건: Pretty 스칼라 작은따옴표 인용·숫자/식별자 판별·배열/해시/중첩/스칼라 참조/blessed 객체·다중 인자·PrintArgs, Stats dt/du/ds/t/u/s CPU 시간 행·레이블·import, Clipboard 빈 클립보드 paste 안전 무시·Set/Copy/Cut 반환형·선택 없음 동작
+- Tcl/Tk 8.6.18: **158개 프로그램·38401건 통과**
+- 시스템 Tcl/Tk 8.6.17: **158개 프로그램·38401건 통과**
 
 ## 4. 적용 위젯
 

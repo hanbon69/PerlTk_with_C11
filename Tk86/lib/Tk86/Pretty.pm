@@ -9,18 +9,54 @@ sub pretty_list {
 
 sub Pretty {
     return pretty_list (@_) if @_ > 1;
-    my $value = shift;
-    return 'undef' unless defined($value);
-    return $value  unless ref($value);
-    my $type = ref($value);
-    return '[' . pretty_list ( @{$value} ) . ']' if $type eq 'ARRAY';
-    if ( $type eq 'HASH' ) {
-        return
-            '{'
-            . join( ',', map { $_ . '=>' . Pretty ( $value->{$_} ) } sort keys %{$value} ) . '}';
+    my $obj = shift;
+    return 'undef' unless defined($obj);
+    my $type = "$obj";
+    return $type
+        if $type =~ /=HASH/
+        && ref($obj)
+        && exists $obj->{"_Tcl_CmdInfo_\0"};
+    my $result = '';
+    if ( ref($obj) ) {
+        my $class;
+        if ( $type =~ /^([^=]+)=(.*)$/ ) {
+            $class = $1;
+            $type  = $2;
+            $result .= 'bless(';
+        }
+        if ( $type =~ /^ARRAY/ ) {
+            $result .= '[' . pretty_list ( @{$obj} ) . ']';
+        }
+        elsif ( $type =~ /^HASH/ ) {
+            $result .= '{';
+            if ( %{$obj} ) {
+                $result .= join ',', map { $_ . '=>' . Pretty ( $obj->{$_} ) } sort keys %{$obj};
+            }
+            $result .= '}';
+        }
+        elsif ( $type =~ /^REF/ ) {
+            $result .= '\\' . Pretty ($$obj);
+        }
+        elsif ( $type =~ /^SCALAR/ ) {
+            $result .= Pretty ($$obj);
+        }
+        else {
+            $result .= $type;
+        }
+        $result .= ",$class)" if defined($class);
     }
-    return '\\' . Pretty ($$value) if $type eq 'SCALAR' || $type eq 'REF';
-    return "$value";
+    else {
+        if (   $obj =~ /^-?[0-9]+(.[0-9]*(e[+-][0-9]+)?)?$/
+            || $obj =~ /^[A-Z_][A-Za-z_0-9]*$/
+            || $obj =~ /^[a-z_][A-Za-z_0-9]*[A-Z_][A-Za-z_0-9]*$/ )
+        {
+            $result .= $obj;
+        }
+        else {
+            $result .= "'" . $obj . "'";
+        }
+    }
+    return $result;
 }
 
 sub PrintArgs {

@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **157개 프로그램·38350건 통과**, 8.6.0에서 **157개 프로그램·38347건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **158개 프로그램·38401건 통과**, 8.6.0에서 **158개 프로그램·38398건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -627,6 +627,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **157개 프로그램·38
 63단계 Trace Tk 8.4 콜백·traceVinfo·반환 계약 패리티 보강에서는 `traceVariable`이 CODE/ARRAY 콜백을 정규화하고 Tk 8.4식 `[ $variable, { -fetch, -store, -destroy } ]` 반환 뷰를 유지하도록 했으며, 다중 trace callback이 이전 결과가 아닌 원본 값을 역순으로 받고 가장 오래된 콜백의 반환 값이 최종 값이 되도록 `Variable::_run_trace`를 정렬했다. read trace 반환 값은 스칼라·배열·해시 저장 값에 반영하고 Tcl 변수로 동기화하며, `traceVinfo`는 `-variable`·`-debug`·`-shadow`·`-value`/`-ptr`·`-fetch`·`-store`·`-destroy`·`-legible` 8키 구조를 제공한다. 전체 `traceVdelete`는 최종 write callback 결과를 undo callback에 전달하면서 원래 저장 값을 보존하고, 부분 삭제 확장과 반환 뷰 갱신을 유지한다. ProgressBar 내부 write trace가 값을 보존하도록 반환 값을 보강했다. 회귀 `t/stage63-compat.t` 65건을 추가했다.
 64단계 Region Tk 8.4 접근자·configure·bbox·root 좌표 패리티 보강에서는 `Tk86::Region`의 단일 옵션 `configure`를 list 문맥 5필드 행·scalar arrayref로 반환하고, `bbox`는 list/scalar 반환을 문맥화하고 배열·다중 인자·공백 문자열(선행/후행 공백 포함) 좌표를 수용하도록 정렬했다. `rootbbox`도 scalar arrayref를 반환하며, `rootx`/`rooty`/`rootxy` 설정자를 추가하고 `X`/`Y`/`Width`/`Height` 별칭이 rootx/rooty·width/height에 연동되도록 했다. 회귀 `t/stage64-compat.t` 99건을 추가했다.
 65단계 Wm Post·protocol·FullScreen·WmDeleteWindow Tk 8.4 계약 패리티 보강에서는 `Post`가 Tk 8.4처럼 `positionfrom user`를 설정하고 좌표를 정수화해 이동하도록 수정했고, `FullScreen`은 화면 크기 설정 후 `Post(0,0)`·update·`over & 2` 보정으로 origin/size/override를 정렬했다. `protocol`은 CODE·ARRAY·`Tk86::Callback`을 Tcl callback으로 변환하고 getter에서 외부 Tcl protocol 교체를 감지해 stale 토큰을 정리하며 raw Tcl script를 반환한다. `WmDeleteWindow`는 protocol callback을 인자 없이 호출하고 raw Tcl script를 실행하며 protocol이 없을 때만 창을 파괴하도록 정렬했다. Toplevel protocol을 Wm 공통 구현에 위임했다. 회귀 `t/stage65-compat.t` 57건을 추가했다.
+66단계 Clipboard·Pretty·Stats Tk 8.4 지원 계층 패리티 보강에서는 `Tk86::Pretty`가 Tk 8.4처럼 스칼라 숫자·식별자 판별과 작은따옴표 인용, 다중 인자 `pretty_list`, 배열·해시·스칼라 참조·blessed 배열/해시 컨테이너 `bless(...)` 출력, `PrintArgs` 호출자 이름·인자 포맷을 정렬하도록 했다. `Tk86::Stats`는 `dt/du/ds/t/u/s` CPU 시간 통계 행과 레이블·`import` 출력을 Tk 8.4 형식으로 맞췄다. Widget `clipboardPaste`는 빈 CLIPBOARD처럼 조회·삽입이 실패하는 경우 예외 없이 무시해 기존 내용을 보존하고, Clipboard `clipboardSet`·`clipboardCopy`·`clipboardCut`의 반환형과 선택 없음 동작을 검증했다. 회귀 `t/stage66-compat.t` 51건을 추가했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -787,6 +788,7 @@ man page를 함께 설치한다.
 - Trace Tk 8.4 다중 callback 원본 값/역순/최종 값·read trace 저장/Tcl 동기화·`traceVinfo` 8키·`traceVariable` 반환 뷰·전체/부분 delete·ProgressBar 내부 trace 값 보존 보강 및 회귀 `t/stage63-compat.t` 65건 추가
 - Region Tk 8.4 단일 configure list/scalar·bbox/rootbbox 문맥·문자열/배열/다중 좌표·rootx/rooty/rootxy 설정자·X/Y/Width/Height 별칭 보강 및 회귀 `t/stage64-compat.t` 99건 추가
 - Wm Post positionfrom user·정수 좌표·FullScreen origin/size/over 비트·protocol CODE/ARRAY/Callback·raw script·외부 교체 stale 정리·WmDeleteWindow 인자 없는 callback/raw script·Toplevel 위임 보강 및 회귀 `t/stage65-compat.t` 57건 추가
+- Pretty Tk 8.4 스칼라 인용·배열/해시/스칼라 참조/blessed 출력·PrintArgs, Stats dt/du/ds/t/u/s CPU 시간 출력·import, Clipboard 빈 클립보드 paste 안전 무시·Set/Copy/Cut 반환형 검증 및 회귀 `t/stage66-compat.t` 51건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

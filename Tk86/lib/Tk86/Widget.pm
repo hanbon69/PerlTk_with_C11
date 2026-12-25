@@ -1796,9 +1796,12 @@ sub clipboardCut ($self) {
 }
 
 sub clipboardPaste ($self) {
-    my $value = $self->clipboardGet;
-    $self->insert ( 'insert', $value );
-    $self->SeeInsert if $self->can ('SeeInsert');
+    local $@;
+    eval {
+        $self->insert ( 'insert', $self->clipboardGet );
+        $self->SeeInsert if $self->can ('SeeInsert');
+        1;
+    };
     return;
 }
 
