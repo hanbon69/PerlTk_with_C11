@@ -743,7 +743,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - X11Font Tk 8.4 계약 패리티 보강: `Tk86::X11Font` 생성자에서 14필드 XLFD 파싱과 `0`/빈 필드의 `*` 정규화, 부분 XLFD 패턴의 XListFonts 필드 해석을 구현하고 `Name`을 스칼라 1건·리스트 최대 개수(XListFonts) 문맥으로 정렬했다. `elem`과 필드 accessor가 이전 값을 반환하고 `Name` 슬롯 존재 시 필드 조회·변경을 차단하도록 했으며, `Clone`은 `Name` 슬롯을 보존·무시하고 필드 객체의 override 누락 값·홀수 인자를 오류 처리한다. `ascent`/`descent`는 해석된 스칼라 `Name` 기반 font metrics를 사용한다. 회귀 `t/stage62-compat.t` 109건 추가.
 - Trace Tk 8.4 콜백·`traceVinfo`·반환 계약 패리티 보강: `traceVariable`이 CODE/ARRAY 콜백을 정규화하고 Tk 8.4식 `[ $variable, { -fetch, -store, -destroy } ]` 반환 뷰를 유지하도록 했으며, 다중 trace callback이 이전 결과가 아닌 원본 값을 역순으로 받고 가장 오래된 콜백의 반환 값이 최종 값이 되도록 `Variable::_run_trace`를 정렬했다. read trace 반환 값은 스칼라·배열·해시 저장 값에 반영하고 Tcl 변수로 동기화하며, `traceVinfo`는 `-variable`·`-debug`·`-shadow`·`-value`/`-ptr`·`-fetch`·`-store`·`-destroy`·`-legible` 8키 구조를 제공한다. 전체 `traceVdelete`는 최종 write callback 결과를 undo callback에 전달하면서 원래 저장 값을 보존하고, 부분 삭제 확장과 반환 뷰 갱신을 유지한다. ProgressBar 내부 write trace가 값을 보존하도록 반환 값을 보강했다. 회귀 `t/stage63-compat.t` 65건 추가.
 - Region Tk 8.4 접근자·configure·bbox·root 좌표 패리티 보강: `Tk86::Region`에서 단일 옵션 `configure`를 list 문맥 5필드 행·scalar arrayref로 반환하고, `bbox`는 list/scalar 반환을 문맥화하고 배열·다중 인자·공백 문자열(선행/후행 공백 포함) 좌표를 수용하도록 정렬했다. `rootbbox`도 scalar arrayref를 반환하며, `rootx`/`rooty`/`rootxy` 설정자를 추가하고 `X`/`Y`/`Width`/`Height` 별칭이 rootx/rooty·width/height에 연동되도록 했다. 회귀 `t/stage64-compat.t` 99건 추가.
-- 현재 8.6.18 빌드에서 Tk86 **156개 프로그램·38293건 통과**. 8.6.17·8.6.0에서도 전체 통과(38293·38290건).
+- Wm Post·protocol·FullScreen·WmDeleteWindow Tk 8.4 계약 패리티 보강: `Wm::Post`가 Tk 8.4처럼 `positionfrom user`를 설정하고 좌표를 정수화하며, `FullScreen`은 화면 크기 설정 후 `Post(0,0)`·update·over 비트 2 보정으로 origin/size/override를 정렬했다. `protocol`은 CODE·ARRAY·`Tk86::Callback`을 Tcl callback으로 변환하고 getter에서 외부 Tcl protocol 교체를 감지해 stale 토큰을 정리하며 raw Tcl script를 반환한다. `WmDeleteWindow`는 protocol callback을 인자 없이 호출하고 raw Tcl script를 실행하며 protocol이 없을 때만 창을 파괴하도록 정렬했다. Toplevel protocol을 Wm 공통 구현에 위임했다. 회귀 `t/stage65-compat.t` 57건 추가.
+- 현재 8.6.18 빌드에서 Tk86 **157개 프로그램·38350건 통과**. 8.6.17·8.6.0에서도 전체 통과(38350·38347건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -765,9 +766,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **156개 프로그램·38293건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **156개 프로그램·38293건 통과**
-- 번들 JPEG 6b: **156개 프로그램·38293건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **157개 프로그램·38350건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **157개 프로그램·38350건 통과**
+- 번들 JPEG 6b: **157개 프로그램·38350건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

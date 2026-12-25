@@ -90,8 +90,9 @@
 - `t/stage62-compat.t` 109건: X11Font 14필드 XLFD 파싱·0/빈 필드 wildcard 정규화·부분 XLFD XListFonts 필드 해석, Name 스칼라/리스트 XListFonts 해석·최대 개수, elem/필드 accessor 이전 값 반환·Name 슬롯 필드 고정, Clone Name 보존·override 누락/홀수 오류, as_string/Pattern/ascent/descent
 - `t/stage63-compat.t` 65건: Trace 다중 write/read callback 원본 값·역순 실행·가장 오래된 반환 값, read trace 결과 저장·Tcl 동기화, array/hash index/key trace·`-ptr`, traceVariable CODE/ARRAY 정규화·반환 뷰·활성 flag, traceVinfo 8키·`-legible`·부분/전체 delete, 전체 delete 최종 write/undo 값 보존, ProgressBar 내부 trace 값 보존
 - `t/stage64-compat.t` 99건: Region widget/x/y/width/height·configure 전체/단일 list 행/scalar arrayref·cfgName/cfgClass/cfgDefault, bbox list/scalar·배열/다중 인자/공백 문자열·역순 정규화, rootx/rooty/rootxy 설정자·X/Y/Width/Height 별칭·rootbbox list/scalar
-- Tcl/Tk 8.6.18: **156개 프로그램·38293건 통과**
-- 시스템 Tcl/Tk 8.6.17: **156개 프로그램·38293건 통과**
+- `t/stage65-compat.t` 57건: Wm Post positionfrom user·정수 좌표, FullScreen 화면 크기·origin·over 비트 1/2, protocol CODE/ARRAY/Callback 변환·getter·교체·raw Tcl script·외부 교체 stale token 정리·destroy 정리, WmDeleteWindow 인자 없는 callback/raw script/no-protocol destroy·child 위임
+- Tcl/Tk 8.6.18: **157개 프로그램·38350건 통과**
+- 시스템 Tcl/Tk 8.6.17: **157개 프로그램·38350건 통과**
 
 ## 4. 적용 위젯
 

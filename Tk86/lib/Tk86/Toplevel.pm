@@ -407,33 +407,10 @@ sub safeGrabRelease ($self) {
     return $self;
 }
 
-sub protocol ( $self, $name, $callback = undef ) {
-    $self->_require_alive;
-    my $callbacks = $self->{_protocol_callbacks} //= {};
-    if ( !defined($callback) ) {
-        return $callbacks->{$name}[1] if $callbacks->{$name};
-        return Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name );
-    }
-    my $command =
-        ref($callback) eq 'CODE'
-        ? Tk86::callback ($callback)
-        : $callback;
-    my $ok = eval {
-        Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name, $command );
-        1;
-    };
-    if ( !$ok ) {
-        my $error = $@;
-        $self->_delete_callback ($command) if ref($callback) eq 'CODE';
-        croak ($error);
-    }
-    if ( my $old = delete $callbacks->{$name} ) {
-        $self->_delete_callback ( $old->[0] );
-    }
-    if ( ref($callback) eq 'CODE' ) {
-        $callbacks->{$name} = [ $command, $callback ];
-    }
-    return;
+sub protocol {
+    my ( $self, $name, $callback ) = @_;
+    require Tk86::Wm;
+    return Tk86::Wm::protocol ( $self, $name, $callback );
 }
 
 sub _clear_callbacks ($self) {

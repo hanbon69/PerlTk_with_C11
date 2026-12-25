@@ -1,7 +1,8 @@
 package Tk86::Wm;
 use v5.44;
-use Carp ();
-use Tk86 ();
+use Carp         ();
+use Scalar::Util qw(blessed);
+use Tk86         ();
 
 my @SUBCOMMANDS = qw(
     aspect attributes client colormapwindows command deiconify focusmodel forget
@@ -42,16 +43,33 @@ sub wm {
 
 install_methods (__PACKAGE__);
 
-sub protocol ( $self, $name, $callback = undef ) {
+sub protocol {
+    my ( $self, $name, $callback ) = @_;
     $self->_require_alive;
     my $callbacks = $self->{_protocol_callbacks} //= {};
     if ( !defined($callback) ) {
-        return $callbacks->{$name}[1] if $callbacks->{$name};
+        if ( my $entry = $callbacks->{$name} ) {
+            my $current = eval { Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name ) };
+            if ( defined($current) && $current eq $entry->[0] ) {
+                return $entry->[1];
+            }
+            $self->_delete_callback ( $entry->[0] );
+            delete $callbacks->{$name};
+            return $current;
+        }
         return Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name );
     }
-    my $command =
-        ref($callback) eq 'CODE'
-        ? Tk86::callback ($callback)
+    my $is_callback =
+           ref($callback) eq 'CODE'
+        || ref($callback) eq 'ARRAY'
+        || ( blessed ($callback) && $callback->can ('Call') );
+    my $command = $is_callback
+        ? Tk86::callback (
+        sub {
+            my ( $command_name, @args ) = @_;
+            return $self->_invoke_option_callback ( $callback, @args );
+        }
+        )
         : $callback;
     my $ok = eval {
         Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name, $command );
@@ -59,13 +77,13 @@ sub protocol ( $self, $name, $callback = undef ) {
     };
     if ( !$ok ) {
         my $error = $@;
-        $self->_delete_callback ($command) if ref($callback) eq 'CODE';
+        $self->_delete_callback ($command) if $is_callback;
         croak ($error);
     }
     if ( my $old = delete $callbacks->{$name} ) {
         $self->_delete_callback ( $old->[0] );
     }
-    if ( ref($callback) eq 'CODE' ) {
+    if ($is_callback) {
         $callbacks->{$name} = [ $command, $callback ];
     }
     return;
@@ -172,12 +190,27 @@ sub Popup ( $self, @args ) {
 sub WmDeleteWindow ($self) {
     my $top      = $self->toplevel;
     my $callback = $top->protocol ('WM_DELETE_WINDOW');
-    if ( ref($callback) eq 'CODE' ) {
-        $callback-> ($top);
-    }
-    else {
+    if ( !defined($callback) || ( !ref($callback) && $callback eq '' ) ) {
         $top->destroy;
+        return;
     }
+    if ( ref($callback) eq 'CODE' ) {
+        $callback-> ();
+        return;
+    }
+    if ( ref($callback) eq 'ARRAY' ) {
+        $top->_invoke_option_callback ($callback);
+        return;
+    }
+    if ( blessed ($callback) && $callback->can ('Call') ) {
+        $callback->Call ();
+        return;
+    }
+    if ( !ref($callback) ) {
+        Tk86::eval ($callback);
+        return;
+    }
+    $top->destroy;
     return;
 }
 
@@ -189,22 +222,35 @@ sub MoveResizeWindow ( $self, $x, $y, $width, $height ) {
     return $self;
 }
 
-sub Post ( $self, $x, $y ) {
+sub Post {
+    my ( $self, $x, $y ) = @_;
     my $top = $self->toplevel;
-    $top->geometry ( '+' . int($x) . '+' . int($y) );
+    $top->positionfrom ('user');
+    $top->geometry     ( '+' . int($x) . '+' . int($y) );
     $top->deiconify;
     Tk86::invoke ( 'raise', $top->PathName );
     return $self;
 }
 
-sub FullScreen ( $self, $over = undef ) {
+sub FullScreen {
+    my ( $self, @args ) = @_;
+    my $over   = @args ? $args[0] : undef;
     my $top    = $self->toplevel;
     my $width  = $self->winfo ('screenwidth');
     my $height = $self->winfo ('screenheight');
     $top->overrideredirect ( $over & 1 ) if defined($over);
-    $top->geometry         ("${width}x${height}+0+0");
-    $top->deiconify;
-    Tk86::invoke ( 'raise', $top->PathName );
+    $top->geometry         ("${width}x${height}");
+    $self->Post            ( 0, 0 );
+    $self->update;
+
+    if ( defined($over) && ( $over & 2 ) ) {
+        my $x = $self->rootx;
+        my $y = $self->rooty;
+        $width  -= 2 * $x;
+        $height -= $x + $y;
+        $top->geometry ("${width}x${height}+0+0");
+        $self->update;
+    }
     return $self;
 }
 
