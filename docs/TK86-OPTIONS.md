@@ -93,8 +93,9 @@
 - `t/stage65-compat.t` 57건: Wm Post positionfrom user·정수 좌표, FullScreen 화면 크기·origin·over 비트 1/2, protocol CODE/ARRAY/Callback 변환·getter·교체·raw Tcl script·외부 교체 stale token 정리·destroy 정리, WmDeleteWindow 인자 없는 callback/raw script/no-protocol destroy·child 위임
 - `t/stage66-compat.t` 51건: Pretty 스칼라 작은따옴표 인용·숫자/식별자 판별·배열/해시/중첩/스칼라 참조/blessed 객체·다중 인자·PrintArgs, Stats dt/du/ds/t/u/s CPU 시간 행·레이블·import, Clipboard 빈 클립보드 paste 안전 무시·Set/Copy/Cut 반환형·선택 없음 동작
 - `t/stage67-compat.t` 187건: ttk themes 패턴·themeCreate -parent/-settings·themeSettings·Style configure/map/lookup 상태·기본값·layoutTree 중첩 `-children`/다중 요소·element names/options·Widget state 목록/변경 목록·instate script 결과/CODE callback token 정리·identify·Treeview children setter/set/tag/selection/xview/yview/다중 item·Entry/Combobox/Spinbox entry 명령 상속·Scale get 좌표·Notebook tab 상태/select/forget·Panedwindow pane/sashpos·Progressbar value/step
-- Tcl/Tk 8.6.18: **159개 프로그램·38588건 통과**
-- 시스템 Tcl/Tk 8.6.17: **159개 프로그램·38588건 통과**
+- `t/stage68-compat.t` 71건: CanvasBind 등록/조회/unbind callback 정리·CanvasFocus alias·Canvas item type/coords/gettags/find/tagBind, Text generic tag names/ranges/nextrange/prevrange/configure/cget/bind, mark names/gravity/set/unset/next/previous, image/window names/configure/cget·생성/해제, peer names/create/destroy, xview/yview query 문맥·설정자 빈 문자열
+- Tcl/Tk 8.6.18: **160개 프로그램·38659건 통과**
+- 시스템 Tcl/Tk 8.6.17: **160개 프로그램·38659건 통과**
 
 ## 4. 적용 위젯
 

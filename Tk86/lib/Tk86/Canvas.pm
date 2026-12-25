@@ -149,6 +149,16 @@ sub ClassInit ( $class, $mw = undef ) {
     return $class;
 }
 
+sub CanvasBind {
+    my $self = shift;
+    return $self->SUPER::bind (@_);
+}
+
+sub CanvasFocus ($self) {
+    $self->SUPER::focus;
+    return $self;
+}
+
 sub AddTag        { my $self = shift; return $self->addtag (@_); }
 sub Delete        { my $self = shift; return $self->delete (@_); }
 sub DTag          { my $self = shift; return $self->dtag (@_); }

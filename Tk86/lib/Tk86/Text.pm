@@ -172,7 +172,16 @@ sub get ( $self, @args ) {
     return $self->_dispatch ( 'get', @args );
 }
 
+sub _list_query ( $self, $method, @args ) {
+    my $result = scalar $self->_dispatch ( $method, @args );
+    my @items  = Tk86::splitList ( defined($result) ? $result : '' );
+    return Tk86::list_result ( \@items );
+}
+
 sub image ( $self, @args ) {
+    if ( @args && ( $args[0] eq 'names' || ( $args[0] eq 'configure' && @args == 2 ) ) ) {
+        return $self->_list_query ( 'image', @args );
+    }
     return $self->_dispatch ( 'image', @args );
 }
 
@@ -185,10 +194,14 @@ sub insert ( $self, @args ) {
 }
 
 sub mark ( $self, @args ) {
+    return $self->_list_query ( 'mark', @args )
+        if @args && $args[0] eq 'names';
     return $self->_dispatch ( 'mark', @args );
 }
 
 sub peer ( $self, @args ) {
+    return $self->_list_query ( 'peer', @args )
+        if @args && $args[0] eq 'names';
     return $self->_dispatch ( 'peer', @args );
 }
 
@@ -209,6 +222,16 @@ sub see ( $self, @args ) {
 }
 
 sub tag ( $self, @args ) {
+    if (@args) {
+        my $op = $args[0];
+        return $self->_list_query ( 'tag', @args )
+            if $op eq 'names'
+            || $op eq 'ranges'
+            || $op eq 'nextrange'
+            || $op eq 'prevrange'
+            || ( $op eq 'configure' && @args <= 2 )
+            || ( $op eq 'bind'      && @args == 2 );
+    }
     return $self->_dispatch ( 'tag', @args );
 }
 
@@ -283,15 +306,20 @@ sub _clear_callbacks ($self) {
 }
 
 sub window ( $self, @args ) {
+    if ( @args && ( $args[0] eq 'names' || ( $args[0] eq 'configure' && @args == 2 ) ) ) {
+        return $self->_list_query ( 'window', @args );
+    }
     return $self->_dispatch ( 'window', @args );
 }
 
 sub xview ( $self, @args ) {
-    return Tk86::list_result ( scalar $self->_dispatch ( 'xview', @args ) );
+    return scalar $self->_dispatch ( 'xview', @args ) if @args;
+    return Tk86::list_result ( scalar $self->_dispatch ('xview') );
 }
 
 sub yview ( $self, @args ) {
-    return Tk86::list_result ( scalar $self->_dispatch ( 'yview', @args ) );
+    return scalar $self->_dispatch ( 'yview', @args ) if @args;
+    return Tk86::list_result ( scalar $self->_dispatch ('yview') );
 }
 
 sub _normalize_text_args ( $class, %args ) {
