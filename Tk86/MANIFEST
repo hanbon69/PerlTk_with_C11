@@ -415,6 +415,7 @@ t/stage58-compat.t
 t/stage59-compat.t
 t/stage60-compat.t
 t/stage61-compat.t
+t/stage62-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

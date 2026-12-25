@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **153개 프로그램·38020건 통과**, 8.6.0에서 **153개 프로그램·38017건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **154개 프로그램·38129건 통과**, 8.6.0에서 **154개 프로그램·38126건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -623,6 +623,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **153개 프로그램·38
 59단계 Font Tk 8.4 actual/metrics/configure 패리티 보강에서는 `Font::actual`의 `-size`를 Tk 8.4처럼 실제 픽셀 크기(음수)로 정규화하고 전체 actual 결과·단일 `-size` 조회·스칼라 문맥 arrayref 반환을 정렬했다. 설정된 음수 pixel size는 그대로 유지하고 양수 point size는 `tk scaling` 기반 `-int(size*scaling+0.5)`로 변환하며 기본/픽셀/포인트/패밀리 전용 폰트를 검증했다. `metrics` 스칼라 문맥 arrayref 반환, `configure` 옵션 쌍 호출 undef 반환, `Clone`의 실제 pixel size 상속·override를 Tk 8.4에 맞췄다. 회귀 `t/stage59-compat.t` 142건을 추가했다.
 60단계 FontChooser Tk 8.6 옵션·콜백·수명 패리티 보강에서는 `Tk86::FontChooser`가 `-parent`·`-title`·`-font`·`-command`·`-visible` 옵션과 목록/스칼라 configure 반환을 유지하고, CODE·ARRAY·객체·`Tk86::Callback` 콜백을 Tcl 명령명 없이 선택 글꼴 스펙과 추가 인자로 호출하도록 정렬했다. 콜백 교체·실패·외부 교체·파괴 시 Perl 콜백 토큰을 정리하고, 비루트 부모 경로의 `show`/`hide`·부모 파괴 후 hide·reparent 후 hide·destroy 후 메서드 차단을 검증했다. Tk 8.6.0의 `tclParseConfigSpec` 기본값 초기화 문제를 옵션 스냅샷·복원과 병합으로 보완해 8.6.18과 동일한 옵션 보존·롤백을 제공한다. 회귀 `t/stage60-compat.t` 133건을 추가했다.
 61단계 DialogWrapper·FDialog Tk 8.4 재사용·popover 계약 패리티 보강에서는 `Tk86::DialogWrapper`가 `-parent`를 `-popover`로 변환하고 부모 toplevel의 `$kind` 슬롯에 대화상자를 캐시해 같은 kind 호출 시 기존 객체를 `configure`한 뒤 `Show`하도록 정렬했다. `FDialog`·`FBox::FDialog`·`FileSelect::FDialog`·`ColorDialog`·`DirDialog`가 공통 경로를 사용하고, `FileSelect::FDialog`의 Save `-create`/`-verify` 조정과 목록 컨텍스트 반환을 유지한다. `DirTreeDialog`처럼 Show가 객체를 파괴하는 경우 캐시를 제거하고 다음 호출에서 재생성하며, created parent는 Show 후 정리한다. 회귀 `t/stage61-compat.t` 90건을 추가하고 `t/fileselect.t`를 캐시 키 기반 콜백/정리로 갱신했다.
+62단계 X11Font Tk 8.4 계약 패리티 보강에서는 `Tk86::X11Font` 생성자에서 14필드 XLFD 파싱과 `0`/빈 필드의 `*` 정규화, 부분 XLFD 패턴의 XListFonts 필드 해석을 구현하고 `Name`을 스칼라 1건·리스트 최대 개수(XListFonts) 문맥으로 정렬했다. `elem`과 필드 accessor가 이전 값을 반환하고 `Name` 슬롯 존재 시 필드 조회·변경을 차단하도록 했으며, `Clone`은 `Name` 슬롯을 보존·무시하고 필드 객체의 override 누락 값·홀수 인자를 오류 처리한다. `ascent`/`descent`는 해석된 스칼라 `Name` 기반 font metrics를 사용한다. 회귀 `t/stage62-compat.t` 109건을 추가했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -779,6 +780,7 @@ man page를 함께 설치한다.
 - Font Tk 8.4 actual `-size` 음수 픽셀 정규화·actual/metrics 스칼라 arrayref/목록 반환·configure 쌍 호출 undef·Clone 실제 pixel size 상속/override 보강 및 회귀 `t/stage59-compat.t` 142건 추가
 - FontChooser Tk 8.6 옵션·콜백·수명 패리티 보강 및 회귀 `t/stage60-compat.t` 133건 추가
 - DialogWrapper·FDialog Tk 8.4 `$kind` 캐시 재사용·`-parent`→`-popover`·공통 래퍼 경로·created parent/Show 파괴 수명 보강 및 회귀 `t/stage61-compat.t` 90건 추가
+- X11Font Tk 8.4 XLFD 파싱·Name XListFonts 스칼라/리스트 해석·elem 이전 값/Name 고정·Clone override 검증·ascent/descent 보강 및 회귀 `t/stage62-compat.t` 109건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

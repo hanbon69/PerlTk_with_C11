@@ -104,4 +104,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
   `tk_chooseColor`·`tk_dialog` 래퍼
 - FontChooser Tk 8.6 `tk fontchooser` 옵션·콜백·수명 래퍼
 - DialogWrapper·FDialog Tk 8.4 캐시 재사용·popover 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **153개 프로그램·38020건 통과**
+- X11Font Tk 8.4 XLFD·Name·elem·Clone 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **154개 프로그램·38129건 통과**
