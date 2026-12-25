@@ -14,10 +14,16 @@ our $APPNAME;
 sub appname ( $class, $name = undef ) {
     if ( defined($name) ) {
         $APPNAME = $name;
+        eval { Tk86::invoke ( 'tk', 'appname', $name ) };
         return $APPNAME;
     }
+    my $app = eval { Tk86::invoke ( 'tk', 'appname' ) };
+    if ( defined($app) && length($app) ) {
+        $APPNAME = $app;
+        return $app;
+    }
     return $APPNAME if defined $APPNAME;
-    return Tk86::invoke ( 'tk', 'appname' );
+    return '';
 }
 
 sub windowingsystem ($class) {

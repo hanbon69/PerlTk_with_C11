@@ -111,4 +111,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Clipboard·Pretty·Stats Tk 8.4 지원 계층 래퍼
 - ttk theme/style/layout·widget state·Entry/Combobox/Spinbox·Treeview/Notebook/Panedwindow/Scale 계약 래퍼
 - Canvas·Text alias·조회 반환·스크롤 설정자 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **160개 프로그램·38659건 통과**
+- Tk appname Tcl 동기화·After 수명·콜백 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **161개 프로그램·38709건 통과**

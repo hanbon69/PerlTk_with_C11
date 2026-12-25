@@ -25,15 +25,23 @@ sub _invoke ($self) {
     if ( ref($method) eq 'CODE' ) {
         return $method-> ( $self->{widget}, @args );
     }
-    if ( ref($method) eq 'ARRAY' ) {
-        my ( $target, $name, @extra ) = @{$method};
-        return $target->$name ( @extra, @args );
-    }
     if ( ref($method) ) {
-        return $method->Call ( $self->{widget}, @args ) if $method->can ('Call');
-        Carp::croak ('invalid Tk86 After method');
+        if ( ref($method) ne 'ARRAY' && !eval { $method->can ('Call') } ) {
+            Carp::croak ('invalid Tk86 After method');
+        }
+        return Tk86::_after_callback ( $self->{widget}, $method, @args );
     }
     return $self->{widget}->$method (@args);
+}
+
+sub _widget_alive ($self) {
+    my $widget = $self->{widget};
+    return 0 unless defined $widget;
+    return 0 if eval { $widget->{_destroyed} };
+    if ( eval { $widget->can ('Exists') } ) {
+        return eval { $widget->Exists } ? 1 : 0;
+    }
+    return 1;
 }
 
 sub _cancelAll ($widget) {
@@ -49,6 +57,11 @@ sub submit ($self) {
 }
 
 sub _submit ($self) {
+    unless ( $self->_widget_alive ) {
+        $self->{cancelled} = 1;
+        $self->{id}        = undef;
+        return $self;
+    }
     $self->{cancelled} = 0;
     my $id;
     $id = Tk86::after (
@@ -84,8 +97,10 @@ sub time ( $self, $time = undef ) {
     if ( defined($time) ) {
         $self->{time} = $time;
         $self->cancel;
-        $self->{cancelled} = 0;
-        $self->_submit;
+        if ( $self->_widget_alive ) {
+            $self->{cancelled} = 0;
+            $self->_submit;
+        }
     }
     return $self->{time};
 }

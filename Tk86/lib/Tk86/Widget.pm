@@ -1534,12 +1534,7 @@ sub afterIdle ( $self, $callback, @args ) {
 sub repeat ( $self, $milliseconds, $callback ) {
     $self->_require_alive;
     require Tk86::After;
-    my $method = $callback;
-    if ( ref($callback) eq 'ARRAY' ) {
-        my ( $target, $name, @extra ) = @{$callback};
-        $method = [ $target, $name, @extra ];
-    }
-    my $after = Tk86::After->new ( $self, $milliseconds, $method );
+    my $after = Tk86::After->new ( $self, $milliseconds, $callback );
     $after->repeat;
     return $after;
 }
