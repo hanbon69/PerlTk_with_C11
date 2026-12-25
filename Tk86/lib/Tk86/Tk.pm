@@ -40,7 +40,8 @@ sub useinputmethods ( $class, $value = undef ) {
 }
 
 sub caret ( $class, @args ) {
-    return Tk86::invoke ( 'tk', 'caret', map { Tk86::Widget::_tcl_value ($_) } @args );
+    my $result = Tk86::invoke ( 'tk', 'caret', map { Tk86::Widget::_tcl_value ($_) } @args );
+    return wantarray ? Tk86::splitList ($result) : $result;
 }
 
 sub busy ( $class, @args ) {
@@ -117,7 +118,7 @@ sub optionGet ( $class, $name, $class_name = undef ) {
     return Tk86::invoke ( 'option', 'get', '.', $name, defined($class_name) ? $class_name : $name );
 }
 
-sub optionClear ($class) {
+sub optionClear ( $class, @args ) {
     return Tk86::invoke ( 'option', 'clear' );
 }
 

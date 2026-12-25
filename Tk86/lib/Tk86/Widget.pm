@@ -1088,7 +1088,8 @@ sub eventDelete ( $self, @args ) {
 
 sub eventInfo ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'event', 'info', map { _tcl_value ($_) } @args );
+    my $result = Tk86::invoke ( 'event', 'info', map { _tcl_value ($_) } @args );
+    return wantarray ? Tk86::splitList ($result) : $result;
 }
 
 sub grabGlobal ( $self, @args ) {
