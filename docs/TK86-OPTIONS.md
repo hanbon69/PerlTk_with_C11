@@ -88,8 +88,9 @@
 - `t/stage60-compat.t` 133건: FontChooser `-parent`/`-title`/`-font`/`-command`/`-visible` 옵션 목록/스칼라 configure·단일 조회·read-only/unknown/odd 오류, CODE·ARRAY·객체·`Tk86::Callback` 콜백 변환·Tcl 명령명 제외·추가 인자·선택 글꼴 스펙·raw script, 콜백 교체/실패 롤백/외부 교체/파괴 토큰 정리, 비루트 부모 show/hide·reparent·부모 파괴·destroy 수명, Tk 8.6.0 옵션 보존·롤백
 - `t/stage61-compat.t` 90건: DialogWrapper `-parent`→`-popover`, 부모 toplevel `$kind` 슬롯 캐시·같은 kind FBox/FileSelect/ColorDialog 재사용·configure·Show, 다른 kind/부모별 분리, FDialog open/save/directory·MotifFDialog 별칭·목록 컨텍스트, FileSelect Save `-create`/`-verify`, DirTreeDialog Show 파괴 후 캐시 제거·재생성, 캐시 정리 콜백 해제
 - `t/stage62-compat.t` 109건: X11Font 14필드 XLFD 파싱·0/빈 필드 wildcard 정규화·부분 XLFD XListFonts 필드 해석, Name 스칼라/리스트 XListFonts 해석·최대 개수, elem/필드 accessor 이전 값 반환·Name 슬롯 필드 고정, Clone Name 보존·override 누락/홀수 오류, as_string/Pattern/ascent/descent
-- Tcl/Tk 8.6.18: **154개 프로그램·38129건 통과**
-- 시스템 Tcl/Tk 8.6.17: **154개 프로그램·38129건 통과**
+- `t/stage63-compat.t` 65건: Trace 다중 write/read callback 원본 값·역순 실행·가장 오래된 반환 값, read trace 결과 저장·Tcl 동기화, array/hash index/key trace·`-ptr`, traceVariable CODE/ARRAY 정규화·반환 뷰·활성 flag, traceVinfo 8키·`-legible`·부분/전체 delete, 전체 delete 최종 write/undo 값 보존, ProgressBar 내부 trace 값 보존
+- Tcl/Tk 8.6.18: **155개 프로그램·38194건 통과**
+- 시스템 Tcl/Tk 8.6.17: **155개 프로그램·38194건 통과**
 
 ## 4. 적용 위젯
 

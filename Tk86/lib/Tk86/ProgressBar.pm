@@ -138,7 +138,7 @@ sub _trace_draw ( $self, $index, $value, @extra ) {
     my $error = $@;
     delete $self->{_trace_value};
     die $error if !$ok;
-    return;
+    return $value;
 }
 
 sub _color_for ( $self, $value ) {

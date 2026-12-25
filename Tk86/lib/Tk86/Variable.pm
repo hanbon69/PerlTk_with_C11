@@ -127,7 +127,21 @@ sub TIESCALAR ( $class, $target, $name ) {
 }
 
 sub FETCH ($self) {
-    return $self->_run_trace ( 'r', undef, $self->{_value} );
+    return $self->{_value} if $self->{_syncing} || $self->{_destroyed};
+    my $traces = $self->{_traces}{r};
+    return $self->{_value} unless $traces && @{$traces};
+    my $before = $self->{_value};
+    my $value  = $self->_run_trace ( 'r', undef, $before );
+    if ( Tk86::Variable::_trace_value_changed ( $before, $value ) ) {
+        $self->{_value} = $value;
+        my $ok = eval { $self->_sync_to_tcl; 1 };
+        if ( !$ok ) {
+            my $error = $@;
+            $self->{_value} = $before;
+            croak ($error);
+        }
+    }
+    return $value;
 }
 
 sub AddTrace ( $self, $operations, $callback ) {
@@ -165,17 +179,26 @@ sub TraceInfo ( $self, $operation = undef ) {
     return %{ $self->{_traces} // {} };
 }
 
+sub _trace_value_changed ( $old, $new ) {
+    return 1 if defined($old) != defined($new);
+    return 0 unless defined($old);
+    return "$old" ne "$new";
+}
+
 sub _run_trace ( $self, $op, $index, $value ) {
     return $value if $self->{_syncing} || $self->{_destroyed};
-    my $traces = $self->{_traces}{$op} or return $value;
+    my $traces   = $self->{_traces}{$op} or return $value;
+    my $original = $value;
+    my $result   = $value;
+    my $invoked  = 0;
     for my $stored ( reverse @{$traces} ) {
         my @callback = ref($stored) eq 'ARRAY' ? @{$stored} : ($stored);
         my $sub      = shift @callback;
         next unless ref($sub) eq 'CODE';
-        my $result = $sub-> ( $index, $value, $op, @callback );
-        $value = $result if defined($result);
+        $result  = $sub-> ( $index, $original, $op, @callback );
+        $invoked = 1;
     }
-    return $value;
+    return $invoked ? $result : $value;
 }
 
 sub STORE ( $self, $value ) {
@@ -305,7 +328,22 @@ sub _commit ( $self, $snapshot ) {
 }
 
 sub FETCH ( $self, $index ) {
-    return $self->_run_trace ( 'r', $index, $self->{_value}[$index] );
+    return $self->{_value}[$index] if $self->{_syncing} || $self->{_destroyed};
+    my $traces = $self->{_traces}{r};
+    return $self->{_value}[$index] unless $traces && @{$traces};
+    my $before = $self->{_value}[$index];
+    my $value  = $self->_run_trace ( 'r', $index, $before );
+    if ( Tk86::Variable::_trace_value_changed ( $before, $value ) ) {
+        my $snapshot = $self->_snapshot;
+        $self->{_value}[$index] = $value;
+        my $ok = eval { $self->_sync_to_tcl; 1 };
+        if ( !$ok ) {
+            my $error = $@;
+            @{ $self->{_value} } = @{$snapshot};
+            croak ($error);
+        }
+    }
+    return $value;
 }
 
 sub STORE ( $self, $index, $value ) {
@@ -444,7 +482,22 @@ sub _commit ( $self, $snapshot ) {
 }
 
 sub FETCH ( $self, $key ) {
-    return $self->_run_trace ( 'r', $key, $self->{_value}{$key} );
+    return $self->{_value}{$key} if $self->{_syncing} || $self->{_destroyed};
+    my $traces = $self->{_traces}{r};
+    return $self->{_value}{$key} unless $traces && @{$traces};
+    my $before = $self->{_value}{$key};
+    my $value  = $self->_run_trace ( 'r', $key, $before );
+    if ( Tk86::Variable::_trace_value_changed ( $before, $value ) ) {
+        my $snapshot = $self->_snapshot;
+        $self->{_value}{$key} = $value;
+        my $ok = eval { $self->_sync_to_tcl; 1 };
+        if ( !$ok ) {
+            my $error = $@;
+            %{ $self->{_value} } = %{$snapshot};
+            croak ($error);
+        }
+    }
+    return $value;
 }
 
 sub STORE ( $self, $key, $value ) {

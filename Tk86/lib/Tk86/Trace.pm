@@ -6,7 +6,8 @@ use Tk86::Variable ();
 
 my %TRACE;
 
-sub traceVariable ( $parent, $vref, $operation, $callback ) {
+sub traceVariable {
+    my ( $parent, $vref, $operation, $callback ) = @_;
     Carp::croak ('traceVariable requires a widget')             unless ref($parent);
     Carp::croak ('traceVariable requires a variable reference') unless ref($vref);
     Carp::croak ('traceVariable requires an operation')
@@ -18,13 +19,43 @@ sub traceVariable ( $parent, $vref, $operation, $callback ) {
     unless ($entry) {
         $entry = $TRACE{$key} = {
             variable  => Tk86::Variable->new ($vref),
+            target    => $vref,
             callbacks => {},
         };
+        $entry->{view} = [
+            $entry->{variable},
+            {
+                -fetch   => [0],
+                -store   => [0],
+                -destroy => [0],
+            },
+        ];
     }
     my @callback = ref($callback) eq 'ARRAY' ? @{$callback} : ($callback);
     push @{ $entry->{callbacks}{$_} }, \@callback for split //, $operation;
     $entry->{variable}->AddTrace ( $operation, \@callback );
-    return $entry;
+    _refresh_view ($entry);
+    return $entry->{view};
+}
+
+sub _view_callbacks ($callbacks) {
+    my $list = $callbacks || [];
+    return [0] unless @{$list};
+    return [ 1, map { ref($_) eq 'ARRAY' ? [ @{$_} ] : $_ } @{$list} ];
+}
+
+sub _refresh_view ($entry) {
+    my $view  = $entry->{view} or return;
+    my %views = (
+        -fetch   => _view_callbacks ( $entry->{callbacks}{r} ),
+        -store   => _view_callbacks ( $entry->{callbacks}{w} ),
+        -destroy => _view_callbacks ( $entry->{callbacks}{u} ),
+    );
+    for my $key ( keys %views ) {
+        my $target = $view->[1]{$key} ||= [];
+        @{$target} = @{ $views{$key} };
+    }
+    return $view;
 }
 
 sub _same_callback ( $stored, $callback ) {
@@ -34,16 +65,18 @@ sub _same_callback ( $stored, $callback ) {
     return refaddr ($left) == refaddr ($right);
 }
 
-sub traceVdelete ( $parent, $vref, $operation = undef, $callback = undef ) {
+sub traceVdelete {
+    my ( $parent, $vref, $operation, $callback ) = @_;
     my $key      = "$vref";
     my $entry    = $TRACE{$key} or return;
     my $variable = $entry->{variable};
     if ( !defined($operation) && !defined($callback) ) {
-        my $value = $variable->{_value};
-        $value = $variable->_run_trace ( 'w', undef, $value );
-        $variable->{_value} = $value;
+        my $before = $variable->{_value};
+        my $value  = $variable->_run_trace ( 'w', undef, $before );
+        $variable->{_value} = $before;
         $variable->_run_trace ( 'u', undef, $value );
         delete $entry->{callbacks};
+        _refresh_view ($entry);
         $variable->RemoveTrace ('rwu');
         delete $entry->{variable};
         $variable->Release;
@@ -69,6 +102,7 @@ sub traceVdelete ( $parent, $vref, $operation = undef, $callback = undef ) {
             $variable->RemoveTrace ($op);
         }
     }
+    _refresh_view ($entry);
     if ( !keys %{ $entry->{callbacks} } ) {
         delete $entry->{variable};
         $variable->Release;
@@ -77,11 +111,52 @@ sub traceVdelete ( $parent, $vref, $operation = undef, $callback = undef ) {
     return;
 }
 
-sub traceVinfo ( $parent, $vref ) {
+sub traceVinfo {
+    my ( $parent, $vref ) = @_;
     my $key      = "$vref";
     my $entry    = $TRACE{$key} or return;
     my $variable = $entry->{variable};
-    return $variable->TraceInfo;
+    my $type     = ref($vref);
+    $type = 'SCALAR' if $type eq 'REF';
+    my $fetch   = _view_callbacks ( $entry->{callbacks}{r} );
+    my $store   = _view_callbacks ( $entry->{callbacks}{w} );
+    my $destroy = _view_callbacks ( $entry->{callbacks}{u} );
+    my %info    = (
+        -variable => $vref,
+        -debug    => 0,
+        -shadow   => 1,
+        -fetch    => $fetch,
+        -store    => $store,
+        -destroy  => $destroy,
+    );
+
+    if ( $type eq 'SCALAR' ) {
+        $info{-value} = $variable->Get;
+    }
+    else {
+        $info{-ptr} = $variable->Get;
+    }
+    my $legible_value = sub {
+        my ($value) = @_;
+        return 'undef' unless defined $value;
+        return ref($value) ? "$value" : "'$value'";
+    };
+    my @legible = (
+        sprintf( "%-9s : %s", 'variable', $legible_value-> ($vref) ),
+        sprintf( "%-9s : %s", 'debug',    $legible_value-> ( $info{-debug} ) ),
+        sprintf( "%-9s : %s", 'shadow',   $legible_value-> ( $info{-shadow} ) ),
+    );
+    if ( $type eq 'SCALAR' ) {
+        push @legible, sprintf( "%-9s : %s", 'value', $legible_value-> ( $info{-value} ) );
+    }
+    else {
+        push @legible, sprintf( "%-9s : %s", 'ptr', $legible_value-> ( $info{-ptr} ) );
+    }
+    push @legible, sprintf( "%-9s : %s", 'destroy', $legible_value-> ($destroy) );
+    push @legible, sprintf( "%-9s : %s", 'fetch',   $legible_value-> ($fetch) );
+    push @legible, sprintf( "%-9s : %s", 'store',   $legible_value-> ($store) );
+    $info{-legible} = \@legible;
+    return %info;
 }
 
 sub fetch {
