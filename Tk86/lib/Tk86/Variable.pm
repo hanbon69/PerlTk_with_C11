@@ -117,8 +117,17 @@ sub _tcl_value ($self) {
 
 sub _store_from_tcl ( $self, $value ) {
     return if $self->{_syncing} || $self->{_destroyed};
-    $value = $self->_run_trace ( 'w', undef, $value );
-    $self->{_value} = $value;
+    my $previous = $self->{_value};
+    my $ok       = eval {
+        my $next = $self->_run_trace ( 'w', undef, $value );
+        $self->{_value} = $next;
+        1;
+    };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->{_value} = $previous;
+        croak ($error);
+    }
     return;
 }
 
@@ -138,6 +147,7 @@ sub FETCH ($self) {
         if ( !$ok ) {
             my $error = $@;
             $self->{_value} = $before;
+            eval { $self->_sync_to_tcl };
             croak ($error);
         }
     }
@@ -210,6 +220,7 @@ sub STORE ( $self, $value ) {
     my $error = $@;
     if ( !$ok ) {
         $self->{_value} = $previous;
+        eval { $self->_sync_to_tcl };
         croak ($error);
     }
     return $value;
@@ -322,6 +333,7 @@ sub _commit ( $self, $snapshot ) {
     my $error = $@;
     if ( !$ok ) {
         @{ $self->{_value} } = @{$snapshot};
+        eval { $self->_sync_to_tcl };
         croak ($error);
     }
     return;
@@ -340,6 +352,7 @@ sub FETCH ( $self, $index ) {
         if ( !$ok ) {
             my $error = $@;
             @{ $self->{_value} } = @{$snapshot};
+            eval { $self->_sync_to_tcl };
             croak ($error);
         }
     }
@@ -347,6 +360,7 @@ sub FETCH ( $self, $index ) {
 }
 
 sub STORE ( $self, $index, $value ) {
+    return $value if $self->{_syncing} || $self->{_destroyed};
     $value = $self->_run_trace ( 'w', $index, $value );
     my $snapshot = $self->_snapshot;
     $self->{_value}[$index] = $value;
@@ -361,6 +375,7 @@ sub FETCHSIZE ($self) {
 sub EXTEND { return }
 
 sub STORESIZE ( $self, $size ) {
+    return $size if $self->{_syncing} || $self->{_destroyed};
     croak ("Tk86 array variable size must not be negative") if $size < 0;
     my $snapshot = $self->_snapshot;
     $#{ $self->{_value} } = $size - 1;
@@ -373,6 +388,7 @@ sub EXISTS ( $self, $index ) {
 }
 
 sub DELETE ( $self, $index ) {
+    return if $self->{_syncing} || $self->{_destroyed};
     my $snapshot = $self->_snapshot;
     my $value    = delete $self->{_value}[$index];
     $self->_commit ($snapshot);
@@ -380,6 +396,7 @@ sub DELETE ( $self, $index ) {
 }
 
 sub CLEAR ($self) {
+    return if $self->{_syncing} || $self->{_destroyed};
     my $snapshot = $self->_snapshot;
     $self->{_value} = [];
     $self->_commit ($snapshot);
@@ -387,6 +404,7 @@ sub CLEAR ($self) {
 }
 
 sub PUSH ( $self, @values ) {
+    return scalar @{ $self->{_value} } if $self->{_syncing} || $self->{_destroyed};
     my $snapshot = $self->_snapshot;
     push @{ $self->{_value} }, @values;
     $self->_commit ($snapshot);
@@ -394,6 +412,7 @@ sub PUSH ( $self, @values ) {
 }
 
 sub POP ($self) {
+    return if $self->{_syncing} || $self->{_destroyed};
     my $snapshot = $self->_snapshot;
     my $value    = pop @{ $self->{_value} };
     $self->_commit ($snapshot);
@@ -401,6 +420,7 @@ sub POP ($self) {
 }
 
 sub SHIFT ($self) {
+    return if $self->{_syncing} || $self->{_destroyed};
     my $snapshot = $self->_snapshot;
     my $value    = shift @{ $self->{_value} };
     $self->_commit ($snapshot);
@@ -408,6 +428,7 @@ sub SHIFT ($self) {
 }
 
 sub UNSHIFT ( $self, @values ) {
+    return scalar @{ $self->{_value} } if $self->{_syncing} || $self->{_destroyed};
     my $snapshot = $self->_snapshot;
     unshift @{ $self->{_value} }, @values;
     $self->_commit ($snapshot);
@@ -415,6 +436,7 @@ sub UNSHIFT ( $self, @values ) {
 }
 
 sub SPLICE ( $self, $offset, $length, @values ) {
+    return wantarray ? () : undef if $self->{_syncing} || $self->{_destroyed};
     my $size = scalar @{ $self->{_value} };
     $offset = $size + $offset if $offset < 0;
     $offset = 0               if $offset < 0;
@@ -423,7 +445,8 @@ sub SPLICE ( $self, $offset, $length, @values ) {
         $length = $size - $offset;
     }
     elsif ( $length < 0 ) {
-        $length = $size - $offset;
+        my $end = $size + $length;
+        $length = $end > $offset ? $end - $offset : 0;
     }
     my $snapshot = $self->_snapshot;
     my @removed  = splice @{ $self->{_value} }, $offset, $length, @values;
@@ -441,8 +464,19 @@ sub _tcl_value ($self) {
 
 sub _store_from_tcl ( $self, $value ) {
     return if $self->{_syncing} || $self->{_destroyed};
-    my $list = ref($value) eq 'ARRAY' ? $value : [ Tk86::splitList ($value) ];
-    $self->{_value} = [ map { $self->_run_trace ( 'w', undef, $_ ) } @{$list} ];
+    my $previous = $self->{_value};
+    my $ok       = eval {
+        my $list = ref($value) eq 'ARRAY' ? $value : [ Tk86::splitList ($value) ];
+        my @values =
+            map { $self->_run_trace ( 'w', $_, $list->[$_] ) } 0 .. $#{$list};
+        $self->{_value} = \@values;
+        1;
+    };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->{_value} = $previous;
+        croak ($error);
+    }
     return;
 }
 
@@ -476,6 +510,7 @@ sub _commit ( $self, $snapshot ) {
     my $error = $@;
     if ( !$ok ) {
         %{ $self->{_value} } = %{$snapshot};
+        eval { $self->_sync_to_tcl };
         croak ($error);
     }
     return;
@@ -494,6 +529,7 @@ sub FETCH ( $self, $key ) {
         if ( !$ok ) {
             my $error = $@;
             %{ $self->{_value} } = %{$snapshot};
+            eval { $self->_sync_to_tcl };
             croak ($error);
         }
     }
@@ -501,6 +537,7 @@ sub FETCH ( $self, $key ) {
 }
 
 sub STORE ( $self, $key, $value ) {
+    return $value if $self->{_syncing} || $self->{_destroyed};
     $value = $self->_run_trace ( 'w', $key, $value );
     my $snapshot = $self->_snapshot;
     $self->{_value}{$key} = $value;
@@ -513,6 +550,7 @@ sub EXISTS ( $self, $key ) {
 }
 
 sub DELETE ( $self, $key ) {
+    return if $self->{_syncing} || $self->{_destroyed};
     my $snapshot = $self->_snapshot;
     my $value    = delete $self->{_value}{$key};
     $self->_commit ($snapshot);
@@ -520,6 +558,7 @@ sub DELETE ( $self, $key ) {
 }
 
 sub CLEAR ($self) {
+    return if $self->{_syncing} || $self->{_destroyed};
     my $snapshot = $self->_snapshot;
     $self->{_value} = {};
     $self->_commit ($snapshot);
@@ -552,17 +591,30 @@ sub _tcl_value ($self) {
 
 sub _store_from_tcl ( $self, $value ) {
     return if $self->{_syncing} || $self->{_destroyed};
-    if ( ref($value) eq 'HASH' ) {
-        $self->{_value} = $value;
-    }
-    elsif ( ref($value) eq 'ARRAY' ) {
-        croak ("Tk86 hash variable requires an even Tcl list") if @{$value} % 2;
-        $self->{_value} = { @{$value} };
-    }
-    else {
-        my @items = Tk86::splitList ($value);
-        croak ("Tk86 hash variable requires an even Tcl list") if @items % 2;
-        $self->{_value} = {@items};
+    my $previous = $self->{_value};
+    my $ok       = eval {
+        my %incoming;
+        if ( ref($value) eq 'HASH' ) {
+            %incoming = %{$value};
+        }
+        elsif ( ref($value) eq 'ARRAY' ) {
+            croak ("Tk86 hash variable requires an even Tcl list") if @{$value} % 2;
+            %incoming = @{$value};
+        }
+        else {
+            my @items = Tk86::splitList ($value);
+            croak ("Tk86 hash variable requires an even Tcl list") if @items % 2;
+            %incoming = @items;
+        }
+        my %values =
+            map { $_ => $self->_run_trace ( 'w', $_, $incoming{$_} ) } keys %incoming;
+        $self->{_value} = \%values;
+        1;
+    };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->{_value} = $previous;
+        croak ($error);
     }
     return;
 }

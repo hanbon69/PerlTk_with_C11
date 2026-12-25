@@ -95,8 +95,9 @@
 - `t/stage67-compat.t` 187건: ttk themes 패턴·themeCreate -parent/-settings·themeSettings·Style configure/map/lookup 상태·기본값·layoutTree 중첩 `-children`/다중 요소·element names/options·Widget state 목록/변경 목록·instate script 결과/CODE callback token 정리·identify·Treeview children setter/set/tag/selection/xview/yview/다중 item·Entry/Combobox/Spinbox entry 명령 상속·Scale get 좌표·Notebook tab 상태/select/forget·Panedwindow pane/sashpos·Progressbar value/step
 - `t/stage68-compat.t` 71건: CanvasBind 등록/조회/unbind callback 정리·CanvasFocus alias·Canvas item type/coords/gettags/find/tagBind, Text generic tag names/ranges/nextrange/prevrange/configure/cget/bind, mark names/gravity/set/unset/next/previous, image/window names/configure/cget·생성/해제, peer names/create/destroy, xview/yview query 문맥·설정자 빈 문자열
 - `t/stage69-compat.t` 50건: Tk86::Tk/MainWindow/Widget appname setter·external Tcl appname 동기화·restore, After object-first/method-first/widget method/code/Callback callback 인자, Widget repeat object-first/method-first/Callback 반복·취소, After time/once/repeat/cancel/submit 반환, 위젯 파괴 후 time/submit 재예약 차단·registry 정리, one-shot/repeat callback token 정리
-- Tcl/Tk 8.6.18: **161개 프로그램·38709건 통과**
-- 시스템 Tcl/Tk 8.6.17: **161개 프로그램·38709건 통과**
+- `t/stage70-compat.t` 115건: ListVariable push/pop/shift/unshift/splice 음수 길이·대체·큰 음수·scalar 반환·STORESIZE·delete/exists/clear/Set/Get, Tcl 쓰기 trace index 전달·반환값 저장, List/Hash 변이 rollback 시 Perl·Tcl 복원, HashVariable keys/values/scalar/store/delete/clear/Set/Get 및 Tcl 쓰기 trace key 전달·rollback, ScalarVariable rollback
+- Tcl/Tk 8.6.18: **162개 프로그램·38824건 통과**
+- 시스템 Tcl/Tk 8.6.17: **162개 프로그램·38824건 통과**
 
 ## 4. 적용 위젯
 
