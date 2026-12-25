@@ -563,7 +563,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. FBox/FDialog 공개 UI·콜백 메서드 29개, FileSelect::FDialog, Menu::Cascade pack 호환,
 TixGrid `GoState_*` 상태 머신 핸들러 54개·원본 옵션, Table/Pane/NoteBook geometry
 호환 훅, DialogBox/Dialog/MsgBox 옵션·focus/grab·버튼 세부를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **158개 프로그램·38401건 통과**, 8.6.0에서 **158개 프로그램·38398건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **159개 프로그램·38588건 통과**, 8.6.0에서 **159개 프로그램·38585건 통과**한다. DESTDIR 스테이징 설치본만으로 Tk86과 기존 Tk를 각각 별도 프로세스로 실행하고, 같은 프로세스 혼용은 배타성 가드로 차단되는 것까지 확인했다.
 
 7단계 P3 정리에서는 Widget 명시 생성자·Scrl* 메서드·`Construct`/`Delegates`/`DelegateFor`, Derived `Subconfigure`/helper 7개, MainWindow `CmdLine`·`InitBindings`·`WMSaveYourself`·`apply_command_line`, Tk.pm 공개 편의 API 32개, 나머지 지원 계층 호환 helper를 추가했다. 남은 P3는 `Tk_cmd` 22개 위젯, `form` 2개(Widget/LabFrame), `propertyRoot`, `Trace` 내부 3개뿐이다.
 
@@ -628,6 +628,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **158개 프로그램·38
 64단계 Region Tk 8.4 접근자·configure·bbox·root 좌표 패리티 보강에서는 `Tk86::Region`의 단일 옵션 `configure`를 list 문맥 5필드 행·scalar arrayref로 반환하고, `bbox`는 list/scalar 반환을 문맥화하고 배열·다중 인자·공백 문자열(선행/후행 공백 포함) 좌표를 수용하도록 정렬했다. `rootbbox`도 scalar arrayref를 반환하며, `rootx`/`rooty`/`rootxy` 설정자를 추가하고 `X`/`Y`/`Width`/`Height` 별칭이 rootx/rooty·width/height에 연동되도록 했다. 회귀 `t/stage64-compat.t` 99건을 추가했다.
 65단계 Wm Post·protocol·FullScreen·WmDeleteWindow Tk 8.4 계약 패리티 보강에서는 `Post`가 Tk 8.4처럼 `positionfrom user`를 설정하고 좌표를 정수화해 이동하도록 수정했고, `FullScreen`은 화면 크기 설정 후 `Post(0,0)`·update·`over & 2` 보정으로 origin/size/override를 정렬했다. `protocol`은 CODE·ARRAY·`Tk86::Callback`을 Tcl callback으로 변환하고 getter에서 외부 Tcl protocol 교체를 감지해 stale 토큰을 정리하며 raw Tcl script를 반환한다. `WmDeleteWindow`는 protocol callback을 인자 없이 호출하고 raw Tcl script를 실행하며 protocol이 없을 때만 창을 파괴하도록 정렬했다. Toplevel protocol을 Wm 공통 구현에 위임했다. 회귀 `t/stage65-compat.t` 57건을 추가했다.
 66단계 Clipboard·Pretty·Stats Tk 8.4 지원 계층 패리티 보강에서는 `Tk86::Pretty`가 Tk 8.4처럼 스칼라 숫자·식별자 판별과 작은따옴표 인용, 다중 인자 `pretty_list`, 배열·해시·스칼라 참조·blessed 배열/해시 컨테이너 `bless(...)` 출력, `PrintArgs` 호출자 이름·인자 포맷을 정렬하도록 했다. `Tk86::Stats`는 `dt/du/ds/t/u/s` CPU 시간 통계 행과 레이블·`import` 출력을 Tk 8.4 형식으로 맞췄다. Widget `clipboardPaste`는 빈 CLIPBOARD처럼 조회·삽입이 실패하는 경우 예외 없이 무시해 기존 내용을 보존하고, Clipboard `clipboardSet`·`clipboardCopy`·`clipboardCut`의 반환형과 선택 없음 동작을 검증했다. 회귀 `t/stage66-compat.t` 51건을 추가했다.
+67단계 ttk theme/style/layout·widget state·Entry/Treeview 계약 패리티 보강에서는 `Tk86::Ttk`의 `themes` 패턴 조회와 `themeCreate` `-parent`/`-settings` 옵션, `Style::lookup` 기본값·상태 처리, `Style::layoutTree`의 중첩 `-children` 및 다중 요소 트리 파싱, style `configure`/`map` 홀수 인자 오류, 직접 `Style` 생성 시 ttk 로드, 전역 `layout` 문맥 반환을 정렬했다. `Ttk::Widget` `state` 목록 문맥 반환과 `instate` script 결과·CODE callback 토큰 정리, `identify`를 보강했다. `Ttk::Entry`에 `get`·`insert`·`delete`·`index`·`icursor`·`bbox`·`selection`·`validate`·`xview`를 추가해 `Combobox`·`Spinbox`가 상속하도록 하고, `Scale::get` 좌표 인자, `Treeview` `children` 설정자·`set`/`tag`/`selection`/`xview`/`yview` 반환과 다중 항목 처리, `Panedwindow::sashpos`를 정렬했다. 회귀 `t/stage67-compat.t` 187건을 추가했다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -789,6 +790,7 @@ man page를 함께 설치한다.
 - Region Tk 8.4 단일 configure list/scalar·bbox/rootbbox 문맥·문자열/배열/다중 좌표·rootx/rooty/rootxy 설정자·X/Y/Width/Height 별칭 보강 및 회귀 `t/stage64-compat.t` 99건 추가
 - Wm Post positionfrom user·정수 좌표·FullScreen origin/size/over 비트·protocol CODE/ARRAY/Callback·raw script·외부 교체 stale 정리·WmDeleteWindow 인자 없는 callback/raw script·Toplevel 위임 보강 및 회귀 `t/stage65-compat.t` 57건 추가
 - Pretty Tk 8.4 스칼라 인용·배열/해시/스칼라 참조/blessed 출력·PrintArgs, Stats dt/du/ds/t/u/s CPU 시간 출력·import, Clipboard 빈 클립보드 paste 안전 무시·Set/Copy/Cut 반환형 검증 및 회귀 `t/stage66-compat.t` 51건 추가
+- ttk themes 패턴·themeCreate -parent/-settings·Style lookup 기본값/layoutTree 중첩/다중 요소·configure/map 홀수 오류·전역 layout 문맥, Widget state 목록/instate script·CODE callback 정리/identify, Entry/Combobox/Spinbox entry 명령 상속, Scale get 좌표, Treeview children 설정자/set/tag/selection/xview/yview/다중 item, Notebook tab 상태, Panedwindow sashpos, Progressbar value/step 보강 및 회귀 `t/stage67-compat.t` 187건 추가
 - **공통 유지 조건**
   - 기능 변경마다 8.6.18·8.6.17 전체 회귀, ASan/UBSan, `make distcheck`/`disttest`, Tk 8.4 기준선을 순차 확인
   - 신규 Perl 모듈 추가 시 `Tk86/MANIFEST`와 `Makefile` PM 목록 갱신

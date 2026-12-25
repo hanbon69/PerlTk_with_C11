@@ -32,6 +32,10 @@ sub panes ($self) {
     return Tk86::splitList ( $self->_invoke_parts ('panes') );
 }
 
+sub sashpos ( $self, $index, $newpos = undef ) {
+    return $self->_invoke_parts ( 'sashpos', $index, defined($newpos) ? $newpos : () );
+}
+
 sub proxy ( $self, @args ) {
     return $self->_invoke_parts ( 'proxy', @args );
 }

@@ -16,11 +16,24 @@ sub new ( $class, $parent, %args ) {
 }
 
 sub state ( $self, @args ) {
-    return $self->_invoke_parts ( 'state', @args );
+    return Tk86::splitList ( $self->_invoke_parts ( 'state', @args ) );
 }
 
-sub instate ( $self, @args ) {
-    return $self->_invoke_parts ( 'instate', @args );
+sub instate ( $self, $statespec, @script ) {
+    if ( @script && ref( $script[0] ) eq 'CODE' ) {
+        my $command = Tk86::callback ( $script[0] );
+        my ( $result, $error );
+        my $ok = eval {
+            $result =
+                $self->_invoke_parts ( 'instate', $statespec, $command, @script[ 1 .. $#script ] );
+            1;
+        };
+        $error = $@ unless $ok;
+        Tk86::callbackDelete ($command);
+        die $error if !$ok;
+        return $result;
+    }
+    return $self->_invoke_parts ( 'instate', $statespec, @script );
 }
 
 sub identify ( $self, @args ) {

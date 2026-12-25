@@ -1,9 +1,11 @@
 package Tk86::Ttk::Style;
 use v5.44;
-use Carp ();
-use Tk86 ();
+use Carp      ();
+use Tk86      ();
+use Tk86::Ttk ();
 
 sub new ( $class, $name ) {
+    Tk86::Ttk->require_ttk;
     return bless { _name => $name }, $class;
 }
 
@@ -17,6 +19,7 @@ sub configure ( $self, @args ) {
         return Tk86::splitList (
             Tk86::invoke ( 'ttk::style', 'configure', $self->{_name}, $args[0] ) );
     }
+    Carp::croak  ('odd number of arguments to style configure') if @args % 2;
     Tk86::invoke ( 'ttk::style', 'configure', $self->{_name}, Tk86::Widget::_options (@args) );
     return $self;
 }
@@ -28,14 +31,21 @@ sub map ( $self, @args ) {
     if ( @args == 1 && !ref( $args[0] ) ) {
         return Tk86::splitList ( Tk86::invoke ( 'ttk::style', 'map', $self->{_name}, $args[0] ) );
     }
-    Tk86::invoke ( 'ttk::style', 'map', $self->{_name},
-        map { Tk86::Widget::_tcl_value ($_) } @args );
+    Carp::croak  ('odd number of arguments to style map') if @args % 2;
+    Tk86::invoke ( 'ttk::style', 'map', $self->{_name}, Tk86::Widget::_options (@args) );
     return $self;
 }
 
-sub lookup ( $self, $option, $state = undef ) {
-    return Tk86::invoke ( 'ttk::style', 'lookup', $self->{_name}, $option,
-        defined($state) ? ( Tk86::Widget::_tcl_value ($state) ) : () );
+sub lookup ( $self, $option, $state = undef, $default = undef ) {
+    my @args = ( 'ttk::style', 'lookup', $self->{_name}, $option );
+    if ( defined($default) ) {
+        push @args, Tk86::Widget::_tcl_value ( defined($state) ? $state : '' );
+        push @args, Tk86::Widget::_tcl_value ($default);
+    }
+    elsif ( defined($state) ) {
+        push @args, Tk86::Widget::_tcl_value ($state);
+    }
+    return Tk86::invoke (@args);
 }
 
 sub layout ( $self, @args ) {
@@ -47,23 +57,27 @@ sub layout ( $self, @args ) {
     return Tk86::splitList ( Tk86::invoke ( 'ttk::style', 'layout', $self->{_name} ) );
 }
 
-sub layoutTree ($self) {
-    my $raw   = Tk86::invoke ( 'ttk::style', 'layout', $self->{_name} );
-    my $count = Tk86::invoke ( 'llength',    $raw );
-    my @elements;
-    return wantarray ? () : [] if $count < 1;
-    my $first     = Tk86::invoke ( 'lindex',  $raw, 0 );
-    my $first_len = Tk86::invoke ( 'llength', $first );
-    if ( $first_len > 1 ) {
-        for my $index ( 0 .. $count - 1 ) {
-            my $spec = Tk86::invoke ( 'lindex', $raw, $index );
-            push @elements, [ Tk86::splitList ($spec) ];
+sub _parse_layout_tree ($raw) {
+    my @tokens = Tk86::splitList ($raw);
+    my @rows;
+    my $index = 0;
+    while ( $index < @tokens ) {
+        my @row = ( $tokens[ $index++ ] );
+        while ( $index < @tokens && defined( $tokens[$index] ) && $tokens[$index] =~ /\A-/ ) {
+            my $option = $tokens[ $index++ ];
+            my $value  = $index < @tokens ? $tokens[ $index++ ] : '';
+            $value = _parse_layout_tree ($value) if $option eq '-children';
+            push @row, $option, $value;
         }
+        push @rows, \@row;
     }
-    else {
-        push @elements, [ Tk86::splitList ($raw) ];
-    }
-    return wantarray ? @elements : \@elements;
+    return \@rows;
+}
+
+sub layoutTree ($self) {
+    my $raw  = Tk86::invoke ( 'ttk::style', 'layout', $self->{_name} );
+    my $rows = _parse_layout_tree ($raw);
+    return wantarray ? @{$rows} : $rows;
 }
 
 sub elementNames ($self) {

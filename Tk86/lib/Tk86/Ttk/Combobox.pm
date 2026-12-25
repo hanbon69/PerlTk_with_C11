@@ -1,6 +1,6 @@
 package Tk86::Ttk::Combobox;
 use v5.44;
-use parent 'Tk86::Ttk::Widget';
+use parent 'Tk86::Ttk::Entry';
 use Tk86 ();
 
 sub current ( $self, $index = undef ) {

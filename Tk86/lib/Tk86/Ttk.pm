@@ -20,9 +20,13 @@ sub theme ( $class, $theme = undef ) {
     return $class->setTheme ($theme);
 }
 
-sub themes ($class) {
+sub themes ( $class, $pattern = undef ) {
     $class->require_ttk;
-    return Tk86::splitList ( Tk86::eval ('ttk::themes') );
+    my $result =
+        defined($pattern)
+        ? Tk86::invoke ( 'ttk::themes', Tk86::Widget::_tcl_value ($pattern) )
+        : Tk86::invoke ('ttk::themes');
+    return Tk86::splitList ($result);
 }
 
 sub style ( $class, $name ) {
@@ -36,10 +40,19 @@ sub themeNames ($class) {
     return Tk86::splitList ( Tk86::invoke ( 'ttk::style', 'theme', 'names' ) );
 }
 
-sub themeCreate ( $class, $name, $parent = undef ) {
+sub themeCreate ( $class, $name, @args ) {
     $class->require_ttk;
-    Tk86::invoke ( 'ttk::style', 'theme', 'create', $name,
-        defined($parent) ? ( '-parent', $parent ) : () );
+    my @options;
+    if ( @args && defined( $args[0] ) && !ref( $args[0] ) && $args[0] !~ /\A-/ ) {
+        my $parent = shift @args;
+        push @options, '-parent', Tk86::Widget::_tcl_value ($parent);
+    }
+    elsif ( @args == 1 && !defined( $args[0] ) ) {
+        @args = ();
+    }
+    Carp::croak ('odd number of arguments to themeCreate') if @args % 2;
+    push @options, map { Tk86::Widget::_tcl_value ($_) } @args;
+    Tk86::invoke ( 'ttk::style', 'theme', 'create', $name, @options );
     return $name;
 }
 
@@ -79,8 +92,9 @@ sub elementOptions ( $class, $name, @args ) {
 
 sub layout ( $class, $style, @args ) {
     $class->require_ttk;
-    return Tk86::invoke ( 'ttk::style', 'layout', $style,
+    my $result = Tk86::invoke ( 'ttk::style', 'layout', $style,
         map { Tk86::Widget::_tcl_value ($_) } @args );
+    return @args ? $result : Tk86::splitList ($result);
 }
 
 sub styleConfigure ( $class, $style, %args ) {

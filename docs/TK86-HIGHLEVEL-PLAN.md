@@ -109,4 +109,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Region Tk 8.4 접근자·configure·bbox·root 좌표 래퍼
 - Wm Post·protocol·FullScreen·WmDeleteWindow Tk 8.4 계약 래퍼
 - Clipboard·Pretty·Stats Tk 8.4 지원 계층 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **158개 프로그램·38401건 통과**
+- ttk theme/style/layout·widget state·Entry/Combobox/Spinbox·Treeview/Notebook/Panedwindow/Scale 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **159개 프로그램·38588건 통과**

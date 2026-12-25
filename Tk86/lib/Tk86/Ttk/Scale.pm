@@ -3,8 +3,8 @@ use v5.44;
 use parent 'Tk86::Ttk::Widget';
 use Tk86 ();
 
-sub get ($self) {
-    return $self->_invoke_parts ('get');
+sub get ( $self, @args ) {
+    return $self->_invoke_parts ( 'get', @args );
 }
 
 sub set ( $self, $value ) {
