@@ -106,4 +106,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - DialogWrapper·FDialog Tk 8.4 캐시 재사용·popover 래퍼
 - X11Font Tk 8.4 XLFD·Name·elem·Clone 래퍼
 - Trace Tk 8.4 callback·`traceVinfo`·반환 뷰 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **155개 프로그램·38194건 통과**
+- Region Tk 8.4 접근자·configure·bbox·root 좌표 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **156개 프로그램·38293건 통과**

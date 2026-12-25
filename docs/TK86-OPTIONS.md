@@ -89,8 +89,9 @@
 - `t/stage61-compat.t` 90건: DialogWrapper `-parent`→`-popover`, 부모 toplevel `$kind` 슬롯 캐시·같은 kind FBox/FileSelect/ColorDialog 재사용·configure·Show, 다른 kind/부모별 분리, FDialog open/save/directory·MotifFDialog 별칭·목록 컨텍스트, FileSelect Save `-create`/`-verify`, DirTreeDialog Show 파괴 후 캐시 제거·재생성, 캐시 정리 콜백 해제
 - `t/stage62-compat.t` 109건: X11Font 14필드 XLFD 파싱·0/빈 필드 wildcard 정규화·부분 XLFD XListFonts 필드 해석, Name 스칼라/리스트 XListFonts 해석·최대 개수, elem/필드 accessor 이전 값 반환·Name 슬롯 필드 고정, Clone Name 보존·override 누락/홀수 오류, as_string/Pattern/ascent/descent
 - `t/stage63-compat.t` 65건: Trace 다중 write/read callback 원본 값·역순 실행·가장 오래된 반환 값, read trace 결과 저장·Tcl 동기화, array/hash index/key trace·`-ptr`, traceVariable CODE/ARRAY 정규화·반환 뷰·활성 flag, traceVinfo 8키·`-legible`·부분/전체 delete, 전체 delete 최종 write/undo 값 보존, ProgressBar 내부 trace 값 보존
-- Tcl/Tk 8.6.18: **155개 프로그램·38194건 통과**
-- 시스템 Tcl/Tk 8.6.17: **155개 프로그램·38194건 통과**
+- `t/stage64-compat.t` 99건: Region widget/x/y/width/height·configure 전체/단일 list 행/scalar arrayref·cfgName/cfgClass/cfgDefault, bbox list/scalar·배열/다중 인자/공백 문자열·역순 정규화, rootx/rooty/rootxy 설정자·X/Y/Width/Height 별칭·rootbbox list/scalar
+- Tcl/Tk 8.6.18: **156개 프로그램·38293건 통과**
+- 시스템 Tcl/Tk 8.6.17: **156개 프로그램·38293건 통과**
 
 ## 4. 적용 위젯
 

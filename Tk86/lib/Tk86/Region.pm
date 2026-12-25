@@ -37,9 +37,11 @@ sub cfgName ( $class, $key ) {
     $key =~ s/\A-//;
     return lcfirst($key);
 }
+
 sub cfgClass ( $class, $key ) { return ucfirst( $class->cfgName ($key) ) }
 
-sub configure ( $self, @args ) {
+sub configure {
+    my ( $self, @args ) = @_;
     if ( !@args ) {
         my @rows =
             map { [ $_, $self->cfgName ($_), $self->cfgClass ($_), undef, $self->cget ($_) ] }
@@ -48,7 +50,9 @@ sub configure ( $self, @args ) {
     }
     if ( @args == 1 && !ref( $args[0] ) ) {
         my $key = $args[0];
-        return [ $key, $self->cfgName ($key), $self->cfgClass ($key), undef, $self->cget ($key) ];
+        my @row =
+            ( $key, $self->cfgName ($key), $self->cfgClass ($key), undef, $self->cget ($key) );
+        return wantarray ? @row : \@row;
     }
     Carp::croak ('odd number of arguments to Region configure') if @args % 2;
     my %args = @args;
@@ -60,15 +64,32 @@ sub configure ( $self, @args ) {
     return $self;
 }
 
-sub cget ( $self, $key ) {
+sub cget {
+    my ( $self, $key ) = @_;
     my ($method) = $key =~ /\A-(\w+)\z/;
     Carp::croak ("Invalid Region option $key") unless $method && $self->can ($method);
     return $self->$method;
 }
 
-sub bbox ( $self, @args ) {
+sub bbox {
+    my ( $self, @args ) = @_;
     if (@args) {
-        my @values = ref( $args[0] ) ? @{ $args[0] } : @args;
+        my @values;
+        if ( @args == 1 ) {
+            my $arg = $args[0];
+            if ( ref($arg) eq 'ARRAY' ) {
+                @values = @{$arg};
+            }
+            elsif ( defined($arg) ) {
+                my $text = $arg;
+                $text =~ s/\A\s+//;
+                $text =~ s/\s+\z//;
+                @values = length($text) ? split /\s+/, $text : ();
+            }
+        }
+        else {
+            @values = @args;
+        }
         Carp::croak ('Region bbox requires x1 y1 x2 y2') unless @values == 4;
         my ( $x1, $y1, $x2, $y2 ) = @values;
         ( $x1, $x2 ) = ( $x2, $x1 ) if $x2 < $x1;
@@ -78,20 +99,38 @@ sub bbox ( $self, @args ) {
         $self->width  ( $x2 - $x1 );
         $self->height ( $y2 - $y1 );
     }
-    return ( $self->x, $self->y, $self->x + $self->width, $self->y + $self->height );
+    my @result = ( $self->x, $self->y, $self->x + $self->width, $self->y + $self->height );
+    return wantarray ? @result : \@result;
 }
 
-sub rootx ($self) { return $self->widget->rootx + $self->x }
-sub rooty ($self) { return $self->widget->rooty + $self->y }
+sub rootx {
+    my ( $self, @args ) = @_;
+    $self->x ( $args[0] - $self->widget->rootx ) if @args;
+    return $self->widget->rootx + $self->x;
+}
 
-sub rootxy ($self) {
+sub rooty {
+    my ( $self, @args ) = @_;
+    $self->y ( $args[0] - $self->widget->rooty ) if @args;
+    return $self->widget->rooty + $self->y;
+}
+
+sub rootxy {
+    my ( $self, @args ) = @_;
+    if (@args) {
+        my ( $x, $y ) = @args;
+        $self->rootx ($x);
+        $self->rooty ($y);
+    }
     my @result = ( $self->rootx, $self->rooty );
     return wantarray ? @result : \@result;
 }
 
-sub rootbbox ($self) {
+sub rootbbox {
+    my ($self) = @_;
     my ( $x1, $y1 ) = $self->rootxy;
-    return ( $x1, $y1, $x1 + $self->width, $y1 + $self->height );
+    my @result = ( $x1, $y1, $x1 + $self->width, $y1 + $self->height );
+    return wantarray ? @result : \@result;
 }
 
 *Width  = \&width;
