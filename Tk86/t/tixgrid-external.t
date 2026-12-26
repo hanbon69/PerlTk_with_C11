@@ -16,9 +16,9 @@ is_deeply ( [ $grid->dragsite ('get') ], [ 0, 0 ], 'dragsiteSet sets the source 
 $grid->dropsiteSet ( 1, 1 );
 is_deeply ( [ $grid->dropsite ('get') ], [ 1, 1 ], 'dropsiteSet sets the target site' );
 $grid->dragsiteClear;
-is_deeply ( [ $grid->dragsite ('get') ], [], 'dragsiteClear clears the source site' );
+is_deeply ( [ $grid->dragsite ('get') ], [ -1, -1 ], 'dragsiteClear clears the source site' );
 $grid->dropsiteClear;
-is_deeply ( [ $grid->dropsite ('get') ], [], 'dropsiteClear clears the target site' );
+is_deeply ( [ $grid->dropsite ('get') ], [ -1, -1 ], 'dropsiteClear clears the target site' );
 
 my @drag;
 my @drop;

@@ -368,15 +368,15 @@ sub shape_row {
     my $tlist = $mw->TList;
     $tlist->insert       ( 'end', 'a', 'b' );
     $tlist->selectionSet (0);
-    shape_list ( 'TList selectionGet',  sub { $tlist->selectionGet },  1 );
     shape_list ( 'TList infoSelection', sub { $tlist->infoSelection }, 1 );
-    shape_row  ( 'TList entryconfigure single option',
+    ok   ( !eval { $tlist->selectionGet; 1 }, 'TList selectionGet is rejected' );
+    like ( $@, qr/unknown option "get"/, 'TList selectionGet restriction error' );
+    shape_row ( 'TList entryconfigure single option',
         sub { $tlist->entryconfigure ( 0, '-text' ) }, '-text' );
     my $tlist_rows = eval { scalar $tlist->entryconfigure (0) };
     is ( ref($tlist_rows), 'ARRAY', 'TList entryconfigure all returns an array ref scalar' );
     ok ( ref( $tlist_rows->[0] ) eq 'ARRAY', 'TList entryconfigure rows are array refs' );
     $tlist->selectionClear;
-    shape_empty ( 'TList selectionGet after clear',  sub { $tlist->selectionGet } );
     shape_empty ( 'TList infoSelection after clear', sub { $tlist->infoSelection } );
     $tlist->destroy;
 
@@ -384,12 +384,14 @@ sub shape_row {
     $grid->set          ( 1, 1, -text => 'cell' );
     $grid->anchorSet    ( 1, 1 );
     $grid->selectionSet ( 1, 1 );
-    shape_list ( 'TixGrid anchorGet',     sub { $grid->anchorGet },         2 );
-    shape_list ( 'TixGrid infoAnchor',    sub { $grid->infoAnchor },        2 );
-    shape_list ( 'TixGrid selection get', sub { $grid->selection ('get') }, 2 );
-    shape_list ( 'TixGrid xview',         sub { $grid->xview },             2 );
-    shape_list ( 'TixGrid yview',         sub { $grid->yview },             2 );
-    shape_list ( 'TixGrid infoBbox',      sub { $grid->infoBbox ( 1, 1 ) }, 4 );
+    shape_list ( 'TixGrid anchorGet', sub { $grid->anchorGet }, 2 );
+    ok   ( !eval { $grid->infoAnchor; 1 }, 'TixGrid infoAnchor is rejected' );
+    like ( $@, qr/unknown option "anchor"/, 'TixGrid infoAnchor restriction error' );
+    ok   ( !eval { $grid->selection ('get'); 1 }, 'TixGrid selection get is rejected' );
+    like ( $@, qr/unknown option "get"/, 'TixGrid selection get restriction error' );
+    shape_list ( 'TixGrid xview',    sub { $grid->xview },             2 );
+    shape_list ( 'TixGrid yview',    sub { $grid->yview },             2 );
+    shape_list ( 'TixGrid infoBbox', sub { $grid->infoBbox ( 1, 1 ) }, 4 );
     shape_row  ( 'TixGrid entryconfigure single option',
         sub { $grid->entryconfigure ( 1, 1, '-text' ) }, '-text' );
     my $grid_rows = eval { scalar $grid->entryconfigure ( 1, 1 ) };

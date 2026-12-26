@@ -58,7 +58,7 @@ my $row_one_y    = $row_one_bbox[1] + int( $row_one_bbox[3] / 2 );
 $list->selection ( 'set', 1 );
 is_deeply ( [ $list->info ('selection') ],
     [1], 'selection maps visible rows back to entry indices' );
-is ( $list->nearest ($row_one_y), 1, 'nearest maps a row back to an entry index' );
+is ( $list->nearest ( 0, $row_one_y ), 1, 'nearest maps a row back to an entry index' );
 $list->close (0);
 is ( $listbox->Size, 2, 'close hides children again' );
 $list->open (0);
@@ -69,6 +69,7 @@ $list->configure (
     -command   => sub { $command_index = $_[1] },
 );
 $list->selection ( 'set', 1 );
+$list->anchor    ( 'set', 1 );
 $list->_browse_selection;
 is ( $browse_index, 1, 'browsecmd receives the entry index' );
 $list->_invoke_selection;
@@ -96,7 +97,7 @@ my @last_row_bbox = $listbox->bbox ( $listbox->Size - 1 );
 my $last_row_y    = $last_row_bbox[1] + int( $last_row_bbox[3] / 2 );
 is (
     $list->info ('anchor'),
-    $list->nearest ($last_row_y),
+    $list->nearest ( 0, $last_row_y ),
     'Control-End moves to the last visible row'
 );
 $listbox->eventGenerate ('<Return>');
@@ -135,7 +136,7 @@ for my $index ( 0 .. 2 ) {
     }
     $event_rows[$index] = 10 + $index * 20;
     for my $y ( 0 .. 2000 ) {
-        my $row = eval { $events_list->nearest ($y) };
+        my $row = eval { $events_list->nearest ( 0, $y ) };
         if ( defined($row) && $row == $index ) {
             $event_rows[$index] = $y;
             last;
@@ -161,8 +162,10 @@ $events->CtrlButton1 ( 5, $event_rows[2] );
 ok ( !$events->selection ( 'includes', 2 ), 'public TList CtrlButton1 removes an entry' );
 $events->Button1       ( 5, $event_rows[0] );
 $events->Button1Motion ( 5, $event_rows[1] );
-is ( $events->info ('dragsite'), 0, 'public TList Button1Motion starts a drag' );
-is ( $events->info ('dropsite'), 1, 'public TList Button1Motion tracks the target' );
+is ( $events->_index_of_entry ( $events->{_dragsite} ),
+    0, 'public TList Button1Motion starts a drag' );
+is ( $events->_index_of_entry ( $events->{_dropsite} ),
+    1, 'public TList Button1Motion tracks the target' );
 $events->ButtonRelease1  ( 5, $event_rows[1] );
 $events->ButtonRelease_1 ( 5, $event_rows[1] );
 pass ('public TList ButtonRelease1 and ButtonRelease_1 complete');

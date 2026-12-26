@@ -51,18 +51,20 @@ $mw->update;
 
 is_deeply ( \@t_drag, [ $tlist, 0, 1 ], 'TList dragcommand receives source and target' );
 is_deeply ( \@t_drop, [ $tlist, 0, 1 ], 'TList dropcommand receives source and target' );
-is ( $tlist->info ('dragsite'), 0, 'TList dragsite reports the source index' );
-is ( $tlist->info ('dropsite'), 1, 'TList dropsite reports the target index' );
-is ( $t_drag_events,            1, 'TList drag virtual event fires' );
-is ( $t_drop_events,            1, 'TList drop virtual event fires' );
-is ( $tlist->dragsiteSet (2),   2, 'TList dragsiteSet returns the entry index' );
-is ( $tlist->info ('dragsite'), 2, 'TList dragsiteSet updates dragsite' );
+is        ( $tlist->_index_of_entry ( $tlist->{_dragsite} ), 0,
+    'TList dragsite reports the source index' );
+is ( $tlist->_index_of_entry ( $tlist->{_dropsite} ), 1,
+    'TList dropsite reports the target index' );
+is ( $t_drag_events,                                  1,     'TList drag virtual event fires' );
+is ( $t_drop_events,                                  1,     'TList drop virtual event fires' );
+is ( $tlist->dragsiteSet (2),                         undef, 'TList dragsiteSet returns undef' );
+is ( $tlist->_index_of_entry ( $tlist->{_dragsite} ), 2,     'TList dragsiteSet updates dragsite' );
 $tlist->dragsiteClear;
-is ( $tlist->info ('dragsite'), '', 'TList dragsiteClear clears dragsite' );
-$tlist->dropsiteSet (2);
-is ( $tlist->info ('dropsite'), 2, 'TList dropsiteSet updates dropsite' );
+ok ( !$tlist->{_dragsite}, 'TList dragsiteClear clears dragsite' );
+is ( $tlist->dropsiteSet (2),                         undef, 'TList dropsiteSet returns undef' );
+is ( $tlist->_index_of_entry ( $tlist->{_dropsite} ), 2,     'TList dropsiteSet updates dropsite' );
 $tlist->dropsiteClear;
-is ( $tlist->info ('dropsite'), '', 'TList dropsiteClear clears dropsite' );
+ok ( !$tlist->{_dropsite}, 'TList dropsiteClear clears dropsite' );
 
 # HList drag and drop
 my $hlist = $mw->HList ( -width => 220, -height => 100 );
@@ -110,9 +112,9 @@ is ( $hlist->info ('dragsite'), 'third', 'HList dragsiteSet updates dragsite' );
 $hlist->dropsiteSet ('third');
 is ( $hlist->info ('dropsite'), 'third', 'HList dropsiteSet updates dropsite' );
 $hlist->dragsiteClear;
-is ( $hlist->info ('dragsite'), '', 'HList dragsiteClear clears dragsite' );
+is ( $hlist->info ('dragsite'), undef, 'HList dragsiteClear clears dragsite' );
 $hlist->dropsiteClear;
-is ( $hlist->info ('dropsite'), '', 'HList dropsiteClear clears dropsite' );
+is ( $hlist->info ('dropsite'), undef, 'HList dropsiteClear clears dropsite' );
 
 $mw->destroy;
 done_testing ();

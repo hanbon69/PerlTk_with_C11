@@ -1155,41 +1155,114 @@ sub delete ( $self, $operation, @args ) {
     return;
 }
 
-sub entrycget ( $self, $name, $option ) {
-    my $entry = $self->_entry ($name) or return;
+sub _ditem_specs ( $self, $type = undef ) {
+    $type = 'text' unless defined($type) && length($type);
+    if ( $type eq 'image' ) {
+        return (
+            [ '-itemtype', 'itemType',   'ItemType',   'image' ],
+            [ '-image',    'image',      'Image',      '' ],
+            [ '-style',    'imageStyle', 'ImageStyle', '' ],
+        );
+    }
+    if ( $type eq 'imagetext' ) {
+        return (
+            [ '-bitmap',    'bitmap',         'Bitmap',         '' ],
+            [ '-image',     'image',          'Image',          '' ],
+            [ '-itemtype',  'itemType',       'ItemType',       'imagetext' ],
+            [ '-showimage', 'showImage',      'ShowImage',      1 ],
+            [ '-showtext',  'showText',       'ShowText',       1 ],
+            [ '-style',     'imageTextStyle', 'ImageTextStyle', '' ],
+            [ '-text',      'text',           'Text',           '' ],
+            [ '-underline', 'underline',      'Underline',      -1 ],
+        );
+    }
+    if ( $type eq 'window' ) {
+        return (
+            [ '-itemtype', 'itemType',    'ItemType',    'window' ],
+            [ '-style',    'windowStyle', 'WindowStyle', '' ],
+            [ '-window',   'window',      'Window',      '' ],
+        );
+    }
+    return (
+        [ '-itemtype',  'itemType',  'ItemType',  'text' ],
+        [ '-style',     'textStyle', 'TextStyle', '' ],
+        [ '-text',      'text',      'Text',      '' ],
+        [ '-underline', 'underline', 'Underline', -1 ],
+    );
+}
+
+sub _ditem_defaults ( $self, $type = undef ) {
+    my ( %defaults, @order );
+    for my $spec ( $self->_ditem_specs ($type) ) {
+        push @order, $spec->[0];
+        $defaults{ $spec->[0] } = $spec->[3];
+    }
+    return ( \%defaults, \@order );
+}
+
+sub _entry_item_type ( $self, $entry, $item = undef ) {
+    if ( ref($item) eq 'HASH' && defined $item->{-itemtype} ) {
+        return $item->{-itemtype};
+    }
+    if ( $entry && defined $entry->{args}{-itemtype} ) {
+        return $entry->{args}{-itemtype};
+    }
+    return $self->_option ('-itemtype') // 'text';
+}
+
+sub _entry_defaults ( $self, $entry ) {
+    my ( $defaults, $order ) = $self->_ditem_defaults ( $self->_entry_item_type ($entry) );
+    $defaults->{-text}  = '';
+    $defaults->{-state} = 'normal';
+    $defaults->{-data}  = undef;
+    return ( $defaults, $order );
+}
+
+sub _entry_value ( $self, $entry, $option ) {
+    my ( $defaults, $order ) = $self->_entry_defaults ($entry);
     return $entry->{text} if $option eq '-text';
     return $entry->{items}{0}{$option}
         if $entry->{items}{0} && exists $entry->{items}{0}{$option};
-    return $entry->{args}{$option};
+    return $entry->{data}          if $option eq '-data' && exists $entry->{data};
+    return $entry->{args}{$option} if exists $entry->{args}{$option};
+    return $defaults->{$option}    if exists $defaults->{$option};
+    Carp::croak (qq{unknown option "$option"});
 }
 
-sub _entry_option_row ( $self, $entry, $option ) {
-    my $value;
-    if ( $option eq '-text' ) {
-        $value = $entry->{text};
+sub _entry_option_names ( $self, $entry ) {
+    my ( $defaults, $order ) = $self->_entry_defaults ($entry);
+    my @names = @{$order};
+    my %seen  = map { $_ => 1 } @names;
+    for my $source ( $entry->{args}, $entry->{items}{0} || {} ) {
+        for my $name ( sort keys %{$source} ) {
+            next if $seen{$name}++;
+            push @names, $name;
+        }
     }
-    elsif ( $entry->{items}{0} && exists $entry->{items}{0}{$option} ) {
-        $value = $entry->{items}{0}{$option};
-    }
-    else {
-        $value = $entry->{args}{$option};
-    }
-    return [ $option, $option =~ s/\A-//r, ucfirst( $option =~ s/\A-//r ), undef, $value ];
+    return @names;
+}
+
+sub _entry_option_row ( $self, $entry, $option, $default_mode = 0 ) {
+    my ( $defaults, $order ) = $self->_entry_defaults ($entry);
+    my $clean   = $option =~ s/\A-//r;
+    my $default = $default_mode && exists $defaults->{$option} ? $defaults->{$option} : '';
+    my $value   = $self->_entry_value ( $entry, $option );
+    return [ $option, $clean, ucfirst($clean), $default, $value ];
+}
+
+sub entrycget ( $self, $name, $option ) {
+    my $entry = $self->_entry ($name) or return;
+    return $self->_entry_value ( $entry, $option );
 }
 
 sub entryconfigure ( $self, $name, @args ) {
     my $entry = $self->_entry ($name) or return;
     if ( !@args ) {
-        my %seen;
-        my @options = grep { !$seen{$_}++ } (
-            '-text',
-            sort keys %{ $entry->{args} },
-            $entry->{items}{0} ? sort keys %{ $entry->{items}{0} } : ()
-        );
-        my @rows = map { $self->_entry_option_row ( $entry, $_ ) } @options;
+        my @rows =
+            map { $self->_entry_option_row ( $entry, $_, 1 ) } $self->_entry_option_names ($entry);
         return Tk86::list_result ( \@rows );
     }
-    return Tk86::list_result ( $self->_entry_option_row ( $entry, $args[0] ) ) if @args == 1;
+    return Tk86::list_result ( $self->_entry_option_row ( $entry, $args[0], 0 ) ) if @args == 1;
     Carp::croak ('HList entryconfigure requires option pairs') if @args % 2;
     my %args = @args;
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
@@ -1197,23 +1270,69 @@ sub entryconfigure ( $self, $name, @args ) {
         $entry->{text} = delete $args{-text};
         $entry->{items}{0}{-text} = $entry->{text};
     }
+    if ( exists $args{-data} ) {
+        $entry->{data} = delete $args{-data};
+    }
     @{ $entry->{args} }{ keys %args } = values %args;
+    @{ $entry->{items}{0} }{ keys %args } = values %args;
     $self->_draw;
-    return $self;
+    return;
+}
+
+sub _item_option_names ( $self, $entry, $item ) {
+    my ( $defaults, $order ) = $self->_ditem_defaults ( $self->_entry_item_type ( $entry, $item ) );
+    my @names = @{$order};
+    my %seen  = map { $_ => 1 } @names;
+    for my $name ( sort keys %{$item} ) {
+        next if $seen{$name}++;
+        push @names, $name;
+    }
+    return @names;
+}
+
+sub _item_value ( $self, $entry, $item, $option ) {
+    my ( $defaults, $order ) = $self->_ditem_defaults ( $self->_entry_item_type ( $entry, $item ) );
+    return $item->{$option}     if exists $item->{$option};
+    return $defaults->{$option} if exists $defaults->{$option};
+    Carp::croak (qq{unknown option "$option"});
+}
+
+sub _item_option_row ( $self, $entry, $item, $option, $default_mode = 0 ) {
+    my ( $defaults, $order ) = $self->_ditem_defaults ( $self->_entry_item_type ( $entry, $item ) );
+    my $clean   = $option =~ s/\A-//r;
+    my $default = $default_mode && exists $defaults->{$option} ? $defaults->{$option} : '';
+    my $value   = $self->_item_value ( $entry, $item, $option );
+    return [ $option, $clean, ucfirst($clean), $default, $value ];
+}
+
+sub _require_column ( $self, $column ) {
+    my $columns = $self->_option ('-columns') // 1;
+    $columns = scalar @{$columns} if ref($columns) eq 'ARRAY';
+    Carp::croak (qq{Column "$column" does not exist})
+        if !defined($column)
+        || ref($column)
+        || $column !~ /\A-?\d+\z/
+        || $column < 0
+        || $column >= $columns;
+    return $column;
 }
 
 sub itemCreate ( $self, $name, $column = 0, %args ) {
     my $entry = $self->_entry ($name) or return;
-    $column                  = 0 unless defined($column) && $column =~ /\A\d+\z/;
+    $column                  = $self->_require_column ($column);
     $entry->{items}{$column} = {%args};
     $entry->{text}           = $entry->{items}{$column}{-text}
         if $column == 0 && exists $entry->{items}{$column}{-text};
     $self->_draw;
-    return $entry->{items}{$column};
+    return;
 }
 
 sub itemDelete ( $self, $name, $column = 0 ) {
     my $entry = $self->_entry ($name) or return;
+    $self->_require_column ($column);
+    Carp::croak ('Cannot delete item at column 0') if $column == 0;
+    Carp::croak (qq{entry "$name" does not have an item at column $column})
+        unless $entry->{items}{$column};
     delete $entry->{items}{$column};
     $self->_draw;
     return;
@@ -1221,27 +1340,30 @@ sub itemDelete ( $self, $name, $column = 0 ) {
 
 sub itemExists ( $self, $name, $column = 0 ) {
     my $entry = $self->_entry ($name) or return 0;
+    $self->_require_column ($column);
     return $entry->{items}{$column} ? 1 : 0;
 }
 
 sub itemCget ( $self, $name, $column, $option ) {
     my $entry = $self->_entry ($name) or return;
-    return unless $entry->{items}{$column};
-    return $entry->{items}{$column}{$option};
-}
-
-sub _item_option_row ( $self, $item, $option ) {
-    return [ $option, $option =~ s/\A-//r, ucfirst( $option =~ s/\A-//r ),
-        undef, $item->{$option} ];
+    $self->_require_column ($column);
+    my $item = $entry->{items}{$column}
+        or Carp::croak (qq{entry "$name" does not have an item at column $column});
+    return $self->_item_value ( $entry, $item, $option );
 }
 
 sub itemConfigure ( $self, $name, $column, @args ) {
-    my $entry = $self->_entry ($name)    or return $self;
-    my $item  = $entry->{items}{$column} or return $self;
+    my $entry = $self->_entry ($name) or return;
+    $self->_require_column ($column);
+    my $item = $entry->{items}{$column}
+        or Carp::croak (qq{entry "$name" does not have an item at column $column});
     if ( !@args ) {
-        return map { $self->_item_option_row ( $item, $_ ) } sort keys %{$item};
+        my @rows = map { $self->_item_option_row ( $entry, $item, $_, 1 ) }
+            $self->_item_option_names ( $entry, $item );
+        return Tk86::list_result ( \@rows );
     }
-    return Tk86::list_result ( $self->_item_option_row ( $item, $args[0] ) ) if @args == 1;
+    return Tk86::list_result ( $self->_item_option_row ( $entry, $item, $args[0], 0 ) )
+        if @args == 1;
     Carp::croak ('HList itemConfigure requires option pairs') if @args % 2;
     my %args = @args;
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
@@ -1250,7 +1372,7 @@ sub itemConfigure ( $self, $name, $column, @args ) {
         $entry->{text} = $args{-text};
     }
     $self->_draw;
-    return $self;
+    return;
 }
 
 sub itemNames ( $self, $name ) {
@@ -1324,24 +1446,70 @@ sub clipboardPaste ($self) {
     return $self;
 }
 
+sub _require_header ( $self, $index, $must_exist = 1 ) {
+    my $columns = $self->_option ('-columns') // 1;
+    if (  !defined($index)
+        || ref($index)
+        || $index !~ /\A-?\d+\z/
+        || $index < 0
+        || $index >= $columns )
+    {
+        Carp::croak (qq{Column "$index" does not exist});
+    }
+    if ( $must_exist && !exists $self->{_headers}{$index} ) {
+        Carp::croak (qq{Column "$index" does not have a header});
+    }
+    return $self->{_headers}{$index};
+}
+
+sub _aux_item_specs ( $self, $item ) {
+    my $type =
+        ref($item) eq 'HASH' && defined $item->{-itemtype}
+        ? $item->{-itemtype}
+        : $self->_option ('-itemtype') // 'text';
+    return $self->_ditem_specs ($type);
+}
+
+sub _aux_names ( $self, $item ) {
+    my @order = map { $_->[0] } $self->_aux_item_specs ($item);
+    my %seen  = map { $_ => 1 } @order;
+    for my $name ( sort keys %{$item} ) {
+        next if $seen{$name}++;
+        push @order, $name;
+    }
+    return @order;
+}
+
+sub _aux_value ( $self, $item, $option ) {
+    my %defaults = map { $_->[0] => $_->[3] } $self->_aux_item_specs ($item);
+    return $item->{$option}   if exists $item->{$option};
+    return $defaults{$option} if exists $defaults{$option};
+    Carp::croak (qq{unknown option "$option"});
+}
+
+sub _aux_row ( $self, $item, $option, $default_mode = 0 ) {
+    my %defaults = map { $_->[0] => $_->[3] } $self->_aux_item_specs ($item);
+    my $clean    = $option =~ s/\A-//r;
+    my $default  = $default_mode && exists $defaults{$option} ? $defaults{$option} : '';
+    return [ $option, $clean, ucfirst($clean), $default, $self->_aux_value ( $item, $option ) ];
+}
+
 sub headerCreate ( $self, $index, %args ) {
     $self->_validate_style ( $args{-style} ) if exists $args{-style};
+    my $columns = $self->_option ('-columns') // 1;
+    Carp::croak (qq{Column "$index" does not exist})
+        if !defined($index) || ref($index) || $index !~ /\A\d+\z/ || $index >= $columns;
     $self->{_headers}{$index} = {%args};
     $self->{_header} = 1;
     $self->_draw;
-    return $index;
+    return;
 }
 
 sub headerSize ( $self, $index = 0 ) {
-    Carp::croak ("Column \"$index\" does not exist") unless exists $self->{_headers}{$index};
-    my $width = $self->{_headers}{$index}{-width} // 100;
+    my $header = $self->_require_header ( $index, 1 );
+    my $width  = $header->{-width} // $self->{_column_width_override}{$index} // 100;
     $width = 100 if ref($width);
-    return ( $width, 20 );
-}
-
-sub _header_row ( $self, $index, $option ) {
-    my $name = $option =~ s/\A-//r;
-    return [ $option, $name, ucfirst($name), undef, $self->{_headers}{$index}{$option} ];
+    return Tk86::list_result ( [ $width, 20 ] );
 }
 
 sub header ( $self, $operation, @args ) {
@@ -1349,30 +1517,36 @@ sub header ( $self, $operation, @args ) {
     return $self->headerCreate (@args) if $operation eq 'create';
     if ( $operation eq 'cget' ) {
         my ( $index, $option ) = @args;
-        return unless exists $self->{_headers}{$index};
-        return $self->{_headers}{$index}{$option};
+        my $header   = $self->_require_header ( $index, 1 );
+        my $clean    = $option =~ s/\A-//r;
+        my %defaults = map { $_->[0] => $_->[3] } $self->_aux_item_specs ($header);
+        return $header->{$option} if exists $header->{$option};
+        return $defaults{$option} if exists $defaults{$option};
+        return 100                if $option eq '-width';
+        Carp::croak (qq{unknown option "$option"});
     }
     if ( $operation eq 'configure' ) {
         my ( $index, @options ) = @args;
-        return unless exists $self->{_headers}{$index};
+        my $header = $self->_require_header ( $index, 1 );
         if ( !@options ) {
-            my @rows = map { $self->_header_row ( $index, $_ ) }
-                sort keys %{ $self->{_headers}{$index} };
+            my @rows = map { $self->_aux_row ( $header, $_, 1 ) } $self->_aux_names ($header);
             return Tk86::list_result ( \@rows );
         }
         if ( @options == 1 && !ref( $options[0] ) ) {
-            return $self->_header_row ( $index, $options[0] );
+            return Tk86::list_result ( $self->_aux_row ( $header, $options[0], 0 ) );
         }
         my %args = @options;
         $self->_validate_style ( $args{-style} ) if exists $args{-style};
-        @{ $self->{_headers}{$index} }{ keys %args } = values %args;
+        @{$header}{ keys %args } = values %args;
         $self->_draw;
-        return $self;
+        return;
     }
     if ( $operation eq 'delete' ) {
         my ($index) = @args;
-        my $existed = delete $self->{_headers}{$index};
-        $self->_draw if $existed;
+        Carp::croak (qq{Column "$index" does not have a header})
+            unless exists $self->{_headers}{$index};
+        delete $self->{_headers}{$index};
+        $self->_draw;
         return;
     }
     if ( $operation eq 'exists' ) {
@@ -1384,7 +1558,7 @@ sub header ( $self, $operation, @args ) {
 sub dragsiteSet ( $self, $entry ) {
     $self->{_dragsite} = $self->_entry ($entry);
     $self->_draw;
-    return $entry;
+    return;
 }
 
 sub dragsiteClear ($self) {
@@ -1396,7 +1570,7 @@ sub dragsiteClear ($self) {
 sub dropsiteSet ( $self, $entry ) {
     $self->{_dropsite} = $self->_entry ($entry);
     $self->_draw;
-    return $entry;
+    return;
 }
 
 sub dropsiteClear ($self) {
@@ -1407,7 +1581,7 @@ sub dropsiteClear ($self) {
 
 sub infoBbox ( $self, $name ) {
     my @bbox = $self->info ( 'bbox', $name );
-    return wantarray ? @bbox : \@bbox;
+    return Tk86::list_result ( \@bbox );
 }
 
 sub _children_names ( $self, $name ) {
@@ -1483,12 +1657,13 @@ sub _item_info ( $self, $x, $y ) {
 }
 
 sub info ( $self, $what, @args ) {
+    $what = '' unless defined $what;
     if ( $what eq 'bbox' ) {
         my $entry  = $self->_entry ( $args[0] ) or return;
         my $canvas = $self->Subwidget ('canvas');
         if ( $entry->{item} ) {
             my @bbox = Tk86::splitList ( $canvas->bbox ( $entry->{item} ) );
-            return @bbox if @bbox == 4;
+            return Tk86::list_result ( \@bbox ) if @bbox == 4;
         }
         my @visible = $self->_visible_entries;
         my $index   = 0;
@@ -1498,7 +1673,8 @@ sub info ( $self, $what, @args ) {
         }
         my $header = $self->{_header} && keys %{ $self->{_headers} } ? 20 : 0;
         my $indent = $self->_depth ( $entry->{name} ) * $self->_option ('-indent');
-        return ( 4 + $indent, $header + $index * 20, 200, $header + $index * 20 + 18 );
+        return Tk86::list_result (
+            [ 4 + $indent, $header + $index * 20, 200, $header + $index * 20 + 18 ] );
     }
     if ( $what eq 'item' ) {
         my @item = $self->_item_info ( $args[0], $args[1] );
@@ -1506,7 +1682,7 @@ sub info ( $self, $what, @args ) {
         return wantarray ? @item : $item[0];
     }
     if ( $what eq 'anchor' ) {
-        return $self->{_anchor} ? $self->{_anchor}{name} : '';
+        return $self->{_anchor} ? $self->{_anchor}{name} : undef;
     }
     if ( $what eq 'data' ) {
         my $entry = $self->_entry ( $args[0] ) or return;
@@ -1539,12 +1715,14 @@ sub info ( $self, $what, @args ) {
         return $self->_parent_name ( $entry->{name} );
     }
     if ( $what eq 'dragsite' ) {
-        return $self->{_dragsite} ? $self->{_dragsite}{name} : '';
+        return $self->{_dragsite} ? $self->{_dragsite}{name} : undef;
     }
     if ( $what eq 'dropsite' ) {
-        return $self->{_dropsite} ? $self->{_dropsite}{name} : '';
+        return $self->{_dropsite} ? $self->{_dropsite}{name} : undef;
     }
-    return;
+    Carp::croak (
+        qq{unknown option "$what": must be anchor, bbox, children, data, dragsite, dropsite, exists, hidden, item, next, parent, prev or selection}
+    );
 }
 
 sub infoAnchor ($self) {
@@ -1575,23 +1753,29 @@ sub infoHidden ( $self, $name ) {
     return $self->info ( 'hidden', $name );
 }
 
+sub _require_indicator ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return;
+    Carp::croak (qq{entry "$name" does not have an indicator})
+        unless $entry->{indicator};
+    return $entry;
+}
+
 sub indicatorCreate ( $self, $name, %args ) {
     my $entry = $self->_entry ($name) or return;
     $entry->{indicator} = {%args};
     $self->_draw;
-    return $name;
+    return;
 }
 
 sub indicatorConfigure ( $self, $name, %args ) {
-    my $entry = $self->_entry ($name) or return;
-    $entry->{indicator} //= {};
+    my $entry = $self->_require_indicator ($name) or return;
     @{ $entry->{indicator} }{ keys %args } = values %args;
     $self->_draw;
-    return $self;
+    return;
 }
 
 sub indicatorDelete ( $self, $name ) {
-    my $entry = $self->_entry ($name) or return;
+    my $entry = $self->_require_indicator ($name) or return;
     delete $entry->{indicator};
     $self->_draw;
     return;
@@ -1603,26 +1787,23 @@ sub indicatorExists ( $self, $name ) {
 }
 
 sub indicatorCget ( $self, $name, $option ) {
-    my $entry = $self->_entry ($name) or return;
-    return unless $entry->{indicator};
-    return $entry->{indicator}{$option};
+    my $entry = $self->_require_indicator ($name) or return;
+    return $self->_aux_value ( $entry->{indicator}, $option );
 }
 
 sub indicatorSize ( $self, $name ) {
-    my $entry = $self->_entry ($name) or return;
-    Carp::croak ("Indicator for \"$name\" does not exist")
-        unless $entry->{indicator};
+    my $entry = $self->_require_indicator ($name) or return;
     my $image = $entry->{indicator}{-image};
     if ( blessed ($image) && $image->can ('width') && $image->can ('height') ) {
-        return ( $image->width, $image->height );
+        return Tk86::list_result ( [ $image->width, $image->height ] );
     }
-    return ( 0, 0 );
+    my $text = defined( $entry->{indicator}{-text} ) ? $entry->{indicator}{-text} : '+';
+    return Tk86::list_result ( [ 8 * length($text), 17 ] );
 }
 
 sub _indicator_row ( $self, $name, $option ) {
-    my $entry = $self->_entry ($name) or return;
-    my $clean = $option =~ s/\A-//r;
-    return [ $option, $clean, ucfirst($clean), undef, $entry->{indicator}{$option} ];
+    my $entry = $self->_require_indicator ($name) or return;
+    return $self->_aux_row ( $entry->{indicator}, $option, 0 );
 }
 
 sub indicator ( $self, $operation, @args ) {
@@ -1635,15 +1816,14 @@ sub indicator ( $self, $operation, @args ) {
     }
     if ( $operation eq 'configure' ) {
         my ( $name, @options ) = @args;
-        my $entry = $self->_entry ($name) or return;
-        return unless $entry->{indicator};
+        my $entry = $self->_require_indicator ($name) or return;
         if ( !@options ) {
-            my @rows = map { $self->_indicator_row ( $name, $_ ) }
-                sort keys %{ $entry->{indicator} };
+            my @rows = map { $self->_aux_row ( $entry->{indicator}, $_, 1 ) }
+                $self->_aux_names ( $entry->{indicator} );
             return Tk86::list_result ( \@rows );
         }
         if ( @options == 1 && !ref( $options[0] ) ) {
-            return $self->_indicator_row ( $name, $options[0] );
+            return Tk86::list_result ( $self->_aux_row ( $entry->{indicator}, $options[0], 0 ) );
         }
         return $self->indicatorConfigure ( $name, @options );
     }
@@ -1766,7 +1946,11 @@ sub anchor ( $self, $operation, @args ) {
     elsif ( $operation eq 'clear' ) {
         $self->{_anchor} = undef;
     }
-    return $self->{_anchor} ? $self->{_anchor}{name} : undef;
+    else {
+        Carp::croak (qq{wrong option "$operation", must be clear or set});
+    }
+    $self->_draw;
+    return;
 }
 
 sub hide ( $self, $operation, @names ) {
@@ -1869,7 +2053,10 @@ sub _draw ($self) {
 
     for my $column ( 0 .. $columns - 1 ) {
         my $header = $self->{_headers}{$column};
-        my $width  = $header && defined( $header->{-width} ) ? $header->{-width} : 100;
+        my $width =
+              $header && defined( $header->{-width} )
+            ? $header->{-width}
+            : ( $self->{_column_width_override}{$column} // 100 );
         $width = 100 if ref($width);
         $widths[$column] = $width;
     }
@@ -2104,7 +2291,10 @@ sub column ( $self, @args ) {
     $column = 0 unless defined($column) && $column =~ /\A\d+\z/;
     if ( !@args ) {
         my $header = $self->{_headers}{$column};
-        return $header && defined( $header->{-width} ) ? $header->{-width} : 100;
+        return $header->{-width} if $header && defined $header->{-width};
+        return $self->{_column_width_override}{$column}
+            if defined $self->{_column_width_override}{$column};
+        return 100;
     }
     my $width = shift @args;
     if ( defined($width) && $width eq '-char' ) {
@@ -2112,14 +2302,14 @@ sub column ( $self, @args ) {
         $width = $chars * 8;
     }
     if ( !defined($width) || $width eq '' ) {
-        delete $self->{_headers}{$column}{-width};
+        delete $self->{_column_width_override}{$column};
+        delete $self->{_headers}{$column}{-width} if $self->{_headers}{$column};
     }
     else {
-        $self->{_headers}{$column} //= {};
-        $self->{_headers}{$column}{-width} = $width;
+        $self->{_column_width_override}{$column} = $width;
     }
     $self->_draw;
-    return $width;
+    return;
 }
 
 sub item ( $self, $operation, @args ) {
@@ -2154,8 +2344,9 @@ sub dropsite ( $self, @args ) {
 sub geometryinfo ( $self, @args ) {
     my $canvas = $self->Subwidget ('canvas');
     return unless $canvas;
-    my ( $width, $height ) = ( $canvas->Width, $canvas->Height );
-    return wantarray ? ( $width, $height ) : [ $width, $height ];
+    my @xview = Tk86::splitList ( scalar $canvas->xview );
+    my @yview = Tk86::splitList ( scalar $canvas->yview );
+    return Tk86::list_result ( [ @xview, @yview ] );
 }
 
 use Tk86::Submethods (

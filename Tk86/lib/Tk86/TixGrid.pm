@@ -456,7 +456,7 @@ sub _check_coordinate ( $name, $value ) {
 }
 
 sub _normalize_index ( $self, $axis, $value ) {
-    my $size = $self->size ($axis);
+    my $size = $self->_axis_count ($axis);
     return $size - 1 < 0 ? 0 : $size - 1 if defined($value) && $value eq 'max';
     return $size                         if defined($value) && $value eq 'end';
     Carp::croak ("TixGrid $axis index must be an integer, max or end")
@@ -491,28 +491,103 @@ sub get ( $self, $x, $y, $option = '-text' ) {
     return $cell->{$option};
 }
 
-sub entrycget ( $self, $x, $y, $option ) {
-    return $self->get ( $x, $y, $option );
+sub _ditem_specs ( $self, $type = undef ) {
+    $type = 'text' unless defined($type) && length($type);
+    if ( $type eq 'image' ) {
+        return (
+            [ '-itemtype', 'itemType',   'ItemType',   'image' ],
+            [ '-image',    'image',      'Image',      '' ],
+            [ '-style',    'imageStyle', 'ImageStyle', '' ],
+        );
+    }
+    if ( $type eq 'imagetext' ) {
+        return (
+            [ '-bitmap',    'bitmap',         'Bitmap',         '' ],
+            [ '-image',     'image',          'Image',          '' ],
+            [ '-itemtype',  'itemType',       'ItemType',       'imagetext' ],
+            [ '-showimage', 'showImage',      'ShowImage',      1 ],
+            [ '-showtext',  'showText',       'ShowText',       1 ],
+            [ '-style',     'imageTextStyle', 'ImageTextStyle', '' ],
+            [ '-text',      'text',           'Text',           '' ],
+            [ '-underline', 'underline',      'Underline',      -1 ],
+        );
+    }
+    if ( $type eq 'window' ) {
+        return (
+            [ '-itemtype', 'itemType',    'ItemType',    'window' ],
+            [ '-style',    'windowStyle', 'WindowStyle', '' ],
+            [ '-window',   'window',      'Window',      '' ],
+        );
+    }
+    return (
+        [ '-itemtype',  'itemType',  'ItemType',  'text' ],
+        [ '-style',     'textStyle', 'TextStyle', '' ],
+        [ '-text',      'text',      'Text',      '' ],
+        [ '-underline', 'underline', 'Underline', -1 ],
+    );
 }
 
-sub _cell_option_row ( $self, $cell, $option ) {
-    return [ $option, $option =~ s/\A-//r, ucfirst( $option =~ s/\A-//r ),
-        undef, $cell->{$option} ];
+sub _cell_type ( $self, $cell ) {
+    return $cell->{-itemtype} // $self->{_options}{-itemtype} // 'text';
+}
+
+sub _cell_defaults ( $self, $cell ) {
+    my ( %defaults, @order );
+    for my $spec ( $self->_ditem_specs ( $self->_cell_type ($cell) ) ) {
+        push @order, $spec->[0];
+        $defaults{ $spec->[0] } = $spec->[3];
+    }
+    return ( \%defaults, \@order );
+}
+
+sub _cell_value ( $self, $cell, $option ) {
+    my ( $defaults, $order ) = $self->_cell_defaults ($cell);
+    return $cell->{$option}     if exists $cell->{$option};
+    return $defaults->{$option} if exists $defaults->{$option};
+    Carp::croak (qq{unknown option "$option"});
+}
+
+sub _cell_names ( $self, $cell ) {
+    my ( $defaults, $order ) = $self->_cell_defaults ($cell);
+    my @names = @{$order};
+    my %seen  = map { $_ => 1 } @names;
+    for my $name ( sort grep { /\A-/ } keys %{$cell} ) {
+        next if $seen{$name}++;
+        push @names, $name;
+    }
+    return @names;
+}
+
+sub _require_cell ( $self, $x, $y ) {
+    my $cell = $self->_cell ( $x, $y );
+    Carp::croak (qq{entry "$x,$y" does not exist}) unless $cell;
+    return $cell;
+}
+
+sub entrycget ( $self, $x, $y, $option ) {
+    my $cell = $self->_require_cell ( $x, $y );
+    return $self->_cell_value ( $cell, $option );
+}
+
+sub _cell_option_row ( $self, $cell, $option, $default_mode = 0 ) {
+    my ( $defaults, $order ) = $self->_cell_defaults ($cell);
+    my $clean   = $option =~ s/\A-//r;
+    my $default = $default_mode && exists $defaults->{$option} ? $defaults->{$option} : '';
+    return [ $option, $clean, ucfirst($clean), $default, $self->_cell_value ( $cell, $option ) ];
 }
 
 sub entryconfigure ( $self, $x, $y, @args ) {
-    my $cell = $self->_cell ( $x, $y ) or return;
+    my $cell = $self->_require_cell ( $x, $y );
     if ( !@args ) {
-        my @rows = map { $self->_cell_option_row ( $cell, $_ ) }
-            sort grep { /\A-/ } keys %{$cell};
+        my @rows = map { $self->_cell_option_row ( $cell, $_, 1 ) } $self->_cell_names ($cell);
         return Tk86::list_result ( \@rows );
     }
-    return Tk86::list_result ( $self->_cell_option_row ( $cell, $args[0] ) ) if @args == 1;
+    return Tk86::list_result ( $self->_cell_option_row ( $cell, $args[0], 0 ) ) if @args == 1;
     Carp::croak ('TixGrid entryconfigure requires option pairs') if @args % 2;
     my %args = @args;
     @{$cell}{ keys %args } = values %args;
     $self->_draw;
-    return $self;
+    return;
 }
 
 sub delete ( $self, $what, @values ) {
@@ -639,7 +714,7 @@ sub _row_origin ( $self, $y ) {
 }
 
 sub _grid_width ($self) {
-    my $count = $self->size ('column');
+    my $count = $self->_axis_count ('column');
     my $width = 0;
     $width += $self->_column_width ($_) for 0 .. $count - 1;
     my $floating = $self->{_options}{-floatingcols} // 0;
@@ -648,7 +723,7 @@ sub _grid_width ($self) {
 }
 
 sub _grid_height ($self) {
-    my $count  = $self->size ('row');
+    my $count  = $self->_axis_count ('row');
     my $height = 0;
     $height += $self->_row_height ($_) for 0 .. $count - 1;
     my $floating = $self->{_options}{-floatingrows} // 0;
@@ -656,22 +731,25 @@ sub _grid_height ($self) {
     return $height;
 }
 
+sub _axis_count ( $self, $axis ) {
+    my $index_offset = $axis eq 'column' ? 0 : 1;
+    my $max          = -1;
+    for my $key ( keys %{ $self->{_cells} } ) {
+        my @parts = split /,/, $key;
+        $max = $parts[$index_offset] if $parts[$index_offset] > $max;
+    }
+    for my $index ( keys %{ $self->{_sizes}{$axis} } ) {
+        next          if $index eq 'default';
+        $max = $index if $index > $max;
+    }
+    return $max + 1;
+}
+
 sub size ( $self, $what, @args ) {
     my $axis = $self->_size_axis ($what)
         or Carp::croak ("unknown TixGrid size unit: $what");
-    my $index_offset = $axis eq 'column' ? 0 : 1;
-    if ( !@args ) {
-        my $max = -1;
-        for my $key ( keys %{ $self->{_cells} } ) {
-            my @parts = split /,/, $key;
-            $max = $parts[$index_offset] if $parts[$index_offset] > $max;
-        }
-        for my $index ( keys %{ $self->{_sizes}{$axis} } ) {
-            next          if $index eq 'default';
-            $max = $index if $index > $max;
-        }
-        return $max + 1;
-    }
+    Carp::croak (qq{wrong # args: should be "size $what index ?option value ...?"})
+        unless @args;
     my $index = shift @args;
     Carp::croak ('TixGrid size index must be default or a non-negative integer')
         unless defined($index) && !ref($index);
@@ -682,12 +760,14 @@ sub size ( $self, $what, @args ) {
     my $slot = $self->{_sizes}{$axis} //= {};
     my $cfg  = $slot->{$key}          //= { %{ $slot->{default} } };
     if ( !@args ) {
-        my @values = (
-            '-size' => $cfg->{-size} // 'default',
-            '-pad0' => $cfg->{-pad0} // 2,
-            '-pad1' => $cfg->{-pad1} // 2,
-        );
-        return wantarray ? @values : \@values;
+        my $size_value = $cfg->{-size} // 'default';
+        if ( $index eq 'default' && $size_value eq 'default' ) {
+            $size_value = $axis eq 'column' ? '10.000000char' : '1.200000char';
+        }
+        return join ' ',
+            '-size', $size_value,
+            '-pad0', ( $cfg->{-pad0} // 2 ),
+            '-pad1', ( $cfg->{-pad1} // 2 );
     }
     Carp::croak ('TixGrid size requires option pairs') if @args % 2;
     my %options = @args;
@@ -709,7 +789,7 @@ sub size ( $self, $what, @args ) {
         }
     }
     $self->_draw;
-    return $self;
+    return;
 }
 
 sub _format_coordinate ( $self, $axis, $value ) {
@@ -914,18 +994,10 @@ sub _draw_format_borders ( $self, $canvas ) {
 }
 
 sub format ( $self, $type, @args ) {
-    my $legacy =
-        !( @args >= 4 && defined( $args[0] ) && $args[0] =~ /\A(?:-?\d+|max|end)\z/ );
-    if ($legacy) {
-        if (@args) {
-            Carp::croak ('TixGrid format requires option pairs') if @args % 2;
-            $self->{_format}{$type} = {@args};
-        }
-        return $self->{_format}{$type} // {};
-    }
-    my ( $x1, $y1, $x2, $y2, @options_args ) = @args;
-    Carp::croak ('the format command can only be called by the -formatcmd handler')
+    Carp::croak (
+        'the "format" command can only be called by the -formatcmd handler of the tixGrid widget')
         unless $self->{_in_formatcmd};
+    my ( $x1, $y1, $x2, $y2, @options_args ) = @args;
     Carp::croak ('TixGrid format type must be grid or border')
         unless defined($type) && ( $type eq 'grid' || $type eq 'border' );
     Carp::croak ('TixGrid format requires x1 y1 x2 y2')
@@ -973,7 +1045,7 @@ sub format ( $self, $type, @args ) {
         y2      => $bottom,
         options => \%options,
         };
-    return $self;
+    return;
 }
 
 sub formatGrid ( $self, @args ) {
@@ -1011,11 +1083,7 @@ sub info ( $self, $what, @args ) {
         );
         return wantarray ? @bbox : \@bbox;
     }
-    if ( CORE::index( 'anchor', $name ) == 0 ) {
-        return unless $self->{_anchor};
-        return wantarray ? @{ $self->{_anchor} } : [ @{ $self->{_anchor} } ];
-    }
-    Carp::croak ("TixGrid info option must be bbox, exists or anchor");
+    Carp::croak (qq{unknown option "$what": must be bbox or exists});
 }
 
 sub xview ( $self, @args ) {
@@ -1056,8 +1124,8 @@ sub _margin_counts ( $self, $columns, $rows ) {
 }
 
 sub _cell_canvas ( $self, $x, $y ) {
-    my $columns = $self->size ('column') || 1;
-    my $rows    = $self->size ('row')    || 1;
+    my $columns = $self->_axis_count ('column') || 1;
+    my $rows    = $self->_axis_count ('row')    || 1;
     my ( $left, $top ) = $self->_margin_counts ( $columns, $rows );
     return $self->{_top_margin_canvas}
         if $top > 0 && $y < $top && $self->{_margin_top_active};
@@ -1140,9 +1208,9 @@ sub grid ($self) {
 }
 
 sub nearest ( $self, $x, $y ) {
-    my $max_x = $self->size ('column');
-    my $max_y = $self->size ('row');
-    return if $max_x < 1 || $max_y < 1 || $x < 0 || $y < 0;
+    my $max_x = $self->_axis_count ('column');
+    my $max_y = $self->_axis_count ('row');
+    return Tk86::list_result ( [] ) if $max_x < 1 || $max_y < 1 || $x < 0 || $y < 0;
     my ( $gx, $gy );
     my $position = 0;
     for my $column ( 0 .. $max_x - 1 ) {
@@ -1153,7 +1221,7 @@ sub nearest ( $self, $x, $y ) {
         }
         $position += $width;
     }
-    return unless defined($gx);
+    return Tk86::list_result ( [] ) unless defined($gx);
     $position = 0;
     for my $row ( 0 .. $max_y - 1 ) {
         my $height = $self->_row_height ($row);
@@ -1163,8 +1231,8 @@ sub nearest ( $self, $x, $y ) {
         }
         $position += $height;
     }
-    return unless defined($gy);
-    return ( $gx, $gy );
+    return Tk86::list_result ( [] ) unless defined($gy);
+    return Tk86::list_result ( [ $gx, $gy ] );
 }
 
 sub DirKey ( $self, $key ) {
@@ -1367,8 +1435,7 @@ sub _state_nearest ( $self, $x, $y ) {
 }
 
 sub _state_anchor ($self) {
-    my @anchor = $self->anchor ('get');
-    return @anchor >= 2 ? @anchor : ();
+    return $self->{_anchor} ? @{ $self->{_anchor} } : ();
 }
 
 sub _state_active_anchor ($self) {
@@ -1397,8 +1464,8 @@ sub _state_move_coords ( $self, $key, $x, $y ) {
         right => [  1,  0 ],
     );
     my $step  = $delta{ lc( defined($key) ? $key : '' ) } or return ( $x, $y );
-    my $max_x = $self->size ('column') - 1;
-    my $max_y = $self->size ('row') - 1;
+    my $max_x = $self->_axis_count ('column') - 1;
+    my $max_y = $self->_axis_count ('row') - 1;
     return unless $max_x >= 0 && $max_y >= 0;
     $x += $step->[0];
     $y += $step->[1];
@@ -1944,12 +2011,16 @@ sub mynearest ( $self, $x, $y ) {
 sub anchor ( $self, $operation = 'get', @args ) {
     if ( $operation eq 'set' && @args >= 2 ) {
         $self->{_anchor} = [ $args[0], $args[1] ];
+        return;
     }
     elsif ( $operation eq 'clear' ) {
         $self->{_anchor} = undef;
+        return;
     }
-    return Tk86::list_result ( $self->{_anchor} ) if $self->{_anchor};
-    return Tk86::list_result ( [] );
+    elsif ( $operation eq 'get' ) {
+        return Tk86::list_result ( $self->{_anchor} // [ -1, -1 ] );
+    }
+    Carp::croak (qq{wrong option "$operation", must be clear or get or set});
 }
 
 sub _range_keys ( $self, $x1, $y1, $x2, $y2 ) {
@@ -2047,9 +2118,9 @@ sub selection ( $self, $operation, @args ) {
         }
         return 0;
     }
-    elsif ( $operation eq 'get' ) {
-        my @values = map { split /,/ } sort keys %{ $self->{_selection} };
-        return Tk86::list_result ( \@values );
+    else {
+        Carp::croak (
+            qq{unknown option "$operation": must be adjust, clear, includes, set or toggle});
     }
     $self->_draw;
     return;
@@ -2085,8 +2156,8 @@ sub see ( $self, $x, $y ) {
     my $canvas = $self->{_grid_canvas};
     my $width  = $self->_grid_width  || 1;
     my $height = $self->_grid_height || 1;
-    my ( $left_margin, $top_margin ) =
-        $self->_margin_counts ( $self->size ('column') || 1, $self->size ('row') || 1 );
+    my ( $left_margin, $top_margin ) = $self->_margin_counts ( $self->_axis_count ('column') || 1,
+        $self->_axis_count ('row') || 1 );
     my $x_position = $self->_column_origin ($x) - $self->_column_origin ($left_margin);
     my $y_position = $self->_row_origin ($y) - $self->_row_origin ($top_margin);
     $x_position = 0 if $x_position < 0;
@@ -2191,7 +2262,7 @@ sub sort ( $self, $dimension, $start, $end, @args ) {
     my $first = $self->_normalize_index ( $axis, $start );
     my $last  = $self->_normalize_index ( $axis, $end );
     ( $first, $last ) = ( $last, $first ) if $last < $first;
-    my $count = $self->size ($axis);
+    my $count = $self->_axis_count ($axis);
     return $self                                       if $count < 1 || $first >= $count;
     $last = $count - 1                                 if $last >= $count;
     return $self                                       if $last <= $first;
@@ -2208,8 +2279,8 @@ sub sort ( $self, $dimension, $start, $end, @args ) {
         Carp::croak ("unknown TixGrid sort option: $option")
             unless $option =~ /\A-(?:type|order|key|command)\z/;
     }
-    my ( $left_margin, $top_margin ) =
-        $self->_margin_counts ( $self->size ('column') || 1, $self->size ('row') || 1 );
+    my ( $left_margin, $top_margin ) = $self->_margin_counts ( $self->_axis_count ('column') || 1,
+        $self->_axis_count ('row') || 1 );
     my $key =
         defined( $options{-key} )
         ? $self->_normalize_index ( $other_axis, $options{-key} )
@@ -2300,11 +2371,10 @@ sub _site ( $self, $name, @args ) {
         $operation = shift @args;
     }
     else {
-        $operation = 'set';
+        Carp::croak (qq{wrong option "$args[0]", must be clear or get or set});
     }
     if ( $operation eq 'get' ) {
-        my $site = $self->{$name} or return;
-        return wantarray ? @{$site} : [ @{$site} ];
+        return Tk86::list_result ( $self->{$name} // [ -1, -1 ] );
     }
     if ( $operation eq 'set' ) {
         Carp::croak ("TixGrid $label set requires x and y") unless @args >= 2;
@@ -2312,14 +2382,14 @@ sub _site ( $self, $name, @args ) {
         my $y = _check_coordinate ( "$label y coordinate", $args[1] );
         $self->{$name} = [ $x, $y ];
         $self->_draw_drag_feedback;
-        return wantarray ? ( $x, $y ) : [ $x, $y ];
+        return;
     }
     if ( $operation eq 'clear' ) {
         delete $self->{$name};
         $self->_draw_drag_feedback;
         return;
     }
-    Carp::croak ("TixGrid $label must be get, set or clear");
+    return;
 }
 
 sub dragsite ( $self, @args ) {
@@ -2418,7 +2488,12 @@ sub DropSelection ( $self, $x, $y, $text = undef ) {
     return $self->PasteSelection ( $x, $y );
 }
 
-sub bdtype ( $self, @args ) { $self->{_bdtype} = [@args]; return }
+sub bdtype ( $self, @args ) {
+    Carp::croak (qq{wrong # args: should be ".tixgrid bdtype x y ?xbdWidth ybdWidth?"})
+        if @args < 2;
+    $self->{_bdtype} = [@args];
+    return;
+}
 
 sub geometryinfo ( $self, @args ) {
     my $canvas = $self->{_grid_canvas};
@@ -2571,16 +2646,16 @@ sub _generate_drag_event ( $self, $event ) {
 sub _active_cell ($self) {
     return @{ $self->{_cursor} } if $self->{_cursor};
     return @{ $self->{_anchor} } if $self->{_anchor};
-    my $max_x = $self->size ('column') - 1;
-    my $max_y = $self->size ('row') - 1;
+    my $max_x = $self->_axis_count ('column') - 1;
+    my $max_y = $self->_axis_count ('row') - 1;
     return unless $max_x >= 0 && $max_y >= 0;
     return ( 0, 0 );
 }
 
 sub _move_active_to ( $self, $x, $y ) {
     return if $self->_disabled;
-    my $max_x = $self->size ('column') - 1;
-    my $max_y = $self->size ('row') - 1;
+    my $max_x = $self->_axis_count ('column') - 1;
+    my $max_y = $self->_axis_count ('row') - 1;
     return if $max_x < 0 || $max_y < 0;
     $x               = $max_x if $x eq 'end';
     $y               = $max_y if $y eq 'end';
@@ -2598,8 +2673,8 @@ sub _move_active_to ( $self, $x, $y ) {
 
 sub _extend_active ( $self, $dx, $dy ) {
     return if $self->_disabled;
-    my $max_x = $self->size ('column') - 1;
-    my $max_y = $self->size ('row') - 1;
+    my $max_x = $self->_axis_count ('column') - 1;
+    my $max_y = $self->_axis_count ('row') - 1;
     return if $max_x < 0 || $max_y < 0;
     my ( $anchor_x, $anchor_y ) =
         $self->{_anchor}
@@ -2852,8 +2927,8 @@ sub _edit_next ( $self, $direction ) {
     my $editor = $self->{_editor} or return;
     my ( $x, $y ) = ( $editor->{x}, $editor->{y} );
     $self->editApply;
-    my $max_x = $self->size ('column') - 1;
-    my $max_y = $self->size ('row') - 1;
+    my $max_x = $self->_axis_count ('column') - 1;
+    my $max_y = $self->_axis_count ('row') - 1;
     $max_x = $x if $max_x < $x;
     $max_y = $y if $max_y < $y;
     my $next_x = $x + $direction;
@@ -3242,10 +3317,10 @@ sub _call_sizecmd ($self) {
 sub _draw ($self) {
     my $canvas = $self->{_grid_canvas};
     $self->_close_editor (0);
-    my $select_cols = $self->size ('column') || 1;
-    my $select_rows = $self->size ('row')    || 1;
-    my $grid_width  = $self->_grid_width     || $self->_column_width (0);
-    my $grid_height = $self->_grid_height    || $self->_row_height (0);
+    my $select_cols = $self->_axis_count ('column') || 1;
+    my $select_rows = $self->_axis_count ('row')    || 1;
+    my $grid_width  = $self->_grid_width            || $self->_column_width (0);
+    my $grid_height = $self->_grid_height           || $self->_row_height (0);
     my ( $left_margin, $top_margin ) = $self->_margin_counts ( $select_cols, $select_rows );
     $self->{_formats} = [];
 

@@ -62,16 +62,19 @@ is ( $tlist->entrycget ( 0, '-background' ), 'red', 'TList entry itemconfigure' 
 $tlist->anchor    ( 'set', 0 );
 $tlist->selection ( 'set', 1 );
 is        ( $tlist->info ('anchor'), 0, 'TList selection does not replace the anchor' );
-is_deeply ( [ $tlist->selection ('get') ], [1], 'TList selection set keeps the selected row' );
+is_deeply ( [ $tlist->info ('selection') ], [1], 'TList selection set keeps the selected row' );
 
 my $grid = $mw->TixGrid;
 $grid->set ( 0, 0, -text => 'left' );
 $grid->set ( 2, 0, -text => 'right' );
 is_deeply ( [ $grid->nearest ( 84, 2 ) ], [ 1, 0 ], 'nearest returns an empty cell within bounds' );
-is_deeply ( [ $grid->dragsite ( 1, 2 ) ], [ 1, 2 ], 'dragsite stores coordinates' );
-is_deeply ( [ $grid->dropsite ( 3, 4 ) ], [ 3, 4 ], 'dropsite stores coordinates' );
-$grid->format ( 'grid', -color => '#ff0000' );
-is ( $grid->format ('grid')->{-color}, '#ff0000', 'format stores grid format' );
+is        ( $grid->dragsite ( 'set', 1, 2 ), undef, 'dragsite set returns undef' );
+is_deeply ( [ $grid->dragsite ('get') ], [ 1, 2 ], 'dragsite get returns coordinates' );
+is        ( $grid->dropsite ( 'set', 3, 4 ), undef, 'dropsite set returns undef' );
+is_deeply ( [ $grid->dropsite ('get') ], [ 3, 4 ], 'dropsite get returns coordinates' );
+my $direct_format = eval { $grid->format ( 'grid', -color => '#ff0000' ); 1 };
+ok   ( !$direct_format, 'TixGrid format is restricted to -formatcmd' );
+like ( $@, qr/-formatcmd handler/, 'TixGrid direct format reports restriction' );
 $grid->configure ( -gridded => 1 );
 is ( $grid->cget ('-gridded'), 1, 'TixGrid gridded option' );
 

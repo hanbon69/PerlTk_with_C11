@@ -57,7 +57,7 @@ $hlist->_call_callback ( $hlist->_option ('-dropcommand'), 'row0', 'row1' );
 is_deeply ( $drop_pair, [ 0, 1 ], 'image TList dropcommand maps names to indexes' );
 $list->selection ( 'set', 0 );
 is_deeply ( [ $list->info ('selection') ], [0], 'image TList selection maps to entry index' );
-is        ( $list->nearest (10), 0, 'image TList nearest maps a row to an entry' );
+is        ( $list->nearest ( 0, 10 ), 0, 'image TList nearest maps a row to an entry' );
 
 $list->entryconfigure ( 0, -image => $blue );
 $mw->update;

@@ -243,20 +243,21 @@ sub listbox_row_y {
     $tlist->anchor    ( 'set', 0 );
     $tlist->selection ( 'set', 1 );
     is        ( $tlist->info ('anchor'), 0, 'TList selection set does not replace the anchor' );
-    is_deeply ( [ $tlist->selection ('get') ], [1], 'TList selection set keeps the selected row' );
+    is_deeply ( [ $tlist->info ('selection') ], [1], 'TList selection set keeps the selected row' );
 
     $tlist->anchor    ( 'set', 2 );
     $tlist->selection ('clear');
     $tlist->selection ( 'set', 0 );
-    is        ( $tlist->KeyboardBrowse, $tlist, 'TList KeyboardBrowse returns the widget' );
-    is_deeply ( [ $tlist->selection ('get') ], [2], 'TList KeyboardBrowse selects the anchor row' );
-    is        ( $browse, 2, 'TList KeyboardBrowse invokes browsecmd for the anchor' );
+    is ( $tlist->KeyboardBrowse, $tlist, 'TList KeyboardBrowse returns the widget' );
+    is_deeply ( [ $tlist->info ('selection') ], [2],
+        'TList KeyboardBrowse selects the anchor row' );
+    is ( $browse, 2, 'TList KeyboardBrowse invokes browsecmd for the anchor' );
 
     $tlist->anchor    ( 'set', 1 );
     $tlist->selection ('clear');
     $tlist->selection ( 'set', 0 );
     is ( $tlist->KeyboardActivate, $tlist, 'TList KeyboardActivate returns the widget' );
-    is_deeply ( [ $tlist->selection ('get') ],
+    is_deeply ( [ $tlist->info ('selection') ],
         [1], 'TList KeyboardActivate selects the anchor row' );
     is ( $command, 1, 'TList KeyboardActivate invokes the command for the anchor' );
 
@@ -267,7 +268,7 @@ sub listbox_row_y {
     ( $browse, $command ) = ( undef, undef );
     $tlist->KeyboardBrowse;
     $tlist->KeyboardActivate;
-    is_deeply ( [ $tlist->selection ('get') ],
+    is_deeply ( [ $tlist->info ('selection') ],
         [0], 'disabled TList keyboard actions do not replace the selection' );
     ok ( !defined $browse && !defined $command,
         'disabled TList keyboard actions do not invoke callbacks' );
@@ -279,7 +280,7 @@ sub listbox_row_y {
     $tlist->selection       ( 'set', 0 );
     $listbox->eventGenerate ( '<space>', -when => 'now' );
     $mw->update;
-    is_deeply ( [ $tlist->selection ('get') ], [1], 'TList space binding selects the anchor row' );
+    is_deeply ( [ $tlist->info ('selection') ], [1], 'TList space binding selects the anchor row' );
     is        ( $browse, 1, 'TList space binding invokes browsecmd for the anchor' );
 
     $tlist->anchor          ( 'set', 2 );
@@ -287,8 +288,9 @@ sub listbox_row_y {
     $tlist->selection       ( 'set', 0 );
     $listbox->eventGenerate ( '<Return>', -when => 'now' );
     $mw->update;
-    is_deeply ( [ $tlist->selection ('get') ], [2], 'TList Return binding selects the anchor row' );
-    is        ( $command, 2, 'TList Return binding invokes the command for the anchor' );
+    is_deeply ( [ $tlist->info ('selection') ], [2],
+        'TList Return binding selects the anchor row' );
+    is ( $command, 2, 'TList Return binding invokes the command for the anchor' );
 
     $tlist->configure ( -selectmode => 'extended' );
     $tlist->anchor    ( 'set', 0 );
@@ -299,7 +301,7 @@ sub listbox_row_y {
     $listbox->eventGenerate ( '<Shift-Button-1>', -x => 5, -y => $y1, -when => 'now' );
     $mw->update;
     is_deeply (
-        [ $tlist->selection ('get') ],
+        [ $tlist->info ('selection') ],
         [ 0, 1 ],
         'TList Shift-Button-1 extends the selection'
     );
@@ -307,7 +309,7 @@ sub listbox_row_y {
     $listbox->eventGenerate ( '<Control-Button-1>', -x => 5, -y => $y2, -when => 'now' );
     $mw->update;
     is_deeply (
-        [ $tlist->selection ('get') ],
+        [ $tlist->info ('selection') ],
         [ 0, 1, 2 ],
         'TList Control-Button-1 adds an entry without native double-toggle'
     );
@@ -315,7 +317,7 @@ sub listbox_row_y {
     $listbox->eventGenerate ( '<Control-Button-1>', -x => 5, -y => $y2, -when => 'now' );
     $mw->update;
     is_deeply (
-        [ $tlist->selection ('get') ],
+        [ $tlist->info ('selection') ],
         [ 0, 1 ],
         'TList Control-Button-1 toggles an included entry off'
     );
@@ -354,15 +356,16 @@ sub listbox_row_y {
     focus_widget ($canvas);
     $canvas->eventGenerate ( '<space>', -when => 'now' );
     $mw->update;
-    is_deeply ( [ $tlist->selection ('get') ], [1], 'image TList space selects the anchor entry' );
+    is_deeply ( [ $tlist->info ('selection') ], [1], 'image TList space selects the anchor entry' );
     is        ( $browse, 1, 'image TList space invokes TList browsecmd' );
 
     $tlist->anchor         ( 'set', 2 );
     $tlist->selection      ( 'set', 0 );
     $canvas->eventGenerate ( '<Return>', -when => 'now' );
     $mw->update;
-    is_deeply ( [ $tlist->selection ('get') ], [2], 'image TList Return selects the anchor entry' );
-    is        ( $command, 2, 'image TList Return invokes TList command' );
+    is_deeply ( [ $tlist->info ('selection') ], [2],
+        'image TList Return selects the anchor entry' );
+    is ( $command, 2, 'image TList Return invokes TList command' );
 
     $tlist->destroy;
 }

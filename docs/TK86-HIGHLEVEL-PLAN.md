@@ -124,4 +124,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Tk 공통 유틸리티·Widget 보조 메서드 계약 래퍼
 - Listbox·Entry·Spinbox·Scale·Scrollbar·Canvas·Text 위젯 메서드 반환·조회 계약 래퍼
 - Tree·DirTree·Dirlist Tk 8.4 모드·인디케이터·정렬·콜백 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **173개 프로그램·39957건 통과**
+- HList·TList·TixGrid Tk 8.4 반환·조회·DItem 옵션·selection/site·format 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **174개 프로그램·40249건 통과**

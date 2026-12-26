@@ -4,6 +4,19 @@ use Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
+sub grid_selection {
+    my ($grid) = @_;
+    my $unit = $grid->{_options}{-selectunit} // 'row';
+    return map { 0 + $_ } sort { $a <=> $b } keys %{ $grid->{_selection} }
+        if $unit ne 'cell';
+    return map { split /,/ } sort keys %{ $grid->{_selection} };
+}
+
+sub size_values {
+    my ( $grid, $dim, $index ) = @_;
+    return [ Tk86::splitList ( scalar $grid->size ( $dim, $index ) ) ];
+}
+
 my $mw   = Tk86::MainWindow->new;
 my $grid = $mw->TixGrid;
 isa_ok ( $grid, 'Tk86::TixGrid' );
@@ -19,9 +32,9 @@ my @cell_option_rows = $grid->entryconfigure ( 0, 0 );
 ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-text' } @cell_option_rows ),
     'entryconfigure returns cell option rows' );
 my $cell_text_row = $grid->entryconfigure ( 0, 0, '-text' );
-is ( $cell_text_row->[4],    '(0,0)', 'entryconfigure queries one cell option' );
-is ( $grid->size ('column'), 2,       'column size' );
-is ( $grid->size ('row'),    2,       'row size' );
+is ( $cell_text_row->[4],           '(0,0)', 'entryconfigure queries one cell option' );
+is ( $grid->_axis_count ('column'), 2,       'column size' );
+is ( $grid->_axis_count ('row'),    2,       'row size' );
 
 $grid->configure ( -selectunit => 'column' );
 $grid->selection ( 'set', 1, 0 );
@@ -43,7 +56,7 @@ is_deeply ( \@nearest, [ 0, 0 ], 'nearest finds populated cell' );
 my @none = $grid->nearest ( 4, 200 );
 is ( scalar(@none), 0, 'nearest empty outside populated cells' );
 
-my @got = $grid->selection ('get');
+my @got = grid_selection ($grid);
 is ( scalar(@got), 2, 'selection get returns cell coordinates' );
 $grid->selectionToggle ( 1, 1 );
 ok ( $grid->selection ( 'includes', 1, 1 ), 'selectionToggle adds a cell' );
@@ -55,9 +68,9 @@ ok ( $grid->selection ( 'includes', 1, 0 ), 'selectionAdjust covers the range en
 $grid->selection ('clear');
 
 $grid->delete ( 'row', 0 );
-is ( $grid->size ('row'), 2, 'delete row keeps remaining row index' );
+is ( $grid->_axis_count ('row'), 2, 'delete row keeps remaining row index' );
 $grid->delete ('all');
-is ( $grid->size ('column'), 0, 'delete all' );
+is ( $grid->_axis_count ('column'), 0, 'delete all' );
 
 $grid->pack ( -fill => 'both', -expand => 1 );
 $grid->set  ( 2, 1, -text => 'edit me' );
@@ -155,10 +168,10 @@ my $sel_y0 = 10 - $canvas->canvasy (0);
 my $sel_x1 = 120 - $canvas->canvasx (0);
 my $sel_y1 = 30 - $canvas->canvasy (0);
 $grid->_button_press ( $sel_x0, $sel_y0, 0 );
-is_deeply ( [ $grid->selection ('get') ], [ 0, 0 ], 'plain click selects a single cell' );
+is_deeply ( [ grid_selection ($grid) ], [ 0, 0 ], 'plain click selects a single cell' );
 $grid->_button_press ( $sel_x1, $sel_y1, 1 );
 is_deeply (
-    [ $grid->selection ('get') ],
+    [ grid_selection ($grid) ],
     [ 0, 0, 0, 1, 1, 0, 1, 1 ],
     'Shift-click extends the cell range'
 );
@@ -169,13 +182,13 @@ $grid->selection       ('clear');
 $grid->_move_active_to ( 0, 0 );
 $canvas->eventGenerate ('<Shift-Right>');
 is_deeply (
-    [ $grid->selection ('get') ],
+    [ grid_selection ($grid) ],
     [ 0, 0, 1, 0 ],
     'Shift-Right extends the cell range horizontally'
 );
 $canvas->eventGenerate ('<Shift-Down>');
 is_deeply (
-    [ $grid->selection ('get') ],
+    [ grid_selection ($grid) ],
     [ 0, 0, 0, 1, 1, 0, 1, 1 ],
     'Shift-Down extends the cell range vertically'
 );
@@ -209,7 +222,7 @@ is_deeply ( [ $grid->dragsite ('get') ], [ 0, 0 ], 'dragsite set and get' );
 $grid->dropsite ( 'set', 1, 1 );
 is_deeply ( [ $grid->dropsite ('get') ], [ 1, 1 ], 'dropsite set and get' );
 $grid->dragsite ('clear');
-is_deeply ( [ $grid->dragsite ('get') ], [], 'dragsite clear' );
+is_deeply ( [ $grid->dragsite ('get') ], [ -1, -1 ], 'dragsite clear' );
 
 my @drag_args;
 my @drop_args;
@@ -280,7 +293,7 @@ $row_grid->set ( 1, 0, -text => 'r1' );
 $row_grid->set ( 0, 1, -text => 's0' );
 $row_grid->set ( 1, 1, -text => 's1' );
 $row_grid->selectionSet ( 0, 0, 0, 1 );
-is_deeply ( [ $row_grid->selection ('get') ], [ 0, 1 ], 'row selection stores row keys' );
+is_deeply ( [ grid_selection ($row_grid) ], [ 0, 1 ], 'row selection stores row keys' );
 is        ( $row_grid->selectionIncludes ( 0, 0 ), 1, 'row selection includes first row' );
 is        ( $row_grid->selectionIncludes ( 1, 1 ), 1, 'row selection includes second row' );
 $row_grid->selectionClear ( 0, 0 );
@@ -293,7 +306,7 @@ $column_grid->set ( 0, 1, -text => 'c1' );
 $column_grid->set ( 1, 0, -text => 'd0' );
 $column_grid->set ( 1, 1, -text => 'd1' );
 $column_grid->selectionSet ( 0, 0, 1, 0 );
-is_deeply ( [ $column_grid->selection ('get') ], [ 0, 1 ], 'column selection stores column keys' );
+is_deeply ( [ grid_selection ($column_grid) ], [ 0, 1 ], 'column selection stores column keys' );
 is        ( $column_grid->selectionIncludes ( 0, 0 ), 1, 'column selection includes first column' );
 is ( $column_grid->selectionIncludes ( 1, 1 ), 1, 'column selection includes second column' );
 $column_grid->selectionClear ( 1, 0 );
@@ -318,7 +331,7 @@ is_deeply (
 );
 is_deeply ( [ $meta->info ( 'bbox', 1, 0 ) ], [], 'info bbox is empty for an empty cell' );
 $meta->anchor ( 'set', 2, 1 );
-is_deeply ( [ $meta->info ('anchor') ], [ 2, 1 ], 'info anchor reports the anchor cell' );
+is_deeply ( [ $meta->anchorGet ], [ 2, 1 ], 'anchorGet reports the anchor cell' );
 my @xview = $meta->xview;
 my @yview = $meta->yview;
 is ( scalar(@xview), 2, 'xview delegates to the canvas' );
@@ -357,13 +370,13 @@ $sized->set ( 1, 0, -text => 'w1' );
 $sized->set ( 0, 1, -text => 'h1' );
 $mw->update;
 is_deeply (
-    [ $sized->size ( 'column', 0 ) ],
+    size_values ( $sized, 'column', 0 ),
     [ '-size', 'default', '-pad0', 2, '-pad1', 2 ],
     'size reports the default column settings'
 );
 $sized->size ( 'column', 0, -size => 120, -pad0 => 3, -pad1 => 5 );
 is_deeply (
-    [ $sized->size ( 'column', 0 ) ],
+    size_values ( $sized, 'column', 0 ),
     [ '-size', 120, '-pad0', 3, '-pad1', 5 ],
     'size stores column settings'
 );
@@ -379,13 +392,13 @@ is_deeply ( [ $sized->info ( 'bbox', 0, 0 ) ],
     [ 0, 0, 128, 60 ], 'row size changes the cell bbox' );
 is_deeply ( [ $sized->nearest ( 10, 61 ) ], [ 0, 1 ], 'nearest uses the configured row height' );
 $sized->size ( 'column', 3, -size => 100 );
-is ( $sized->size ('column'), 4, 'explicit size extends the column count' );
+is ( $sized->_axis_count ('column'), 4, 'explicit size extends the column count' );
 $sized->size ( 'column', 1, -size => 'auto' );
-is ( ( $sized->size ( 'column', 1 ) )[1], 'auto', 'size accepts auto' );
+is ( size_values ( $sized, 'column', 1 )->[1], 'auto', 'size accepts auto' );
 $sized->size ( 'column', 1, -size => '5chars' );
-is ( ( $sized->size ( 'column', 1 ) )[1], '5chars', 'size accepts character widths' );
+is ( size_values ( $sized, 'column', 1 )->[1], '5chars', 'size accepts character widths' );
 $sized->size ( 'column', 'default', -size => 90 );
-is ( ( $sized->size ( 'column', 2 ) )[1], 90, 'default size applies to unset columns' );
+is ( size_values ( $sized, 'column', 2 )->[1], 90, 'default size applies to unset columns' );
 
 $sized->selection ( 'set', 0, 0 );
 $mw->update;
@@ -521,12 +534,14 @@ my $bad_format_args = eval {
 ok   ( !$bad_format_args, 'odd format options are rejected' );
 like ( $@, qr/option pairs/, 'odd format options report an error' );
 
-$fmt->format    ( 'grid', -color => '#ff00ff' );
-$fmt->configure ( -gridded => 1 );
+my $legacy_format = eval { $fmt->format ( 'grid', -color => '#ff00ff' ); 1 };
+ok   ( !$legacy_format, 'direct format outside -formatcmd is rejected' );
+like ( $@, qr/-formatcmd handler/, 'direct format error names the handler' );
+$fmt->configure ( -gridded => 1, -bordercolor => '#ff00ff' );
 $mw->update;
 my @format_grid_lines = Tk86::splitList ( $fmt_canvas->find ( 'withtag', 'grid' ) );
 is ( $fmt_canvas->itemcget ( $format_grid_lines[0], '-fill' ),
-    '#ff00ff', 'legacy format grid color controls grid lines' );
+    '#ff00ff', 'bordercolor controls grid lines' );
 
 my $margins = $mw->TixGrid ( -leftmargin => 1, -topmargin => 1 );
 $margins->pack;
@@ -655,11 +670,11 @@ cmp_ok (
 
 $frozen_left->eventGenerate ( '<Button-1>', -x => 10, -y => 10 );
 $mw->update;
-my @left_selection = $frozen->selection ('get');
+my @left_selection = grid_selection ($frozen);
 is ( $left_selection[0], 0, 'left margin click selects the margin column' );
 $frozen_top->eventGenerate ( '<Button-1>', -x => 100, -y => 5 );
 $mw->update;
-my @top_selection = $frozen->selection ('get');
+my @top_selection = grid_selection ($frozen);
 is ( $top_selection[1], 0, 'top margin click selects the margin row' );
 
 $frozen->editSet ( 0, 2 );
@@ -740,8 +755,9 @@ $size_sort->set  ( 1, 1, -text => 'a' );
 $size_sort->size ( 'column', 0, -size => 100 );
 $size_sort->size ( 'column', 1, -size => 50 );
 $size_sort->sort ( 'column', 0, 1, -key => 1 );
-is ( ( $size_sort->size ( 'column', 0 ) )[1], 50, 'column sort moves the first size setting' );
-is ( ( $size_sort->size ( 'column', 1 ) )[1], 100, 'column sort moves the second size setting' );
+is ( size_values ( $size_sort, 'column', 0 )->[1], 50, 'column sort moves the first size setting' );
+is ( size_values ( $size_sort, 'column', 1 )->[1],
+    100, 'column sort moves the second size setting' );
 
 my $bad_sort_type = eval { $sort_grid->sort ( 'rows', 0, 2, -type => 'broken' ); 1 };
 ok   ( !$bad_sort_type, 'invalid sort type is rejected' );
@@ -926,9 +942,9 @@ $disabled->{_cursor} = [ 0, 0 ];
 $disabled->_keyboard_select;
 $disabled->_keyboard_invoke;
 $disabled->_double_click ( 10, 10 );
-is ( join( '|', $disabled->selection ('get') ), '', 'disabled grid ignores keyboard selection' );
-is ( $disabled_browse,                          0,  'disabled grid ignores browse callbacks' );
-is ( $disabled_command,                         0,  'disabled grid ignores command callbacks' );
+is ( join( '|', grid_selection ($disabled) ), '', 'disabled grid ignores keyboard selection' );
+is ( $disabled_browse,                        0,  'disabled grid ignores browse callbacks' );
+is ( $disabled_command,                       0,  'disabled grid ignores command callbacks' );
 ok ( !$disabled->{_editor}, 'disabled grid does not open an editor' );
 is ( $disabled->DropSelection ( 0, 0, 'ignored' ), undef, 'disabled grid ignores external drops' );
 is ( $disabled->get ( 0, 0, '-text' ), 'disabled-cell',   'disabled grid keeps its cell text' );

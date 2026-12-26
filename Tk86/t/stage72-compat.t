@@ -22,8 +22,11 @@ my $mw = Tk86::MainWindow->new;
         [ 'a', 'd', 'b', 'c' ],
         'HList -before inserts before sibling'
     );
-    is ( $list->entrycget ( 'd', '-before' ),
-        undef, 'HList -before is a creation-only insertion option' );
+    ok (
+        !eval { $list->entrycget ( 'd', '-before' ); 1 },
+        'HList -before is a creation-only insertion option'
+    );
+    like ( $@, qr/unknown option "-before"/, 'HList -before is not queryable' );
 
     $list->add ( 'e', -text => 'E', -after => 'a' );
     $list->add ( 'f', -text => 'F', -at    => 0 );

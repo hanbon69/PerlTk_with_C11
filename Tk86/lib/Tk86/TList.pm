@@ -407,6 +407,11 @@ sub _visible_entries ($self) {
 }
 
 sub _refresh ($self) {
+    for my $site (qw(_dragsite _dropsite)) {
+        next unless $self->{$site};
+        delete $self->{$site}
+            unless grep { $_ == $self->{$site} } @{ $self->{_entries} };
+    }
     my @selected_paths;
     my @selected_rows = $self->{_list}->curselection;
     for my $row (@selected_rows) {
@@ -447,7 +452,16 @@ sub _refresh ($self) {
         }
         if ( $entry->{item_options} && %{ $entry->{item_options} } ) {
             my %options = %{ $entry->{item_options} };
-            delete $options{-image}                 if $self->{_image_mode};
+            delete $options{-image} if $self->{_image_mode};
+            delete $options{-itemtype};
+            delete $options{-state};
+            delete $options{-data};
+            delete $options{-style};
+            delete $options{-underline};
+            delete $options{-showimage};
+            delete $options{-showtext};
+            delete $options{-window};
+            delete $options{-bitmap};
             $list->itemconfigure ( $row, %options ) if %options;
         }
     }
@@ -475,29 +489,57 @@ sub _new_entry ( $self, %entry ) {
 
 sub insert ( $self, $index, @items ) {
     my @added;
-    for my $item (@items) {
-        my $text  = ref($item) eq 'ARRAY' ? $item->[1] : $item;
-        my $path  = ref($item) eq 'ARRAY' ? $item->[0] : $item;
-        my $image = ref($item) eq 'ARRAY' ? $item->[2] : undef;
-        push @added,
-            $self->_new_entry (
-            path   => $path,
-            text   => $text,
-            image  => $image,
-            parent => $self->_parent_for ( $path, \@added ),
-            );
+    my $first_added;
+    my $option_pairs =
+           @items >= 2
+        && @items % 2 == 0
+        && defined( $items[0] )
+        && !ref( $items[0] )
+        && $items[0] =~ /\A-[A-Za-z]/
+        && !grep { ref( $items[$_] ) } grep { $_ % 2 == 0 } 0 .. $#items;
+    if ($option_pairs) {
+        my %opts = @items;
+        my $text = delete $opts{-text};
+        $text = '' unless defined $text;
+        my $itemtype     = delete $opts{-itemtype} // $self->_option ('-itemtype') // 'text';
+        my $path         = $text;
+        my %item_options = %opts;
+        $item_options{-itemtype} = $itemtype;
+        my $entry = $self->_new_entry (
+            path         => $path,
+            text         => $text,
+            parent       => $self->_parent_for ( $path, [] ),
+            item_options => \%item_options,
+        );
+        push @added, $entry;
     }
+    else {
+        for my $item (@items) {
+            my $text  = ref($item) eq 'ARRAY' ? $item->[1] : $item;
+            my $path  = ref($item) eq 'ARRAY' ? $item->[0] : $item;
+            my $image = ref($item) eq 'ARRAY' ? $item->[2] : undef;
+            push @added,
+                $self->_new_entry (
+                path   => $path,
+                text   => $text,
+                image  => $image,
+                parent => $self->_parent_for ( $path, \@added ),
+                );
+        }
+    }
+    my $at;
     if ( $index eq 'end' ) {
+        $at = scalar @{ $self->{_entries} };
         push @{ $self->{_entries} }, @added;
     }
     else {
-        my $at = $index =~ /\A-?\d+\z/ ? $index : scalar @{ $self->{_entries} };
+        $at = $index =~ /\A-?\d+\z/ ? $index : scalar @{ $self->{_entries} };
         $at = 0                             if $at < 0;
         $at = scalar @{ $self->{_entries} } if $at > scalar @{ $self->{_entries} };
         splice @{ $self->{_entries} }, $at, 0, @added;
     }
     $self->_refresh;
-    return;
+    return $at;
 }
 
 sub addchild ( $self, $parent, @items ) {
@@ -560,19 +602,38 @@ sub delete ( $self, $operation, @args ) {
         $self->_refresh;
         return;
     }
-    my $index =
-          $operation eq 'entry'
-        ? $self->_entry_index ( $args[0] )
-        : $self->_entry_index ($operation);
-    return unless defined($index);
-    my $entry = splice @{ $self->{_entries} }, $index, 1;
+    if ( $operation eq 'entry' ) {
+        my $index = $self->_entry_index ( $args[0] );
+        return unless defined($index);
+        my $entry = splice @{ $self->{_entries} }, $index, 1;
+        $self->{_list}->selectionClear ( 0, 'end' );
+        $self->{_anchor} = undef;
+        if ($entry) {
+            for my $child ( @{ $self->{_entries} } ) {
+                $child->{parent} = $entry->{parent} if $child->{parent} eq $entry->{path};
+            }
+        }
+        $self->_refresh;
+        return;
+    }
+    my $size = scalar @{ $self->{_entries} };
+    return unless $size;
+    my $from = $operation eq 'end' ? $size - 1 : $self->_entry_index ($operation);
+    return unless defined($from);
+    my $to = @args ? $self->_entry_index ( $args[0] ) : $from;
+    return unless defined($to);
+    ( $from, $to ) = ( $to, $from ) if $to < $from;
+    $from = 0         if $from < 0;
+    $to   = $size - 1 if $to >= $size;
+    return if $from > $to;
+    my @removed = splice @{ $self->{_entries} }, $from, $to - $from + 1;
     $self->{_list}->selectionClear ( 0, 'end' );
     $self->{_anchor} = undef;
-    if ($entry) {
+
+    for my $entry (@removed) {
         for my $child ( @{ $self->{_entries} } ) {
             $child->{parent} = $entry->{parent} if $child->{parent} eq $entry->{path};
         }
-        $self->{_anchor} = undef if defined( $self->{_anchor} ) && $self->{_anchor} == $index;
     }
     $self->_refresh;
     return;
@@ -590,34 +651,117 @@ sub itemconfigure ( $self, @args ) {
     return $self->entryconfigure (@args);
 }
 
-sub entrycget ( $self, $index, $option ) {
-    my $entry = $self->_entry ($index) or return;
-    return $entry->{text}                  if $option eq '-text';
-    return $entry->{item_options}{$option} if exists $entry->{item_options}{$option};
-    my $row = $entry->{visible_index};
-    if ( defined($row) ) {
-        return $self->{_list}->itemcget ( $row, $option );
+sub _ditem_specs ( $self, $type = undef ) {
+    $type = 'text' unless defined($type) && length($type);
+    if ( $type eq 'image' ) {
+        return (
+            [ '-itemtype', 'itemType',   'ItemType',   'image' ],
+            [ '-image',    'image',      'Image',      '' ],
+            [ '-style',    'imageStyle', 'ImageStyle', '' ],
+        );
     }
-    return $entry->{item_options}{$option};
+    if ( $type eq 'imagetext' ) {
+        return (
+            [ '-bitmap',    'bitmap',         'Bitmap',         '' ],
+            [ '-image',     'image',          'Image',          '' ],
+            [ '-itemtype',  'itemType',       'ItemType',       'imagetext' ],
+            [ '-showimage', 'showImage',      'ShowImage',      1 ],
+            [ '-showtext',  'showText',       'ShowText',       1 ],
+            [ '-style',     'imageTextStyle', 'ImageTextStyle', '' ],
+            [ '-text',      'text',           'Text',           '' ],
+            [ '-underline', 'underline',      'Underline',      -1 ],
+        );
+    }
+    if ( $type eq 'window' ) {
+        return (
+            [ '-itemtype', 'itemType',    'ItemType',    'window' ],
+            [ '-style',    'windowStyle', 'WindowStyle', '' ],
+            [ '-window',   'window',      'Window',      '' ],
+        );
+    }
+    return (
+        [ '-itemtype',  'itemType',  'ItemType',  'text' ],
+        [ '-style',     'textStyle', 'TextStyle', '' ],
+        [ '-text',      'text',      'Text',      '' ],
+        [ '-underline', 'underline', 'Underline', -1 ],
+    );
 }
 
-sub _entry_option_row ( $self, $index, $entry, $option ) {
-    return [
-        $option,
-        $option =~ s/\A-//r,
-        ucfirst( $option =~ s/\A-//r ),
-        undef, $self->entrycget ( $index, $option )
-    ];
+sub _entry_type ( $self, $entry ) {
+    return $entry->{item_options}{-itemtype} // $self->_option ('-itemtype') // 'text';
+}
+
+sub _entry_item_defaults ( $self, $entry ) {
+    my ( %defaults, @order );
+    for my $spec ( $self->_ditem_specs ( $self->_entry_type ($entry) ) ) {
+        push @order, $spec->[0];
+        $defaults{ $spec->[0] } = $spec->[3];
+    }
+    $defaults{-state} = undef;
+    $defaults{-data}  = undef;
+    return ( \%defaults, \@order );
+}
+
+sub _entry_value ( $self, $entry, $option ) {
+    my ( $defaults, $order ) = $self->_entry_item_defaults ($entry);
+    return $entry->{text} if $option eq '-text';
+    return $entry->{item_options}{$option}
+        if exists $entry->{item_options}{$option};
+    if ( $self->{_image_mode} && ( $option eq '-image' || $option eq '-bitmap' ) ) {
+        return $entry->{image} if defined $entry->{image} && $option eq '-image';
+    }
+    my $row = $entry->{visible_index};
+    if (
+        defined($row)
+        && (   $self->{_image_mode}
+            || !exists $defaults->{$option}
+            || !defined $defaults->{$option}
+            || $defaults->{$option} eq '' )
+        )
+    {
+        my $value = eval { $self->{_list}->itemcget ( $row, $option ) };
+        return $value unless $@;
+    }
+    return $defaults->{$option} if exists $defaults->{$option};
+    if ( defined($row) ) {
+        my $value = eval { $self->{_list}->itemcget ( $row, $option ) };
+        return $value unless $@;
+    }
+    Carp::croak (qq{unknown option "$option"});
+}
+
+sub _entry_names ( $self, $entry ) {
+    my ( $defaults, $order ) = $self->_entry_item_defaults ($entry);
+    my @names = @{$order};
+    unshift @names, '-text' unless grep { $_ eq '-text' } @names;
+    my %seen = map { $_ => 1 } @names;
+    for my $name ( sort keys %{ $entry->{item_options} } ) {
+        next if $seen{$name}++;
+        push @names, $name;
+    }
+    return @names;
+}
+
+sub _entry_option_row ( $self, $index, $entry, $option, $default_mode = 0 ) {
+    my ( $defaults, $order ) = $self->_entry_item_defaults ($entry);
+    my $clean   = $option =~ s/\A-//r;
+    my $default = $default_mode && exists $defaults->{$option} ? $defaults->{$option} : '';
+    return [ $option, $clean, ucfirst($clean), $default, $self->_entry_value ( $entry, $option ) ];
+}
+
+sub entrycget ( $self, $index, $option ) {
+    my $entry = $self->_entry ($index) or return;
+    return $self->_entry_value ( $entry, $option );
 }
 
 sub entryconfigure ( $self, $index, @args ) {
     my $entry = $self->_entry ($index) or return;
     if ( !@args ) {
-        my @rows = map { $self->_entry_option_row ( $index, $entry, $_ ) }
-            ( '-text', sort keys %{ $entry->{item_options} } );
+        my @rows =
+            map { $self->_entry_option_row ( $index, $entry, $_, 1 ) } $self->_entry_names ($entry);
         return Tk86::list_result ( \@rows );
     }
-    return Tk86::list_result ( $self->_entry_option_row ( $index, $entry, $args[0] ) )
+    return Tk86::list_result ( $self->_entry_option_row ( $index, $entry, $args[0], 0 ) )
         if @args == 1;
     Carp::croak ('TList entryconfigure requires option pairs') if @args % 2;
     my %args = @args;
@@ -628,7 +772,7 @@ sub entryconfigure ( $self, $index, @args ) {
         $entry->{item_options}{$name} = $args{$name};
     }
     $self->_refresh;
-    return $self;
+    return;
 }
 
 sub open ( $self, $index ) {
@@ -666,7 +810,10 @@ sub anchor ( $self, $operation, @args ) {
             $self->{_list}->activate        ( $entry->{visible_index} );
         }
     }
-    return $self->{_anchor};
+    else {
+        Carp::croak (qq{wrong option "$operation", must be clear or set});
+    }
+    return;
 }
 
 sub selection ( $self, $operation, @args ) {
@@ -696,15 +843,14 @@ sub selection ( $self, $operation, @args ) {
             $self->{_list}->activate        ( $rows[0] );
         }
     }
-    elsif ( $operation eq 'get' ) {
-        my @entries = $self->_selected_entries;
-        return Tk86::list_result ( \@entries );
-    }
     elsif ( $operation eq 'includes' ) {
         my $index = $self->_entry_index ( $args[0] );
         my $entry = $self->{_entries}[$index] or return 0;
         return 0 unless defined( $entry->{visible_index} );
         return $self->{_list}->selectionIncludes ( $entry->{visible_index} );
+    }
+    else {
+        Carp::croak (qq{unknown option "$operation": must be anchor, clear, includes or set});
     }
     return;
 }
@@ -742,19 +888,25 @@ sub _site_mark_clear ( $self, $entry ) {
     return unless $entry;
     my $row = $entry->{visible_index};
     return unless defined($row);
-    $self->{_list}->itemconfigure ( $row,
-        -background => $entry->{item_options}{-background}
-            // $self->{_list}->cget ('-background') );
+    my $list_size = eval { $self->{_list}->size } // 0;
+    return unless $row >= 0 && $row < $list_size;
+    eval {
+        $self->{_list}->itemconfigure ( $row,
+            -background => $entry->{item_options}{-background}
+                // $self->{_list}->cget ('-background') );
+    };
     return;
 }
 
 sub _site_marks_apply ($self) {
+    my $list_size = eval { $self->{_list}->size } // 0;
     for my $spec ( [ _dragsite => '#e0e8ff' ], [ _dropsite => '#c8dcff' ], ) {
         my ( $name, $color ) = @{$spec};
         my $entry = $self->{$name} or next;
-        my $row   = $entry->{visible_index};
-        next unless defined($row);
-        $self->{_list}->itemconfigure ( $row, -background => $color );
+        next unless grep { $_ == $entry } @{ $self->{_entries} };
+        my $row = $entry->{visible_index};
+        next unless defined($row) && $row >= 0 && $row < $list_size;
+        eval { $self->{_list}->itemconfigure ( $row, -background => $color ) };
     }
     return;
 }
@@ -808,7 +960,7 @@ sub dragsiteSet ( $self, $index ) {
     $self->_site_mark_clear ( $self->{_dragsite} ) if $self->{_dragsite};
     $self->{_dragsite} = $entry;
     $self->_site_marks_apply;
-    return $self->_index_of_entry ($entry);
+    return;
 }
 
 sub dragsiteClear ($self) {
@@ -823,7 +975,7 @@ sub dropsiteSet ( $self, $index ) {
     $self->_site_mark_clear ( $self->{_dropsite} ) if $self->{_dropsite};
     $self->{_dropsite} = $entry;
     $self->_site_marks_apply;
-    return $self->_index_of_entry ($entry);
+    return;
 }
 
 sub dropsiteClear ($self) {
@@ -1158,7 +1310,7 @@ sub Prior ($self) {
 sub GetNearest ( $self, @args ) {
     my $y = @args >= 2 ? $args[1] : $args[0];
     return unless defined($y);
-    my $index = $self->nearest ($y);
+    my $index = $self->nearest ( 0, $y );
     return unless defined($index);
     my $state = eval { $self->entrycget ( $index, '-state' ) };
     return $index if !defined($state) || $state ne 'disabled';
@@ -1198,14 +1350,19 @@ sub _invoke_selection ($self) {
 }
 
 sub info ( $self, $what, @args ) {
+    $what = '' unless defined $what;
     if ( $what eq 'selection' ) {
         my @entries = $self->_selected_entries;
         return Tk86::list_result ( \@entries );
     }
     if ( $what eq 'anchor' ) {
         return $self->{_anchor} if defined $self->{_anchor};
-        my @selected = $self->_selected_entries;
-        return $selected[0] // 0;
+        return;
+    }
+    if ( $what eq 'active' ) {
+        my @rows = $self->{_list}->curselection;
+        return unless @rows;
+        return $self->{_visible}[ $rows[0] ]{entry_index};
     }
     if ( $what eq 'size' ) {
         return scalar @{ $self->{_entries} };
@@ -1219,18 +1376,11 @@ sub info ( $self, $what, @args ) {
         return $index + 1 if $what eq 'down' && $index + 1 < $size;
         return $index;
     }
-    if ( $what eq 'dragsite' ) {
-        return '' unless $self->{_dragsite};
-        return $self->_index_of_entry ( $self->{_dragsite} );
-    }
-    if ( $what eq 'dropsite' ) {
-        return '' unless $self->{_dropsite};
-        return $self->_index_of_entry ( $self->{_dropsite} );
-    }
-    return;
+    Carp::croak (qq{unknown option "$what": must be anchor or selection});
 }
 
-sub nearest ( $self, $y ) {
+sub nearest ( $self, $x, $y ) {
+    Carp::croak ('wrong # args: should be "... nearest x y"') unless defined $y;
     my $row = $self->{_list}->Nearest ($y);
     return unless defined($row);
     return $self->{_visible}[$row]{entry_index};
@@ -1529,27 +1679,19 @@ sub index ( $self, $what = undef ) {
 }
 
 sub dragsite ( $self, @args ) {
-    if (@args) {
-        my $first = shift @args;
-        return $self->dragsiteClear                      if $first eq 'clear';
-        return $self->dragsiteSet ( $args[0] // $first ) if $first eq 'set';
-        return defined($first) && $first ne ''
-            ? $self->dragsiteSet ($first)
-            : $self->dragsiteClear;
-    }
-    return scalar $self->info ('dragsite');
+    Carp::croak ('wrong # args: should be "... dragsite option ?index?"') unless @args;
+    my $first = shift @args;
+    return $self->dragsiteClear if $first eq 'clear';
+    return $self->dragsiteSet ( $args[0] // $first ) if $first eq 'set';
+    Carp::croak (qq{wrong option "$first", must be clear or set});
 }
 
 sub dropsite ( $self, @args ) {
-    if (@args) {
-        my $first = shift @args;
-        return $self->dropsiteClear                      if $first eq 'clear';
-        return $self->dropsiteSet ( $args[0] // $first ) if $first eq 'set';
-        return defined($first) && $first ne ''
-            ? $self->dropsiteSet ($first)
-            : $self->dropsiteClear;
-    }
-    return scalar $self->info ('dropsite');
+    Carp::croak ('wrong # args: should be "... dropsite option ?index?"') unless @args;
+    my $first = shift @args;
+    return $self->dropsiteClear if $first eq 'clear';
+    return $self->dropsiteSet ( $args[0] // $first ) if $first eq 'set';
+    Carp::croak (qq{wrong option "$first", must be clear or set});
 }
 
 use Tk86::Submethods (
