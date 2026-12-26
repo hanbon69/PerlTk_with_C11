@@ -122,4 +122,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Widget selection·clipboard·busy·bell·scaling/useinputmethods 공통 편의 옵션·반환·조회 계약 래퍼
 - Widget winfo·갱신·After 객체·Wm 반환 계약 래퍼
 - Tk 공통 유틸리티·Widget 보조 메서드 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **171개 프로그램·39447건 통과**
+- Listbox·Entry·Spinbox·Scale·Scrollbar·Canvas·Text 위젯 메서드 반환·조회 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **172개 프로그램·39837건 통과**

@@ -102,7 +102,7 @@ sub Invoke ( $self, $element ) {
         $self->{_repeat_after} =
             $self->repeat ( $delay, sub { $self->Invoke ($element) if $self->Exists } );
     }
-    return $self;
+    return;
 }
 
 sub Button1 ( $self, $x, $y = undef ) {
@@ -125,7 +125,7 @@ sub Button1 ( $self, $x, $y = undef ) {
             $self->repeat ( $delay, sub { $self->Invoke ($element) if $self->Exists } )
             if $delay > 0;
     }
-    return $self;
+    return;
 }
 
 sub Motion ( $self, $x, $y = undef ) {
@@ -145,7 +145,7 @@ sub Motion ( $self, $x, $y = undef ) {
         eval { Tk86::invoke ( $self->{_path}, 'selection', 'element', $element ); };
         $self->{_outside} = 0;
     }
-    return $self;
+    return;
 }
 
 sub Button1Release ( $self, $x = undef, $y = undef ) {
@@ -163,16 +163,19 @@ sub Button1Release ( $self, $x = undef, $y = undef ) {
     $self->{_repeat_after}->cancel if $self->{_repeat_after};
     delete $self->{_repeat_after};
     eval { Tk86::invoke ( $self->{_path}, 'selection', 'element', 'none' ) };
-    return $self;
+    return;
 }
 
-sub identify { my $self = shift; return $self->_dispatch ( 'identify', @_ ); }
-sub invoke   { my $self = shift; return $self->_dispatch ( 'invoke',   @_ ); }
-sub set      { my $self = shift; return $self->_dispatch ( 'set',      @_ ); }
+sub identify {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'identify', @_ ) );
+}
+sub invoke { my $self = shift; return $self->_dispatch_void ( 'invoke', @_ ); }
+sub set    { my $self = shift; return $self->_dispatch ( 'set', @_ ); }
 
 sub selectionElement {
     my $self = shift;
-    return $self->_dispatch ( 'selection', 'element', @_ );
+    return $self->_dispatch_void ( 'selection', 'element', @_ );
 }
 
 1;

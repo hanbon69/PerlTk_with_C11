@@ -1,7 +1,8 @@
 package Tk86::Scrollbar;
 use v5.44;
 use parent 'Tk86::CoreWidget';
-use Tk86 ();
+use Scalar::Util qw(looks_like_number);
+use Tk86         ();
 
 my %META = (
     '-activebackground'    => [ 'activeBackground',    'Foreground',          '#ececec' ],
@@ -47,15 +48,44 @@ sub _option_aliases {
     };
 }
 
+sub _int_arg ($value) {
+    return $value      if !defined($value) || ref($value);
+    return int($value) if looks_like_number ($value);
+    return $value;
+}
+
+sub _format_fraction ($value) {
+    return $value unless defined($value) && !ref($value);
+    return sprintf( '%g', 0 + $value ) if looks_like_number ($value);
+    return $value;
+}
+
 sub get ($self) {
     my @values = Tk86::splitList ( $self->_invoke_parts ('get') );
     return wantarray ? @values : \@values;
 }
 
 sub set ( $self, @values ) {
-    $self->_invoke_parts ( 'set', @values );
-    return $self;
+    $self->_dispatch_void ( 'set', @values );
+    return;
 }
+
+sub delta ( $self, @args ) {
+    @args = map { _int_arg ($_) } @args;
+    return _format_fraction ( scalar $self->_dispatch ( 'delta', @args ) );
+}
+
+sub fraction ( $self, @args ) {
+    @args = map { _int_arg ($_) } @args;
+    return _format_fraction ( scalar $self->_dispatch ( 'fraction', @args ) );
+}
+
+sub identify ( $self, @args ) {
+    @args = map { _int_arg ($_) } @args;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'identify', @args ) );
+}
+
+sub activate { my $self = shift; return $self->_dispatch_void ( 'activate', @_ ); }
 
 sub Needed ($self) {
     my @values = $self->get;
@@ -69,20 +99,20 @@ sub Enter ( $self, $x, $y ) {
     $self->_require_alive;
     my $element = $self->identify ( $x, $y );
     $self->activate ( defined($element) ? $element : '' );
-    return $self;
+    return;
 }
 
 sub Leave ($self) {
     $self->_require_alive;
     $self->activate ('');
-    return $self;
+    return;
 }
 
 sub Motion ( $self, $x, $y ) {
     $self->_require_alive;
     my $element = $self->identify ( $x, $y );
     $self->activate ( defined($element) ? $element : '' );
-    return $self;
+    return;
 }
 
 sub ButtonDown ( $self, $x, $y, $button = 1 ) {
@@ -113,7 +143,7 @@ sub ButtonDown ( $self, $x, $y, $button = 1 ) {
     else {
         $self->Select ( $element, 'initial' );
     }
-    return $self;
+    return;
 }
 
 sub ButtonUp ( $self, $x, $y ) {
@@ -124,12 +154,12 @@ sub ButtonUp ( $self, $x, $y ) {
     $self->EndDrag   ( $x, $y );
     my $element = $self->identify ( $x, $y );
     $self->activate ( defined($element) ? $element : '' );
-    return $self;
+    return;
 }
 
 sub Select ( $self, $element, $repeat = undef ) {
     $self->_require_alive;
-    return $self unless defined($element);
+    return unless defined($element);
     if ( $element eq 'arrow1' ) {
         $self->ScrlByUnits ( 'hv', -1 );
     }
@@ -143,23 +173,25 @@ sub Select ( $self, $element, $repeat = undef ) {
         $self->ScrlByUnits ( 'hv', 1 );
     }
     else {
-        return $self;
+        return;
     }
     my $delay =
-          $repeat eq 'again'   ? ( eval { $self->cget ('-repeatinterval') } // 0 )
-        : $repeat eq 'initial' ? ( eval { $self->cget ('-repeatdelay') } // 0 )
-        :                        0;
+          ( defined($repeat) && $repeat eq 'again' )
+        ? ( eval { $self->cget ('-repeatinterval') } // 0 )
+        : ( defined($repeat) && $repeat eq 'initial' )
+        ? ( eval { $self->cget ('-repeatdelay') } // 0 )
+        : 0;
     if ( $delay > 0 ) {
         $self->{_sb_repeat}->cancel if $self->{_sb_repeat};
         $self->{_sb_repeat} =
             $self->repeat ( $delay, sub { $self->Select ( $element, 'again' ) if $self->Exists } );
     }
-    return $self;
+    return;
 }
 
 sub StartDrag ( $self, $x, $y ) {
     $self->_require_alive;
-    return $self unless defined( eval { $self->cget ('-command') } );
+    return unless defined( eval { $self->cget ('-command') } );
     $self->{_press_x} = $x;
     $self->{_press_y} = $y;
     my @values = $self->get;
@@ -173,12 +205,12 @@ sub StartDrag ( $self, $x, $y ) {
     elsif (@values) {
         $self->{_init_pos} = $values[2] / $values[0];
     }
-    return $self;
+    return;
 }
 
 sub Drag ( $self, $x, $y ) {
     $self->_require_alive;
-    return $self unless defined $self->{_init_pos};
+    return unless defined $self->{_init_pos};
     my $delta  = $self->delta ( $x - $self->{_press_x}, $y - $self->{_press_y} );
     my $values = $self->{_init_values} // [];
     if ( eval { $self->cget ('-jump') } ) {
@@ -193,12 +225,12 @@ sub Drag ( $self, $x, $y ) {
     else {
         $self->ScrlToPos ( $self->{_init_pos} + $delta );
     }
-    return $self;
+    return;
 }
 
 sub EndDrag ( $self, $x, $y ) {
     $self->_require_alive;
-    return $self unless defined $self->{_init_pos};
+    return unless defined $self->{_init_pos};
     if ( eval { $self->cget ('-jump') } ) {
         my $delta = $self->delta ( $x - $self->{_press_x}, $y - $self->{_press_y} );
         $self->ScrlToPos ( $self->{_init_pos} + $delta );
@@ -207,7 +239,7 @@ sub EndDrag ( $self, $x, $y ) {
     delete $self->{_init_values};
     delete $self->{_press_x};
     delete $self->{_press_y};
-    return $self;
+    return;
 }
 
 sub ScrlByUnits ( $self, $orient, $amount ) {
@@ -223,7 +255,7 @@ sub ScrlByUnits ( $self, $orient, $amount ) {
     else {
         $self->Callback ( '-command', ( $info[2] // 0 ) + $amount );
     }
-    return $self;
+    return;
 }
 
 sub ScrlByPages ( $self, $orient, $amount ) {
@@ -239,7 +271,7 @@ sub ScrlByPages ( $self, $orient, $amount ) {
     else {
         $self->Callback ( '-command', ( $info[2] // 0 ) + $amount * ( ( $info[1] // 1 ) - 1 ) );
     }
-    return $self;
+    return;
 }
 
 sub ScrlToPos ( $self, $position ) {
@@ -253,7 +285,7 @@ sub ScrlToPos ( $self, $position ) {
     else {
         $self->Callback ( '-command', int( ( $info[0] // 0 ) * $position ) );
     }
-    return $self;
+    return;
 }
 
 sub ScrlTopBottom ( $self, $x = undef, $y = undef ) {
@@ -270,12 +302,7 @@ sub ScrlTopBottom ( $self, $x = undef, $y = undef ) {
     elsif ( $element =~ /2\z/ ) {
         $self->ScrlToPos (1);
     }
-    return $self;
+    return;
 }
-
-sub activate { my $self = shift; return $self->_dispatch ( 'activate', @_ ); }
-sub delta    { my $self = shift; return $self->_dispatch ( 'delta',    @_ ); }
-sub fraction { my $self = shift; return $self->_dispatch ( 'fraction', @_ ); }
-sub identify { my $self = shift; return $self->_dispatch ( 'identify', @_ ); }
 
 1;

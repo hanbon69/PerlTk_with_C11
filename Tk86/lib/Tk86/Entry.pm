@@ -109,6 +109,23 @@ sub ClassInit ( $class, $mw = undef ) {
     return $class;
 }
 
+sub delete  { my $self = shift; return $self->_dispatch_void ( 'delete',  @_ ); }
+sub icursor { my $self = shift; return $self->_dispatch_void ( 'icursor', @_ ); }
+sub insert  { my $self = shift; return $self->_dispatch_void ( 'insert',  @_ ); }
+sub scan    { my $self = shift; return $self->_dispatch_void ( 'scan',    @_ ); }
+
+sub selection ( $self, @args ) {
+    if ( defined( $args[0] ) && $args[0] eq 'present' ) {
+        return Tk86::list_result ( scalar $self->_dispatch ( 'selection', @args ) );
+    }
+    return $self->_dispatch_void ( 'selection', @args );
+}
+
+sub xview ( $self, @args ) {
+    return $self->_dispatch_void ( 'xview', @args ) if @args;
+    return Tk86::list_result ( scalar $self->_dispatch ('xview') );
+}
+
 sub wordstart ( $self, $position = undef ) {
     $self->_require_alive;
     my $text = $self->get;
@@ -167,7 +184,8 @@ sub Transpose ($self) {
 
 sub Paste ($self) {
     $self->_require_alive;
-    return $self->clipboardPaste;
+    $self->clipboardPaste;
+    return;
 }
 
 sub getSelected ($self) {
@@ -190,14 +208,14 @@ sub KeySelect ( $self, $new ) {
     }
     $self->icursor ($new);
     $self->SeeInsert;
-    return $self;
+    return;
 }
 
 sub Insert ( $self, @args ) {
     $self->_require_alive;
     if ( @args >= 2 ) {
-        return Tk86::invoke ( $self->{_path}, 'insert',
-            map { Tk86::Widget::_tcl_value ($_) } @args );
+        $self->_dispatch_void ( 'insert', @args );
+        return;
     }
     my $string = $args[0];
     return unless defined($string) && length($string);
@@ -213,19 +231,21 @@ sub Insert ( $self, @args ) {
     $self->deleteSelected if $inside;
     $self->insert ( 'insert', $string );
     $self->SeeInsert;
-    return $self;
+    return;
 }
 
 sub Delete ( $self, @args ) {
     $self->_require_alive;
     if (@args) {
-        return Tk86::invoke ( $self->{_path}, 'delete',
-            map { Tk86::Widget::_tcl_value ($_) } @args );
+        $self->_dispatch_void ( 'delete', @args );
+        return;
     }
     if ( $self->selectionPresent ) {
-        return $self->deleteSelected;
+        $self->deleteSelected;
+        return;
     }
-    return $self->delete ('insert');
+    $self->delete ('insert');
+    return;
 }
 
 sub Button1 ( $self, $x, $y = undef ) {
@@ -237,7 +257,7 @@ sub Button1 ( $self, $x, $y = undef ) {
     $self->selectionFrom ('insert');
     $self->selectionClear;
     $self->focus if $self->cget ('-state') ne 'disabled';
-    return $self;
+    return;
 }
 
 sub MouseSelect ( $self, $x, $mode = undef ) {
@@ -274,20 +294,20 @@ sub MouseSelect ( $self, $x, $mode = undef ) {
     elsif ( $select_mode eq 'line' ) {
         $self->selectionRange ( 0, 'end' );
     }
-    return $self;
+    return;
 }
 
 sub Shift_1 ( $self, $x ) {
     $self->_require_alive;
     $self->{_select_mode} = 'char';
     $self->selectionAdjust ( '@' . $x );
-    return $self;
+    return;
 }
 
 sub Control_1 ( $self, $x ) {
     $self->_require_alive;
     $self->icursor ( '@' . $x );
-    return $self;
+    return;
 }
 
 sub Button_2 ( $self, $x, $y = 0 ) {
@@ -296,7 +316,7 @@ sub Button_2 ( $self, $x, $y = 0 ) {
     $self->{_scan_x}      = $x;
     $self->{_scan_y}      = $y;
     $self->{_mouse_moved} = 0;
-    return $self;
+    return;
 }
 
 sub B2_Motion ( $self, $x, $y = undef ) {
@@ -306,7 +326,7 @@ sub B2_Motion ( $self, $x, $y = undef ) {
         $self->{_mouse_moved} = 1;
     }
     $self->scan ( 'dragto', $x );
-    return $self;
+    return;
 }
 
 sub ButtonRelease_2 ($self) {
@@ -318,14 +338,14 @@ sub ButtonRelease_2 ($self) {
             $self->SeeInsert;
         }
     }
-    return $self;
+    return;
 }
 
 sub Button1Release ($self) {
     $self->_require_alive;
     $self->{_autoscan}->cancel if $self->{_autoscan};
     delete $self->{_autoscan};
-    return $self;
+    return;
 }
 
 sub tabFocus ($self) {
@@ -339,7 +359,8 @@ sub tabFocus ($self) {
 sub Motion ( $self, $x, $y = undef ) {
     $self->_require_alive;
     $self->{_motion_x} = $x;
-    return $self->MouseSelect ($x);
+    $self->MouseSelect ($x);
+    return;
 }
 
 sub AutoScan ( $self, $x ) {
@@ -354,12 +375,12 @@ sub AutoScan ( $self, $x ) {
     else {
         $self->{_autoscan}->cancel if $self->{_autoscan};
         delete $self->{_autoscan};
-        return $self;
+        return;
     }
     $self->MouseSelect ($x);
     $self->{_autoscan}->cancel if $self->{_autoscan};
     $self->{_autoscan} = $self->repeat ( 50, [ $self, 'AutoScan', $x ] );
-    return $self;
+    return;
 }
 
 sub ClosestGap ( $self, $x ) {
@@ -375,7 +396,7 @@ sub SetCursor ( $self, $position ) {
     $self->icursor ($position);
     $self->selectionClear;
     $self->SeeInsert;
-    return $self;
+    return;
 }
 
 sub InsertSelection ($self) {
@@ -392,7 +413,7 @@ sub InsertSelection ($self) {
         && $sel_last >= $insert;
     $self->insert ( 'insert', $selection );
     $self->SeeInsert;
-    return $self;
+    return;
 }
 
 sub _dispatch ( $self, $method, @args ) {

@@ -135,7 +135,7 @@ sub count ( $self, @args ) {
 }
 
 sub debug ( $self, @args ) {
-    return $self->_dispatch ( 'debug', @args );
+    return Tk86::list_result ( scalar $self->_dispatch ( 'debug', @args ) );
 }
 
 sub dlineinfo ( $self, @args ) {
@@ -165,7 +165,11 @@ sub dump ( $self, @args ) {
 }
 
 sub edit ( $self, @args ) {
-    return $self->_dispatch ( 'edit', @args );
+    my $op = @args ? $args[0] : '';
+    if ( $op eq 'modified' && @args == 1 ) {
+        return Tk86::list_result ( scalar $self->_dispatch ( 'edit', @args ) );
+    }
+    return $self->_dispatch_void ( 'edit', @args );
 }
 
 sub get ( $self, @args ) {
@@ -179,8 +183,19 @@ sub _list_query ( $self, $method, @args ) {
 }
 
 sub image ( $self, @args ) {
-    if ( @args && ( $args[0] eq 'names' || ( $args[0] eq 'configure' && @args == 2 ) ) ) {
+    my $op = @args ? $args[0] : '';
+    if ( $op eq 'names' ) {
         return $self->_list_query ( 'image', @args );
+    }
+    if ( $op eq 'create' ) {
+        return $self->_dispatch ( 'image', @args );
+    }
+    if ( $op eq 'cget' ) {
+        return Tk86::list_result ( scalar $self->_dispatch ( 'image', @args ) );
+    }
+    if ( $op eq 'configure' ) {
+        return $self->_list_query    ( 'image', @args ) if @args <= 3;
+        return $self->_dispatch_void ( 'image', @args );
     }
     return $self->_dispatch ( 'image', @args );
 }
@@ -190,13 +205,22 @@ sub index ( $self, @args ) {
 }
 
 sub insert ( $self, @args ) {
-    return $self->_dispatch ( 'insert', @args );
+    return $self->_dispatch_void ( 'insert', @args );
+}
+
+sub delete ( $self, @args ) {
+    return $self->_dispatch_void ( 'delete', @args );
 }
 
 sub mark ( $self, @args ) {
-    return $self->_list_query ( 'mark', @args )
-        if @args && $args[0] eq 'names';
-    return $self->_dispatch ( 'mark', @args );
+    my $op = @args ? $args[0] : '';
+    if ( $op eq 'names' ) {
+        return $self->_list_query ( 'mark', @args );
+    }
+    if ( $op eq 'next' || $op eq 'previous' || ( $op eq 'gravity' && @args == 2 ) ) {
+        return Tk86::list_result ( scalar $self->_dispatch ( 'mark', @args ) );
+    }
+    return $self->_dispatch_void ( 'mark', @args );
 }
 
 sub peer ( $self, @args ) {
@@ -206,31 +230,44 @@ sub peer ( $self, @args ) {
 }
 
 sub replace ( $self, @args ) {
-    return $self->_dispatch ( 'replace', @args );
+    return $self->_dispatch_void ( 'replace', @args );
 }
 
 sub scan ( $self, @args ) {
-    return $self->_dispatch ( 'scan', @args );
+    return $self->_dispatch_void ( 'scan', @args );
 }
 
 sub search ( $self, @args ) {
-    return $self->_dispatch ( 'search', @args );
+    return Tk86::list_result ( scalar $self->_dispatch ( 'search', @args ) );
 }
 
 sub see ( $self, @args ) {
-    return $self->_dispatch ( 'see', @args );
+    return $self->_dispatch_void ( 'see', @args );
 }
 
 sub tag ( $self, @args ) {
-    if (@args) {
-        my $op = $args[0];
-        return $self->_list_query ( 'tag', @args )
-            if $op eq 'names'
-            || $op eq 'ranges'
-            || $op eq 'nextrange'
-            || $op eq 'prevrange'
-            || ( $op eq 'configure' && @args <= 2 )
-            || ( $op eq 'bind'      && @args == 2 );
+    my $op = @args ? $args[0] : '';
+    if (   $op eq 'add'
+        || $op eq 'remove'
+        || $op eq 'delete'
+        || $op eq 'lower'
+        || $op eq 'raise'
+        || ( $op eq 'configure' && @args >= 4 )
+        || ( $op eq 'bind'      && @args >= 4 ) )
+    {
+        return $self->_dispatch_void ( 'tag', @args );
+    }
+    if ( $op eq 'cget' || ( $op eq 'bind' && @args == 3 ) ) {
+        return Tk86::list_result ( scalar $self->_dispatch ( 'tag', @args ) );
+    }
+    if (   $op eq 'names'
+        || $op eq 'ranges'
+        || $op eq 'nextrange'
+        || $op eq 'prevrange'
+        || ( $op eq 'configure' && @args <= 3 )
+        || ( $op eq 'bind'      && @args == 2 ) )
+    {
+        return $self->_list_query ( 'tag', @args );
     }
     return $self->_dispatch ( 'tag', @args );
 }
@@ -261,6 +298,7 @@ sub tagBind ( $self, $tag, @args ) {
             delete $self->{_tag_bind_callbacks}{$stored_key};
             $self->_delete_callback ( Tk86::Widget::_callback_cleanup ($entry) );
         }
+        return undef if !defined($current) || ( !ref($current) && $current eq '' );
         return $current;
     }
     my $sequence   = $args[0];
@@ -294,7 +332,7 @@ sub tagBind ( $self, $tag, @args ) {
     else {
         delete $self->{_tag_bind_callbacks}{$stored_key};
     }
-    return $self;
+    return;
 }
 
 sub _clear_callbacks ($self) {
@@ -306,19 +344,30 @@ sub _clear_callbacks ($self) {
 }
 
 sub window ( $self, @args ) {
-    if ( @args && ( $args[0] eq 'names' || ( $args[0] eq 'configure' && @args == 2 ) ) ) {
+    my $op = @args ? $args[0] : '';
+    if ( $op eq 'names' ) {
         return $self->_list_query ( 'window', @args );
+    }
+    if ( $op eq 'create' ) {
+        return $self->_dispatch ( 'window', @args );
+    }
+    if ( $op eq 'cget' ) {
+        return Tk86::list_result ( scalar $self->_dispatch ( 'window', @args ) );
+    }
+    if ( $op eq 'configure' ) {
+        return $self->_list_query    ( 'window', @args ) if @args <= 3;
+        return $self->_dispatch_void ( 'window', @args );
     }
     return $self->_dispatch ( 'window', @args );
 }
 
 sub xview ( $self, @args ) {
-    return scalar $self->_dispatch ( 'xview', @args ) if @args;
+    return $self->_dispatch_void ( 'xview', @args ) if @args;
     return Tk86::list_result ( scalar $self->_dispatch ('xview') );
 }
 
 sub yview ( $self, @args ) {
-    return scalar $self->_dispatch ( 'yview', @args ) if @args;
+    return $self->_dispatch_void ( 'yview', @args ) if @args;
     return Tk86::list_result ( scalar $self->_dispatch ('yview') );
 }
 
@@ -468,7 +517,7 @@ sub _raw_delete_tag ( $self, $tag ) {
 
 sub SeeInsert ($self) {
     $self->See ('insert');
-    return $self;
+    return;
 }
 
 sub SetCursor ( $self, $pos = 'insert' ) {
@@ -476,7 +525,7 @@ sub SetCursor ( $self, $pos = 'insert' ) {
     $self->markSet ( 'insert', $pos );
     $self->unselectAll;
     $self->See ('insert');
-    return $self;
+    return;
 }
 
 sub clipboardColumnCopy ($self) {
@@ -497,7 +546,7 @@ sub Column_Copy_or_Cut ( $self, $cut = 0 ) {
 sub clipboardPaste ($self) {
     my $text = eval { $self->clipboardGet };
     $self->Insert ($text) if defined($text) && length($text);
-    return $self;
+    return;
 }
 
 sub _column_copy_or_cut ( $self, $cut ) {
@@ -585,37 +634,38 @@ sub Insert ( $self, @args ) {
                     && $self->compare ( $last, '>=', $insert ) )
                 {
                     $self->ReplaceSelectionsWith ($string);
-                    return $self;
+                    return;
                 }
             }
         }
         $self->insert ( 'insert', $string );
         $self->see    ('insert');
-        return $self;
+        return;
     }
-    return $self->insert (@args);
+    $self->insert (@args);
+    return;
 }
 
 sub selectAll ($self) {
     $self->tagAdd ( 'sel', '1.0', 'end' );
-    return $self;
+    return;
 }
 
 sub unselectAll ($self) {
     $self->tagRemove ( 'sel', '1.0', 'end' );
-    return $self;
+    return;
 }
 
 sub selectLine ($self) {
     $self->tagRemove ( 'sel', '1.0', 'end' );
     $self->tagAdd    ( 'sel', 'insert linestart', 'insert lineend' );
-    return $self;
+    return;
 }
 
 sub selectWord ($self) {
     $self->tagRemove ( 'sel', '1.0', 'end' );
     $self->tagAdd    ( 'sel', 'insert wordstart', 'insert wordend' );
-    return $self;
+    return;
 }
 
 sub GetTextTaggedWith ( $self, $tag ) {
@@ -634,7 +684,7 @@ sub DeleteTextTaggedWith ( $self, $tag ) {
     for ( my $index = $#ranges - 1 ; $index >= 0 ; $index -= 2 ) {
         $self->Delete ( $ranges[$index], $ranges[ $index + 1 ] );
     }
-    return $self;
+    return;
 }
 
 sub getSelected ($self) {
@@ -700,7 +750,7 @@ sub Transpose ($self) {
     $self->delete ( "$position - 2 char", $position );
     $self->insert ( 'insert', $new );
     $self->see    ('insert');
-    return $self;
+    return;
 }
 
 sub MenuLabels {
@@ -759,7 +809,7 @@ sub Contents ( $self, @text ) {
     if (@text) {
         $self->delete ( '1.0', 'end' );
         $self->insert ( 'end', $_ ) for @text;
-        return $self;
+        return;
     }
     return $self->get ( '1.0', 'end -1c' );
 }
@@ -811,39 +861,39 @@ sub SelectTo ( $self, $index, $mode = undef ) {
         $self->tagAdd    ( 'sel', $first, $last );
         $self->tagRemove ( 'sel', $last, 'end' );
     }
-    return $self;
+    return;
 }
 
 sub ResetAnchor ( $self, $index ) {
     my @ranges = Tk86::splitList ( $self->tag ( 'ranges', 'sel' ) );
     if ( !@ranges ) {
         $self->markSet ( 'anchor', $index );
-        return $self;
+        return;
     }
     my $a = $self->index ($index);
     my $b = $self->index ('sel.first');
     my $c = $self->index ('sel.last');
     if ( $self->compare ( $a, '<', $b ) ) {
         $self->markSet ( 'anchor', 'sel.last' );
-        return $self;
+        return;
     }
     if ( $self->compare ( $a, '>', $c ) ) {
         $self->markSet ( 'anchor', 'sel.first' );
-        return $self;
+        return;
     }
     my ($line_a) = split /\./, $a;
     my ($line_b) = split /\./, $b;
     my ($line_c) = split /\./, $c;
     if ( $line_b < $line_c + 2 ) {
         my $total = length( $self->get ( $b, $c ) );
-        return $self if $total <= 2;
+        return if $total <= 2;
         if ( length( $self->get ( $b, $a ) ) < $total / 2 ) {
             $self->markSet ( 'anchor', 'sel.last' );
         }
         else {
             $self->markSet ( 'anchor', 'sel.first' );
         }
-        return $self;
+        return;
     }
     if ( $line_a - $line_b < $line_c - $line_a ) {
         $self->markSet ( 'anchor', 'sel.last' );
@@ -851,7 +901,7 @@ sub ResetAnchor ( $self, $index ) {
     else {
         $self->markSet ( 'anchor', 'sel.first' );
     }
-    return $self;
+    return;
 }
 
 sub Tag ( $self, $name, @args ) {
@@ -878,16 +928,16 @@ sub Button1 ( $self, $x, $y ) {
     $self->markSet   ( 'anchor', 'insert' );
     my $state = eval { $self->cget ('-state') } // 'normal';
     $self->focus if $state eq 'normal';
-    return $self;
+    return;
 }
 
 sub B1_Motion ( $self, $x, $y ) {
-    return $self unless defined $self->{_mouse_moved};
+    return unless defined $self->{_mouse_moved};
     $self->{_mouse_moved} = 1;
     $self->{_motion_x}    = $x;
     $self->{_motion_y}    = $y;
     $self->SelectTo ( '@' . $x . ',' . $y );
-    return $self;
+    return;
 }
 
 sub Button2 ( $self, $x, $y ) {
@@ -895,7 +945,7 @@ sub Button2 ( $self, $x, $y ) {
     $self->{_scan_x}      = $x;
     $self->{_scan_y}      = $y;
     $self->{_mouse_moved} = 0;
-    return $self;
+    return;
 }
 
 sub Motion2 ( $self, $x, $y ) {
@@ -906,13 +956,13 @@ sub Motion2 ( $self, $x, $y ) {
         $self->{_mouse_moved} = 1;
     }
     $self->scan ( 'dragto', $x, $y ) if $self->{_mouse_moved};
-    return $self;
+    return;
 }
 
 sub ButtonRelease2 ( $self, $x = undef, $y = undef ) {
     unless ( $self->{_mouse_moved} ) {
         if ( !defined($y) ) {
-            my $event = $self->XEvent or return $self;
+            my $event = $self->XEvent or return;
             ( $x, $y ) = ( $event->x, $event->y );
         }
         my $index = '@' . $x . ',' . $y;
@@ -923,14 +973,14 @@ sub ButtonRelease2 ( $self, $x = undef, $y = undef ) {
         my $state = eval { $self->cget ('-state') } // 'normal';
         $self->focus if $state eq 'normal';
     }
-    return $self;
+    return;
 }
 
 sub AutoScan ( $self, $x = undef, $y = undef ) {
     if ( !defined($y) && $self->{_autoscan} ) {
         ( $x, $y ) = @{ $self->{_autoscan} };
     }
-    return $self unless defined($x) && defined($y);
+    return unless defined($x) && defined($y);
     my $height = $self->Height;
     my $width  = $self->Width;
     if ( $y >= $height ) {
@@ -949,7 +999,7 @@ sub AutoScan ( $self, $x = undef, $y = undef ) {
         $self->{_autoscan_after}->cancel if $self->{_autoscan_after};
         delete $self->{_autoscan_after};
         delete $self->{_autoscan};
-        return $self;
+        return;
     }
     my $has_anchor = eval { $self->index ('anchor'); 1 };
     $self->markSet  ( 'anchor', 'insert' ) unless $has_anchor;
@@ -957,16 +1007,17 @@ sub AutoScan ( $self, $x = undef, $y = undef ) {
     $self->{_autoscan} = [ $x, $y ];
     $self->{_autoscan_after}->cancel if $self->{_autoscan_after};
     $self->{_autoscan_after} = $self->repeat ( 50, sub { $self->AutoScan } );
-    return $self;
+    return;
 }
 
 sub B1_Leave ( $self, $x = undef, $y = undef ) {
     if ( !defined($y) ) {
-        my $event = $self->XEvent or return $self;
+        my $event = $self->XEvent or return;
         ( $x, $y ) = ( $event->x, $event->y );
     }
     $self->{_autoscan} = [ $x, $y ];
-    return $self->AutoScan ( $x, $y );
+    $self->AutoScan ( $x, $y );
+    return;
 }
 
 sub KeySelect ( $self, $new ) {
@@ -991,13 +1042,13 @@ sub KeySelect ( $self, $new ) {
     }
     $self->markSet ( 'insert', $new );
     $self->see     ('insert');
-    return $self;
+    return;
 }
 
 sub Delete ( $self, @args ) {
     if (@args) {
-        return Tk86::invoke ( $self->{_path}, 'delete',
-            map { Tk86::Widget::_tcl_value ($_) } @args );
+        $self->_dispatch_void ( 'delete', @args );
+        return;
     }
     my @ranges = Tk86::splitList ( $self->tag ( 'ranges', 'sel' ) );
     if (@ranges) {
@@ -1007,7 +1058,7 @@ sub Delete ( $self, @args ) {
         $self->delete ('insert');
         $self->see    ('insert');
     }
-    return $self;
+    return;
 }
 
 sub markExists ( $self, $name ) {
@@ -1028,13 +1079,13 @@ sub deleteToEndofLine ($self) {
     else {
         $self->Delete ( 'insert', 'insert lineend' );
     }
-    return $self;
+    return;
 }
 
 sub openLine ($self) {
     $self->Insert  ("\n");
     $self->markSet ( 'insert', 'insert-1c' );
-    return $self;
+    return;
 }
 
 sub NextPara ( $self, $start = undef ) {
@@ -1118,13 +1169,13 @@ sub UpDownLine ( $self, $n ) {
 
 sub adjustSelect ( $self, $index = undef ) {
     if ( !defined($index) ) {
-        my $event = $self->XEvent or return $self;
+        my $event = $self->XEvent or return;
         $index = eval { $event->xy };
         $index = '@' . $event->x . ',' . $event->y if !defined($index);
     }
     $self->ResetAnchor ($index);
     $self->SelectTo    ( $index, 'char' );
-    return $self;
+    return;
 }
 
 sub PrevPara ( $self, $pos = undef ) {

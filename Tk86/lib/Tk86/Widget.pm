@@ -691,6 +691,11 @@ sub _dispatch ( $self, $method, @args ) {
     return $self->_invoke_parts ( $method, @args );
 }
 
+sub _dispatch_void ( $self, $method, @args ) {
+    $self->_dispatch ( $method, @args );
+    return;
+}
+
 sub _install_aliases ( $class, $aliases ) {
     no strict 'refs';
     for my $method ( sort keys %{$aliases} ) {

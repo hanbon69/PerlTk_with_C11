@@ -110,15 +110,37 @@ sub get ( $self, @indices ) {
     return Tk86::list_result ($value);
 }
 
+sub activate { my $self = shift; return $self->_dispatch_void ( 'activate', @_ ); }
+sub delete   { my $self = shift; return $self->_dispatch_void ( 'delete',   @_ ); }
+sub insert   { my $self = shift; return $self->_dispatch_void ( 'insert',   @_ ); }
+sub scan     { my $self = shift; return $self->_dispatch_void ( 'scan',     @_ ); }
+sub see      { my $self = shift; return $self->_dispatch_void ( 'see',      @_ ); }
+
+sub itemcget ( $self, @args ) {
+    return Tk86::list_result ( scalar $self->_dispatch ( 'itemcget', @args ) );
+}
+
+sub itemconfigure ( $self, @args ) {
+    return $self->_dispatch_void ( 'itemconfigure', @args ) if @args >= 3;
+    return $self->_dispatch      ( 'itemconfigure', @args );
+}
+
+sub selection ( $self, @args ) {
+    if ( defined( $args[0] ) && $args[0] eq 'includes' ) {
+        return $self->_dispatch ( 'selection', @args );
+    }
+    return $self->_dispatch_void ( 'selection', @args );
+}
+
 sub SetList ( $self, @items ) {
     $self->delete ( 0, 'end' );
     $self->insert ( 'end', @items );
-    return $self;
+    return;
 }
 
 sub selectAll ($self) {
     $self->selectionSet ( 0, 'end' );
-    return $self;
+    return;
 }
 
 sub SelectAll ($self) {
@@ -131,7 +153,7 @@ sub SelectAll ($self) {
         $self->selectionSet ( 0, 'end' );
     }
     $self->eventGenerate ('<<ListboxSelect>>');
-    return $self;
+    return;
 }
 
 sub UpDown ( $self, $amount = 1 ) {
@@ -152,7 +174,7 @@ sub UpDown ( $self, $amount = 1 ) {
         $self->selectionAnchor ('active');
         $self->eventGenerate   ('<<ListboxSelect>>');
     }
-    return $self;
+    return;
 }
 
 sub BeginSelect ( $self, $element ) {
@@ -175,12 +197,12 @@ sub BeginSelect ( $self, $element ) {
     }
     $self->focus if $self->cget ('-takefocus');
     $self->eventGenerate ('<<ListboxSelect>>');
-    return $self;
+    return;
 }
 
 sub Motion ( $self, $element ) {
     $self->_require_alive;
-    return $self if defined( $self->{_motion_prev} ) && $element == $self->{_motion_prev};
+    return if defined( $self->{_motion_prev} ) && $element == $self->{_motion_prev};
     my $mode = $self->cget ('-selectmode');
     if ( $mode eq 'browse' ) {
         $self->selectionClear ( 0, 'end' );
@@ -200,7 +222,7 @@ sub Motion ( $self, $element ) {
         $self->{_motion_prev} = $element;
         $self->eventGenerate ('<<ListboxSelect>>');
     }
-    return $self;
+    return;
 }
 
 sub BeginExtend ( $self, $element ) {
@@ -211,12 +233,12 @@ sub BeginExtend ( $self, $element ) {
     else {
         $self->BeginSelect ($element);
     }
-    return $self;
+    return;
 }
 
 sub BeginToggle ( $self, $element ) {
     $self->_require_alive;
-    return $self unless $self->cget ('-selectmode') eq 'extended';
+    return unless $self->cget ('-selectmode') eq 'extended';
     $self->{_motion_snapshot} //= [ $self->curselection ];
     $self->selectionAnchor ($element);
     if ( $self->selectionIncludes ($element) ) {
@@ -227,12 +249,12 @@ sub BeginToggle ( $self, $element ) {
     }
     $self->{_motion_prev} = $element;
     $self->eventGenerate ('<<ListboxSelect>>');
-    return $self;
+    return;
 }
 
 sub ExtendUpDown ( $self, $amount = 1 ) {
     $self->_require_alive;
-    return $self unless $self->cget ('-selectmode') eq 'extended';
+    return unless $self->cget ('-selectmode') eq 'extended';
     my $active = $self->index ('active');
     $active = 0 if !defined($active) || $active eq '';
     my $target = $active + $amount;
@@ -242,14 +264,14 @@ sub ExtendUpDown ( $self, $amount = 1 ) {
 
     if ( !defined($anchor) || $anchor eq '' ) {
         $self->selectionSet ($target);
-        return $self;
+        return;
     }
     $self->selectionClear ( $anchor,  $target );
     $self->selectionClear ( 'anchor', $target );
     $self->selectionSet   ( 'anchor', $target );
     $self->{_motion_prev} = $target;
     $self->eventGenerate ('<<ListboxSelect>>');
-    return $self;
+    return;
 }
 
 sub DataExtend ( $self, $element ) {
@@ -266,12 +288,12 @@ sub DataExtend ( $self, $element ) {
         $self->activate ($element);
         $self->see      ($element);
     }
-    return $self;
+    return;
 }
 
 sub Cancel ($self) {
     $self->_require_alive;
-    return $self
+    return
         if $self->cget ('-selectmode') ne 'extended' || !defined( $self->{_motion_prev} );
     my $first = $self->index ('anchor');
     my $last  = $self->{_motion_prev};
@@ -285,7 +307,7 @@ sub Cancel ($self) {
     delete $self->{_motion_prev};
     delete $self->{_motion_snapshot};
     $self->eventGenerate ('<<ListboxSelect>>');
-    return $self;
+    return;
 }
 
 sub Cntrl_Home ($self) {
@@ -295,7 +317,7 @@ sub Cntrl_Home ($self) {
     $self->selectionClear ( 0, 'end' );
     $self->selectionSet   (0);
     $self->eventGenerate  ('<<ListboxSelect>>');
-    return $self;
+    return;
 }
 
 sub Cntrl_End ($self) {
@@ -305,7 +327,7 @@ sub Cntrl_End ($self) {
     $self->selectionClear ( 0, 'end' );
     $self->selectionSet   ('end');
     $self->eventGenerate  ('<<ListboxSelect>>');
-    return $self;
+    return;
 }
 
 sub Cntrl_backslash ($self) {
@@ -314,7 +336,7 @@ sub Cntrl_backslash ($self) {
         $self->selectionClear ( 0, 'end' );
         $self->eventGenerate  ('<<ListboxSelect>>');
     }
-    return $self;
+    return;
 }
 
 sub AutoScan ( $self, $x, $y ) {
@@ -336,18 +358,18 @@ sub AutoScan ( $self, $x, $y ) {
     else {
         $self->{_autoscan}->cancel if $self->{_autoscan};
         delete $self->{_autoscan};
-        return $self;
+        return;
     }
     $self->Motion ( $self->index ( '@' . $x . ',' . $y ) );
     $self->{_autoscan}->cancel if $self->{_autoscan};
     $self->{_autoscan} = $self->repeat ( 50, [ $self, 'AutoScan', $x, $y ] );
-    return $self;
+    return;
 }
 
 sub ButtonRelease_1 ( $self, $element = undef ) {
     $self->_require_alive;
     if ( !defined($element) ) {
-        my $event = $self->XEvent or return $self;
+        my $event = $self->XEvent or return;
         my $xy    = eval { $event->xy };
         $xy = '@' . $event->x . ',' . $event->y
             if !defined($xy) && defined( eval { $event->x } );
@@ -356,7 +378,7 @@ sub ButtonRelease_1 ( $self, $element = undef ) {
     $self->{_autoscan}->cancel if $self->{_autoscan};
     delete $self->{_autoscan};
     $self->activate ($element) if defined($element);
-    return $self;
+    return;
 }
 
 sub xyIndex ( $self, $x = undef, $y = undef ) {
@@ -374,17 +396,17 @@ sub clipEvents ($self) {
 
 sub unselectAll ($self) {
     $self->selectionClear ( 0, 'end' );
-    return $self;
+    return;
 }
 
 sub getSelected ($self) {
     my @items = map { $self->get ($_) } $self->curselection;
-    return wantarray ? @items : ( $items[0] // '' );
+    return wantarray ? @items : $items[0];
 }
 
 sub deleteSelected ($self) {
     $self->delete ($_) for reverse $self->curselection;
-    return $self;
+    return;
 }
 
 sub BalloonInfo ( $self, $balloon, $x, $y, @options ) {
@@ -406,7 +428,7 @@ sub clipboardPaste ($self) {
     my $text  = eval { $self->clipboardGet };
     return unless defined($text);
     $self->insert ( $index++, $_ ) for split /\n/, $text;
-    return $self;
+    return;
 }
 
 sub TIEARRAY {

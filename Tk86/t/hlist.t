@@ -361,7 +361,7 @@ cmp_ok ( $home_view[0], '==', 0, 'KeyboardHome returns to the top' );
 $tall->KeyboardEnd;
 my @end_view = $tall->yview;
 cmp_ok ( $end_view[1], '>=', 0.99, 'KeyboardEnd reaches the bottom' );
-ok     ( defined( $tall->xview ( 'moveto', 0 ) ), 'xview delegates to the canvas' );
+is     ( $tall->xview ( 'moveto', 0 ), undef, 'xview delegates to the canvas and returns undef' );
 $tall->KeyboardHome;
 my $tall_canvas       = $tall->Subwidget ('canvas');
 my @hlist_scan_before = $tall->yview;

@@ -169,26 +169,26 @@ sub itemConfigure { my $self = shift; return $self->itemconfigure (@_); }
 
 sub lower ( $self, @args ) {
     my $entry = $self->_compat_entry ( $args[0] );
-    return $self->_dispatch ( 'lower', @args ) unless $entry;
+    return $self->_dispatch_void ( 'lower', @args ) unless $entry;
     my @ids = ( $entry->{anchor} );
     push @ids, @{ $entry->{parts} }
         if $entry->{type} eq 'grid' && $entry->{parts};
     push @ids, @{ $entry->{members} }
         if $entry->{type} eq 'group' && $entry->{members};
     $self->_dispatch ( 'lower', $_, @{ [ @args[ 1 .. $#args ] ] } ) for @ids;
-    return $self;
+    return;
 }
 
 sub raise ( $self, @args ) {
     my $entry = $self->_compat_entry ( $args[0] );
-    return $self->_dispatch ( 'raise', @args ) unless $entry;
+    return $self->_dispatch_void ( 'raise', @args ) unless $entry;
     my @ids = ( $entry->{anchor} );
     push @ids, @{ $entry->{parts} }
         if $entry->{type} eq 'grid' && $entry->{parts};
     push @ids, @{ $entry->{members} }
         if $entry->{type} eq 'group' && $entry->{members};
     $self->_dispatch ( 'raise', $_, @{ [ @args[ 1 .. $#args ] ] } ) for @ids;
-    return $self;
+    return;
 }
 
 sub get_corners ($self) {
@@ -236,10 +236,11 @@ sub addtag ( $self, @args ) {
     if ( defined( $rest[0] ) ) {
         my $entry = $self->_compat_entry ( $rest[0] );
         if ($entry) {
-            return $self->_dispatch ( 'addtag', $tag, $search, $entry->{anchor} );
+            $self->_dispatch_void ( 'addtag', $tag, $search, $entry->{anchor} );
+            return;
         }
     }
-    return $self->_dispatch ( 'addtag', @args );
+    return $self->_dispatch_void ( 'addtag', @args );
 }
 
 sub bbox ( $self, @args ) {
@@ -284,6 +285,9 @@ sub coords ( $self, @args ) {
             my $result = scalar $self->_dispatch ( 'coords', @args );
             return Tk86::list_result ($result);
         }
+        if ( @args > 1 ) {
+            return $self->_dispatch_void ( 'coords', @args );
+        }
         return $self->_dispatch ( 'coords', @args );
     }
 
@@ -301,12 +305,12 @@ sub coords ( $self, @args ) {
         my $dx = $value[0] - $entry->{coords}[0];
         my $dy = $value[1] - $entry->{coords}[1];
         $self->_compat_move_entry ( $entry, $dx, $dy, {} ) if $dx || $dy;
-        return $self;
+        return;
     }
     Carp::croak ("wrong # coordinates: expected 4") unless @value == 4;
     $entry->{coords} = [@value];
     $self->_compat_grid_redraw ($entry);
-    return $self;
+    return;
 }
 
 sub createGrid ( $self, @args ) {
@@ -383,7 +387,7 @@ sub cget ( $self, $option ) {
 }
 
 sub dchars ( $self, @args ) {
-    return $self->_dispatch ( 'dchars', @args );
+    return $self->_dispatch_void ( 'dchars', @args );
 }
 
 sub delete ( $self, @args ) {
@@ -406,7 +410,7 @@ sub delete ( $self, @args ) {
         $self->_dispatch ( 'delete', 'all' );
         $self->{_compat} = { items => {}, parts => {} };
     }
-    return $self;
+    return;
 }
 
 sub dtag ( $self, @args ) {
@@ -414,10 +418,11 @@ sub dtag ( $self, @args ) {
     if ( defined( $rest[0] ) ) {
         my $entry = $self->_compat_entry ( $rest[0] );
         if ($entry) {
-            return $self->_dispatch ( 'dtag', $tag, $search, $entry->{anchor} );
+            $self->_dispatch_void ( 'dtag', $tag, $search, $entry->{anchor} );
+            return;
         }
     }
-    return $self->_dispatch ( 'dtag', @args );
+    return $self->_dispatch_void ( 'dtag', @args );
 }
 
 sub find ( $self, @args ) {
@@ -433,7 +438,8 @@ sub find ( $self, @args ) {
 }
 
 sub focusItem ( $self, @args ) {
-    return $self->_dispatch ( 'focus', @args );
+    return $self->_dispatch_void ( 'focus', @args ) if @args;
+    return Tk86::list_result ( scalar $self->_dispatch ('focus') );
 }
 
 sub gettags ( $self, @args ) {
@@ -446,11 +452,11 @@ sub gettags ( $self, @args ) {
 }
 
 sub icursor ( $self, @args ) {
-    return $self->_dispatch ( 'icursor', @args );
+    return $self->_dispatch_void ( 'icursor', @args );
 }
 
 sub insert ( $self, @args ) {
-    return $self->_dispatch ( 'insert', @args );
+    return $self->_dispatch_void ( 'insert', @args );
 }
 
 sub itemBind ( $self, @args ) {
@@ -459,14 +465,19 @@ sub itemBind ( $self, @args ) {
 
 sub itemcget ( $self, $id, $option ) {
     my $entry = $self->_compat_entry ($id);
-    return $self->_dispatch ( 'itemcget', $id, $option ) unless $entry;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'itemcget', $id, $option ) )
+        unless $entry;
     $option = $self->_compat_option ($option);
     $option = '-color' if $entry->{type} eq 'grid' && $option eq '-fill';
     if ( $entry->{type} eq 'group' && $option eq '-members' ) {
         return Tk86::list ( @{ $entry->{members} // [] } );
     }
-    return $entry->{options}{$option} if exists $entry->{options}{$option};
-    return $self->_dispatch ( 'itemcget', $entry->{anchor}, $option );
+    if ( exists $entry->{options}{$option} ) {
+        my $value = $entry->{options}{$option};
+        return Tk86::list_result ($value) if !ref($value) && $value eq '';
+        return $value;
+    }
+    return Tk86::list_result ( scalar $self->_dispatch ( 'itemcget', $entry->{anchor}, $option ) );
 }
 
 sub _item_option_row ( $self, $entry, $option ) {
@@ -490,7 +501,7 @@ sub itemconfigure ( $self, $id, @args ) {
             my @row = Tk86::splitList ($raw);
             return Tk86::list_result ( \@row );
         }
-        return $self->_dispatch ( 'itemconfigure', $id, @args );
+        return $self->_dispatch_void ( 'itemconfigure', $id, @args );
     }
 
     if ( !@args ) {
@@ -507,16 +518,16 @@ sub itemconfigure ( $self, $id, @args ) {
         return $self->_dispatch ( 'itemconfigure', $entry->{anchor}, $option );
     }
     $self->_compat_configure ( $entry, @args );
-    return $self;
+    return;
 }
 
 sub move ( $self, @args ) {
     my ( $id, $dx, $dy ) = @args;
     my $entry = $self->_compat_entry ($id);
-    return $self->_dispatch ( 'move', @args ) unless $entry;
+    return $self->_dispatch_void ( 'move', @args ) unless $entry;
     $self->_compat_move_entry ( $entry, $dx, $dy, {} );
     $self->_maybe_update_scrollregion;
-    return $self;
+    return;
 }
 
 sub postscript ( $self, @args ) {
@@ -526,22 +537,28 @@ sub postscript ( $self, @args ) {
 sub scale ( $self, @args ) {
     my ( $id, $ox, $oy, $sx, $sy ) = @args;
     my $entry = $self->_compat_entry ($id);
-    return $self->_dispatch ( 'scale', @args ) unless $entry;
+    return $self->_dispatch_void ( 'scale', @args ) unless $entry;
     $self->_compat_scale_entry ( $entry, $ox, $oy, $sx, $sy, {} );
     $self->_maybe_update_scrollregion;
-    return $self;
+    return;
+}
+
+sub scan ( $self, @args ) {
+    $self->_dispatch_void ( 'scan', @args );
+    $self->_compat_redraw_grids;
+    return;
 }
 
 sub scanMark ( $self, @args ) {
-    my $result = $self->_dispatch ( 'scanMark', @args );
+    $self->_dispatch ( 'scanMark', @args );
     $self->_compat_redraw_grids;
-    return $result;
+    return;
 }
 
 sub scanDrag ( $self, @args ) {
-    my $result = $self->_dispatch ( 'scanDrag', @args );
+    $self->_dispatch ( 'scanDrag', @args );
     $self->_compat_redraw_grids;
-    return $result;
+    return;
 }
 
 sub scanDragto ( $self, @args ) {
@@ -553,7 +570,10 @@ sub scanDragTo ( $self, @args ) {
 }
 
 sub select ( $self, @args ) {
-    return $self->_dispatch ( 'select', @args );
+    if ( @args == 1 && defined( $args[0] ) && $args[0] eq 'item' ) {
+        return Tk86::list_result ( scalar $self->_dispatch ( 'select', @args ) );
+    }
+    return $self->_dispatch_void ( 'select', @args );
 }
 
 sub type ( $self, @args ) {
@@ -579,6 +599,7 @@ sub tagBind ( $self, $tag, @args ) {
             delete $self->{_tag_bind_callbacks}{$stored_key};
             $self->_delete_callback ( Tk86::Widget::_callback_cleanup ($entry) );
         }
+        return undef if !defined($current) || ( !ref($current) && $current eq '' );
         return $current;
     }
     my $sequence   = $args[0];
@@ -612,19 +633,18 @@ sub tagBind ( $self, $tag, @args ) {
     else {
         delete $self->{_tag_bind_callbacks}{$stored_key};
     }
-    return $self;
+    return;
 }
 
 sub xview ( $self, @args ) {
-    my $want = wantarray;
-    if ($want) {
-        my @result = $self->_dispatch ( 'xview', @args );
+    if (@args) {
+        $self->_dispatch_void ( 'xview', @args );
         $self->_compat_redraw_grids;
-        return @result;
+        return;
     }
-    my $result = $self->_dispatch ( 'xview', @args );
+    my $result = scalar $self->_dispatch ('xview');
     $self->_compat_redraw_grids;
-    return $result;
+    return Tk86::list_result ($result);
 }
 
 sub xviewMoveto ( $self, @args ) {
@@ -636,15 +656,14 @@ sub xviewScroll ( $self, @args ) {
 }
 
 sub yview ( $self, @args ) {
-    my $want = wantarray;
-    if ($want) {
-        my @result = $self->_dispatch ( 'yview', @args );
+    if (@args) {
+        $self->_dispatch_void ( 'yview', @args );
         $self->_compat_redraw_grids;
-        return @result;
+        return;
     }
-    my $result = $self->_dispatch ( 'yview', @args );
+    my $result = scalar $self->_dispatch ('yview');
     $self->_compat_redraw_grids;
-    return $result;
+    return Tk86::list_result ($result);
 }
 
 sub yviewMoveto ( $self, @args ) {

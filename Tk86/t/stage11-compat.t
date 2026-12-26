@@ -347,8 +347,8 @@ my $mw = Tk86::MainWindow->new;
     $scale->set (5);
     is ( $scale->get, 5, 'Scale set/get' );
     my @coords = Tk86::splitList ( $scale->coords );
-    is ( scalar(@coords), 2, 'Scale coords returns two numbers' );
-    ok ( defined $scale->identify ( 1, 1 ), 'Scale identify' );
+    is ( scalar(@coords),           2,     'Scale coords returns two numbers' );
+    is ( $scale->identify ( 1, 1 ), undef, 'Scale identify outside returns undef' );
     $scale->destroy;
 
     my $scrollbar = $mw->Scrollbar;
@@ -358,9 +358,9 @@ my $mw = Tk86::MainWindow->new;
     $scrollbar->set ( 0, 0.5 );
     my @range = $scrollbar->get;
     is ( scalar(@range), 2, 'Scrollbar get returns two numbers' );
-    ok ( defined $scrollbar->fraction ( 1, 1 ),       'Scrollbar fraction' );
-    ok ( defined $scrollbar->delta ( 1, 1 ),          'Scrollbar delta' );
-    ok ( defined $scrollbar->identify ( 1, 1 ),       'Scrollbar identify' );
+    ok ( defined $scrollbar->fraction ( 1, 1 ), 'Scrollbar fraction' );
+    ok ( defined $scrollbar->delta ( 1, 1 ),    'Scrollbar delta' );
+    is ( $scrollbar->identify ( 1, 1 ), undef, 'Scrollbar identify outside returns undef' );
     ok ( eval { $scrollbar->activate ('slider'); 1 }, 'Scrollbar activate' );
     $scrollbar->destroy;
 

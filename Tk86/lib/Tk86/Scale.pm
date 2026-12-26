@@ -75,25 +75,26 @@ sub Activate ( $self, $x, $y ) {
     else {
         $self->configure ( -state => 'normal' );
     }
-    return $self;
+    return;
 }
 
 sub Enter ( $self, $x, $y ) {
-    return $self->Activate ( $x, $y );
+    $self->Activate ( $x, $y );
+    return;
 }
 
 sub Leave ($self) {
     $self->_require_alive;
     $self->configure ( -state => 'normal' )
         if $self->cget ('-state') eq 'active';
-    return $self;
+    return;
 }
 
 sub ButtonDown ( $self, $x, $y ) {
     $self->_require_alive;
     $self->{_dragging} = 0;
     my $element = $self->identify ( $x, $y );
-    return $self unless defined($element) && length($element);
+    return unless defined($element) && length($element);
     if ( $element eq 'trough1' ) {
         $self->Increment ( 'up', 'little', 'initial' );
     }
@@ -112,14 +113,14 @@ sub ButtonDown ( $self, $x, $y ) {
             $self->{_delta_y} = 0;
         }
     }
-    return $self;
+    return;
 }
 
 sub Drag ( $self, $x, $y ) {
     $self->_require_alive;
-    return $self unless $self->{_dragging};
+    return unless $self->{_dragging};
     $self->set ( $self->get ( $x - ( $self->{_delta_x} // 0 ), $y - ( $self->{_delta_y} // 0 ) ) );
-    return $self;
+    return;
 }
 
 sub ButtonUp ( $self, $x, $y ) {
@@ -130,25 +131,25 @@ sub ButtonUp ( $self, $x, $y ) {
     }
     $self->EndDrag;
     $self->Activate ( $x, $y );
-    return $self;
+    return;
 }
 
 sub ControlPress ( $self, $x, $y ) {
     $self->_require_alive;
     my $identify = $self->identify ( $x, $y );
-    return $self unless defined($identify);
+    return unless defined($identify);
     if ( $identify eq 'trough1' ) {
         $self->set ( $self->cget ('-from') );
     }
     elsif ( $identify eq 'trough2' ) {
         $self->set ( $self->cget ('-to') );
     }
-    return $self;
+    return;
 }
 
 sub EndDrag ($self) {
     $self->{_dragging} = 0 if $self->{_dragging};
-    return $self;
+    return;
 }
 
 sub Increment ( $self, $dir, $big, $repeat = undef ) {
@@ -186,12 +187,17 @@ sub Increment ( $self, $dir, $big, $repeat = undef ) {
             );
         }
     }
-    return $self;
+    return;
 }
 
-sub coords   { my $self = shift; return $self->_dispatch ( 'coords',   @_ ); }
-sub get      { my $self = shift; return $self->_dispatch ( 'get',      @_ ); }
-sub identify { my $self = shift; return $self->_dispatch ( 'identify', @_ ); }
-sub set      { my $self = shift; return $self->_dispatch ( 'set',      @_ ); }
+sub coords { my $self = shift; return $self->_dispatch ( 'coords', @_ ); }
+sub get    { my $self = shift; return $self->_dispatch ( 'get',    @_ ); }
+
+sub identify {
+    my $self = shift;
+    return Tk86::list_result ( scalar $self->_dispatch ( 'identify', @_ ) );
+}
+
+sub set { my $self = shift; return $self->_dispatch_void ( 'set', @_ ); }
 
 1;

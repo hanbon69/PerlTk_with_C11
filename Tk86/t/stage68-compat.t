@@ -123,7 +123,7 @@ sub find_row {
     is ( ref($marks_ref), 'ARRAY', 'Text mark names scalar arrayref' );
     $text->markSet ( 'here', '1.1' );
     is ( $text->mark ( 'gravity', 'here' ), 'right', 'Text mark gravity default right' );
-    is ( $text->mark ( 'gravity', 'here', 'left' ), '', 'Text mark gravity setter' );
+    is ( $text->mark ( 'gravity', 'here', 'left' ), undef, 'Text mark gravity setter' );
     is ( $text->mark ( 'gravity', 'here' ), 'left', 'Text mark gravity updated' );
     my $next_mark = $text->mark ( 'next', 'here' );
     ok ( defined($next_mark) && length($next_mark), 'Text mark next query' );
@@ -190,9 +190,9 @@ sub find_row {
     is ( ref($xview_ref),         'ARRAY', 'Text xview query scalar arrayref' );
     is ( scalar( @{$xview_ref} ), 2,       'Text xview query two fractions' );
     my @xview_list = $text->xview;
-    is ( scalar(@xview_list),          2,  'Text xview query list context' );
-    is ( $text->xview ( 'moveto', 0 ), '', 'Text xview setter returns empty string' );
-    is ( $text->yview ( 'moveto', 0 ), '', 'Text yview setter returns empty string' );
+    is ( scalar(@xview_list),          2,     'Text xview query list context' );
+    is ( $text->xview ( 'moveto', 0 ), undef, 'Text xview setter returns undef' );
+    is ( $text->yview ( 'moveto', 0 ), undef, 'Text yview setter returns undef' );
     my $yview_ref = $text->yview;
     is ( ref($yview_ref), 'ARRAY', 'Text yview query after setter scalar arrayref' );
 
