@@ -1951,6 +1951,32 @@ OUTPUT:
     RETVAL
 
 SV *
+x11_selection_owner(target, selection)
+    SV *target
+    SV *selection
+CODE:
+{
+    Tk_Window base;
+    Tk_Window window;
+    Window xid = None;
+    Atom atom;
+    Window owner;
+
+    RequireInterp(aTHX);
+    base = Tk_MainWindow(tk86Interp);
+    if (base == NULL) {
+        croak("Tk main window is not available");
+    }
+    window = Tk86PropertyWindow(aTHX_ target, base, &xid);
+    (void) window;
+    atom = Tk_InternAtom(base, SvPV_nolen(selection));
+    owner = XGetSelectionOwner(Tk_Display(base), atom);
+    RETVAL = newSVuv((UV) owner);
+}
+OUTPUT:
+    RETVAL
+
+SV *
 eval(script)
     SV *script
 CODE:

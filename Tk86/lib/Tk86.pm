@@ -615,25 +615,35 @@ sub Selection {
 
 sub SelectionOwn {
     my $widget = shift;
-    return Tk86::invoke ( 'selection', 'own', @_, $widget->PathName );
+    return $widget->SelectionOwn (@_) if blessed ($widget) && $widget->can ('SelectionOwn');
+    return Tk86::invoke ( 'selection', 'own', @_ );
 }
 
 sub SelectionOwner {
-    return Tk86::invoke ( 'selection', 'own', '-displayof', @_ );
+    my $widget = shift;
+    return $widget->SelectionOwner (@_) if blessed ($widget) && $widget->can ('SelectionOwner');
+    return Tk86::invoke ( 'selection', 'own', @_ );
 }
 
 sub SelectionClear {
-    return Tk86::invoke ( 'selection', 'clear', '-displayof', @_ );
+    my $widget = shift;
+    return $widget->SelectionClear (@_) if blessed ($widget) && $widget->can ('SelectionClear');
+    return Tk86::invoke ( 'selection', 'clear', @_ );
 }
 
 sub SelectionExists {
-    return Tk86::invoke ( 'selection', 'exists', '-displayof', @_ );
+    my $widget = shift;
+    return $widget->SelectionExists (@_) if blessed ($widget) && $widget->can ('SelectionExists');
+    my $selection = @_ == 1 && $_[0] !~ /\A-/ ? $_[0] : 'PRIMARY';
+    my $owner     = Tk86::x11_selection_owner ( '.', $selection );
+    return defined($owner) && $owner ? 0 + $owner : undef;
 }
 
 sub SelectionHandle {
-    my $widget  = shift;
+    my $widget = shift;
+    return $widget->SelectionHandle (@_) if blessed ($widget) && $widget->can ('SelectionHandle');
     my $command = pop;
-    return Tk86::invoke ( 'selection', 'handle', @_, $widget->PathName, $command );
+    return Tk86::invoke ( 'selection', 'handle', @_, $command );
 }
 
 sub FocusChildren {

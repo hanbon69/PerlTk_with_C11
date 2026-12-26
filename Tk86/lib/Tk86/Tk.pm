@@ -6,7 +6,7 @@ use Tk86 ();
 sub scaling ( $class, $factor = undef ) {
     return Tk86::invoke ( 'tk', 'scaling' ) if !defined($factor);
     Tk86::invoke ( 'tk', 'scaling', $factor );
-    return Tk86::invoke ( 'tk', 'scaling' );
+    return;
 }
 
 our $APPNAME;
@@ -30,8 +30,8 @@ sub windowingsystem ($class) {
     return Tk86::invoke ( 'tk', 'windowingsystem' );
 }
 
-sub inactive ( $class, $milliseconds = undef ) {
-    return Tk86::invoke ( 'tk', 'inactive', defined($milliseconds) ? $milliseconds : () );
+sub inactive ( $class, @args ) {
+    return Tk86::invoke ( 'tk', 'inactive', map { Tk86::Widget::_tcl_value ($_) } @args );
 }
 
 sub useinputmethods ( $class, $value = undef ) {

@@ -327,11 +327,15 @@ sub _clear_callbacks ($self) {
     for my $stored ( values %{ $self->{_selection_handlers} // {} } ) {
         $self->_delete_callback ( _callback_cleanup ($stored) );
     }
+    for my $stored ( values %{ $self->{_selection_lost} // {} } ) {
+        $self->_delete_callback ( _callback_cleanup ($stored) );
+    }
     $self->{_option_callbacks}     = {};
     $self->{_option_callback_defs} = {};
     $self->{_bind_callbacks}       = {};
     $self->{_tag_bindings}         = {};
     $self->{_selection_handlers}   = {};
+    $self->{_selection_lost}       = {};
     return;
 }
 
@@ -1410,10 +1414,10 @@ sub windowingsystem ($self) {
     return Tk86::Tk->windowingsystem;
 }
 
-sub inactive ( $self, $milliseconds = undef ) {
+sub inactive ( $self, @args ) {
     $self->_require_alive;
     require Tk86::Tk;
-    return Tk86::Tk->inactive ($milliseconds);
+    return Tk86::Tk->inactive (@args);
 }
 
 sub useinputmethods ( $self, $value = undef ) {
@@ -1597,13 +1601,13 @@ sub focusForce ( $self, $window = undef ) {
 sub busyHold ( $self, @windows ) {
     $self->_require_alive;
     Tk86::invoke ( 'tk', 'busy', 'hold', $self->PathName, map { _tcl_value ($_) } @windows );
-    return $self;
+    return;
 }
 
 sub busyForget ( $self, @windows ) {
     $self->_require_alive;
     Tk86::invoke ( 'tk', 'busy', 'forget', $self->PathName, map { _tcl_value ($_) } @windows );
-    return $self;
+    return;
 }
 
 sub busyIsPresent ($self) {
@@ -1820,7 +1824,7 @@ sub Busy ( $self, @args ) {
         $self->Unbusy;
         die $error if !$ok;
     }
-    return $self;
+    return;
 }
 
 sub Unbusy ($self) {
@@ -1835,7 +1839,7 @@ sub Unbusy ($self) {
         }
     }
     $self->update if $self->Exists;
-    return $self;
+    return;
 }
 
 sub clipEvents ($self) { return qw(Copy Cut Paste) }
@@ -1857,19 +1861,103 @@ sub clipboardSet ( $self, @data ) {
     return;
 }
 
-sub SelectionGet ( $self, @args ) {
-    return Tk86::invoke ( 'selection', 'get', @args );
+sub _selection_options ( $self, $method, @args ) {
+    my %options;
+    if ( @args == 1 && defined( $args[0] ) && !ref( $args[0] ) && $args[0] !~ /\A-/ ) {
+        $options{-selection} = $args[0];
+        return %options;
+    }
+    Carp::croak ("$method requires option/value pairs") if @args % 2;
+    while (@args) {
+        my ( $name, $value ) = splice( @args, 0, 2 );
+        Carp::croak ("$method option must start with '-'") if !defined($name) || $name !~ /\A-/;
+        $options{ lc($name) } = $value;
+    }
+    return %options;
 }
 
-sub SelectionHandle ( $self, $selection, $target, $callback ) {
+sub SelectionGet ( $self, @args ) {
     $self->_require_alive;
+    my $selection = 'PRIMARY';
+    my $target    = undef;
+    my @items     = @args;
+    while (@items) {
+        my $item = shift @items;
+        my $text = defined($item) ? "$item" : '';
+        if ( length($text) && $text !~ /\A-/ ) {
+            Carp::croak ("bad SelectionGet target: $text") if defined $target;
+            $target = _tcl_value ($item);
+        }
+        elsif ( $text =~ /\A-type/ ) {
+            Carp::croak ("SelectionGet -type requires a value") if !@items;
+            $target = _tcl_value ( shift @items );
+        }
+        elsif ( $text =~ /\A-selection/ ) {
+            Carp::croak ("SelectionGet -selection requires a value") if !@items;
+            $selection = _tcl_value ( shift @items );
+        }
+        else {
+            Carp::croak ("Bad SelectionGet option '$text'");
+        }
+    }
+    if ( defined($target) ) {
+        return Tk86::invoke ( 'selection', 'get', '-selection', $selection, '-type', $target );
+    }
+    my $text = eval {
+        Tk86::invoke ( 'selection', 'get', '-selection', $selection, '-type', 'UTF8_STRING' );
+    };
+    return $text if !$@;
+    my $first_error = $@;
+    $text =
+        eval { Tk86::invoke ( 'selection', 'get', '-selection', $selection, '-type', 'STRING' ); };
+    return $text if !$@;
+    Carp::croak ( $first_error . $@ );
+}
+
+sub SelectionHandle ( $self, @args ) {
+    $self->_require_alive;
+    my ( $selection, $target, $format, $callback ) = ( 'PRIMARY', 'STRING', 'STRING', undef );
+    if (   @args >= 2
+        && defined( $args[0] )
+        && !ref( $args[0] )
+        && $args[0] !~ /\A-/
+        && defined( $args[1] )
+        && !ref( $args[1] )
+        && $args[1] !~ /\A-/ )
+    {
+        Carp::croak ("SelectionHandle positional form requires selection, target, callback")
+            if @args > 4;
+        $selection = shift @args;
+        $target    = shift @args;
+        $format    = shift @args if @args == 2;
+        $callback  = pop @args;
+    }
+    else {
+        Carp::croak ("SelectionHandle requires a callback") if !@args || @args % 2 == 0;
+        $callback = pop @args;
+        my %options = $self->_selection_options ( 'SelectionHandle', @args );
+        for my $name ( keys %options ) {
+            if ( $name eq '-selection' || $name eq '-type' || $name eq '-format' ) {
+                next;
+            }
+            Carp::croak ("unknown SelectionHandle option: $name");
+        }
+        $selection = $options{-selection} if defined $options{-selection};
+        $target    = $options{-type}      if defined $options{-type};
+        $format    = $options{-format}    if defined $options{-format};
+    }
+    $selection //= 'PRIMARY';
+    $target    //= 'STRING';
+    $format    //= 'STRING';
+    my $key = join( "\0", $selection, $target, $format );
     my @cleanup;
     my $command = $self->_bind_command ( $callback, \@cleanup, 0 );
-    my $old     = $self->{_selection_handlers}{$selection};
-    $self->_delete_callback ( _callback_cleanup ($old) ) if $old;
-    my $ok = eval {
-        Tk86::invoke ( 'selection', 'handle',
-            '-selection', $selection, '-type', $target, $self->{_path}, $command );
+    my $old     = $self->{_selection_handlers}{$key};
+    my $ok      = eval {
+        Tk86::invoke (
+            'selection', 'handle', '-selection',   $selection, '-type', $target,
+            '-format',   $format,  $self->{_path}, $command
+        );
         1;
     };
     if ( !$ok ) {
@@ -1877,26 +1965,103 @@ sub SelectionHandle ( $self, $selection, $target, $callback ) {
         $self->_delete_callback ($_) for @cleanup;
         Carp::croak ($error);
     }
-    $self->{_selection_handlers}{$selection} = [ $command, $callback, $cleanup[0] ];
-    return $self;
+    if ($old) {
+        $self->_delete_callback ( _callback_cleanup ($old) );
+    }
+    if ( defined($command) && length($command) ) {
+        $self->{_selection_handlers}{$key} = [ $command, $callback, $cleanup[0] ];
+    }
+    else {
+        delete $self->{_selection_handlers}{$key};
+    }
+    return;
 }
 
-sub SelectionOwn ( $self, $selection = 'PRIMARY' ) {
+sub SelectionOwn ( $self, @args ) {
     $self->_require_alive;
-    Tk86::invoke ( 'selection', 'own', '-selection', $selection, $self->{_path} );
-    return $self;
+    my %options = $self->_selection_options ( 'SelectionOwn', @args );
+    for my $name ( keys %options ) {
+        next if $name eq '-selection' || $name eq '-command' || $name eq '-displayof';
+        Carp::croak ("unknown SelectionOwn option: $name");
+    }
+    my $selection = $options{-selection} // 'PRIMARY';
+    my $callback  = $options{-command};
+    my @cleanup;
+    my $command;
+    if ( defined($callback) ) {
+        $command = $self->_bind_command ( $callback, \@cleanup, 0 );
+    }
+    my $old  = $self->{_selection_lost}{$selection};
+    my @call = ( 'selection', 'own', '-selection', $selection );
+    push @call, '-command', $command if defined($command) && length($command);
+    push @call, $self->{_path};
+    my $ok = eval { Tk86::invoke (@call); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->_delete_callback ($_) for @cleanup;
+        Carp::croak ($error);
+    }
+    if ($old) {
+        $self->_delete_callback ( _callback_cleanup ($old) );
+    }
+    if ( defined($command) && length($command) ) {
+        $self->{_selection_lost}{$selection} = [ $command, $callback, $cleanup[0] ];
+    }
+    else {
+        delete $self->{_selection_lost}{$selection};
+    }
+    return;
 }
 
-sub SelectionClear ( $self, $selection = 'PRIMARY' ) {
+sub SelectionOwner ( $self, @args ) {
     $self->_require_alive;
+    my %options = $self->_selection_options ( 'SelectionOwner', @args );
+    for my $name ( keys %options ) {
+        next if $name eq '-selection' || $name eq '-displayof';
+        Carp::croak ("unknown SelectionOwner option: $name");
+    }
+    my $selection = $options{-selection} // 'PRIMARY';
+    my $result    = Tk86::invoke ( 'selection', 'own', '-selection', $selection );
+    return undef unless defined($result) && length($result);
+    return $self->MainWindow->_find_widget ($result) // $result;
+}
+
+sub SelectionExists ( $self, @args ) {
+    $self->_require_alive;
+    my %options = $self->_selection_options ( 'SelectionExists', @args );
+    for my $name ( keys %options ) {
+        next if $name eq '-selection' || $name eq '-displayof';
+        Carp::croak ("unknown SelectionExists option: $name");
+    }
+    my $selection = $options{-selection} // 'PRIMARY';
+    my $owner     = Tk86::x11_selection_owner ( $self->{_path}, $selection );
+    return undef unless $owner;
+    my $result = eval { Tk86::invoke ( 'selection', 'own', '-selection', $selection ) };
+    if ( defined($result) && length($result) ) {
+        return $self->MainWindow->_find_widget ($result) // $result;
+    }
+    return 0 + $owner;
+}
+
+sub SelectionClear ( $self, @args ) {
+    $self->_require_alive;
+    my %options = $self->_selection_options ( 'SelectionClear', @args );
+    for my $name ( keys %options ) {
+        next if $name eq '-selection' || $name eq '-displayof';
+        Carp::croak ("unknown SelectionClear option: $name");
+    }
+    my $selection = $options{-selection} // 'PRIMARY';
     Tk86::invoke ( 'selection', 'clear', '-selection', $selection );
-    return $self;
+    if ( my $old = delete $self->{_selection_lost}{$selection} ) {
+        $self->_delete_callback ( _callback_cleanup ($old) );
+    }
+    return;
 }
 
-sub bell ($self) {
+sub bell ( $self, @args ) {
     $self->_require_alive;
-    Tk86::invoke ('bell');
-    return $self;
+    Tk86::invoke ( 'bell', map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub clipboardGet ( $self, @args ) {

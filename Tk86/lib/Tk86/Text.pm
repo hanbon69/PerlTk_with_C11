@@ -393,8 +393,8 @@ sub _ensure_text_dispatch {
 
 sub _text_action_script {
     my ($action) = @_;
-    return '::tk86TextAction B3 %W %X %Y'  if $action eq 'B3';
-    return '::tk86TextAction BR2 %W %x %y' if $action eq 'BR2';
+    return '::tk86TextAction B3 %W %X %Y'         if $action eq 'B3';
+    return '::tk86TextAction BR2 %W %x %y; break' if $action eq 'BR2';
     return "::tk86TextAction $action %W";
 }
 

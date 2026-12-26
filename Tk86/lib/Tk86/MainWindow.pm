@@ -476,9 +476,9 @@ sub windowingsystem ($self) {
     return Tk86::Tk->windowingsystem;
 }
 
-sub inactive ( $self, $milliseconds = undef ) {
+sub inactive ( $self, @args ) {
     require Tk86::Tk;
-    return Tk86::Tk->inactive ($milliseconds);
+    return Tk86::Tk->inactive (@args);
 }
 
 sub useinputmethods ( $self, $value = undef ) {

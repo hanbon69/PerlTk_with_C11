@@ -119,4 +119,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Widget focus traversal·grabCurrent·focus/grab 저장 복원 계약 래퍼
 - Widget bind/event 반환·조회와 Callback Tcl script 계약 래퍼
 - Widget geometry manager subcommand dispatch·반환·조회 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **168개 프로그램·39190건 통과**
+- Widget selection·clipboard·busy·bell·scaling/useinputmethods 공통 편의 옵션·반환·조회 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **169개 프로그램·39259건 통과**
