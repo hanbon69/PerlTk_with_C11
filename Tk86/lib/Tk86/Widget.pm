@@ -965,7 +965,19 @@ sub cget ( $self, $option ) {
 
 sub pack ( $self, @args ) {
     $self->_require_alive;
-    Tk86::invoke ( 'pack', $self->{_path}, map { _tcl_value ($_) } @args );
+    if (   @args
+        && !ref( $args[0] )
+        && $args[0] =~ /\A(?:configure|forget|info|propagate|slaves)\z/ )
+    {
+        my $subcommand = shift @args;
+        return $self->packConfigure (@args) if $subcommand eq 'configure';
+        return $self->packInfo      (@args) if $subcommand eq 'info';
+        return $self->packSlaves    (@args) if $subcommand eq 'slaves';
+        return $self->packPropagate (@args) if $subcommand eq 'propagate';
+        Tk86::invoke ( 'pack', 'forget', $self->{_path} );
+        return;
+    }
+    Tk86::invoke ( 'pack', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
     return $self;
 }
 
@@ -1014,24 +1026,86 @@ sub adjuster ($self) {
 
 sub grid ( $self, @args ) {
     $self->_require_alive;
-    Tk86::invoke ( 'grid', $self->{_path}, map { _tcl_value ($_) } @args );
+    if (   @args
+        && !ref( $args[0] )
+        && $args[0] =~
+        /\A(?:bbox|columnconfigure|configure|forget|info|location|propagate|remove|rowconfigure|size|slaves)\z/
+        )
+    {
+        my $subcommand = shift @args;
+        return $self->gridBbox            (@args) if $subcommand eq 'bbox';
+        return $self->gridConfigure       (@args) if $subcommand eq 'configure';
+        return $self->gridInfo            (@args) if $subcommand eq 'info';
+        return $self->gridLocation        (@args) if $subcommand eq 'location';
+        return $self->gridPropagate       (@args) if $subcommand eq 'propagate';
+        return $self->gridRemove          (@args) if $subcommand eq 'remove';
+        return $self->gridSize            (@args) if $subcommand eq 'size';
+        return $self->gridSlaves          (@args) if $subcommand eq 'slaves';
+        return $self->gridColumnconfigure (@args) if $subcommand eq 'columnconfigure';
+        return $self->gridRowconfigure    (@args) if $subcommand eq 'rowconfigure';
+        Tk86::invoke ( 'grid', 'forget', $self->{_path} );
+        return;
+    }
+    Tk86::invoke ( 'grid', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
     return $self;
 }
 
 sub place ( $self, @args ) {
     $self->_require_alive;
-    Tk86::invoke ( 'place', $self->{_path}, map { _tcl_value ($_) } @args );
+    if (   @args
+        && !ref( $args[0] )
+        && $args[0] =~ /\A(?:configure|forget|info|slaves)\z/ )
+    {
+        my $subcommand = shift @args;
+        return $self->placeConfigure (@args) if $subcommand eq 'configure';
+        return $self->placeInfo      (@args) if $subcommand eq 'info';
+        return $self->placeSlaves    (@args) if $subcommand eq 'slaves';
+        Tk86::invoke ( 'place', 'forget', $self->{_path} );
+        return;
+    }
+    Tk86::invoke ( 'place', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
     return $self;
 }
 
 sub packConfigure ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'pack', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+    Tk86::invoke ( 'pack', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub placeConfigure ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'place', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+    if (@args) {
+        Tk86::invoke ( 'place', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+        return;
+    }
+    my %current = $self->placeInfo;
+    my @spec    = (
+        [ '-anchor',     'nw' ],
+        [ '-bordermode', 'inside' ],
+        [ '-height',     '' ],
+        [ '-in',         '' ],
+        [ '-relheight',  '' ],
+        [ '-relwidth',   '' ],
+        [ '-relx',       '0' ],
+        [ '-rely',       '0' ],
+        [ '-width',      '' ],
+        [ '-x',          '0' ],
+        [ '-y',          '0' ],
+    );
+    my %empty_is_undef = map { $_ => 1 } qw(-height -relheight -relwidth -width);
+    my @rows;
+    for my $spec (@spec) {
+        my ( $option, $default ) = @{$spec};
+        my $value = exists $current{$option} ? $current{$option} : undef;
+        $value = undef
+            if $empty_is_undef{$option}
+            && defined($value)
+            && !ref($value)
+            && $value eq '';
+        push @rows, [ $option, undef, undef, $default, $value ];
+    }
+    return Tk86::list_result ( \@rows );
 }
 
 sub gridBbox ( $self, @args ) {
@@ -1043,13 +1117,26 @@ sub gridBbox ( $self, @args ) {
 
 sub gridColumnconfigure ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path},
-        map { _tcl_value ($_) } @args );
+    my ( $index, @rest ) = @args;
+    if ( @rest == 0 ) {
+        my $result =
+            Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path},
+            map { _tcl_value ($_) } @args );
+        my @values = Tk86::splitList ($result);
+        return Tk86::list_result ( \@values );
+    }
+    if ( @rest == 1 && !ref( $rest[0] ) && $rest[0] =~ /\A-/ ) {
+        return Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path},
+            map { _tcl_value ($_) } @args );
+    }
+    Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path}, map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub gridConfigure ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grid', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+    Tk86::invoke ( 'grid', 'configure', $self->{_path}, map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub gridLocation ( $self, @args ) {
@@ -1061,12 +1148,25 @@ sub gridLocation ( $self, @args ) {
 
 sub gridRemove ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grid', 'remove', $self->{_path}, map { _tcl_value ($_) } @args );
+    Tk86::invoke ( 'grid', 'remove', $self->{_path}, map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub gridRowconfigure ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, map { _tcl_value ($_) } @args );
+    my ( $index, @rest ) = @args;
+    if ( @rest == 0 ) {
+        my $result =
+            Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, map { _tcl_value ($_) } @args );
+        my @values = Tk86::splitList ($result);
+        return Tk86::list_result ( \@values );
+    }
+    if ( @rest == 1 && !ref( $rest[0] ) && $rest[0] =~ /\A-/ ) {
+        return Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path},
+            map { _tcl_value ($_) } @args );
+    }
+    Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub gridSize ( $self, @args ) {
@@ -2085,14 +2185,14 @@ sub _geometry_slaves ( $self, $manager ) {
 sub _geometry_forget ( $self, $manager ) {
     $self->_require_alive;
     Tk86::invoke ( $manager, 'forget', $self->{_path} );
-    return $self;
+    return;
 }
 
 sub _geometry_propagate ( $self, $manager, $value = undef ) {
     $self->_require_alive;
     if ( defined($value) ) {
-        Tk86::invoke ( $manager, 'propagate', $self->{_path}, $value );
-        return $self;
+        Tk86::invoke ( $manager, 'propagate', $self->{_path}, _tcl_value ($value) );
+        return;
     }
     return Tk86::invoke ( $manager, 'propagate', $self->{_path} );
 }

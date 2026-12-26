@@ -101,8 +101,9 @@
 - `t/stage73-compat.t` 59건: Menu command/cascade/checkbutton/radiobutton/separator Menu::Item wrapper 반환·separator 인자·add/insert/entryconfigure/activate/비활성 invoke undef·Menu::Item configure undef/separator index/label 추적·Cascade -postcommand/Name/-menuvar/파괴 재생성
 - `t/stage74-compat.t` 63건: focusNext/focusPrev 실제 focus 이동·undef 반환, focus/tabFocus/focusForce/grab/grabSet/grabGlobal/grabRelease/focusFollowsMouse undef, focusLastfor/grabCurrent widget 객체/undef, grabSave local/global closure, SaveGrabInfo 상태/객체, SetFocusGrab/RestoreFocusGrab·Busy·Balloon·MainWindow dispatch
 - `t/stage75-compat.t` 32건: Callback Tcl script as_string/Call/빈 script 오류, bind setter/clear/unbind/eventAdd/eventDelete/eventGenerate/bindtags setter undef, bind query Tk86::Callback 객체(코드/배열/외부 Tcl script)와 미바인딩 undef, CanvasBind 계약
-- Tcl/Tk 8.6.18: **167개 프로그램·39113건 통과**
-- 시스템 Tcl/Tk 8.6.17: **167개 프로그램·39113건 통과**
+- `t/stage76-compat.t` 77건: Widget pack/grid/place 하위 명령 dispatch(configure/forget/info/propagate/slaves/grid bbox·location·size·remove·rowconfigure·columnconfigure), 정상 배치 widget 반환·configure/propagate/forget/remove undef, info/slaves/bbox/size/location list_result·widget 변환, grid column/rowconfigure 옵션/전체 조회, placeConfigure 11개 5필드 행·setter undef
+- Tcl/Tk 8.6.18: **168개 프로그램·39190건 통과**
+- 시스템 Tcl/Tk 8.6.17: **168개 프로그램·39190건 통과**
 
 ## 4. 적용 위젯
 
