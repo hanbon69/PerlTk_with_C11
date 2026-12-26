@@ -5,7 +5,10 @@ use Symbol ();
 use XSLoader;
 use Exporter     qw(import);
 use Scalar::Util qw(blessed);
+use Time::HiRes  ();
 use Tk86::Binary ();
+
+our $BOOT_TIME = Time::HiRes::time ();
 
 our $VERSION            = '0.01';
 our $BACKEND_GENERATION = 0;
@@ -75,7 +78,15 @@ sub splitList (@values) {
         if ( ref($value) eq 'ARRAY' ) {
             return wantarray ? @{$value} : $value;
         }
-        my $list = _split_list ($value);
+        my $list = eval { _split_list ($value) };
+        if ( !$list ) {
+            my $error = $@;
+            if ( $error =~ /interpreter is not initialized/ ) {
+                my @parts = _perl_split_list ($value);
+                return wantarray ? @parts : \@parts;
+            }
+            die $error;
+        }
         return wantarray ? @{$list} : $list;
     }
     if ( !@values ) {
@@ -83,6 +94,83 @@ sub splitList (@values) {
         return wantarray ? @{$empty} : $empty;
     }
     return wantarray ? @values : \@values;
+}
+
+sub _perl_backslash_char ($char) {
+    return chr(10) if $char eq 'n';
+    return chr(9)  if $char eq 't';
+    return chr(13) if $char eq 'r';
+    return chr(12) if $char eq 'f';
+    return chr(11) if $char eq 'v';
+    return chr(7)  if $char eq 'a';
+    return chr(8)  if $char eq 'b';
+    return $char;
+}
+
+sub _perl_split_list ($text) {
+    return () if !defined($text) || $text eq '';
+    my @parts;
+    my $length = length($text);
+    my $index  = 0;
+    while ( $index < $length ) {
+        $index++ while $index < $length && substr( $text, $index, 1 ) =~ /\s/;
+        last if $index >= $length;
+        my $part = '';
+        my $char = substr( $text, $index, 1 );
+        if ( $char eq '{' ) {
+            my $depth = 0;
+            my $start = ++$index;
+            while ( $index < $length ) {
+                my $current = substr( $text, $index, 1 );
+                if ( $current eq '{' ) {
+                    $depth++;
+                    $index++;
+                    next;
+                }
+                if ( $current eq '}' ) {
+                    last if $depth == 0;
+                    $depth--;
+                    $index++;
+                    next;
+                }
+                $index++;
+            }
+            $part = substr( $text, $start, $index - $start );
+            $index++ if $index < $length && substr( $text, $index, 1 ) eq '}';
+        }
+        elsif ( $char eq '"' ) {
+            $index++;
+            while ( $index < $length ) {
+                my $current = substr( $text, $index, 1 );
+                if ( $current eq '"' ) {
+                    $index++;
+                    last;
+                }
+                if ( $current eq '\\' && $index + 1 < $length ) {
+                    $part .= _perl_backslash_char ( substr( $text, $index + 1, 1 ) );
+                    $index += 2;
+                    next;
+                }
+                $part .= $current;
+                $index++;
+            }
+        }
+        else {
+            while ( $index < $length ) {
+                my $current = substr( $text, $index, 1 );
+                last if $current =~ /\s/;
+                if ( $current eq '\\' && $index + 1 < $length ) {
+                    $part .= _perl_backslash_char ( substr( $text, $index + 1, 1 ) );
+                    $index += 2;
+                    next;
+                }
+                $part .= $current;
+                $index++;
+            }
+        }
+        push @parts, $part;
+    }
+    return @parts;
 }
 
 sub invoke_list {
@@ -399,10 +487,12 @@ sub MainLoop {
 
 sub NoOp { return }
 
-sub lsearch ( $pattern, $list ) {
-    my @items = ref($list) eq 'ARRAY' ? @{$list} : split /\s+/, ( defined($list) ? $list : '' );
-    for my $index ( 0 .. $#items ) {
-        return $index if $items[$index] =~ /\Q$pattern\E/;
+sub lsearch ( $array, $value ) {
+    return -1 unless ref($array) eq 'ARRAY';
+    my $wanted = defined($value) ? "$value" : '';
+    for my $index ( 0 .. $#{$array} ) {
+        my $item = defined( $array->[$index] ) ? "$array->[$index]" : '';
+        return $index if $item eq $wanted;
     }
     return -1;
 }
@@ -514,7 +604,7 @@ sub ImageTypes {
 }
 
 sub Time_So_Far {
-    return time() - ( $^T // time() );
+    return Time::HiRes::time () - $BOOT_TIME;
 }
 
 sub break {
@@ -530,7 +620,8 @@ sub updateWidgets {
 
 sub interps {
     my $widget = shift;
-    return Tk86::invoke ( 'winfo', 'interps', '-displayof', $widget->PathName );
+    my @names  = splitList ( Tk86::invoke ( 'winfo', 'interps', '-displayof', $widget->PathName ) );
+    return wantarray ? @names : \@names;
 }
 
 sub idletasks {
@@ -580,6 +671,14 @@ sub Receive {
     my $widget = shift;
     warn 'Receive(' . join( ',', @_ ) . ')';
     die 'Tk86 rejects send(' . join( ',', @_ ) . ")\n";
+}
+
+sub send {
+    my $first = shift;
+    if ( blessed ($first) && $first->isa ('Tk86::Widget') ) {
+        return $first->send (@_);
+    }
+    return Tk86::invoke ( 'send', map { defined($_) ? $_ : '' } ( $first, @_ ) );
 }
 
 sub Methods {
@@ -672,7 +771,7 @@ sub getNextFocus {
             last if $current->toplevel == $current;
             $parent   = $parent->parent;
             @children = $parent->FocusChildren;
-            $index    = lsearch ( $current, \@children );
+            $index    = lsearch ( \@children, $current );
         }
         return $current if $current == $widget || $current->FocusOK;
     }
@@ -693,7 +792,7 @@ sub getPrevFocus {
         else {
             $parent   = $current->parent;
             @children = $parent->FocusChildren;
-            $index    = lsearch ( $current, \@children );
+            $index    = lsearch ( \@children, $current );
         }
         while ( $index > 0 ) {
             $index--;

@@ -2425,28 +2425,28 @@ sub UnderlineAmpersand ( $self, $text ) {
 sub SetAmpText ( $self, $text ) {
     my ( $mapped, $underline ) = $self->UnderlineAmpersand ($text);
     $self->configure ( -text => $mapped, -underline => $underline );
-    return $mapped;
+    return;
 }
 
 sub PriorNextBind ( $self, $class ) {
     $self->_require_alive;
     $self->bindClass ( $class, '<Next>',  '%W yview scroll  1 pages' );
     $self->bindClass ( $class, '<Prior>', '%W yview scroll -1 pages' );
-    return $self;
+    return;
 }
 
 sub XMouseWheelBind ( $self, $class ) {
     $self->_require_alive;
     $self->bindClass ( $class, '<Shift-4>', '%W xview scroll -1 units' );
     $self->bindClass ( $class, '<Shift-5>', '%W xview scroll  1 units' );
-    return $self;
+    return;
 }
 
 sub YMouseWheelBind ( $self, $class ) {
     $self->_require_alive;
     $self->bindClass ( $class, '<4>', '%W yview scroll -1 units' );
     $self->bindClass ( $class, '<5>', '%W yview scroll  1 units' );
-    return $self;
+    return;
 }
 
 sub MouseWheelBind ( $self, $class ) {
@@ -2456,7 +2456,7 @@ sub MouseWheelBind ( $self, $class ) {
         $self->bindClass ( $class, '<4>', '%W yview scroll -3 units' );
         $self->bindClass ( $class, '<5>', '%W yview scroll  3 units' );
     }
-    return $self;
+    return;
 }
 
 sub XscrollBind ( $self, $class ) {
@@ -2470,7 +2470,7 @@ sub XscrollBind ( $self, $class ) {
     $self->bindClass ( $class, '<Home>',          '%W xview moveto 0' );
     $self->bindClass ( $class, '<End>',           '%W xview moveto 1' );
     $self->XMouseWheelBind ($class);
-    return $self;
+    return;
 }
 
 sub YscrollBind ( $self, $class ) {
@@ -2479,31 +2479,31 @@ sub YscrollBind ( $self, $class ) {
     $self->bindClass       ( $class, '<Up>',   '%W yview scroll -1 units' );
     $self->bindClass       ( $class, '<Down>', '%W yview scroll  1 units' );
     $self->YMouseWheelBind ($class);
-    return $self;
+    return;
 }
 
 sub XYscrollBind ( $self, $class ) {
     $self->_require_alive;
     $self->YscrollBind ($class);
     $self->XscrollBind ($class);
-    return $self;
+    return;
 }
 
 sub AddBindTag ( $self, $tag ) {
     $self->_require_alive;
     $tag = _tcl_value ($tag) unless ref($tag);
     my @tags = $self->bindtags;
-    return $self if grep { $_ eq $tag } @tags;
+    return if grep { $_ eq $tag } @tags;
     push @tags, $tag;
     $self->bindtags ( \@tags );
-    return $self;
+    return;
 }
 
 sub SetBindtags ($self) {
     $self->_require_alive;
     my @tags = ( ref($self), $self->class, $self->PathName, $self->toplevel->PathName, 'all' );
     $self->bindtags ( \@tags );
-    return $self;
+    return;
 }
 
 sub Walk ( $self, $callback, @args ) {
@@ -2649,7 +2649,7 @@ sub AltKeyInDialog ( $self, $key ) {
     my $target = $self->FindAltKeyTarget ($key);
     return unless $target;
     $target->eventGenerate ('<<AltUnderlined>>');
-    return $target;
+    return;
 }
 
 sub SaveGrabInfo ($self) {
@@ -2881,6 +2881,11 @@ sub EventWidget ($self) {
 sub Popwidget ( $self, $method, $widget, @args ) {
     $widget->{_EventWidget_} = $self;
     return $widget->$method (@args);
+}
+
+sub send ( $self, @args ) {
+    $self->_require_alive;
+    return Tk86::invoke ( 'send', map { _tcl_value ($_) } @args );
 }
 
 sub atom ( $self, $name ) {

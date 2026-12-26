@@ -151,7 +151,7 @@ sub Populate ( $cw, $args = undef ) {
 
 sub SetBindtags ($self) {
     $self->bindtags ( [ ref($self), $self, 'all' ] );
-    return $self;
+    return;
 }
 
 sub AnchorAdjust ( $anchor, $x, $y, $width, $height ) {
