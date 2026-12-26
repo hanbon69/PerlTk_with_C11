@@ -100,8 +100,9 @@
 - `t/stage72-compat.t` 91건: HList `-before`/`-after`/`-at` 삽입 순서·동일 부모/중복/누락 부모/비숫자 오류·생성 옵션 비저장·`addchild` 옵션/명명/삭제 후 번호·slash 루트 경로, Dirlist `choose_image`별 folder/textfile/srcfile/file 아이콘·루트 경로 체인, DirTree `/` 루트/경로 체인·초기 close 모드·정렬 `add_to_tree`
 - `t/stage73-compat.t` 59건: Menu command/cascade/checkbutton/radiobutton/separator Menu::Item wrapper 반환·separator 인자·add/insert/entryconfigure/activate/비활성 invoke undef·Menu::Item configure undef/separator index/label 추적·Cascade -postcommand/Name/-menuvar/파괴 재생성
 - `t/stage74-compat.t` 63건: focusNext/focusPrev 실제 focus 이동·undef 반환, focus/tabFocus/focusForce/grab/grabSet/grabGlobal/grabRelease/focusFollowsMouse undef, focusLastfor/grabCurrent widget 객체/undef, grabSave local/global closure, SaveGrabInfo 상태/객체, SetFocusGrab/RestoreFocusGrab·Busy·Balloon·MainWindow dispatch
-- Tcl/Tk 8.6.18: **166개 프로그램·39080건 통과**
-- 시스템 Tcl/Tk 8.6.17: **166개 프로그램·39080건 통과**
+- `t/stage75-compat.t` 32건: Callback Tcl script as_string/Call/빈 script 오류, bind setter/clear/unbind/eventAdd/eventDelete/eventGenerate/bindtags setter undef, bind query Tk86::Callback 객체(코드/배열/외부 Tcl script)와 미바인딩 undef, CanvasBind 계약
+- Tcl/Tk 8.6.18: **167개 프로그램·39113건 통과**
+- 시스템 Tcl/Tk 8.6.17: **167개 프로그램·39113건 통과**
 
 ## 4. 적용 위젯
 

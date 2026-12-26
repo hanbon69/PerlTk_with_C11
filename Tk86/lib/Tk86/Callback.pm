@@ -5,6 +5,13 @@ use Scalar::Util qw(blessed);
 use Tk86         ();
 
 sub new ( $class, $callback, @args ) {
+    if ( !ref($callback) ) {
+        Carp::croak ('Callback requires a Tcl script, code reference, or callback array')
+            unless defined($callback) && length($callback);
+        Carp::croak ('Tcl script Callback does not take stored arguments')
+            if @args;
+        return bless { script => $callback, args => [] }, $class;
+    }
     Carp::croak ('Callback requires a code reference or callback array')
         unless ref($callback) eq 'CODE'
         || ref($callback) eq 'ARRAY'
@@ -13,6 +20,9 @@ sub new ( $class, $callback, @args ) {
 }
 
 sub Call ( $self, @args ) {
+    if ( exists $self->{script} ) {
+        return Tk86::eval ( $self->{script} );
+    }
     my $callback = $self->{callback};
     my @extra    = @{ $self->{args} };
     if ( ref($callback) eq 'CODE' ) {
@@ -51,6 +61,7 @@ sub Call ( $self, @args ) {
 }
 
 sub as_string ($self) {
+    return $self->{script} if exists $self->{script};
     return Tk86::callback (
         sub {
             my ( $command, @args ) = @_;

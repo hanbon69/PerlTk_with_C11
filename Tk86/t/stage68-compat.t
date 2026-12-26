@@ -26,19 +26,19 @@ sub find_row {
     my $canvas = $mw->Canvas ( -width => 120, -height => 80 )->pack;
     $mw->update;
 
-    is ( ref( $canvas->CanvasBind ('<Button-1>') ), '', 'CanvasBind query empty before binding' );
+    is ( $canvas->CanvasBind ('<Button-1>'), undef, 'CanvasBind query empty before binding' );
     my $hits             = 0;
     my $before_callbacks = callback_count ();
     $canvas->CanvasBind ( '<Button-1>', sub { $hits++; return } );
     is ( callback_count (), $before_callbacks + 1, 'CanvasBind registers one callback' );
     my $bound = $canvas->CanvasBind ('<Button-1>');
-    is ( ref($bound), 'CODE', 'CanvasBind query returns original callback' );
+    isa_ok ( $bound, 'Tk86::Callback', 'CanvasBind query returns Callback object' );
     $canvas->eventGenerate ( '<Button-1>', -x => 5, -y => 5 );
     $mw->update;
     is ( $hits, 1, 'CanvasBind callback runs on widget event' );
     $canvas->unbind ('<Button-1>');
-    is ( $canvas->CanvasBind ('<Button-1>'), '', 'CanvasBind query empty after unbind' );
-    is ( callback_count (), $before_callbacks,   'CanvasBind unbind releases callback token' );
+    is ( $canvas->CanvasBind ('<Button-1>'), undef, 'CanvasBind query empty after unbind' );
+    is ( callback_count (), $before_callbacks,      'CanvasBind unbind releases callback token' );
 
     ok ( $canvas->can ('CanvasFocus'), 'CanvasFocus alias exists' );
     is ( $canvas->CanvasFocus, $canvas, 'CanvasFocus returns widget' );

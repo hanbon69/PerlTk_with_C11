@@ -35,15 +35,16 @@ is ( callback_count (), 0, 'Text destroy releases tag callbacks' );
 my $button     = $mw->Button->pack;
 my $array_hits = 0;
 $button->bind ( '<<ArrayCallback>>', [ sub { $array_hits++ }, 'ignored' ] );
-is ( callback_count (),                          1, 'array bind registers its code callback' );
-is ( ref( $button->bind ('<<ArrayCallback>>') ), 'ARRAY', 'array bind is tracked for query' );
+is ( callback_count (), 1, 'array bind registers its code callback' );
+isa_ok ( $button->bind ('<<ArrayCallback>>'),
+    'Tk86::Callback', 'array bind is tracked for query as Callback' );
 Tk86::invoke ( 'wm', 'deiconify', '.' );
 $mw->update;
 $button->eventGenerate ('<<ArrayCallback>>');
 $mw->update;
 is ( $array_hits, 1, 'array bind invokes its code callback' );
 $button->destroy;
-is               ( callback_count (), 0, 'array bind callback is released on destroy' );
+is           ( callback_count (), 0, 'array bind callback is released on destroy' );
 Tk86::invoke ( 'event', 'delete', '<<ArrayCallback>>' );
 
 $mw->destroy;

@@ -103,8 +103,10 @@ my $external_hits   = 0;
 $external_button->bind ( '<<ExternalBind>>', sub { $external_hits++ }, );
 is ( callback_count (), 1, 'widget bind registers a callback before external replacement' );
 Tk86::invoke ( 'bind', $external_button->PathName, '<<ExternalBind>>', 'set ::externalBind 1' );
+my $external_query = $external_button->bind ('<<ExternalBind>>');
+isa_ok ( $external_query, 'Tk86::Callback', 'bind query wraps the external Tcl script' );
 is (
-    $external_button->bind ('<<ExternalBind>>'),
+    $external_query->as_string,
     'set ::externalBind 1',
     'bind query reports the external Tcl script'
 );
@@ -112,7 +114,8 @@ is ( callback_count (), 0, 'external bind replacement releases the stale callbac
 $external_button->bind ( '<<ExternalBind>>', sub { $external_hits++ }, );
 is           ( callback_count (), 1, 'widget bind re-registers after external replacement' );
 Tk86::invoke ( 'bind', $external_button->PathName, '<<ExternalBind>>', '' );
-is ( $external_button->bind ('<<ExternalBind>>'), '', 'bind query reports an external clear' );
+is           ( $external_button->bind ('<<ExternalBind>>'),
+    undef, 'bind query reports an external clear as undef' );
 is ( callback_count (), 0, 'external bind clear releases the stale callback command' );
 
 $external_button->bind ( '<<ExternalBind>>', sub { $external_hits++ }, );

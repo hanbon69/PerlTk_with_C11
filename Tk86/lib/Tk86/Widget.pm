@@ -1078,12 +1078,14 @@ sub gridSize ( $self, @args ) {
 
 sub eventAdd ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'event', 'add', map { _tcl_value ($_) } @args );
+    Tk86::invoke ( 'event', 'add', map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub eventDelete ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'event', 'delete', map { _tcl_value ($_) } @args );
+    Tk86::invoke ( 'event', 'delete', map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub eventInfo ( $self, @args ) {
@@ -1125,8 +1127,15 @@ sub bind {
     $self->_require_alive;
     if ( !@args ) {
         my ( $tracked, $current ) = $self->_prune_bind_callback ($sequence);
-        return $self->{_bind_callbacks}{$sequence}[1] if $tracked;
-        return $current;
+        if ($tracked) {
+            require Tk86::Callback;
+            return Tk86::Callback->new ( $self->{_bind_callbacks}{$sequence}[1] );
+        }
+        if ( defined($current) && length($current) ) {
+            require Tk86::Callback;
+            return Tk86::Callback->new ($current);
+        }
+        return;
     }
     $self->_prune_bind_callback ($sequence);
     my $callback   = $args[0];
@@ -1148,7 +1157,7 @@ sub bind {
     else {
         delete $self->{_bind_callbacks}{$sequence};
     }
-    return $self;
+    return;
 }
 
 sub _tag_bind ( $self, $tag, $sequence, $callback ) {
@@ -1204,14 +1213,14 @@ sub unbind ( $self, $sequence ) {
     Tk86::invoke ( 'bind', $self->{_path}, $sequence, '' );
     my $stored = delete $self->{_bind_callbacks}{$sequence};
     $self->_delete_callback ( _callback_cleanup ($stored) ) if $stored;
-    return $self;
+    return;
 }
 
 sub eventGenerate ( $self, $event, %options ) {
     $self->_require_alive;
     my @eventOptions = _options (%options);
     Tk86::invoke ( 'event', 'generate', $self->{_path}, $event, @eventOptions );
-    return $self;
+    return;
 }
 
 sub event ( $self, @args ) {
@@ -2111,7 +2120,7 @@ sub bindtags ( $self, $tags = undef ) {
     if ( defined($tags) ) {
         my @tags = ref($tags) eq 'ARRAY' ? @{$tags} : ($tags);
         Tk86::invoke ( 'bindtags', $self->{_path}, Tk86::list (@tags) );
-        return $self;
+        return;
     }
     my @tags = Tk86::splitList ( Tk86::invoke ( 'bindtags', $self->{_path} ) );
     return wantarray ? @tags : \@tags;
