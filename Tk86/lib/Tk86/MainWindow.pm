@@ -62,14 +62,16 @@ sub _ensure_mainwindow_dispatch ($mw) {
             my $widget = $root ? $root->_find_widget ($path) : undef;
             my $target = $widget || $root;
             if ( $action eq 'FocusNext' ) {
-                my $next = $widget ? $widget->focusNext : undef;
-                Tk86::invoke ( 'tk::TabToWindow', $next )
-                    if defined($next) && length($next);
+                my $next = $widget    ? eval { $widget->getNextFocus } : undef;
+                my $path = ref($next) ? $next->PathName                : $next;
+                Tk86::invoke ( 'tk::TabToWindow', $path )
+                    if defined($path) && length($path);
             }
             elsif ( $action eq 'FocusPrev' ) {
-                my $prev = $widget ? $widget->focusPrev : undef;
-                Tk86::invoke ( 'tk::TabToWindow', $prev )
-                    if defined($prev) && length($prev);
+                my $prev = $widget    ? eval { $widget->getPrevFocus } : undef;
+                my $path = ref($prev) ? $prev->PathName                : $prev;
+                Tk86::invoke ( 'tk::TabToWindow', $path )
+                    if defined($path) && length($path);
             }
             elsif ( $action eq 'TraverseToMenu' ) {
                 $target->TraverseToMenu ( $args[0] )

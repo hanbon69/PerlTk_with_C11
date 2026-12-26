@@ -46,7 +46,7 @@ Tk86::invoke ( 'event', 'delete', '<<Tk86HighLevel>>' );
 
 my $frame = $mw->Frame ( -width => 40, -height => 30 )->pack;
 $mw->updateIdletasks;
-ok ( defined( $frame->grabCurrent ), 'grab current' );
+ok ( !defined( $frame->grabCurrent ), 'grab current starts empty' );
 $frame->grabSet;
 is ( $frame->grabStatus, 'local', 'grab set/status' );
 $frame->grabRelease;
@@ -65,7 +65,7 @@ is ( $busy_frame->cget ('-cursor'),     'watch',   'Busy sets the cursor' );
 is ( $busy_frame->cget ('-background'), '#222222', 'Busy applies widget options' );
 ok ( grep { $_ eq 'Busy' } $busy_frame->bindtags, 'Busy adds the Busy bindtag' );
 ok ( grep { $_ eq 'Busy' } $busy_child->bindtags, 'Busy recurses into children' );
-is ( $busy_frame->grabCurrent, $busy_frame->{_path}, 'Busy holds a local grab' );
+is ( $busy_frame->grabCurrent->PathName, $busy_frame->PathName, 'Busy holds a local grab' );
 $busy_frame->Unbusy;
 $mw->update;
 is ( $busy_frame->cget ('-cursor'),     undef,     'Unbusy restores the cursor' );
@@ -73,7 +73,7 @@ is ( $busy_frame->cget ('-background'), '#111111', 'Unbusy restores widget optio
 ok ( !grep { $_ eq 'Busy' } $busy_frame->bindtags, 'Unbusy removes the Busy bindtag' );
 ok ( !grep { $_ eq 'Busy' } $busy_child->bindtags,
     'Unbusy removes the Busy bindtag from children' );
-is ( $busy_frame->grabCurrent, '', 'Unbusy releases the grab' );
+ok ( !defined( $busy_frame->grabCurrent ), 'Unbusy releases the grab' );
 my $busy_calls = 0;
 $busy_frame->Busy (
     -cursor => 'watch',
@@ -130,13 +130,13 @@ $mw->update;
 $grab_a->grabSet;
 my $restore_grab = $grab_b->grabSave;
 $grab_b->grabSet;
-is ( $grab_b->grabCurrent, $grab_b->PathName, 'grabSave starts from a new grab' );
+is ( $grab_b->grabCurrent->PathName, $grab_b->PathName, 'grabSave starts from a new grab' );
 $restore_grab-> ();
-is ( $grab_b->grabCurrent, $grab_a->PathName, 'grabSave restores the earlier grab' );
+is ( $grab_b->grabCurrent->PathName, $grab_a->PathName, 'grabSave restores the earlier grab' );
 $grab_a->grabRelease;
 
-ok ( defined( $frame->focusNext ), 'focusNext returns a widget path' );
-ok ( defined( $frame->focusPrev ), 'focusPrev returns a widget path' );
+is ( $frame->focusNext, undef, 'focusNext returns undef' );
+is ( $frame->focusPrev, undef, 'focusPrev returns undef' );
 
 my $top = $mw->Toplevel ( -title => 'High level child' );
 isa_ok ( $top, 'Tk86::Toplevel' );
@@ -283,8 +283,9 @@ my $info_owner = $mw->Frame ( -width => 20, -height => 10 )->pack;
 my $info_other = $mw->Frame ( -width => 20, -height => 10 )->pack;
 $mw->update;
 $info_owner->grabSet;
-is ( $info_other->SaveGrabInfo, $info_owner->PathName, 'SaveGrabInfo records the current grab' );
-is ( $mw->{_saved_grab_status}, 'local',               'SaveGrabInfo records the grab status' );
+is ( $info_other->SaveGrabInfo, 'local', 'SaveGrabInfo returns the grab status' );
+ok ( $mw->{_saved_grab} == $info_owner, 'SaveGrabInfo records the current grab' );
+is ( $mw->{_saved_grab_status}, 'local', 'SaveGrabInfo records the grab status' );
 $info_owner->grabRelease;
 
 my $focus_dialog = $mw->Toplevel;
@@ -292,11 +293,12 @@ my $focus_entry  = $focus_dialog->Entry->pack;
 $focus_dialog->update;
 $info_owner->grabSet;
 $focus_dialog->SetFocusGrab ( $focus_dialog, $focus_entry );
-is ( $focus_dialog->grabCurrent, $focus_dialog->PathName, 'SetFocusGrab grabs the dialog' );
+is ( $focus_dialog->grabCurrent->PathName,
+    $focus_dialog->PathName, 'SetFocusGrab grabs the dialog' );
 $focus_dialog->RestoreFocusGrab ( $focus_dialog, $focus_entry, 'withdraw' );
 is ( $focus_dialog->state, 'withdrawn', 'RestoreFocusGrab can withdraw the dialog' );
-is ( $info_other->grabCurrent, $info_owner->PathName,
-    'RestoreFocusGrab restores the previous grab' );
+is ( $info_other->grabCurrent->PathName,
+    $info_owner->PathName, 'RestoreFocusGrab restores the previous grab' );
 $info_owner->grabRelease;
 
 my $destroy_dialog = $mw->Toplevel;
@@ -332,15 +334,16 @@ is (
 is ( Tk86::invoke ( $file_submenu, 'entrycget', 0, '-underline' ),
     1, 'menu submenu sets the item underline' );
 $context_menu->Post ( 20, 20 );
-is ( $context_menu->grabCurrent, $context_menu->PathName, 'menu Post takes a global grab' );
+is ( $context_menu->grabCurrent->PathName,
+    $context_menu->PathName, 'menu Post takes a global grab' );
 $context_menu->Unpost;
-is ( $context_menu->grabCurrent, '', 'menu Unpost releases the grab' );
+ok ( !defined( $context_menu->grabCurrent ), 'menu Unpost releases the grab' );
 my $grab_owner = $mw->Frame->pack;
 $mw->update;
 $grab_owner->grabSet;
 $context_menu->Unpost;
-is ( $grab_owner->grabCurrent, $grab_owner->PathName,
-    'Unpost on an unposted menu keeps another grab' );
+is ( $grab_owner->grabCurrent->PathName,
+    $grab_owner->PathName, 'Unpost on an unposted menu keeps another grab' );
 $grab_owner->grabRelease;
 my $custom_menu = $mw->Menu ( -tearoff => 0 );
 is ( $context->menu ($custom_menu),      $custom_menu, 'menu accepts a custom menu' );

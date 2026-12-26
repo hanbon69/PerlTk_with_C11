@@ -333,7 +333,7 @@ sub tabFocus ($self) {
     $self->selectionRange ( 0, 'end' );
     $self->icursor        ('end');
     $self->focus;
-    return $self;
+    return;
 }
 
 sub Motion ( $self, $x, $y = undef ) {

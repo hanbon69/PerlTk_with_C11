@@ -84,7 +84,7 @@ $list->Double1;
 is ( $command_index, 1, 'Double1 invokes the selection' );
 
 $list->selection ( 'set', 1 );
-$listbox->focus;
+$listbox->focusForce;
 $mw->update;
 $listbox->eventGenerate ('<Down>');
 is ( $list->info ('anchor'), 2, 'Down updates the TList anchor' );

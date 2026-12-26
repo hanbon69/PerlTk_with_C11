@@ -130,7 +130,7 @@ $grid->delete ('all');
 $grid->set    ( $_, 0,  -text => "c$_" ) for 0 .. 2;
 $grid->set    ( 0,  $_, -text => "r$_" ) for 1 .. 2;
 $mw->update;
-$canvas->focus;
+$canvas->focusForce;
 $grid->anchor          ( 'set', 0, 0 );
 $grid->selection       ( 'set', 0, 0 );
 $canvas->eventGenerate ('<Right>');

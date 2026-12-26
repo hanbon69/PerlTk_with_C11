@@ -75,7 +75,7 @@ $list->Cntrl_Home;
 is ( $list->{_active}, 0, 'Cntrl_Home moves to the first element' );
 $list->Cntrl_End;
 is ( $list->{_active}, 2, 'Cntrl_End moves to the last element' );
-$list->focus;
+$list->focusForce;
 $list->eventGenerate ('<Control-Home>');
 is ( $list->{_active}, 0, 'Control-Home activates the first line' );
 $list->eventGenerate ('<Down>');

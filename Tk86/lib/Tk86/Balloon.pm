@@ -682,13 +682,14 @@ sub Verify {
 sub grabBad ( $self, $client ) {
     return 0 unless ref($client) && eval { $client->Exists };
     my $grab = eval { $self->grabCurrent };
-    return 0 unless defined($grab) && length($grab);
-    return 0 if $grab eq $client->PathName;
-    return 0 if $grab eq $self->PathName;
-    return 0 if $grab eq $self->MainWindow->PathName;
-    my $grab_widget = eval { $self->MainWindow->_find_widget ($grab) };
+    return 0 unless defined $grab;
+    my $grab_path   = ref($grab) ? $grab->PathName : $grab;
+    my $grab_widget = ref($grab) ? $grab : eval { $self->MainWindow->_find_widget ($grab_path) };
+    return 0 if $grab_path eq $client->PathName;
+    return 0 if $grab_path eq $self->PathName;
+    return 0 if $grab_path eq $self->MainWindow->PathName;
     return 0 if $grab_widget && eval { $grab_widget->isa ('Tk86::Menu') };
-    return 0 if $client->PathName =~ /^\Q$grab\E/;
+    return 0 if $client->PathName =~ /^\Q$grab_path\E/;
     return 1;
 }
 

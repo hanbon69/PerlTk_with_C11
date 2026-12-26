@@ -1094,14 +1094,16 @@ sub eventInfo ( $self, @args ) {
 
 sub grabGlobal ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grab', '-global',
-        @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    Tk86::invoke ( 'grab', '-global', @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    return;
 }
 
 sub focusLastfor ( $self, $window = undef ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'focus', '-lastfor',
+    my $path = Tk86::invoke ( 'focus', '-lastfor',
         defined($window) ? _tcl_value ($window) : $self->{_path} );
+    return unless defined($path) && length($path);
+    return $self->MainWindow->_find_widget ($path) // $path;
 }
 
 sub _prune_bind_callback ( $self, $sequence ) {
@@ -1339,23 +1341,27 @@ sub optionReadfile ( $self, $file, $priority = 'interactive' ) {
 
 sub grab ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grab', @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    Tk86::invoke ( 'grab', @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    return;
 }
 
 sub grabCurrent ( $self, $window = undef ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grab', 'current', defined($window) ? _tcl_value ($window) : () );
+    my $path = Tk86::invoke ( 'grab', 'current', defined($window) ? _tcl_value ($window) : () );
+    return unless defined($path) && length($path);
+    return $self->MainWindow->_find_widget ($path) // $path;
 }
 
 sub grabRelease ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grab', 'release',
-        @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    Tk86::invoke ( 'grab', 'release', @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    return;
 }
 
 sub grabSet ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grab', 'set', @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    Tk86::invoke ( 'grab', 'set', @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    return;
 }
 
 sub grabStatus ( $self, $window = undef ) {
@@ -1390,18 +1396,17 @@ sub focusSave ($self) {
 sub tabFocus ($self) {
     $self->_require_alive;
     $self->focus;
-    return $self;
+    return;
 }
 
 sub grabSave ($self) {
     $self->_require_alive;
     my $grab = $self->grabCurrent;
     return sub { return }
-        unless defined($grab) && length($grab);
-    my $global = eval { $self->grabStatus ($grab) } eq 'global';
+        unless defined $grab;
+    my $method = ( eval { $grab->grabStatus } // '' ) eq 'global' ? 'grabGlobal' : 'grab';
     return sub {
-        my @command = $global ? ( '-global', $grab ) : ($grab);
-        eval { Tk86::invoke ( 'grab', @command ) };
+        eval { $grab->$method };
         return;
     };
 }
@@ -1441,25 +1446,43 @@ sub waitWindow ( $self, $window = undef ) {
 
 sub focusNext ( $self, $window = undef ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'tk_focusNext',
-        defined($window) ? _tcl_value ($window) : $self->{_path} );
+    my $start = $self;
+    if ( defined $window ) {
+        $start = $self->_resolve_widget ($window) // $window;
+    }
+    my $next = eval { $start->getNextFocus };
+    $next->tabFocus if $next && eval { $next->can ('tabFocus') };
+    return;
 }
 
 sub focusPrev ( $self, $window = undef ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'tk_focusPrev',
-        defined($window) ? _tcl_value ($window) : $self->{_path} );
+    my $start = $self;
+    if ( defined $window ) {
+        $start = $self->_resolve_widget ($window) // $window;
+    }
+    my $prev = eval { $start->getPrevFocus };
+    $prev->tabFocus if $prev && eval { $prev->can ('tabFocus') };
+    return;
 }
 
 sub focusFollowsMouse ($self) {
     $self->_require_alive;
-    return Tk86::invoke ('tk_focusFollowsMouse');
+    $self->bindAll (
+        '<Enter>',
+        sub {
+            my ($target) = @_;
+            $target->EnterFocus if ref($target);
+            return;
+        }
+    );
+    return;
 }
 
 sub focusForce ( $self, $window = undef ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'focus', '-force',
-        defined($window) ? _tcl_value ($window) : $self->{_path} );
+    Tk86::invoke ( 'focus', '-force', defined($window) ? _tcl_value ($window) : $self->{_path} );
+    return;
 }
 
 sub busyHold ( $self, @windows ) {
@@ -1644,14 +1667,15 @@ sub Busy ( $self, @args ) {
     unless ( $self->{_busy_restore} ) {
         my @restore;
         my $old_grab = eval { $self->grabCurrent };
+        my $old_path = ref($old_grab) ? $old_grab->PathName : $old_grab;
         my $old_global =
-            defined($old_grab)
-            && length($old_grab)
-            ? ( eval { $self->grabStatus ($old_grab) } // '' ) eq 'global'
+            defined($old_path)
+            && length($old_path)
+            ? ( eval { $self->grabStatus ($old_path) } // '' ) eq 'global'
             : 0;
         push @restore, sub {
-            return unless defined($old_grab) && length($old_grab);
-            my @command = $old_global ? ( '-global', $old_grab ) : ($old_grab);
+            return unless defined($old_path) && length($old_path);
+            my @command = $old_global ? ( '-global', $old_path ) : ($old_path);
             eval { Tk86::invoke ( 'grab', @command ) };
             return;
         };
@@ -1672,9 +1696,10 @@ sub Busy ( $self, @args ) {
         $self->{_busy_restore} = \@restore;
     }
 
-    my $current = eval { $self->grabCurrent };
-    if ( defined($current) && length($current) ) {
-        eval { Tk86::invoke ( 'grab', 'release', $current ) };
+    my $current      = eval { $self->grabCurrent };
+    my $current_path = ref($current) ? $current->PathName : $current;
+    if ( defined($current_path) && length($current_path) ) {
+        eval { Tk86::invoke ( 'grab', 'release', $current_path ) };
     }
     $self->update;
     eval { $self->grab } if $self->Exists;
@@ -2338,11 +2363,13 @@ sub SaveGrabInfo ($self) {
     my $grab = $self->grabCurrent;
     my $main = $self->MainWindow;
     $main->{_saved_grab} = $grab;
-    $main->{_saved_grab_status} =
-        defined($grab) && length($grab)
-        ? ( eval { $self->grabStatus ($grab) } // '' )
-        : undef;
-    return $grab;
+    if ( defined $grab ) {
+        my $status = eval { $grab->grabStatus } // '';
+        $main->{_saved_grab_status} = $status;
+        return $status;
+    }
+    $main->{_saved_grab_status} = undef;
+    return '';
 }
 
 sub _resolve_widget ( $self, $window ) {
@@ -2385,7 +2412,12 @@ sub RestoreFocusGrab ( $self, $grab, $focus, $destroy = undef ) {
     my ( $old_focus, $old_grab, $old_status ) = $data ? @{$data} : ();
 
     if ($old_focus) {
-        eval { $old_focus->focus } if $old_focus->Exists;
+        if ( blessed ($old_focus) && $old_focus->can ('Exists') ) {
+            eval { $old_focus->focus } if $old_focus->Exists;
+        }
+        else {
+            eval { Tk86::invoke ( 'focus', _tcl_value ($old_focus) ) };
+        }
     }
     if ( $grab_widget->Exists ) {
         eval { $grab_widget->grabRelease };
@@ -2953,7 +2985,8 @@ sub ReqHeight ($self) {
 
 sub focus ($self) {
     $self->_require_alive;
-    return Tk86::invoke ( 'focus', $self->{_path} );
+    Tk86::invoke ( 'focus', $self->{_path} );
+    return;
 }
 
 sub lift ($self) {

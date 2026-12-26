@@ -206,7 +206,7 @@ is ( $forward_target->PassEvent ($passed_event),
 is ( $forward_target->XEvent, $passed_event, 'PassEvent stores the event' );
 my $tab_frame = $mw->Frame->pack;
 $mw->update;
-is ( $tab_frame->tabFocus, $tab_frame, 'Widget tabFocus returns the widget' );
+is ( $tab_frame->tabFocus, undef, 'Widget tabFocus returns undef' );
 my @dump = $other_button->bindDump;
 ok ( ( grep { /Binding information for/ } @dump ), 'bindDump reports the widget' );
 ok ( ( grep { /Binding tag/ } @dump ),             'bindDump reports binding tags' );

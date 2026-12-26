@@ -99,8 +99,9 @@
 - `t/stage71-compat.t` 38건: Xrm wildcard/class 패턴 매칭·widgetDefault/startupFile/userDefault/interactive 숫자/약어 priority·동일 priority 최신·invalid priority 거부·raw Tcl option DB fallback·패턴/전체 clear 후 남은 자원 Tcl 재등록, Tk/Widget optionAdd/optionGet/optionClear 호환 인자, Tk caret·Widget eventInfo list/scalar 문맥 반환
 - `t/stage72-compat.t` 91건: HList `-before`/`-after`/`-at` 삽입 순서·동일 부모/중복/누락 부모/비숫자 오류·생성 옵션 비저장·`addchild` 옵션/명명/삭제 후 번호·slash 루트 경로, Dirlist `choose_image`별 folder/textfile/srcfile/file 아이콘·루트 경로 체인, DirTree `/` 루트/경로 체인·초기 close 모드·정렬 `add_to_tree`
 - `t/stage73-compat.t` 59건: Menu command/cascade/checkbutton/radiobutton/separator Menu::Item wrapper 반환·separator 인자·add/insert/entryconfigure/activate/비활성 invoke undef·Menu::Item configure undef/separator index/label 추적·Cascade -postcommand/Name/-menuvar/파괴 재생성
-- Tcl/Tk 8.6.18: **165개 프로그램·39016건 통과**
-- 시스템 Tcl/Tk 8.6.17: **165개 프로그램·39016건 통과**
+- `t/stage74-compat.t` 63건: focusNext/focusPrev 실제 focus 이동·undef 반환, focus/tabFocus/focusForce/grab/grabSet/grabGlobal/grabRelease/focusFollowsMouse undef, focusLastfor/grabCurrent widget 객체/undef, grabSave local/global closure, SaveGrabInfo 상태/객체, SetFocusGrab/RestoreFocusGrab·Busy·Balloon·MainWindow dispatch
+- Tcl/Tk 8.6.18: **166개 프로그램·39080건 통과**
+- 시스템 Tcl/Tk 8.6.17: **166개 프로그램·39080건 통과**
 
 ## 4. 적용 위젯
 

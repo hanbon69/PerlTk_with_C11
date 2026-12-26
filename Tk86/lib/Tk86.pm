@@ -759,7 +759,7 @@ sub focusFollowsMouse {
             return;
         }
     );
-    return $widget;
+    return;
 }
 
 sub _adapt_path_to_os {

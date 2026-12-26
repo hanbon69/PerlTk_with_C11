@@ -67,6 +67,7 @@ my $mw = Tk86::MainWindow->new;
     my $delegate_menu = $delegate_frame->menu;
     isa_ok ( $delegate_menu, 'Tk86::Menu', 'Frame menu delegates to the default widget' );
     $mw->update;
+    Tk86::invoke ( 'focus', '-force', $mw->PathName );
     $delegate_frame->focus;
     is ( $delegate_frame->focusCurrent,
         $delegate_inner, 'Frame focus delegates to the default widget' );
