@@ -33,8 +33,12 @@ is ( callback_count (), 0, 'Toplevel destroy releases its protocol callback' );
 my $menu              = $mw->Menu;
 my $menuHits          = 0;
 my $firstMenuCallback = sub { $menuHits += 1 };
-my $firstIndex        = $menu->command ( -label => 'First', -command => $firstMenuCallback );
-like ( $firstIndex, qr/^\d+\z/, 'Menu add returns a numeric entry index' );
+my $firstItem         = $menu->command ( -label => 'First', -command => $firstMenuCallback );
+isa_ok ( $firstItem, 'Tk86::Menu::Button', 'Menu command returns a Menu::Item wrapper' );
+isa_ok ( $firstItem, 'Tk86::Menu::Item',   'Menu wrapper inherits Menu::Item' );
+is     ( $firstItem->kind, 'command', 'Menu command wrapper kind' );
+my $firstIndex = $firstItem->index;
+like ( $firstIndex, qr/^\d+\z/, 'Menu wrapper exposes a numeric entry index' );
 is ( $menu->entrycget ( $firstIndex, '-command' ),
     $firstMenuCallback, 'Menu entrycget returns the original callback' );
 my @menu_rows = $menu->entryconfigure ($firstIndex);

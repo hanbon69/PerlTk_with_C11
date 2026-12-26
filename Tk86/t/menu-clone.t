@@ -74,8 +74,8 @@ is (
     'clone keeps its previous variable'
 );
 
-is ( $menu->insert ( 1, 'command', -label => 'Inserted' ), 1, 'insert returns the numeric index' );
-is ( $menu->entrycget ( 2, '-label' ), 'Command',             'insert shifts menu entries' );
+is ( $menu->insert ( 1, 'command', -label => 'Inserted' ), undef, 'insert returns undef' );
+is ( $menu->entrycget ( 2, '-label' ), 'Command',                 'insert shifts menu entries' );
 is (
     refaddr ( $menu->entrycget ( 3, '-variable' ) ),
     refaddr ( \$other_check ),
@@ -149,6 +149,7 @@ $dup_source->checkbutton (
 );
 $dup_source->cascade (
     -label     => 'More',
+    -tearoff   => 0,
     -menuitems => [ [ 'command', 'Child', -command => sub { $dup_hits += 10 } ], ],
 );
 my $dup_path = '.duplicated';

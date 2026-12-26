@@ -321,7 +321,7 @@ sub DESTROY ($self) {
     return;
 }
 
-sub separator   ($self)          { return $self->menu->separator }
+sub separator   ( $self, @args ) { return $self->menu->separator (@args) }
 sub command     ( $self, %args ) { return $self->menu->command (%args) }
 sub cascade     ( $self, %args ) { return $self->menu->cascade (%args) }
 sub checkbutton ( $self, %args ) { return $self->menu->checkbutton (%args) }

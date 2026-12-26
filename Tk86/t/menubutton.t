@@ -128,13 +128,14 @@ is ( $menu_hit, '', 'Menu FindMenu ignores unmatched keys' );
 my $plain_menu = $mw->Menu ( -tearoff => 0 );
 ok ( !defined( $plain_menu->FindMenu ('f') ), 'Menu FindMenu rejects non-menubar menus' );
 
-my $nested_menu = $mw->Menu ( -tearoff => 0 );
-my $outer_index = $nested_menu->cascade (
+my $nested_menu   = $mw->Menu ( -tearoff => 0 );
+my $outer_cascade = $nested_menu->cascade (
     -label     => 'Outer',
     -tearoff   => 0,
     -menuitems => [ [ 'command', 'Inner', -command => sub { } ] ],
 );
-my $inner_menu = $nested_menu->entrycget ( $outer_index, '-menu' );
+isa_ok ( $outer_cascade, 'Tk86::Menu::Cascade', 'Menu cascade returns a Cascade wrapper' );
+my $inner_menu = $outer_cascade->menu;
 is (
     Tk86::invoke ( $inner_menu, 'entrycget', 0, '-label' ),
     'Inner',

@@ -115,4 +115,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Variable·ListVariable·HashVariable tie 연산·trace·rollback 계약 래퍼
 - Xrm 자원 패턴·우선순위·clear와 eventInfo/caret 문맥 계약 래퍼
 - HList 삽입 순서·addchild와 Dirlist·DirTree 파일 분류·경로 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **164개 프로그램·38953건 통과**
+- Menu 편의 메서드 반환·Menu::Item·Cascade 옵션 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **165개 프로그램·39016건 통과**

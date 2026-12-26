@@ -165,7 +165,7 @@ sub add ( $self, $type, %args ) {
     $index                            = $self->index ('end') if !defined($index) || $index eq '';
     $self->{_entry_callbacks}{$index} = $callbacks           if %{$callbacks};
     $self->{_entry_variables}{$index} = $variables           if %{$variables};
-    return $index;
+    return;
 }
 
 sub insert ( $self, $index, $type, %args ) {
@@ -194,7 +194,6 @@ sub insert ( $self, $index, $type, %args ) {
         }
         $self->{_entry_callbacks}{$numericIndex} = $callbacks if %{$callbacks};
         $self->{_entry_variables}{$numericIndex} = $variables if %{$variables};
-        return $numericIndex;
     }
     return;
 }
@@ -258,7 +257,7 @@ sub entryconfigure ( $self, $index, @args ) {
         $current_vars->{$name} = $variables->{$name} if exists $variables->{$name};
     }
     delete $self->{_entry_variables}{$index} unless %{$current_vars};
-    return $self;
+    return;
 }
 
 sub _menu_from_entry_value ( $self, $value ) {
@@ -320,7 +319,8 @@ sub delete ( $self, $first, $last = undef ) {
 sub invoke ( $self, $index ) {
     $self->_require_alive;
     $index = $self->index ($index);
-    return Tk86::invoke ( $self->{_path}, 'invoke', $index );
+    my $result = Tk86::invoke ( $self->{_path}, 'invoke', $index );
+    return defined($result) && length($result) ? $result : undef;
 }
 
 sub post ( $self, $x, $y ) {
@@ -423,7 +423,8 @@ sub PostOverPoint ( $self, $x, $y, $entry = undef ) {
 
 sub activate ( $self, $index ) {
     $self->_require_alive;
-    return Tk86::invoke ( $self->{_path}, 'activate', $self->index ($index) );
+    Tk86::invoke ( $self->{_path}, 'activate', $self->index ($index) );
+    return;
 }
 
 sub type ( $self, $index ) {
@@ -989,7 +990,7 @@ sub Radiobutton ( $self, @args ) {
     return $class->new ( $self, @args );
 }
 
-sub separator ($self) { return $self->add ('separator') }
+sub separator ( $self, @args ) { return $self->Separator (@args) }
 
 sub command ( $self, %args ) {
     if ( exists $args{-button} ) {
@@ -1001,11 +1002,11 @@ sub command ( $self, %args ) {
         $self = $self->Menubutton ( -label => $button, @button_args );
         return $self->command (%args);
     }
-    return $self->add ( 'command', %args );
+    return $self->Command (%args);
 }
-sub checkbutton ( $self, %args ) { return $self->add ( 'checkbutton', %args ) }
-sub radiobutton ( $self, %args ) { return $self->add ( 'radiobutton', %args ) }
-sub cascade     ( $self, %args ) { return $self->add ( 'cascade',     %args ) }
+sub checkbutton ( $self, %args ) { return $self->Checkbutton (%args) }
+sub radiobutton ( $self, %args ) { return $self->Radiobutton (%args) }
+sub cascade     ( $self, %args ) { return $self->Cascade (%args) }
 
 sub _clear_callbacks ($self) {
     my $entries = delete $self->{_entry_callbacks} // {};

@@ -51,11 +51,12 @@ my $mw = Tk86::MainWindow->new;
     is ( "$menu", $menu->PathName, 'Menu stringifies to its pathname' );
     $menu->add ( 'command', -label => 'One' );
     is ( $menu->index ('end'), 0, 'Menu index method resolves end' );
-    my $cascade = $menu->add (
+    $menu->add (
         'cascade',
         -label => 'More',
         -menu  => $mw->Menu ( -tearoff => 0 ),
     );
+    my $cascade = $menu->index ('end');
     ok ( eval { $menu->postcascade ($cascade); 1 }, 'Menu postcascade method dispatches' );
     $menu->unpost;
 

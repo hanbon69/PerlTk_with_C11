@@ -22,12 +22,13 @@ sub new ( $class, $menu, %minfo ) {
             $minfo{-label} = $name;
         }
         $class->PreInit ( $menu, \%minfo );
-        my $index = $menu->add ( $kind, %minfo );
+        $menu->add      ( $kind, %minfo );
+        my $index = $menu->index ('end');
         $menu->invoke ($index) if $invoke;
         return bless [ $menu, $index, $name ], $class;
     }
     $menu->add ('separator');
-    return bless [ $menu, $menu->index ('end'), $name ], $class;
+    return bless [ $menu, $menu->index ('end'), undef ], $class;
 }
 
 sub PreInit ( $class, $menu, $minfo ) { return }
@@ -45,7 +46,7 @@ sub configure ( $self, @args ) {
     my %args = @args;
     $self->[2] = $args{-label} if exists $args{-label};
     $menu->entryconfigure ( $index, %args );
-    return $self;
+    return;
 }
 
 sub cget ( $self, $option ) {
@@ -94,29 +95,39 @@ use parent -norequire, 'Tk86::Menu::Item';
 sub kind ($self) { return 'cascade' }
 
 sub PreInit ( $class, $menu, $minfo ) {
-    my $tearoff   = delete $minfo->{-tearoff};
-    my $items     = delete $minfo->{-menuitems};
-    my $widgetvar = delete $minfo->{-menuvar};
+    my $tearoff     = delete $minfo->{-tearoff};
+    my $items       = delete $minfo->{-menuitems};
+    my $widgetvar   = delete $minfo->{-menuvar};
+    my $postcommand = delete $minfo->{-postcommand};
+    my $name        = delete $minfo->{Name};
+    $name = $minfo->{-label} unless defined $name;
     if ( !defined $minfo->{-menu} ) {
         my %args;
-        $args{-tearoff}   = $tearoff if defined($tearoff);
-        $args{-menuitems} = $items   if defined($items);
-        $minfo->{-menu}   = $menu->Menu (%args);
+        $args{Name}         = $name        if defined $name;
+        $args{-tearoff}     = $tearoff     if defined($tearoff);
+        $args{-menuitems}   = $items       if defined($items);
+        $args{-postcommand} = $postcommand if defined($postcommand);
+        $minfo->{-menu}     = $menu->Menu (%args);
     }
     $$widgetvar = $minfo->{-menu} if defined($widgetvar) && ref($widgetvar);
     return;
 }
 
 sub menu ( $self, %args ) {
-    my $menu = $self->cget ('-menu');
-    if ( !$menu || !ref($menu) ) {
-        my $path   = $menu;
-        my $parent = $self->parentMenu;
-        $menu = $parent->{_children}{$path} if defined($path);
-        $menu = $parent->Menu unless ref($menu);
-        $self->configure ( -menu => $menu ) unless defined($path) && $path eq $menu->PathName;
+    my $parent = $self->parentMenu;
+    my $menu   = eval { $self->cget ('-menu') };
+    if ( !defined($menu) || !ref($menu) ) {
+        my $label = eval { $self->cget ('-label') };
+        warn "Had to (re-)create menu for $label\n" if defined $label;
+        my %options = %args;
+        $options{Name} = $label
+            if defined($label) && length($label) && !exists $options{Name};
+        $menu = $parent->Menu (%options);
+        $self->configure ( -menu => $menu );
     }
-    $menu->configure (%args) if %args;
+    elsif (%args) {
+        $menu->configure (%args);
+    }
     return $menu;
 }
 
