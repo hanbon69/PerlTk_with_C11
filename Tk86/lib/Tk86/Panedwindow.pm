@@ -127,8 +127,8 @@ sub Motion ( $self, $x, $y ) {
 sub Cursor ($self) {
     $self->_require_alive;
     if ( exists $self->{_panecursor} ) {
-        my $pointer = eval { $self->containing ( $self->pointerx, $self->pointery ) } // '';
-        if ( defined($pointer) && $pointer eq $self->PathName ) {
+        my $pointer = eval { $self->Containing ( $self->pointerx, $self->pointery ) };
+        if ( defined($pointer) && $self->IS ($pointer) ) {
             if ( defined $self->{_pwAfterId} ) {
                 eval { $self->afterCancel ( $self->{_pwAfterId} ) };
             }

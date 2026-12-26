@@ -23,7 +23,8 @@ for my $subcommand (@SUBCOMMANDS) {
     *{"Tk86::Widget::$method"} = \&{$method};
 }
 
-my %WM_LIST_QUERY = map { $_ => 1 } qw(stackorder iconposition client colormapwindows grid);
+my %WM_LIST_QUERY         = map { $_ => 1 } qw(stackorder iconposition client colormapwindows grid);
+my %WM_EMPTY_STRING_QUERY = map { $_ => 1 } qw(title iconname);
 
 sub wm {
     my $self       = shift;
@@ -31,11 +32,35 @@ sub wm {
     if ( defined($subcommand) && $subcommand eq 'tracing' ) {
         return Tk86::invoke ( 'wm', 'tracing', map { Tk86::Widget::_tcl_value ($_) } @_ );
     }
+    if (   defined($subcommand)
+        && ( $subcommand eq 'protocol' || $subcommand eq 'command' )
+        && !@_ )
+    {
+        my $raw    = Tk86::invoke ( 'wm', $subcommand, $self->PathName );
+        my @values = Tk86::splitList ($raw);
+        return wantarray ? @values : \@values;
+    }
+    my $had_args = @_ ? 1 : 0;
+    if ( defined($subcommand) && $subcommand eq 'attributes' && @_ == 1 ) {
+        return Tk86::invoke ( 'wm', 'attributes', $self->PathName,
+            map { Tk86::Widget::_tcl_value ($_) } @_ );
+    }
     my $result = Tk86::invoke_list ( 'wm', $subcommand, $self->PathName,
         map { Tk86::Widget::_tcl_value ($_) } @_ );
+    if ( defined($subcommand) && $subcommand eq 'stackorder' ) {
+        my @values = Tk86::splitList ($result);
+        return wantarray ? @values : \@values;
+    }
     if ( defined($subcommand) && $WM_LIST_QUERY{$subcommand} ) {
         return Tk86::list_result ($result);
     }
+    if (   defined($subcommand)
+        && $WM_EMPTY_STRING_QUERY{$subcommand}
+        && !$had_args )
+    {
+        return defined($result) ? $result : '';
+    }
+    return undef if !defined($result) || ( !ref($result) && $result eq '' );
     return $result;
 }
 
@@ -44,21 +69,25 @@ sub wm {
 install_methods (__PACKAGE__);
 
 sub protocol {
-    my ( $self, $name, $callback ) = @_;
+    my $self = shift;
     $self->_require_alive;
+    return $self->wm ('protocol') if !@_;
+    my $name      = shift @_;
     my $callbacks = $self->{_protocol_callbacks} //= {};
-    if ( !defined($callback) ) {
+    if ( !@_ ) {
+        my $current = eval { Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name ) };
+        $current = '' unless defined $current;
         if ( my $entry = $callbacks->{$name} ) {
-            my $current = eval { Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name ) };
-            if ( defined($current) && $current eq $entry->[0] ) {
+            if ( length($current) && $current eq $entry->[0] ) {
                 return $entry->[1];
             }
             $self->_delete_callback ( $entry->[0] );
             delete $callbacks->{$name};
-            return $current;
         }
-        return Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name );
+        return length($current) ? $current : undef;
     }
+    my $callback = $_[0];
+    $callback = '' unless defined $callback;
     my $is_callback =
            ref($callback) eq 'CODE'
         || ref($callback) eq 'ARRAY'
@@ -92,6 +121,7 @@ sub protocol {
 sub install_methods ( $package = __PACKAGE__ ) {
     no strict 'refs';
     for my $subcommand (@SUBCOMMANDS) {
+        next if $subcommand eq 'protocol';
         my $method = $package . '::' . $subcommand;
         next if defined &{$method};
         next if $package ne __PACKAGE__ && $package->can ($subcommand);

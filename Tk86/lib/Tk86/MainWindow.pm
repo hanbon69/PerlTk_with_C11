@@ -423,37 +423,37 @@ sub WMSaveYourself ($self) {
 
 sub title ( $self, @args ) {
     croak ("cannot set a title on a destroyed window") if $self->{_destroyed};
-    return Tk86::invoke ( 'wm', 'title', '.', @args );
+    return $self->wm ( 'title', @args );
 }
 
 sub geometry ( $self, @args ) {
     croak ("cannot set geometry on a destroyed window") if $self->{_destroyed};
-    return Tk86::invoke ( 'wm', 'geometry', '.', @args );
+    return $self->wm ( 'geometry', @args );
 }
 
 sub wmAttributes ( $self, @args ) {
     croak ("cannot call wm attributes on a destroyed window") if $self->{_destroyed};
-    return Tk86::invoke ( 'wm', 'attributes', '.', @args );
+    return $self->wm ( 'attributes', @args );
 }
 
 sub wmManage ($self) {
     croak ("cannot manage a destroyed window") if $self->{_destroyed};
-    return Tk86::invoke ( 'wm', 'manage', '.' );
+    return $self->wm ('manage');
 }
 
 sub wmForget ($self) {
     croak ("cannot forget a destroyed window") if $self->{_destroyed};
-    return Tk86::invoke ( 'wm', 'forget', '.' );
+    return $self->wm ('forget');
 }
 
 sub wmStackorder ( $self, @args ) {
     croak ("cannot query stack order on a destroyed window") if $self->{_destroyed};
-    return Tk86::splitList ( Tk86::invoke ( 'wm', 'stackorder', '.', @args ) );
+    return $self->wm ( 'stackorder', @args );
 }
 
 sub wmIconphoto ( $self, @args ) {
     croak ("cannot set iconphoto on a destroyed window") if $self->{_destroyed};
-    return Tk86::invoke ( 'wm', 'iconphoto', '.', map { Tk86::Widget::_tcl_value ($_) } @args );
+    return $self->wm ( 'iconphoto', @args );
 }
 
 sub tk ( $self, @args ) {
@@ -534,13 +534,13 @@ sub dialog ( $self, @args ) {
 sub update ($self) {
     croak        ("cannot update a destroyed window") if $self->{_destroyed};
     Tk86::invoke ('update');
-    return $self;
+    return;
 }
 
 sub updateIdletasks ($self) {
     croak        ("cannot update a destroyed window") if $self->{_destroyed};
     Tk86::invoke ( 'update', 'idletasks' );
-    return $self;
+    return;
 }
 
 sub mainLoop ($self) {

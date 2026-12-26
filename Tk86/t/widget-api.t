@@ -160,7 +160,7 @@ is     ( $mw->atomname ($delete_atom), 'WM_DELETE_WINDOW', 'atomname returns the
 my $contain_frame = $mw->Frame ( -width => 20, -height => 20 )->pack;
 $mw->update;
 is ( $mw->containing ( $contain_frame->rootx + 2, $contain_frame->rooty + 2 ),
-    $contain_frame->PathName, 'containing resolves root coordinates to a widget' );
+    $contain_frame, 'containing resolves root coordinates to a widget object' );
 is ( $mw->Containing ( $contain_frame->rootx + 2, $contain_frame->rooty + 2 ),
     $contain_frame, 'Containing returns the widget object' );
 is ( $mw->Widget ( $contain_frame->PathName ),

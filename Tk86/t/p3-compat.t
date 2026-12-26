@@ -373,8 +373,8 @@ sub _p3_print_args_probe {
     ok ( defined(Tk86::ImageTypes),      'Tk ImageTypes is available' );
     ok ( defined(Tk86::Time_So_Far),     'Tk Time_So_Far is available' );
     ok ( defined( Tk86::interps ($mw) ), 'Tk interps returns a list' );
-    is ( Tk86::updateWidgets ($mw), $mw, 'Tk updateWidgets returns the widget' );
-    is ( Tk86::idletasks ($mw),     $mw, 'Tk idletasks returns the widget' );
+    is ( Tk86::updateWidgets ($mw), $mw,   'Tk updateWidgets returns the widget' );
+    is ( Tk86::idletasks ($mw),     undef, 'Tk idletasks returns undef' );
     my %adapted = Tk86::_adapt_path_to_os ( -initialdir => '/tmp' );
     is   ( $adapted{-initialdir}, '/tmp', 'Tk _adapt_path_to_os keeps Unix paths' );
     like ( $mw->backtrace ('probe'), qr/^probe\n/, 'Widget backtrace adds a trace header' );

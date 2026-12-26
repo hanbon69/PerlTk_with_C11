@@ -341,55 +341,43 @@ sub cget ( $self, $option ) {
 
 sub title ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'wm', 'title', $self->{_path}, @args );
+    return $self->wm ( 'title', @args );
 }
 
 sub geometry ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'wm', 'geometry', $self->{_path}, @args );
+    return $self->wm ( 'geometry', @args );
 }
 
 sub wmAttributes ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'wm', 'attributes', $self->{_path}, @args );
+    return $self->wm ( 'attributes', @args );
 }
-
-my %WM_LIST_QUERY = map { $_ => 1 } qw(stackorder iconposition client colormapwindows grid);
 
 sub wm ( $self, @args ) {
     $self->_require_alive;
-    my $subcommand = shift @args;
-    my $result     = Tk86::invoke_list ( 'wm', $subcommand, $self->{_path},
-        map { Tk86::Widget::_tcl_value ($_) } @args );
-    if ( defined($subcommand) && $WM_LIST_QUERY{$subcommand} ) {
-        return Tk86::list_result ($result);
-    }
-    return $result;
+    require Tk86::Wm;
+    return Tk86::Wm::wm ( $self, @args );
 }
 
 sub wmManage ($self) {
     $self->_require_alive;
-    return Tk86::invoke ( 'wm', 'manage', $self->{_path} );
+    return $self->wm ('manage');
 }
 
 sub wmForget ($self) {
     $self->_require_alive;
-    return Tk86::invoke ( 'wm', 'forget', $self->{_path} );
+    return $self->wm ('forget');
 }
 
 sub wmStackorder ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::splitList (
-        Tk86::invoke (
-            'wm', 'stackorder', $self->{_path}, map { Tk86::Widget::_tcl_value ($_) } @args
-        )
-    );
+    return $self->wm ( 'stackorder', @args );
 }
 
 sub wmIconphoto ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'wm', 'iconphoto', $self->{_path},
-        map { Tk86::Widget::_tcl_value ($_) } @args );
+    return $self->wm ( 'iconphoto', @args );
 }
 
 sub safeGrab ($self) {
@@ -408,9 +396,9 @@ sub safeGrabRelease ($self) {
 }
 
 sub protocol {
-    my ( $self, $name, $callback ) = @_;
+    my $self = shift;
     require Tk86::Wm;
-    return Tk86::Wm::protocol ( $self, $name, $callback );
+    return Tk86::Wm::protocol ( $self, @_ );
 }
 
 sub _clear_callbacks ($self) {
@@ -422,8 +410,7 @@ sub _clear_callbacks ($self) {
 sub _dispatch ( $self, $method, @args ) {
     if ( exists $WM_METHODS{$method} ) {
         $self->_require_alive;
-        return Tk86::invoke ( 'wm', $WM_METHODS{$method}, $self->{_path},
-            map { Tk86::Widget::_tcl_value ($_) } @args );
+        return $self->wm ( $WM_METHODS{$method}, @args );
     }
     return $self->SUPER::_dispatch ( $method, @args );
 }
@@ -431,13 +418,13 @@ sub _dispatch ( $self, $method, @args ) {
 sub update ($self) {
     $self->_require_alive;
     Tk86::invoke ('update');
-    return $self;
+    return;
 }
 
 sub updateIdletasks ($self) {
     $self->_require_alive;
     Tk86::invoke ( 'update', 'idletasks' );
-    return $self;
+    return;
 }
 
 Tk86::Wm::install_methods (__PACKAGE__);

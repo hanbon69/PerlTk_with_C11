@@ -253,11 +253,12 @@ for ( 1 .. 100 ) {
     last if $afterHits;
     select undef, undef, undef, 0.005;
 }
-is ( $afterHits,                1,  'Widget after invokes its callback' );
-is ( $mw->afterInfo ($afterId), '', 'Widget afterInfo reports a completed timer' );
+is ( $afterHits, 1, 'Widget after invokes its callback' );
+is ( $mw->afterInfo ($afterId), 'once',
+    'Widget afterInfo reports once mode for a completed timer' );
 my $cancelledAfter = $mw->after ( 60000, sub { return } );
 $mw->afterCancel ($cancelledAfter);
-is ( $mw->afterInfo ($cancelledAfter), '', 'Widget afterCancel cancels a timer' );
+is ( $mw->afterInfo ($cancelledAfter), 'once', 'Widget afterCancel keeps the After once mode' );
 $entry->destroy;
 $fontLabel->destroy;
 is ( callback_count (), 0, 'Dialog, Font, Clipboard and After release callbacks' );

@@ -1635,6 +1635,20 @@ sub doOneEvent ( $self, $flags = Tk86::ALL_EVENTS ) {
     return Tk86::doOneEvent ($flags);
 }
 
+sub _after_callback_runner ( $self, $callback, @args ) {
+    if ( ref($callback) eq 'ARRAY' ) {
+        return sub { return Tk86::_after_callback ( $self, $callback, @args ) };
+    }
+    if ( ref($callback) && eval { $callback->can ('Call') } ) {
+        return sub { return $callback->Call (@args) };
+    }
+    if ( !ref($callback) && defined($callback) ) {
+        return sub { return $self->$callback (@args) };
+    }
+    Carp::croak ('invalid Tk86 after callback') if ref($callback) ne 'CODE';
+    return sub { return $callback-> (@args) };
+}
+
 sub after ( $self, @args ) {
     $self->_require_alive;
     my $milliseconds = shift @args;
@@ -1646,26 +1660,20 @@ sub after ( $self, @args ) {
         return;
     }
     my $callback = shift @args;
-    if ( ref($callback) eq 'ARRAY' ) {
-        return Tk86::after ( $milliseconds,
-            sub { return Tk86::_after_callback ( $self, $callback, @args ) } );
-    }
-    if ( ref($callback) && eval { $callback->can ('Call') } ) {
-        return Tk86::after ( $milliseconds, sub { return $callback->Call (@args) } );
-    }
-    if ( !ref($callback) && defined($callback) ) {
-        return Tk86::after ( $milliseconds, sub { return $self->$callback (@args) } );
-    }
-    Carp::croak ('invalid Tk86 after callback') if ref($callback) ne 'CODE';
-    return Tk86::after ( $milliseconds, sub { return $callback-> (@args) } );
+    my $runner   = $self->_after_callback_runner ( $callback, @args );
+    require Tk86::Callback;
+    require Tk86::After;
+    my $wrapper = Tk86::Callback->new ($runner);
+    return Tk86::After->new ( $self, $milliseconds, $wrapper );
 }
 
 sub afterIdle ( $self, $callback, @args ) {
     $self->_require_alive;
-    if ( ref($callback) eq 'CODE' ) {
-        return Tk86::afterIdle ( sub { return $callback-> (@args) } );
-    }
-    return Tk86::afterIdle ( sub { return Tk86::_after_callback ( $self, $callback, @args ) } );
+    my $runner = $self->_after_callback_runner ( $callback, @args );
+    require Tk86::Callback;
+    require Tk86::After;
+    my $wrapper = Tk86::Callback->new ($runner);
+    return Tk86::After->new ( $self, 'idle', $wrapper );
 }
 
 sub repeat ( $self, $milliseconds, $callback ) {
@@ -1702,6 +1710,14 @@ sub afterCancel ( $self, $id ) {
 
 sub afterInfo ( $self, $id = undef ) {
     $self->_require_alive;
+    if ( !defined($id) ) {
+        my @ids = sort keys %{ $self->{_after_objects} // {} };
+        return wantarray ? @ids : undef;
+    }
+    if ( blessed ($id) && $id->isa ('Tk86::After') ) {
+        my $mode = $id->{repeat} ? 'repeat' : 'once';
+        return wantarray ? ( $id->{method}, $id->{time}, $mode ) : $mode;
+    }
     return Tk86::afterInfo ($id);
 }
 
@@ -2254,13 +2270,17 @@ sub children ($self) {
     return Tk86::list_result ( \@children );
 }
 
-my %WINFO_LIST = map { $_ => 1 } qw(cells pointerxy rgb visualsavailable);
+my %WINFO_LIST = map { $_ => 1 } qw(pointerxy rgb visualsavailable);
 
 sub winfo ( $self, $subcommand, @args ) {
     $self->_require_alive;
     return $self->children if $subcommand eq 'children';
     my $result =
         Tk86::invoke ( 'winfo', $subcommand, $self->{_path}, map { _tcl_value ($_) } @args );
+    if ( $subcommand eq 'parent' || $subcommand eq 'toplevel' ) {
+        my $widget = $self->MainWindow->_find_widget ($result);
+        return $widget // $result;
+    }
     if ( $WINFO_LIST{$subcommand} ) {
         my @values = Tk86::splitList ($result);
         return Tk86::list_result ( \@values );
@@ -2313,19 +2333,19 @@ sub IsMapped ($self) {
 sub idletasks ($self) {
     $self->_require_alive;
     Tk86::invoke ( 'update', 'idletasks' );
-    return $self;
+    return;
 }
 
 sub update ($self) {
     $self->_require_alive;
     Tk86::invoke ('update');
-    return $self;
+    return;
 }
 
 sub updateIdletasks ($self) {
     $self->_require_alive;
     Tk86::invoke ( 'update', 'idletasks' );
-    return $self;
+    return;
 }
 
 sub _geometry_info ( $self, $manager ) {
@@ -2875,17 +2895,17 @@ sub atomname ( $self, $id ) {
 
 sub containing ( $self, $x, $y ) {
     $self->_require_alive;
-    return Tk86::invoke (
+    my $path = Tk86::invoke (
         'winfo', 'containing', '-displayof', $self->{_path},
         _tcl_value ($x),
         _tcl_value ($y)
     );
+    return unless defined($path) && length($path);
+    return $self->_resolve_widget ($path);
 }
 
 sub Containing ( $self, $x, $y ) {
-    my $path = $self->containing ( $x, $y );
-    return unless defined($path) && length($path);
-    return $self->_resolve_widget ($path);
+    return $self->containing ( $x, $y );
 }
 
 sub Widget ( $self, $path ) {
@@ -3819,6 +3839,7 @@ sub WidgetMethod ( $self, $name, @args ) {
 *Tk86::Widget::interps           = \&Tk86::interps;
 *Tk86::Widget::ImageNames        = \&Tk86::ImageNames;
 *Tk86::Widget::ImageTypes        = \&Tk86::ImageTypes;
+*Tk86::Widget::Receive           = \&Tk86::Receive;
 
 sub Error ( $self, @args ) {
     require Tk86::ErrorDialog;

@@ -535,9 +535,12 @@ sub interps {
 
 sub idletasks {
     my $widget = shift;
-    return $widget->updateIdletasks if $widget->can ('updateIdletasks');
+    if ( $widget->can ('updateIdletasks') ) {
+        $widget->updateIdletasks;
+        return;
+    }
     Tk86::invoke ( 'update', 'idletasks' );
-    return $widget;
+    return;
 }
 
 sub _backTrace {

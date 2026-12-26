@@ -65,8 +65,8 @@ is ( $frame->Subwidget ('inside'), $child, 'Advertise and Subwidget expose compo
 my $idle = 0;
 my $id   = $mw->afterIdle ( sub { $idle++ } );
 $mw->update;
-is ( $idle,                1,  'afterIdle runs its callback' );
-is ( $mw->afterInfo ($id), '', 'afterIdle callback is removed after firing' );
+is ( $idle,                1,      'afterIdle runs its callback' );
+is ( $mw->afterInfo ($id), 'once', 'afterIdle object reports once mode after firing' );
 
 my $called = 0;
 $button->configure ( -command => sub { $called++ } );
