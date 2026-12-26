@@ -143,8 +143,8 @@ sub UpDown ( $self, $amount ) {
 sub LeftRight ( $self, $amount ) {
     my $current = $self->_selected_name or return;
     if ( $amount < 0 ) {
-        if ( $self->infoChildren ($current) && $self->getmode ($current) eq 'open' ) {
-            $self->Activate ( $current, 'open' );
+        if ( $self->infoChildren ($current) && $self->getmode ($current) eq 'close' ) {
+            $self->Activate ( $current, 'close' );
             return $current;
         }
         my $parent = $self->info ( 'parent', $current );
@@ -156,8 +156,8 @@ sub LeftRight ( $self, $amount ) {
     }
     my @children = $self->infoChildren ($current);
     if (@children) {
-        if ( $self->getmode ($current) eq 'close' ) {
-            $self->Activate ( $current, 'close' );
+        if ( $self->getmode ($current) eq 'open' ) {
+            $self->Activate ( $current, 'open' );
             return $current;
         }
         my $first = $children[0];
@@ -184,7 +184,7 @@ sub add_pathimage ( $self, $path, $imgopen, $imgclose ) {
     $pattern =~ s/\\\$$/\$/;
     $pattern =~ s/\*/[^\Q$separator\E]+/g;
     push @{ $self->{Images} }, [ qr/$pattern/, $imgopen, $imgclose ];
-    return;
+    return scalar @{ $self->{Images} };
 }
 
 sub _image_available ( $self, $image ) {
@@ -210,9 +210,47 @@ sub autosetmode ($self) {
     return;
 }
 
+sub _image_key ($image) {
+    return undef unless defined($image);
+    return $image->Name if blessed ($image) && $image->can ('Name');
+    return "$image" unless ref($image);
+    return undef;
+}
+
 sub getmode ( $self, $ent ) {
-    return 'none' unless defined($ent);
-    return $self->{_tree_mode}{$ent} // 'none';
+    return 'none'
+        unless defined($ent)
+        && $self->infoExists ($ent)
+        && $self->indicatorExists ($ent);
+    my $mode = $self->{_tree_mode}{$ent};
+    return $mode if defined($mode) && ( $mode eq 'open' || $mode eq 'close' );
+    my $data = $self->privateData->{$ent};
+    return 'open'
+        if defined($data)
+        && !ref($data)
+        && ( $data eq '+' || $data eq 'plus' || $data eq 'plusarm' );
+    return 'close' if defined($data) && !ref($data) && ( $data eq '-' || $data eq 'minus' );
+    my $entry     = $self->_entry ($ent) or return 'close';
+    my $indicator = $entry->{indicator} || {};
+
+    if ( defined( $indicator->{-text} ) ) {
+        return 'open'
+            if $indicator->{-text} eq '+'
+            || $indicator->{-text} eq 'plus'
+            || $indicator->{-text} eq 'plusarm';
+        return 'close';
+    }
+    if ( defined( $indicator->{-image} ) ) {
+        my $image = _image_key ( $indicator->{-image} );
+        my ( undef, $second ) = $self->_path_images ($ent);
+        my $open_key = _image_key ($second);
+        return 'open'
+            if defined($image)
+            && ( $image eq 'plus'
+            || $image eq 'plusarm'
+            || ( defined($open_key) && $image eq $open_key ) );
+    }
+    return 'close';
 }
 
 sub _indicator_image ( $self, $ent, $image = undef ) {
@@ -231,56 +269,63 @@ sub _indicator_image ( $self, $ent, $image = undef ) {
 }
 
 sub _set_indicator ( $self, $ent, $mode ) {
-    my ( $open, $close ) = $self->_path_images ($ent);
-    my $image = $mode eq 'open' ? $open : $mode eq 'close' ? $close : undef;
-    if ( defined($image) && $self->_image_available ($image) ) {
-        $self->indicatorCreate ( $ent, -itemtype => 'image' )
-            unless $self->indicatorExists ($ent);
-        $self->indicatorConfigure ( $ent, -text => undef, -image => $image );
-        $self->privateData->{$ent} = $image;
-    }
-    elsif ( $mode eq 'open' || $mode eq 'close' ) {
-        $self->_indicator_image ( $ent, $mode eq 'open' ? '-' : '+' );
+    my ( $first, $second ) = $self->_path_images ($ent);
+    if ( defined($mode) && ( $mode eq 'open' || $mode eq 'close' ) ) {
+        my $image = $mode eq 'open' ? $second : $first;
+        if ( defined($image) && $self->_image_available ($image) ) {
+            $self->indicatorCreate ( $ent, -itemtype => 'image' )
+                unless $self->indicatorExists ($ent);
+            $self->indicatorConfigure ( $ent, -text => undef, -image => $image );
+            $self->privateData->{$ent} = $image;
+        }
+        else {
+            $self->_indicator_image ( $ent, $mode eq 'open' ? '+' : '-' );
+        }
+        $self->{_tree_mode}{$ent} = $mode;
     }
     else {
         $self->_indicator_image ( $ent, undef );
+        delete $self->{_tree_mode}{$ent};
     }
     return;
 }
 
 sub setmode ( $self, $ent = undef, $mode = undef ) {
-    if ( !defined($ent) ) {
-        for my $entry ( @{ $self->{_entries} } ) {
-            next unless $self->infoChildren ( $entry->{name} );
-            my $current = $self->getmode ( $entry->{name} );
-            $current = 'close' if $current eq 'none';
-            $self->setmode ( $entry->{name}, $current );
+    if ( !defined($mode) ) {
+        $mode = 'none';
+        my @args     = defined($ent) ? ($ent) : ();
+        my @children = $self->infoChildren (@args);
+        if (@children) {
+            $mode = 'close';
+            for my $child (@children) {
+                $mode = 'open' if $self->infoHidden ($child);
+                $self->setmode ($child);
+            }
         }
-        return;
     }
-    $mode //= 'close';
-    $self->{_tree_mode}{$ent} = $mode;
-    $self->_set_indicator ( $ent, $mode );
-    if ( $mode eq 'open' ) {
-        my @children = $self->infoChildren ($ent);
-        $self->show ( 'entry', @children ) if @children;
-    }
-    elsif ( $mode eq 'close' ) {
-        my @children = $self->infoChildren ($ent);
-        $self->hide ( 'entry', @children ) if @children;
+    if ( defined($ent) ) {
+        if ( $mode eq 'open' ) {
+            $self->_open ($ent);
+        }
+        elsif ( $mode eq 'close' ) {
+            $self->_close ($ent);
+        }
+        elsif ( $mode eq 'none' ) {
+            $self->_set_indicator ( $ent, undef );
+        }
     }
     return;
 }
 
 sub open ( $self, $ent ) {
-    return unless $self->getmode ($ent) eq 'close';
-    $self->Activate ( $ent, 'close' );
+    my $mode = $self->getmode ($ent);
+    $self->Activate ( $ent, $mode ) if $mode eq 'open';
     return;
 }
 
 sub close ( $self, $ent ) {
-    return unless $self->getmode ($ent) eq 'open';
-    $self->Activate ( $ent, 'open' );
+    my $mode = $self->getmode ($ent);
+    $self->Activate ( $ent, $mode ) if $mode eq 'close';
     return;
 }
 
@@ -296,27 +341,30 @@ sub _cancel_pending_open ( $self, $ent ) {
     return;
 }
 
+sub _invoke_callback ( $self, $callback, $default_method, $ent ) {
+    if ( $self->_is_default_callback ( $callback, $default_method ) ) {
+        $self->$default_method ($ent);
+    }
+    else {
+        $self->_call_callback ( $callback, $ent );
+    }
+    return;
+}
+
 sub _finish_open ( $self, $ent ) {
     delete $self->{_pending_open_after}{$ent};
     delete $self->{_pending_open}{$ent};
     return unless $self->Exists;
-    return unless $self->getmode ($ent) eq 'close';
+    return unless $self->getmode ($ent) eq 'open';
     my $opencmd = $self->_option ('-opencmd');
-    $self->_call_callback ( $opencmd, $ent )
-        unless $self->_is_default_callback ( $opencmd, 'OpenCmd' );
-    $self->OpenCmd ($ent);
+    $self->_invoke_callback ( $opencmd, 'OpenCmd', $ent );
+    $self->_close           ($ent);
     return;
 }
 
 sub Activate ( $self, $ent, $mode ) {
     if ( $mode eq 'open' ) {
         $self->_cancel_pending_open ($ent);
-        my $closecmd = $self->_option ('-closecmd');
-        $self->_call_callback ( $closecmd, $ent )
-            unless $self->_is_default_callback ( $closecmd, 'CloseCmd' );
-        $self->CloseCmd ($ent);
-    }
-    elsif ( $mode eq 'close' ) {
         my $wait    = $self->_option ('-openwait') // 0;
         my $opencmd = $self->_option ('-opencmd');
         if (   $wait > 0
@@ -329,9 +377,14 @@ sub Activate ( $self, $ent, $mode ) {
                 Tk86::after ( $wait, sub { $self->_finish_open ($ent); return }, );
             return;
         }
-        $self->_call_callback ( $opencmd, $ent )
-            unless $self->_is_default_callback ( $opencmd, 'OpenCmd' );
-        $self->OpenCmd ($ent);
+        $self->_invoke_callback ( $opencmd, 'OpenCmd', $ent );
+        $self->_close           ($ent);
+    }
+    elsif ( $mode eq 'close' ) {
+        $self->_cancel_pending_open ($ent);
+        my $closecmd = $self->_option ('-closecmd');
+        $self->_invoke_callback ( $closecmd, 'CloseCmd', $ent );
+        $self->_open            ($ent);
     }
     return;
 }
@@ -348,10 +401,7 @@ sub OpenCmd ( $self, $ent ) {
     my @children = $self->infoChildren ($ent);
     $self->suspendDraw;
     my $ok = eval {
-        $self->add_to_tree ( $_, $_ ) for grep { !$self->infoExists ($_) } @children;
-        $self->{_tree_mode}{$ent} = 'open';
-        $self->_set_indicator ( $ent, 'open' );
-        $self->show           ( 'entry', @children ) if @children;
+        $self->show ( 'entry', @children ) if @children;
         1;
     };
     my $error = $@;
@@ -362,15 +412,18 @@ sub OpenCmd ( $self, $ent ) {
 
 sub CloseCmd ( $self, $ent ) {
     $self->_cancel_pending_open ($ent);
-    for my $child ( $self->infoChildren ($ent) ) {
-        $self->_cancel_pending_open ($child);
-    }
-    $self->{_tree_mode}{$ent} = 'close';
-    $self->_set_indicator ( $ent, 'close' );
-    for my $child ( $self->infoChildren ($ent) ) {
-        $self->hide     ( 'entry', $child );
-        $self->CloseCmd ($child) if $self->getmode ($child) eq 'open';
-    }
+    my @children = $self->infoChildren ($ent);
+    $self->suspendDraw;
+    my $ok = eval {
+        for my $child (@children) {
+            $self->_cancel_pending_open ($child);
+            $self->hide                 ( 'entry', $child );
+        }
+        1;
+    };
+    my $error = $@;
+    $self->resumeDraw;
+    Carp::croak ($error) unless $ok;
     return;
 }
 
@@ -405,11 +458,13 @@ sub IndicatorCmd ( $self, $ent, $event = undef ) {
         $self->Activate       ( $ent, $mode ) if $self->indicatorExists ($ent);
         $self->_call_callback ( $self->_option ('-browsecmd'), $ent );
     }
-    elsif ( defined($event) && $event eq '<Arm>' ) {
-        $self->_set_indicator ( $ent, $mode eq 'open' ? 'close' : 'open' );
-    }
-    elsif ( defined($event) && $event eq '<Disarm>' ) {
-        $self->_set_indicator ( $ent, $mode );
+    elsif ( defined($event) && ( $event eq '<Arm>' || $event eq '<Disarm>' ) ) {
+        if ( $mode eq 'open' ) {
+            $self->_open ($ent);
+        }
+        else {
+            $self->_close ($ent);
+        }
     }
     return;
 }

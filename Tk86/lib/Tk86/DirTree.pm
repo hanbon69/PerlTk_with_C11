@@ -82,24 +82,24 @@ sub _sort_names ( $self, $dir, @names ) {
         return CORE::sort {
             ( ( -s File::Spec->catfile ( $dir, $b ) ) // 0 )
                 <=> ( ( -s File::Spec->catfile ( $dir, $a ) ) // 0 )
-                || lc($a) cmp lc($b)
+                || $a cmp $b
         } @names;
     }
     if ( $mode eq 'date' ) {
         return CORE::sort {
             ( ( -M File::Spec->catfile ( $dir, $a ) ) // 0 )
                 <=> ( ( -M File::Spec->catfile ( $dir, $b ) ) // 0 )
-                || lc($a) cmp lc($b)
+                || $a cmp $b
         } @names;
     }
     if ( $mode eq 'type' ) {
         return CORE::sort {
             ( -d File::Spec->catfile ( $dir, $a ) ? 0 : 1 )
                 <=> ( -d File::Spec->catfile ( $dir, $b ) ? 0 : 1 )
-                || lc($a) cmp lc($b)
+                || $a cmp $b
         } @names;
     }
-    return CORE::sort { lc($a) cmp lc($b) } @names;
+    return CORE::sort { $a cmp $b } @names;
 }
 
 sub dirnames ( $self, $dir ) {
@@ -110,7 +110,8 @@ sub dirnames ( $self, $dir ) {
     else {
         @names = $self->DirCmd ( $dir, $self->{_showhidden} );
     }
-    return $self->_sort_names ( $dir, @names );
+    my @sorted = $self->_sort_names ( $dir, @names );
+    return wantarray ? @sorted : scalar @sorted;
 }
 
 sub sortmode ( $self, $value = undef ) {
@@ -149,7 +150,7 @@ sub add_to_tree ( $self, $dir, $name = undef, $parent = undef ) {
     if ( ( $self->{_sort} // 'name' ) eq 'name' ) {
         for my $sibling ( $self->infoChildren ($parent) ) {
             next if $sibling eq $dir;
-            if ( lc($sibling) gt lc($dir) ) {
+            if ( $sibling gt $dir ) {
                 $args{-before} = $sibling;
                 last;
             }
@@ -176,8 +177,7 @@ sub set_dir ( $self, $value ) {
         $parent = $dir;
     }
     $self->OpenCmd ($parent);
-    $self->{_tree_mode}{$parent} = 'close';
-    $self->_set_indicator ( $parent, 'close' );
+    $self->setmode ( $parent, 'close' );
     return $full;
 }
 

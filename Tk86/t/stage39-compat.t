@@ -91,13 +91,13 @@ my @tree_meta = (
     $tree->add     ( 'root',   -text => 'root' );
     $tree->add     ( 'root.a', -text => 'a' );
     $tree->setmode ( 'root', 'close' );
-    is ( $tree->infoHidden ('root.a'), 1, 'Tree default closecmd hides children initially' );
-    $tree->open ('root');
-    is ( $tree->getmode ('root'),      'open', 'Tree default opencmd opens entry' );
-    is ( $tree->infoHidden ('root.a'), 0,      'Tree default opencmd shows children' );
+    is ( $tree->infoHidden ('root.a'), 0, 'Tree setmode leaves children visible' );
     $tree->close ('root');
-    is ( $tree->getmode ('root'),      'close', 'Tree default closecmd closes entry' );
-    is ( $tree->infoHidden ('root.a'), 1,       'Tree default closecmd hides children' );
+    is ( $tree->getmode ('root'),      'open', 'Tree default closecmd sets reopenable mode' );
+    is ( $tree->infoHidden ('root.a'), 1,      'Tree default closecmd hides children' );
+    $tree->open ('root');
+    is ( $tree->getmode ('root'),      'close', 'Tree default opencmd sets expanded mode' );
+    is ( $tree->infoHidden ('root.a'), 0,       'Tree default opencmd shows children' );
     $tree->destroy;
 }
 
@@ -263,10 +263,10 @@ my @tree_meta = (
     $custom->add     ('r');
     $custom->add     ( 'r.c', -text => 'child' );
     $custom->setmode ( 'r', 'close' );
-    $custom->open    ('r');
-    is ( $open_hits, 1, 'Tree custom opencmd runs once when opening' );
-    $custom->close ('r');
+    $custom->close   ('r');
     is ( $close_hits, 1, 'Tree custom closecmd runs once when closing' );
+    $custom->open ('r');
+    is ( $open_hits, 1, 'Tree custom opencmd runs once when opening' );
     $custom->destroy;
 }
 

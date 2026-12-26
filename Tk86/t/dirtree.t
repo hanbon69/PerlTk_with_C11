@@ -22,11 +22,7 @@ ok ( ( grep { $_ eq 'alpha' } @names ), 'dirnames lists alpha' );
 ok ( $tree->has_subdir ($dir),          'has_subdir' );
 is ( $tree->sortmode, 'name', 'default DirTree sort is by name' );
 my @sorted = $tree->dirnames ($dir);
-is_deeply (
-    [@sorted],
-    [ 'Aardvark', 'alpha', 'beta' ],
-    'DirTree dirnames sorts case-insensitively'
-);
+is_deeply ( [@sorted], [ 'Aardvark', 'alpha', 'beta' ], 'DirTree dirnames sorts by name' );
 $tree->configure ( -sort => 'type' );
 is ( $tree->cget ('-sort'), 'type', 'DirTree sort option follows configure' );
 $tree->sortmode ('name');

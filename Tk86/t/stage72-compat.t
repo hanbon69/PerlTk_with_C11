@@ -229,9 +229,9 @@ my $mw = Tk86::MainWindow->new;
     );
 
     my $root_indicator = $tree->indicatorCget ( '/', '-text' );
-    is ( $root_indicator, '-', 'DirTree open root indicator uses minus text' );
+    is ( $root_indicator, '+', 'DirTree openable root indicator uses plus text' );
     my $closed_indicator = $tree->indicatorCget ( $full, '-text' );
-    is ( $closed_indicator, '+', 'DirTree closed target indicator uses plus text' );
+    is ( $closed_indicator, '-', 'DirTree expanded target indicator uses minus text' );
 
     mkdir "$dir/zeta"       or die $!;
     mkdir "$dir/zeta/child" or die $!;
@@ -255,12 +255,12 @@ my $mw = Tk86::MainWindow->new;
         'DirTree duplicate add_to_tree does not add an entry'
     );
 
-    $tree->open ($full);
-    is ( $tree->getmode ($full),            'open', 'DirTree open changes target mode to open' );
-    is ( $tree->infoHidden ("$full/alpha"), 0,      'DirTree open shows target children' );
     $tree->close ($full);
-    is ( $tree->getmode ($full),            'close', 'DirTree close changes target mode to close' );
-    is ( $tree->infoHidden ("$full/alpha"), 1,       'DirTree close hides target children' );
+    is ( $tree->getmode ($full), 'open',       'DirTree close changes target mode to openable' );
+    is ( $tree->infoHidden ("$full/alpha"), 1, 'DirTree close hides target children' );
+    $tree->open ($full);
+    is ( $tree->getmode ($full), 'close',      'DirTree open changes target mode to expanded' );
+    is ( $tree->infoHidden ("$full/alpha"), 0, 'DirTree open shows target children' );
 }
 
 $mw->destroy;

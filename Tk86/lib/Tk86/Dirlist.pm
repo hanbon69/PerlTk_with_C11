@@ -197,17 +197,16 @@ sub _sorted_names ( $self, $full, @names ) {
     my $mode = $self->{_options}{-sort} // 'name';
     return @names if $mode eq 'none';
     if ( $mode eq 'size' ) {
-        return CORE::sort { ( -s "$full/$b" ) <=> ( -s "$full/$a" ) || lc($a) cmp lc($b) } @names;
+        return CORE::sort { ( -s "$full/$b" ) <=> ( -s "$full/$a" ) || $a cmp $b } @names;
     }
     if ( $mode eq 'date' ) {
-        return CORE::sort { ( -M "$full/$a" ) <=> ( -M "$full/$b" ) || lc($a) cmp lc($b) } @names;
+        return CORE::sort { ( -M "$full/$a" ) <=> ( -M "$full/$b" ) || $a cmp $b } @names;
     }
     if ( $mode eq 'type' ) {
-        return
-            CORE::sort { ( -d "$full/$a" ? 0 : 1 ) <=> ( -d "$full/$b" ? 0 : 1 ) || lc($a) cmp lc($b) }
+        return CORE::sort { ( -d "$full/$a" ? 0 : 1 ) <=> ( -d "$full/$b" ? 0 : 1 ) || $a cmp $b }
             @names;
     }
-    return CORE::sort { lc($a) cmp lc($b) } @names;
+    return CORE::sort { $a cmp $b } @names;
 }
 
 sub sortmode ( $self, $value = undef ) {
