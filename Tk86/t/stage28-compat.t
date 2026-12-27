@@ -256,7 +256,7 @@ sub native_cget {
     ok     ( defined($first) && defined($last), 'Tiler yscrollcommand receives fractions' );
     cmp_ok ( $first, '>=', 0, 'Tiler yscrollcommand first fraction is in range' );
     cmp_ok ( $last,  '<=', 1, 'Tiler yscrollcommand last fraction is in range' );
-    is     ( $tiler->FocusIn, $tiler, 'Tiler FocusIn returns the tiler' );
+    is     ( $tiler->FocusIn, 1, 'Tiler FocusIn returns true' );
     $tiler->destroy;
 }
 

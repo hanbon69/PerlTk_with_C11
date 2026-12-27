@@ -127,4 +127,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - HList·TList·TixGrid Tk 8.4 반환·조회·DItem 옵션·selection/site·format 계약 래퍼
 - Tixish ItemStyle·FloatEntry·Balloon·BrowseEntry 공개 메서드 반환·조회 계약 래퍼
 - Tixish NBFrame·NoteBook·LabFrame·DialogBox 공개 메서드 반환·조회 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **176개 프로그램·40625건 통과**
+- 복합 위젯 Pane·Tiler·ProgressBar·Table 공개 메서드 반환·조회 계약 래퍼 및 Tiler Configure 행업 수정
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **177개 프로그램·40710건 통과**

@@ -326,7 +326,7 @@ sub ConfigChanged ( $self, $args = undef, $changed = undef ) {
         }
     }
     $self->_layoutRequest ($why) if $why;
-    return;
+    return '';
 }
 
 sub Destroyed ($self) {
@@ -339,7 +339,7 @@ sub Destroyed ($self) {
     if ( my $after = delete $self->{_layout_after} ) {
         eval { Tk86::afterCancel ($after) };
     }
-    return;
+    return [];
 }
 
 sub value ( $self, $value = undef ) {
@@ -363,10 +363,12 @@ sub anchor ( $self, $new = undef ) {
 }
 
 sub variable ( $self, $ref = undef ) {
-    my $old = $self->_current_value;
+    my $old_variable = $self->{_variable};
+    my $old          = $old_variable ? $old_variable->Get : undef;
     if ( defined($ref) ) {
         $self->configure ( -variable => $ref );
         ${$ref} = $old if ref($ref) eq 'SCALAR';
+        $self->_layoutRequest (2);
     }
     return $old;
 }
@@ -546,7 +548,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 
@@ -561,7 +563,10 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
             return $value unless $@;
             return $self->{_exposed_options}{$option};
         }
-        return $self->$tk86_original_cget ($option);
+        my $value = eval { $self->$tk86_original_cget ($option) };
+        return $value unless $@;
+        return undef if $@ =~ /unknown option/i;
+        die $@;
     };
 }
 

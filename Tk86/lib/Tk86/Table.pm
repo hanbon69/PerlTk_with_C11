@@ -807,7 +807,7 @@ sub clear ($self) {
     $self->_sync_compat_cells;
     $self->QueueLayout (_SlaveSize);
     $self->_update_scrollbars;
-    return;
+    return 1;
 }
 
 sub update ($self) {
@@ -880,12 +880,15 @@ sub configure ( $self, @args ) {
         if grep { exists $custom{$_} } qw(-fixedrows -fixedcolumns -rows -columns);
     Tk86::Widget::configure ( $self, %native_custom ) if %native_custom;
     $self->SUPER::configure (%args)                   if %args;
-    return $self;
+    return wantarray ? () : [];
 }
 
 sub cget ( $self, $option ) {
     return $self->{_options}{$option} if exists $self->{_options}{$option};
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 use Tk86::WidgetOptions ();

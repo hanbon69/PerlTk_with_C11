@@ -113,10 +113,10 @@ my $mw = Tk86::MainWindow->new;
     $mw->update;
     $pane->Layout;
     $pane->xyview ( 1, $pane, 'moveto', 0.5 );
-    my @xview = Tk86::splitList ( $pane->xview );
+    my @xview = $pane->xview;
     cmp_ok ( $xview[0], '>', 0, 'Pane xyview horizontal moveto scrolls the canvas' );
     $pane->xyview ( 0, $pane, 'moveto', 0.5 );
-    my @yview = Tk86::splitList ( $pane->yview );
+    my @yview = $pane->yview;
     cmp_ok ( $yview[0], '>', 0, 'Pane xyview vertical moveto scrolls the canvas' );
 
     $pane->LostSlave ($inner);

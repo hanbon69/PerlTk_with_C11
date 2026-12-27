@@ -38,7 +38,7 @@ sub ClassInit ( $class, $mw = undef ) {
 }
 
 sub FocusIn ($self) {
-    return $self;
+    return 1;
 }
 
 sub new ( $class, $parent, %args ) {
@@ -58,14 +58,18 @@ sub new ( $class, $parent, %args ) {
         -highlightthickness => $highlight,
         %args
     );
-    $self->{_slaves}      = [];
-    $self->{_rows}        = $rows;
-    $self->{_columns}     = $cols;
-    $self->{_start}       = 0;
-    $self->{_need}        = 1;
-    $self->{_weight_rows} = 0;
-    $self->{_weight_cols} = 0;
-    $self->{_options}     = {
+    $self->{_slaves}        = [];
+    $self->{_rows}          = $rows;
+    $self->{_columns}       = $cols;
+    $self->{_start}         = 0;
+    $self->{_need}          = 1;
+    $self->{_weight_rows}   = 0;
+    $self->{_weight_cols}   = 0;
+    $self->{_row_weights}   = {};
+    $self->{_col_weights}   = {};
+    $self->{LayoutPending}  = 0;
+    $self->{_layout_queued} = 0;
+    $self->{_options}       = {
         -rows               => $rows,
         -columns            => $cols,
         -propagate          => $propagate,
@@ -99,21 +103,29 @@ sub columns ( $self, $value = undef ) {
 }
 
 sub _update_weights ($self) {
-    my $rows = $self->{_rows}    || 1;
-    my $cols = $self->{_columns} || 1;
-    for my $row ( 0 .. $self->{_weight_rows} - 1 ) {
-        next if $row < $rows;
-        Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, $row, '-weight', 0 );
+    my $rows        = $self->{_rows}    || 1;
+    my $cols        = $self->{_columns} || 1;
+    my $row_weights = $self->{_row_weights} ||= {};
+    my $col_weights = $self->{_col_weights} ||= {};
+    my $max_rows    = $rows;
+    for my $row ( keys %{$row_weights} ) {
+        $max_rows = $row + 1 if $row + 1 > $max_rows;
     }
-    for my $column ( 0 .. $self->{_weight_cols} - 1 ) {
-        next if $column < $cols;
-        Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path}, $column, '-weight', 0 );
+    my $max_cols = $cols;
+    for my $column ( keys %{$col_weights} ) {
+        $max_cols = $column + 1 if $column + 1 > $max_cols;
     }
-    for my $row ( 0 .. $rows - 1 ) {
-        Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, $row, '-weight', 1 );
+    for my $row ( 0 .. $max_rows - 1 ) {
+        my $weight = $row < $rows ? 1 : 0;
+        next if ( $row_weights->{$row} // 0 ) == $weight && exists $row_weights->{$row};
+        Tk86::invoke ( 'grid', 'rowconfigure', $self->{_path}, $row, '-weight', $weight );
+        $row_weights->{$row} = $weight;
     }
-    for my $column ( 0 .. $cols - 1 ) {
-        Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path}, $column, '-weight', 1 );
+    for my $column ( 0 .. $max_cols - 1 ) {
+        my $weight = $column < $cols ? 1 : 0;
+        next if ( $col_weights->{$column} // 0 ) == $weight && exists $col_weights->{$column};
+        Tk86::invoke ( 'grid', 'columnconfigure', $self->{_path}, $column, '-weight', $weight );
+        $col_weights->{$column} = $weight;
     }
     $self->{_weight_rows} = $rows;
     $self->{_weight_cols} = $cols;
@@ -133,8 +145,9 @@ sub Manage ( $self, @widgets ) {
         next if grep { $_ == $widget } @{ $self->{_slaves} };
         push @{ $self->{_slaves} }, $widget;
     }
+    my $pending = $self->QueueLayout (3);
     $self->Layout;
-    return;
+    return $pending;
 }
 
 sub add ( $self, @widgets ) { return $self->Manage (@widgets) }
@@ -157,20 +170,32 @@ sub SlaveGeometryRequest ( $self, $widget = undef ) {
 
 sub change_size ( $self, %args ) {
     $self->Layout;
-    return $self;
+    return undef;
 }
 
 sub FocusChildren ($self) { return wantarray ? () : 0 }
 
 sub LostSlave ( $self, $widget ) {
     $self->{_slaves} = [ grep { $_ != $widget } @{ $self->{_slaves} } ];
+    my $pending = $self->QueueLayout (2);
     $self->Layout;
-    return;
+    return $pending;
 }
 
-sub QueueLayout ($self) {
-    $self->Layout;
-    return;
+sub QueueLayout ( $self, $why = 0 ) {
+    $self->{LayoutPending} = ( $self->{LayoutPending} // 0 ) | ( $why // 0 );
+    return $self->{LayoutPending} if $self->{_layout_queued};
+    $self->{_layout_queued} = 1;
+    $self->{_layout_after}  = $self->afterIdle (
+        sub {
+            delete $self->{_layout_queued};
+            delete $self->{_layout_after};
+            return if $self->{_destroyed} || !eval { $self->Exists };
+            $self->Layout;
+            return;
+        }
+    );
+    return $self->{LayoutPending};
 }
 
 sub _visible_slice ($self) {
@@ -186,6 +211,7 @@ sub _visible_slice ($self) {
 }
 
 sub Layout ($self) {
+    $self->{LayoutPending} = 0;
     $self->_update_weights;
     my $cols = $self->{_columns} || 1;
     my ( $first, $limit ) = $self->_visible_slice;
@@ -211,16 +237,18 @@ sub moveto ( $self, $fraction ) {
     my $count = scalar @{ $self->{_slaves} };
     my $need  = int( ( $count + $cols - 1 ) / $cols ) || 1;
     $self->{_start} = int( $need * $fraction );
+    my $pending = $self->QueueLayout (4);
     $self->Layout;
-    return;
+    return $pending;
 }
 
 sub scroll ( $self, $delta, $type = 'units' ) {
     my $rows = $self->{_rows} || 1;
     $delta *= $rows / 2 if $type eq 'pages';
     $self->{_start} += $delta;
+    my $pending = $self->QueueLayout (4);
     $self->Layout;
-    return;
+    return $pending;
 }
 
 sub yview ( $self, @args ) {
@@ -330,12 +358,15 @@ sub configure ( $self, @args ) {
     $self->SUPER::configure (%args)            if %args;
     Tk86::Widget::configure ( $self, %custom ) if %custom;
     $self->_report_yview;
-    return $self;
+    return wantarray ? () : [];
 }
 
 sub cget ( $self, $option ) {
     return $self->{_options}{$option} if exists $self->{_options}{$option};
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 use Tk86::WidgetOptions ();

@@ -277,8 +277,17 @@ sub grid ( $self, @args ) {
     return $self->SUPER::grid (@args);
 }
 
-sub xview ( $self, @args ) { return $self->{_canvas}->xview (@args) }
-sub yview ( $self, @args ) { return $self->{_canvas}->yview (@args) }
+sub xview ( $self, @args ) {
+    my @values = $self->{_canvas}->xview (@args);
+    @values = map { $_ + 0 } @values unless @args;
+    return @args ? ( wantarray ? @values : undef ) : ( wantarray ? @values : $values[-1] );
+}
+
+sub yview ( $self, @args ) {
+    my @values = $self->{_canvas}->yview (@args);
+    @values = map { $_ + 0 } @values unless @args;
+    return @args ? ( wantarray ? @values : undef ) : ( wantarray ? @values : $values[-1] );
+}
 
 sub see ( $self, @args ) {
     return $self->{_inner}->see (@args) if $self->{_inner}->can ('see');
@@ -367,7 +376,7 @@ sub AdjustXY {
 
 sub QueueLayout ( $self, $why = 0 ) {
     $self->{LayoutPending} = ( $self->{LayoutPending} // 0 ) | ( $why // 0 );
-    return $self if $self->{_layout_queued};
+    return $self->{LayoutPending} if $self->{_layout_queued};
     $self->{_layout_queued} = 1;
     $self->{_layout_id}     = $self->afterIdle (
         sub {
@@ -377,25 +386,24 @@ sub QueueLayout ( $self, $why = 0 ) {
             return;
         }
     );
-    return $self;
+    return $self->{LayoutPending};
 }
 
 sub Layout ($self) {
-    return $self unless eval { $self->Exists };
+    return undef unless eval { $self->Exists };
     $self->{LayoutPending} = 0;
     $self->_layout;
-    return $self;
+    return undef;
 }
 
 sub SlaveGeometryRequest ( $self, $slave = undef ) {
-    $self->QueueLayout (1);
-    return $self;
+    return $self->QueueLayout (1);
 }
 
 sub LostSlave ( $self, $slave = undef ) {
     delete $self->{Slave};
     delete $self->{_slave};
-    return $self;
+    return undef;
 }
 
 sub Manage ( $self, $slave = undef ) {
@@ -404,7 +412,7 @@ sub Manage ( $self, $slave = undef ) {
         $self->{_slave} = $slave;
     }
     $self->QueueLayout (2);
-    return $self;
+    return $self->QueueLayout (1);
 }
 
 sub xyview {
@@ -526,7 +534,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 
@@ -541,7 +549,10 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
             return $value unless $@;
             return $self->{_exposed_options}{$option};
         }
-        return $self->$tk86_original_cget ($option);
+        my $value = eval { $self->$tk86_original_cget ($option) };
+        return $value unless $@;
+        return undef if $@ =~ /unknown option/i;
+        die $@;
     };
 }
 
