@@ -261,7 +261,7 @@ sub attach ( $self, $client, %args ) {
             Tk86::Ev->new ('y'),
         ],
     );
-    return $self;
+    return 1;
 }
 
 sub _call_option ( $self, $client, $name, @args ) {
@@ -341,12 +341,12 @@ sub _client_message ( $self, $client, $option, @coords ) {
 
 sub detach ( $self, $client ) {
     $client = $self->_get_client ($client);
-    delete $self->{_clients}{$client};
+    my $removed = delete $self->{_clients}{$client};
     if ( $self->Exists ) {
         my $current = $self->_current_client;
         $self->Deactivate if defined($current) && $current == $client;
     }
-    return $self;
+    return $removed;
 }
 
 sub GetOption ( $self, $option, $client = undef ) {
@@ -355,7 +355,9 @@ sub GetOption ( $self, $option, $client = undef ) {
         my $info = $self->{_clients}{$client};
         return $info->{$option} if $info && exists $info->{$option};
     }
-    return $self->cget ($option);
+    my $value = eval { $self->cget ($option) };
+    return undef if $@;
+    return $value;
 }
 
 sub _schedule ($self) {
@@ -553,13 +555,13 @@ sub Motion {
             next unless $balloon->Exists;
             $balloon->_motion_for ( $ewin, $over, $x, $y );
         }
-        return;
+        return '';
     }
-    return $self unless defined $ewin;
+    return '' unless defined $ewin;
     my $over = eval { $ewin->Containing ( $x, $y ) };
-    return $self if $self->grabBad ($over);
+    return '' if $self->grabBad ($over);
     $self->_motion_for ( $ewin, $over, $x, $y );
-    return $self;
+    return '';
 }
 
 sub _motion_for ( $self, $ewin, $over, $x, $y ) {
@@ -703,47 +705,45 @@ sub ButtonDown {
         next unless $balloon->Exists;
         $balloon->Deactivate;
     }
-    return ref($self) ? $self : undef;
+    return '';
 }
 
 sub ButtonUp {
     my ($self) = @_;
     if ( ref($self) && eval { $self->isa ('Tk86::Balloon') } ) {
         $self->{_button_up} = 1;
-        return $self;
+        return 1;
     }
     $GLOBAL_BUTTON_UP = 1;
-    return;
+    return 1;
 }
 
-sub SetStatus ($self) {
+sub SetStatus ( $self, @ignored ) {
     my $client = $self->_current_client;
-    return $self unless defined $client;
-    return $self unless exists $self->{_clients}{$client};
+    return '' unless defined $client;
+    return '' unless exists $self->{_clients}{$client};
     my $statusbar = $self->GetOption ( '-statusbar', $client );
-    return $self unless defined($statusbar) && length "$statusbar";
+    return '' unless defined($statusbar) && length "$statusbar";
     my $msg = $self->_client_message ( $client, '-statusmsg' );
     $msg = _deref_message ($msg);
     $self->_set_status ( $client, $msg );
-    return $self;
+    return '';
 }
 
 sub ClearStatus ($self) {
     my $client = $self->_current_client;
     $self->_set_status ( $client, '' );
-    return $self;
+    return '';
 }
 
 sub Subclient {
     my ( $self, @args ) = @_;
-    if (@args) {
-        my $value = $args[0];
-        my $old   = $self->_current_subclient;
-        $self->Deactivate
-            if defined($old) && ( !defined($value) || $old ne $value );
-        $self->_set_subclient ($value);
-    }
-    return $self->{_subclient};
+    my $value = @args ? $args[0] : undef;
+    my $old   = $self->_current_subclient;
+    $self->Deactivate
+        if defined($old) && ( !defined($value) || $old ne $value );
+    $self->_set_subclient ($value);
+    return $value;
 }
 
 sub _current_subclient ($self) {
@@ -770,7 +770,7 @@ sub Deactivate ($self) {
     $self->_set_client    (undef);
     $self->_set_subclient (undef);
     delete @{$self}{qw(_location location)};
-    return $self;
+    return;
 }
 
 sub message ( $self, $text = undef ) {
@@ -835,7 +835,7 @@ sub configure ( $self, @args ) {
     $self->{_options}{$_} = $balloon{$_} for keys %balloon;
     $self->_apply_custom_options    if %balloon;
     $self->SUPER::configure (%args) if %args;
-    return $self;
+    return [];
 }
 
 sub cget ( $self, $option ) {
@@ -885,7 +885,7 @@ Tk86::WidgetOptions::register (
                 }
             }
         }
-        return $self;
+        return [];
     };
 }
 

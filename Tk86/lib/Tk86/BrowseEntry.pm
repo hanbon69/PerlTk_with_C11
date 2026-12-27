@@ -266,17 +266,24 @@ sub choices ( $self, $values = undef ) {
         $self->{_listbox}->delete ( 0, 'end' );
         $self->{_listbox}->insert ( 'end', @{$values} ) if @{$values};
         my $variable = eval { $self->{_entry}->cget ('-textvariable') };
+        my $return_value;
         if ( ref($variable) eq 'SCALAR' ) {
             my $old     = $$variable;
             my %present = map { defined($_) ? ( $_ => 1 ) : () } @{$values};
             if ( defined($old) && !$present{$old} && @{$values} && defined( $values->[0] ) ) {
                 $$variable = $values->[0];
             }
+            $return_value = $$variable;
+        }
+        else {
+            $return_value = @{$values} ? $values->[0] : undef;
         }
         $self->_limit_height   if $self->{_autolimit};
         $self->updateListWidth if $self->{_autolistwidth};
+        return $return_value;
     }
-    return [ $self->{_listbox}->get ( 0, 'end' ) ];
+    my @choices = $self->{_listbox}->get ( 0, 'end' );
+    return Tk86::list_result ( \@choices );
 }
 
 sub insert ( $self, @args ) {
@@ -284,14 +291,14 @@ sub insert ( $self, @args ) {
     $self->_limit_height if $self->{_autolimit};
     $self->updateListWidth ( @args[ 1 .. $#args ] )
         if $self->{_autolistwidth} && @args > 1;
-    return $self;
+    return;
 }
 
 sub delete ( $self, @args ) {
     $self->{_listbox}->delete (@args);
     $self->_limit_height   if $self->{_autolimit};
     $self->updateListWidth if $self->{_autolistwidth};
-    return $self;
+    return;
 }
 
 sub limitheight ( $self, $choices_number = undef ) {
@@ -301,7 +308,7 @@ sub limitheight ( $self, $choices_number = undef ) {
         $self->{_listheight} = $choices_number;
         $self->{_listbox}->configure ( -height => $choices_number );
     }
-    return $self;
+    return [];
 }
 
 sub _limit_height ($self) {
@@ -322,7 +329,7 @@ sub shrinkwrap ( $self, $size = undef ) {
     }
     $self->configure ( -width => $size );
     $self->{_listbox}->configure ( -width => $size );
-    return $self;
+    return;
 }
 
 sub updateListWidth ( $self, @items ) {
@@ -337,9 +344,9 @@ sub updateListWidth ( $self, @items ) {
         $max_width = $width if $width > $max_width;
     }
     if ( $max_width > 20 ) {
-        $self->configure ( -listwidth => $max_width + 32 );
+        return $self->configure ( -listwidth => $max_width + 32 );
     }
-    return $self;
+    return '';
 }
 
 sub get ( $self, @args ) {
@@ -393,25 +400,27 @@ sub PopupChoices ($self) {
     eval { $self->{_entry}->focus };
     $self->{_grab_save} = $self->grabSave;
     eval { $self->grabGlobal };
-    $self->{_popped} = 1;
+    $self->{_popped}    = 1;
+    $self->{_BE_popped} = 1;
     return;
 }
 
 sub Popdown ($self) {
-    return unless $self->{_popped};
-    eval { $self->grabRelease };
-    if ( my $restore = delete $self->{_grab_save} ) {
-        $restore-> ();
+    if ( $self->{_popped} ) {
+        eval { $self->grabRelease };
+        if ( my $restore = delete $self->{_grab_save} ) {
+            $restore-> ();
+        }
+        $self->{_top}->withdraw;
+        $self->{_popped}    = 0;
+        $self->{_BE_popped} = 0;
     }
-    $self->{_top}->withdraw;
-    $self->{_popped} = 0;
-    return;
+    return 0;
 }
 
 sub LbClose ($self) {
     $self->{_listbox}->selectionClear ( 0, 'end' );
-    $self->Popdown;
-    return;
+    return $self->Popdown;
 }
 
 sub ListboxRelease ( $self, $x, $y ) {
@@ -432,13 +441,14 @@ sub BtnDown ($self) {
     return if $self->{_state} eq 'disabled';
     if ( $self->{_popped} ) {
         $self->Popdown;
-        $self->{_button_hack} = 0;
+        $self->{_button_hack}   = 0;
+        $self->{_BE_buttonHack} = 0;
+        return 0;
     }
-    else {
-        $self->PopupChoices;
-        $self->{_button_hack} = 1;
-    }
-    return;
+    $self->PopupChoices;
+    $self->{_button_hack}   = 1;
+    $self->{_BE_buttonHack} = 1;
+    return 1;
 }
 
 sub ButtonHack ($self) {
@@ -448,7 +458,7 @@ sub ButtonHack ($self) {
             $button->butUp;
         }
     }
-    return $self;
+    return '';
 }
 
 sub space ($self) {
@@ -456,7 +466,7 @@ sub space ($self) {
     $self->{_savefocus} = $self->focusCurrent;
     my $slistbox = $self->Subwidget ('slistbox');
     eval { $slistbox->focus if $slistbox };
-    return $self;
+    return;
 }
 
 sub Return ( $self, $list = undef ) {
@@ -483,18 +493,32 @@ sub LbCopySelection ($self) {
         $entry->delete ( 0, 'end' );
         $entry->insert ( 0, $value );
         $self->Popdown if $self->{_popped};
-        return $value;
     }
-    $self->Popdown;
-    return;
+    return $self->Popdown;
 }
 
 sub _set_edit_state ( $self, $state ) {
     return $self->_set_state ($state);
 }
 
-sub LbChoose ( $self, $index = undef ) {
-    my $list = $self->{_listbox};
+sub LbChoose ( $self, @args ) {
+    if ( @args >= 2 ) {
+        my ( $x, $y ) = @args[ 0, 1 ];
+        my $list = $self->{_listbox};
+        if (   $x < 0
+            || $y < 0
+            || $x > $list->Width
+            || $y > $list->Height )
+        {
+            return $self->LbClose;
+        }
+        $self->LbCopySelection;
+        my $value = $self->{_entry}->get;
+        $self->_callback ( $self->{_browsecmd}, $value );
+        return $self->_callback ( $self->{_browse2cmd}, $self->LbIndex );
+    }
+    my $list  = $self->{_listbox};
+    my $index = @args ? $args[0] : undef;
     if ( !defined($index) ) {
         my @selected = $list->curselection;
         $index = $selected[0];
@@ -512,7 +536,10 @@ sub LbChoose ( $self, $index = undef ) {
 }
 
 sub state ( $self, $state = undef ) {
-    $self->_set_state ($state) if defined($state);
+    if ( defined($state) ) {
+        $self->_set_state ($state);
+        return '';
+    }
     return $self->{_state};
 }
 
@@ -674,7 +701,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
                 }
             }
         }
-        return $self;
+        return [];
     };
 }
 
@@ -689,7 +716,12 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
             return $value unless $@;
             return $self->{_exposed_options}{$option};
         }
-        return $self->$tk86_original_cget ($option);
+        my $value = eval { $self->$tk86_original_cget ($option) };
+        if ($@) {
+            return undef if $@ =~ /unknown option/;
+            die $@;
+        }
+        return $value;
     };
 }
 

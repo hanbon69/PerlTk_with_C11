@@ -301,7 +301,7 @@ sub native_cget {
     $balloon->{_client} = $client;
     $balloon->show;
     $mw->updateIdletasks;
-    ok ( $balloon->ButtonUp == $balloon, 'Balloon instance ButtonUp returns the balloon' );
+    is ( $balloon->ButtonUp,     1, 'Balloon instance ButtonUp returns 1' );
     is ( $balloon->{_button_up}, 1, 'Balloon instance ButtonUp records the release' );
     Tk86::Balloon->Motion ( $mw, $client->rootx + 2, $client->rooty + 2, 0 );
     ok ( !defined $balloon->{_client}, 'Balloon ButtonUp makes the next Motion deactivate' );
@@ -481,7 +481,8 @@ sub native_cget {
     $sub_balloon->Subclient ('beta');
     is ( $sub_balloon->state, 'withdrawn', 'Balloon Subclient change deactivates the balloon' );
     ok ( !defined $sub_balloon->{_client}, 'Balloon Subclient change clears client' );
-    is ( $sub_balloon->Subclient, 'beta', 'Balloon Subclient returns the new value' );
+    is ( $sub_balloon->{subclient}, 'beta', 'Balloon Subclient stores the new value' );
+    ok ( !defined $sub_balloon->Subclient, 'Balloon Subclient getter returns undef' );
     $sub_balloon->destroy;
 
     my $verify_balloon = $mw->Balloon ( -initwait => 0 );

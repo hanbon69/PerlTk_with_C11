@@ -355,7 +355,7 @@ sub check_type_rows {
         -disabledbackground => '#999999',
         -disabledforeground => '#aaaaaa',
     );
-    is ( $self,                              $style,         'ItemStyle configure returns self' );
+    is ( $self,                              undef,          'ItemStyle configure returns undef' );
     is ( $style->cget ('-anchor'),           'center',       'ItemStyle configure anchor' );
     is ( $style->cget ('-background'),       '#333333',      'ItemStyle configure background' );
     is ( $style->cget ('-foreground'),       '#444444',      'ItemStyle configure foreground' );

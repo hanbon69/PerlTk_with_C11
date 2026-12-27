@@ -169,7 +169,7 @@ sub configure ( $self, @args ) {
         $updates{$canonical} = $args{$name};
     }
     $self->{options}{$_} = $updates{$_} for keys %updates;
-    return $self;
+    return;
 }
 
 sub cget ( $self, $option ) {

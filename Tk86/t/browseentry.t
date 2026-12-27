@@ -167,7 +167,7 @@ ok ( !defined $helpers->LbIndex ('emptyOK'), 'BrowseEntry LbIndex reports undef 
 is ( $helpers->LbIndex, 0, 'BrowseEntry LbIndex defaults to zero' );
 $helpers->{_listbox}->selectionSet (1);
 is ( $helpers->LbIndex,         1,      'BrowseEntry LbIndex returns the selected index' );
-is ( $helpers->LbCopySelection, 'beta', 'BrowseEntry LbCopySelection returns the value' );
+is ( $helpers->LbCopySelection, 0,      'BrowseEntry LbCopySelection returns Popdown result' );
 is ( $helpers->{_entry}->get,   'beta', 'BrowseEntry LbCopySelection copies the selection' );
 ok ( !$helpers->{_popped}, 'BrowseEntry LbCopySelection closes the popup' );
 $helpers->{_listbox}->selectionClear ( 0, 'end' );

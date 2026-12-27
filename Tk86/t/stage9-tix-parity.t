@@ -275,8 +275,8 @@ my $mw = Tk86::MainWindow->new;
     $balloon->SetStatus;
     is ( $status_text, 'variable status', 'Balloon SetStatus restores statusbar textvariable' );
 
-    $balloon->Subclient ('sample');
-    is ( $balloon->Subclient, 'sample', 'Balloon Subclient stores a value' );
+    is ( $balloon->Subclient ('sample'), 'sample', 'Balloon Subclient stores a value' );
+    ok ( !defined $balloon->Subclient, 'Balloon Subclient getter clears and returns undef' );
     $balloon->Deactivate;
     ok ( !defined $balloon->Subclient, 'Balloon Deactivate clears subclient' );
 

@@ -27,14 +27,13 @@ cmp_ok ( $y,           '>=', 0,              'balloon y coordinate is not negati
 cmp_ok ( $y + $height, '<=', $screen_height, 'balloon stays inside the screen height' );
 
 $balloon->ButtonDown;
-is ( $balloon->state, 'withdrawn', 'ButtonDown hides active balloons' );
-ok ( $balloon->ButtonUp == $balloon, 'ButtonUp returns the balloon' );
-is ( $balloon->{_button_up}, 1, 'ButtonUp records the release' );
+is ( $balloon->state,        'withdrawn', 'ButtonDown hides active balloons' );
+is ( $balloon->ButtonUp,     1,           'ButtonUp returns 1' );
+is ( $balloon->{_button_up}, 1,           'ButtonUp records the release' );
 $balloon->hide;
-is ( $balloon->state, 'withdrawn', 'hide withdraws the balloon' );
-$balloon->Subclient ('sample');
-is ( $balloon->Subclient, 'sample', 'Subclient stores auxiliary data' );
-$balloon->Subclient (undef);
+is ( $balloon->state,                'withdrawn', 'hide withdraws the balloon' );
+is ( $balloon->Subclient ('sample'), 'sample',    'Subclient stores auxiliary data' );
+ok ( !defined $balloon->Subclient, 'Subclient getter clears and returns undef' );
 
 {
     my $statusbar     = $mw->Label ( -text => '', -anchor => 'w' );

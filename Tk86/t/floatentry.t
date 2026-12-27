@@ -17,7 +17,7 @@ is ( $got, 'floating', 'invoke calls the command callback' );
 $entry->post ( 10, 10, 100, 24 );
 is ( $entry->manager, 'place', 'post places the entry' );
 $entry->unpost;
-is ( $entry->manager, '', 'unpost removes the place manager' );
+is ( $entry->manager, undef, 'unpost removes the place manager' );
 
 {
 
@@ -43,7 +43,7 @@ ok ( length( Tk86::invoke ( 'bind', $entry->PathName, '<Return>' ) ), 'Return is
 $entry->post ( 20, 20, 120, 24 );
 $entry->unpost;
 $entry->unpost;
-is ( $entry->manager, '', 'unpost is idempotent' );
+is ( $entry->manager, undef, 'unpost is idempotent' );
 
 is ( $entry->cget ('-highlightthickness'), 0, 'FloatEntry defaults to no highlight border' );
 $entry->value ('focus me');
@@ -63,13 +63,13 @@ is (
 $entry->post ( 10, 10, 100, 24 );
 my $escape_command = Tk86::invoke ( 'bind', $entry->PathName, '<Escape>' );
 Tk86::invoke ($escape_command);
-is           ( $entry->manager, '', 'Escape unposts the entry' );
+is           ( $entry->manager, undef, 'Escape unposts the entry' );
 
 $entry->post  ( 10, 10, 100, 24 );
 $entry->value ('Return value');
 my $return_command = Tk86::invoke ( 'bind', $entry->PathName, '<Return>' );
 Tk86::invoke ($return_command);
-is           ( $entry->manager, '', 'Return unposts the entry' );
+is           ( $entry->manager, undef, 'Return unposts the entry' );
 is (
     Tk86::eval ('set ::tk86_float_seen'),
     'Return value',

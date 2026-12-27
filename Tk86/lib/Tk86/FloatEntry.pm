@@ -43,6 +43,7 @@ sub value ( $self, $value = undef ) {
         $self->insert    ( 0, $value );
         $self->selection ( 'from', 0 );
         $self->selection ( 'to',   'end' );
+        return;
     }
     return $self->get;
 }
@@ -51,25 +52,23 @@ sub _invoke_callback ( $self, $value ) {
     my $callback = $self->{_float_command};
     return unless defined($callback);
     if ( ref($callback) eq 'CODE' ) {
-        $callback-> ( $self, $value );
+        return $callback-> ( $self, $value );
     }
-    elsif ( ref($callback) eq 'ARRAY' ) {
+    if ( ref($callback) eq 'ARRAY' ) {
         my ( $target, $method, @extra ) = @{$callback};
-        $target->$method ( @extra, $self, $value );
+        return $target->$method ( @extra, $self, $value );
     }
-    elsif ( ref($callback) && $callback->can ('Call') ) {
-        $callback->Call ( $self, $value );
+    if ( ref($callback) && $callback->can ('Call') ) {
+        return $callback->Call ( $self, $value );
     }
-    elsif ( !ref($callback) && length($callback) ) {
-        Tk86::invoke ( $callback, $value );
+    if ( !ref($callback) && length($callback) ) {
+        return Tk86::invoke ( $callback, $value );
     }
     return;
 }
 
 sub invoke ($self) {
-    my $value = $self->get;
-    $self->_invoke_callback ($value);
-    return $value;
+    return $self->_invoke_callback ( $self->get );
 }
 
 sub post ( $self, $x, $y, $width = undef, $height = undef ) {
@@ -89,15 +88,15 @@ sub post ( $self, $x, $y, $width = undef, $height = undef ) {
     $self->selection ( 'to',   'end' );
     $self->icursor   ('end');
     eval { $self->grabSet } if $self->IsMapped;
-    return $self;
+    return;
 }
 
 sub unpost ($self) {
-    return $self unless $self->{_posted} || $self->manager eq 'place';
+    return unless $self->{_posted} || ( $self->manager // '' ) eq 'place';
     eval { $self->grabRelease };
     Tk86::invoke ( 'place', 'forget', $self->PathName );
     $self->{_posted} = 0;
-    return $self;
+    return;
 }
 
 sub FocusIn ($self) {
@@ -129,13 +128,18 @@ sub configure ( $self, @args ) {
     $self->value ( delete $args{-value} )            if exists $args{-value};
     $self->{_float_command} = delete $args{-command} if exists $args{-command};
     Tk86::Widget::configure ( $self, %args )         if %args;
-    return $self;
+    return [];
 }
 
 sub cget ( $self, $option ) {
     return $self->get              if $option eq '-value';
     return $self->{_float_command} if $option eq '-command';
     return Tk86::Widget::cget ( $self, $option );
+}
+
+sub manager ($self) {
+    my $manager = Tk86::Widget::manager ($self);
+    return defined($manager) && length($manager) ? $manager : undef;
 }
 
 use Tk86::WidgetOptions ();
