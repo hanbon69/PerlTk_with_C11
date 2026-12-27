@@ -183,7 +183,7 @@ sub addOptions ( $self, @options ) {
             if !defined($width) || $width eq '' || length($label) > $width;
     }
     $self->configure ( -width => $width ) if defined($width) && $width ne '';
-    return $self;
+    return wantarray ? () : [];
 }
 
 sub options ( $self, $options = undef ) {
@@ -260,7 +260,7 @@ sub configure ( $self, @args ) {
     $self->options                  ($options) if defined($options);
     $self->_propagate_color_options (@colors)  if @colors;
     $self->_propagate_font_to_menu if $has_font;
-    return $self;
+    return wantarray ? () : [];
 }
 
 use Tk86::WidgetOptions ();
@@ -308,7 +308,7 @@ Tk86::WidgetOptions::register (
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 
@@ -323,7 +323,10 @@ Tk86::WidgetOptions::register (
             return $value unless $@;
             return $self->{_exposed_options}{$option};
         }
-        return $self->$tk86_original_cget ($option);
+        my $value = eval { $self->$tk86_original_cget ($option) };
+        return $value unless $@;
+        return undef if $@ =~ /unknown option/i;
+        die $@;
     };
 }
 

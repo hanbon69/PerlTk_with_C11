@@ -245,6 +245,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - **67단계 ttk theme/style/layout·widget state·Entry/Treeview 계약 패리티(2026-12-25)**: `Tk86::Ttk`의 `themes` 패턴 조회와 `themeCreate` `-parent`/`-settings` 옵션, `Style::lookup` 기본값·상태 처리, `Style::layoutTree`의 중첩 `-children` 및 다중 요소 트리 파싱, style `configure`/`map` 홀수 인자 오류, 직접 `Style` 생성 시 ttk 로드, 전역 `layout` 문맥 반환을 정렬했다. `Ttk::Widget` `state` 목록 문맥 반환과 `instate` script 결과·CODE callback 토큰 정리, `identify`를 보강했다. `Ttk::Entry`에 `get`·`insert`·`delete`·`index`·`icursor`·`bbox`·`selection`·`validate`·`xview`를 추가해 `Combobox`·`Spinbox`가 상속하도록 하고, `Scale::get` 좌표 인자, `Treeview` `children` 설정자·`set`/`tag`/`selection`/`xview`/`yview` 반환과 다중 항목 처리, `Panedwindow::sashpos`를 정렬했다. 회귀 `t/stage67-compat.t` 187건 추가.
 - **68단계 Canvas·Text Tk 8.4 alias·조회 반환·스크롤 설정자 패리티(2026-12-25)**: `Tk86::Text`의 일반 `tag`/`mark`/`image`/`window`/`peer` 조회에서 `names`/`ranges`/`nextrange`/`prevrange`/`configure`/`bind` 목록 결과를 list/arrayref 문맥과 빈 결과 undef/empty로 정규화하고 `xview`/`yview` 설정자 호출이 빈 문자열을 반환하도록 정렬했다. `Tk86::Canvas`에 Tk 8.4 alias `CanvasBind`(Widget bind 위임)·`CanvasFocus`를 추가하고 CanvasBind callback 등록·조회·해제 토큰 정리를 검증했다. 회귀 `t/stage68-compat.t` 71건 추가.
 - **69단계 Tk86::Tk appname 동기화·Tk86::After 수명·콜백 계약 패리티(2026-12-25)**: `Tk86::Tk::appname` setter가 Tcl `tk appname`을 갱신하고 getter가 현재 Tcl application name을 읽어 외부 변경까지 동기화하도록 정렬했다. `Tk86::After`는 위젯 `_destroyed`/`Exists` 확인으로 파괴 후 `time`/`submit` 재예약을 차단하고, 배열 콜백의 object-method·method-object·위젯 method와 `Tk86::Callback` 객체를 `Tk86::_after_callback` 규약으로 처리하며, `Tk86::Widget::repeat`가 배열·`Callback` form을 그대로 After에 전달하도록 정리했다. 회귀 `t/stage69-compat.t` 50건 추가.
+- **92단계 메뉴 버튼 Menubutton·Optionmenu 공개 메서드 반환·조회 계약 패리티(2026-12-27)**: Menubutton `configure` setter 빈 문자열(list 문맥 empty)·`AddItems` 0 반환·`Enter`/`Leave` 빈 문자열 반환·`menu`/`command`/`cascade`/`checkbutton`/`radiobutton`/`separator` Menu wrapper·entry query 계약 정렬, Optionmenu `configure` setter 빈 arrayref·미지원 `cget` undef·`addOptions` 빈 arrayref·`options` getter/setter·`setOption` value 계약 정렬. highlevel86 `inactive` 쿼리 테스트의 ms 경계 타이밍 플레이크를 허용 오차로 안정화했다. 회귀 t/stage92-compat.t 44건 추가
 - **91단계 핵심 버튼·메시지 Button·Checkbutton·Radiobutton·Label·Message 공개 메서드 반환·조회 계약 패리티(2026-12-27)**: 공통 `Tk86::CoreWidget`의 `configure` setter가 빈 문자열(list 문맥 empty)을 반환하도록 정렬하고, Button/Checkbutton/Radiobutton `invoke`/`Invoke`가 command callback 반환을 전파하고 무명령 빈 결과를 undef로 정규화하도록 정렬, Button `flash`/`select`/`deselect`/`toggle`과 Checkbutton `select`/`deselect`/`toggle`의 void undef 반환, Label/Message `configure` setter 빈 문자열·cget 계약을 정렬했다. 회귀 t/stage91-compat.t 47건 추가
 - **90단계 이미지·사진 Image·Photo·Bitmap 공개 메서드 반환·조회 계약 패리티(2026-12-27)**: Image/Photo `configure` setter 빈 문자열(list 문맥 empty)·`cget`/diagnostic·`get` 계약 정렬, Photo `put`/`read`/`copy`/`blank`/`redither`/`transparency` set void undef·`transparency get` 값 반환·`write` 빈 문자열 반환을 정렬(PNG/JPEG/GIF/PPM 확장·`Pixmap`/`TixPixmap` 유지), Bitmap `configure` setter 빈 문자열·`-foreground` 계약 정렬. stage77 `inactive` 쿼리 테스트의 ms 경계 타이밍 플레이크를 허용 오차로 안정화했다. 회귀 t/stage90-compat.t 44건 추가
 - **89단계 파일 선택 대화상자 FileSelect·FBox 공개 메서드 반환·조회 계약 패리티(2026-12-27)**: FileSelect `configure` setter 빈 arrayref(list 문맥 empty)·미지원 `cget` undef·`defaultextension` setter filter 패턴 반환·`validateDir` 빈 arrayref·`validateFile` 누락 파일 0/create 경로 Accept 반환·`Cancel` 1·`filter`/`regexp`/`directory`/`reread` 계약 정렬(Tk86 `Selected`/Subwidget 확장 유지), FBox `TclFileJoin`/`TclFileSplit`/`JoinFile`/`ResolveFile`/`GetFileTypes`, FileSelect `translate`/`glob_to_re` static helper 계약을 회귀 고정. 회귀 t/stage89-compat.t 41건 추가
@@ -390,16 +391,17 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 88. **(완료) 파일 선택 대화상자 FileSelect·FBox 공개 메서드 반환·조회 계약 패리티**: FileSelect configure setter []·cget undef·defaultextension filter 반환·validateDir []·validateFile 0/Accept·Cancel 1, FBox/FileSelect static helper 계약을 정렬하고 `t/stage89-compat.t` 41건을 추가했다.
 89. **(완료) 이미지·사진 Image·Photo·Bitmap 공개 메서드 반환·조회 계약 패리티**: Image/Photo configure setter ''/empty, Photo put/read/copy/blank/redither/transparency set undef·write '', Bitmap configure ''·foreground 계약을 정렬하고 `t/stage90-compat.t` 44건을 추가했다.
 90. **(완료) 핵심 버튼·메시지 Button·Checkbutton·Radiobutton·Label·Message 공개 메서드 반환·조회 계약 패리티**: CoreWidget configure setter ''/empty, Button/Checkbutton/Radiobutton invoke callback 반환·무명령 undef, Button flash/select/toggle·Checkbutton select/deselect/toggle undef, Label/Message configure/cget 계약을 정렬하고 `t/stage91-compat.t` 47건을 추가했다.
+91. **(완료) 메뉴 버튼 Menubutton·Optionmenu 공개 메서드 반환·조회 계약 패리티**: Menubutton configure setter ''/empty·AddItems 0·Enter/Leave ''·Menu wrapper/entry query, Optionmenu configure setter []·cget undef·addOptions []·options/setOption 계약을 정렬하고 `t/stage92-compat.t` 44건을 추가했다.
 
 ## 검증
 
-- Tcl/Tk 8.6.18 참조 빌드: **183개 프로그램·41053건 통과**
-- 시스템 Tcl/Tk 8.6.17 런타임(`LD_LIBRARY_PATH` 분리): **183개 프로그램·41053건 통과**
-- Tcl/Tk 8.6.0 최소 목표 런타임(분리 실행): **183개 프로그램·41053건 통과**
-- Tk86 ASan/UBSan: **183개 프로그램·41053건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **183개 프로그램·41053건 통과**
+- Tcl/Tk 8.6.18 참조 빌드: **184개 프로그램·41097건 통과**
+- 시스템 Tcl/Tk 8.6.17 런타임(`LD_LIBRARY_PATH` 분리): **184개 프로그램·41097건 통과**
+- Tcl/Tk 8.6.0 최소 목표 런타임(분리 실행): **184개 프로그램·41097건 통과**
+- Tk86 ASan/UBSan: **184개 프로그램·41097건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **184개 프로그램·41097건 통과**
 - Tk86 `make distcheck`: MANIFEST 검사 통과
-- 번들 JPEG 6b(`TK86_BUNDLED_JPEG=1`) 시스템 JPEG 비활성 폴백: **183개 프로그램·41053건 통과**, 동적 `libjpeg` 의존성 없음
+- 번들 JPEG 6b(`TK86_BUNDLED_JPEG=1`) 시스템 JPEG 비활성 폴백: **184개 프로그램·41097건 통과**, 동적 `libjpeg` 의존성 없음
 - prefix 이동 검증: 8.6.0 prefix를 다른 경로로 이동한 뒤 `LD_LIBRARY_PATH`·`TCL_LIBRARY`·`TK_LIBRARY` 명시 실행으로 `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 - 런타임 라이브러리 분리: 8.6.0으로 빌드한 모듈을 8.6.18 런타임에서 `basic.t`·`ttk-options.t` 746건 통과
 - fork 검증: `t/basic.t`에서 자식 `_exit` 후 부모 Tcl interpreter·callback·종료 정상 동작 확인

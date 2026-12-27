@@ -96,6 +96,14 @@ sub _merge_custom_option_rows ( $self, @rows ) {
     return @out;
 }
 
+sub configure ( $self, @args ) {
+    if ( @args > 1 && @args % 2 == 0 ) {
+        $self->SUPER::configure (@args);
+        return wantarray ? () : '';
+    }
+    return $self->SUPER::configure (@args);
+}
+
 sub cget ( $self, $option ) {
     $option = '-borderwidth' if $option eq '-bd';
     $option = '-background'  if $option eq '-bg';
@@ -222,7 +230,7 @@ sub AddItems ( $self, @items ) {
         $args{-label} = $label if defined($label) && !exists $args{-label};
         $menu->$type (%args);
     }
-    return $self;
+    return 0;
 }
 
 sub Post ( $self, $x = undef, $y = undef ) {
@@ -256,14 +264,14 @@ sub Enter ($self) {
     $self->_require_alive;
     $self->configure ( -state => 'active' )
         unless ( $self->cget ('-state') // 'normal' ) eq 'disabled';
-    return $self;
+    return '';
 }
 
 sub Leave ($self) {
     $self->_require_alive;
     $self->configure ( -state => 'normal' )
         if ( $self->cget ('-state') // 'normal' ) eq 'active';
-    return $self;
+    return '';
 }
 
 sub ButtonDown ( $self, @args ) {
