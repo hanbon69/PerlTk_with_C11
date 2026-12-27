@@ -120,13 +120,13 @@ sub color_space ( $self, $value = undef ) {
 sub Accept ($self) {
     $self->{_result} = $self->{_select}->cget ('-color');
     $self->{_done}   = 1;
-    return;
+    return 1;
 }
 
 sub Cancel ($self) {
     $self->{_result} = 'cancel';
     $self->{_done}   = 1;
-    return;
+    return 1;
 }
 
 sub Show ( $self, @args ) {
@@ -160,13 +160,16 @@ sub configure ( $self, @args ) {
         if exists $args{-color_space};
     my $result = $self->SUPER::configure (%args);
     $self->_propagate_color_options (@colors) if @colors;
-    return $result;
+    return wantarray ? () : [];
 }
 
 sub cget ( $self, $option ) {
     return $self->{_select}->cget ($option)
         if $option eq '-color' || $option eq '-initialcolor' || $option eq '-color_space';
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 use Tk86::WidgetOptions ();
@@ -210,7 +213,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__, qw( -color -color_space -initialcol
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 

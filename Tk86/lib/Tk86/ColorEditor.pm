@@ -308,7 +308,7 @@ sub set_title ($self) {
     my $highlight = $self->{_highlight} // '';
     my $suffix    = length($highlight) ? " - $highlight" : '';
     $self->SUPER::title ("$title$suffix");
-    return $self;
+    return '';
 }
 
 sub highlight ( $self, $value = undef ) {
@@ -335,7 +335,7 @@ sub widgets ( $self, $value = undef ) {
 sub delete_widgets ( $self, $remove ) {
     my %drop = map { $_ => 1 } @{$remove};
     $self->{_widgets} = [ grep { !$drop{$_} } @{ $self->{_widgets} } ];
-    return;
+    return wantarray ? () : [];
 }
 
 sub Apply ($self) {
@@ -421,7 +421,7 @@ sub configure ( $self, @args ) {
         };
         my $result = %args ? $self->SUPER::configure (%args) : $self;
         $self->_propagate_color_options (@colors) if @colors;
-        return $result;
+        return wantarray ? () : [];
     }
     return $self->SUPER::configure (@args);
 }
@@ -434,7 +434,10 @@ sub cget ( $self, $option ) {
     return $self->{_title}       if $option eq '-title';
     return $self->color_space    if $option eq '-color_space';
     return $self->display_status if $option eq '-display_status';
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 use Tk86::WidgetOptions ();
@@ -479,7 +482,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 
@@ -494,7 +497,10 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
             return $value unless $@;
             return $self->{_exposed_options}{$option};
         }
-        return $self->$tk86_original_cget ($option);
+        my $value = eval { $self->$tk86_original_cget ($option) };
+        return $value unless $@;
+        return undef if $@ =~ /unknown option/i;
+        die $@;
     };
 }
 

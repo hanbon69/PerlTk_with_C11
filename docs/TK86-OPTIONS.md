@@ -105,6 +105,7 @@
 - `t/stage77-compat.t` 69건: SelectionOwn/Clear/Handle 옵션·위치 인자·undef 반환, SelectionOwn -command lost callback 수명, SelectionOwner/SelectionExists widget/외부 XID/undef, SelectionGet UTF8_STRING→STRING fallback, SelectionHandle -format/빈 callback 제거, clipboard 옵션/반환, bell/Busy/Unbusy/busyHold/busyForget undef, scaling setter undef, useinputmethods 결과 상태, inactive query/reset
 - `t/stage78-compat.t` 137건: winfo parent/toplevel/containing widget 객체·cells scalar, update/idletasks/updateIdletasks undef·Tk idletasks undef/updateWidgets widget, After 객체/afterInfo mode·time·Callback/무인자 문맥, Receive 거부, Wm 빈 결과 undef·title/iconname 빈 query 보존·protocol/command 목록·stackorder arrayref·protocol getter undef/clear·MainWindow/Toplevel wm delegate·attributes 단일 옵션 scalar
 - `t/stage79-compat.t` 51건: lsearch arrayref-first 정확 비교, pre-init SplitString/splitList quotes·braces·backslash fallback, interps scalar arrayref/list, Time_So_Far high-resolution monotonic, send/Receive 래퍼, SetAmpText/AddBindTag/SetBindtags/스크롤 바인딩 헬퍼/AltKeyInDialog undef 반환
+- `t/stage88-compat.t` 62건: ColorSelect configure/cget·scale_changed/Hex/rgb/set_scales/color_space, ColorDialog configure/cget·Accept/Cancel·color/color_space, ColorEditor configure/cget·set_title/delete_widgets/menu/widget helper·color accessor
 - `t/stage87-compat.t` 73건: Scrolled configure/cget·scrollbars, AddScrollbars return, Adjuster configure/cget·packed/gridded/packAfter/packAdjust·SizeChange/Mapped/slave_expand_off/Restore/packForget/delta, IconList configure/cget·browsecmd/Add/Get/Index/Selection/Curselection/See/Invoke/DeleteAll
 - `t/stage86-compat.t` 76건: LabEntry configure/cget·label, LabRadiobutton configure/cget·buttons/radiobuttons/variable/value, Dialog configure/cget·message/bitmap, MsgBox configure/cget·message/detail/title/type, ErrorDialog configure/cget·cleanupcode/appendtraceback/title
 - `t/stage85-compat.t` 85건: Tiler Configure/update 안정화·QueueLayout pending bits·Manage/moveto/scroll/LostSlave/FocusIn/change_size·configure/cget, Pane configure/cget·xview/yview list/scalar·Layout/QueueLayout/Manage/SlaveGeometryRequest/LostSlave, ProgressBar configure/cget·ConfigChanged/Destroyed·variable, Table configure/cget/clear
@@ -113,8 +114,8 @@
 - `t/stage82-compat.t` 298건: HList/TList/TixGrid DItem 옵션 행·configure/cget·setter/생성/삭제/anchor/site 반환 undef, itemDelete column 0 오류·header/indicator/geometry size list/arrayref, TList insert index·nearest(x,y)·range delete·selection get/info dragsite/dropsite 오류, TixGrid raw size·clear [-1,-1]·selection/info anchor 제거·format callback 전용·bdtype 좌표 필수
 - `t/stage81-compat.t` 103건: Tree open/close/`+`/`-` 모드·setmode/autosetmode·직접 _open/_close·custom callback·add_pathimage 반환/이미지 매핑·LeftRight, DirTree/Dirlist 코드포인트 정렬·dirnames scalar count·DirTree close/open 모드 전환
 - `t/stage80-compat.t` 390건: Listbox·Entry·Spinbox·Scale·Scrollbar·Canvas·Text setter·action undef 반환, 빈 itemcget/tagCget/search/mark/identify 조회 undef 정규화, Scrollbar delta/fraction 수치 인자 절단·%g 형식
-- Tcl/Tk 8.6.18: **179개 프로그램·40859건 통과**
-- 시스템 Tcl/Tk 8.6.17: **179개 프로그램·40859건 통과**
+- Tcl/Tk 8.6.18: **180개 프로그램·40921건 통과**
+- 시스템 Tcl/Tk 8.6.17: **180개 프로그램·40921건 통과**
 
 ## 4. 적용 위젯
 

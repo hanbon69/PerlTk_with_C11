@@ -410,8 +410,8 @@ sub set_scales ($self) {
     return;
 }
 
-sub scale_changed ( $self, $index, $value ) {
-    return unless defined $self->{_color};
+sub scale_changed ( $self, $index = undef, $value = undef ) {
+    return '' unless defined $self->{_color};
     my @rgb    = $self->rgb ( $self->{_color} );
     my @values = map { $self->{_scales}[$_]->get / 1000 } 0 .. 2;
     if ( $self->{_color_space} eq 'hsb' ) {
@@ -427,7 +427,7 @@ sub scale_changed ( $self, $index, $value ) {
     $self->{_entry} = $self->{_color};
     $self->{_swatch}->itemConfigure ( $self->{_swatch_item}, -fill => $self->{_color} );
     $self->_sync_palette_selection ( $self->{_color} );
-    return;
+    return '';
 }
 
 sub color ( $self, $name = undef ) {
@@ -468,7 +468,7 @@ sub configure ( $self, @args ) {
     delete @args{qw(-color -initialcolor -color_space)};
     my $result = $self->SUPER::configure (%args);
     $self->_propagate_color_options (@colors) if @colors;
-    return $result;
+    return wantarray ? () : [];
 }
 
 sub cget ( $self, $option ) {
@@ -478,7 +478,10 @@ sub cget ( $self, $option ) {
         my @palette = $self->palette;
         return \@palette;
     }
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 use Tk86::WidgetOptions ();
@@ -523,7 +526,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 
