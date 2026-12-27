@@ -410,11 +410,12 @@ sub shape_row {
 
     my $notebook = $mw->NoteBook;
     $notebook->add ( 'page1', -label => 'Page' );
-    shape_row ( 'NoteBook pageconfigure single option',
-        sub { $notebook->pageconfigure ( 'page1', '-label' ) }, '-label' );
+    is ( $notebook->pageconfigure ( 'page1', '-label' ),
+        undef, 'NoteBook pageconfigure single option returns empty query' );
     my $notebook_rows = eval { scalar $notebook->pageconfigure ('page1') };
-    is ( ref($notebook_rows), 'ARRAY', 'NoteBook pageconfigure all returns an array ref scalar' );
-    ok ( ref( $notebook_rows->[0] ) eq 'ARRAY', 'NoteBook pageconfigure rows are array refs' );
+    is ( $notebook_rows, 0, 'NoteBook pageconfigure without options returns false' );
+    is ( $notebook->pagecget ( 'page1', '-label' ),
+        'Page', 'NoteBook pagecget queries page options' );
     $notebook->destroy;
 }
 

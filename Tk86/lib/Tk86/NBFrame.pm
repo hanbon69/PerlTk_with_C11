@@ -2,9 +2,10 @@ package Tk86::NBFrame;
 use v5.44;
 use Carp ();
 use parent 'Tk86::Frame';
-use Tk86         ();
-use Tk86::Button ();
-use Tk86::Frame  ();
+use Tk86           ();
+use Tk86::Button   ();
+use Tk86::Callback ();
+use Tk86::Frame    ();
 
 my %DEFAULT = (
     -font               => 'TkDefaultFont',
@@ -42,7 +43,31 @@ my %META = (
     '-relief'             => [ 'relief',             'Relief',             'sunken' ],
 );
 
-my @TAB_OPTIONS = qw(-label -underline -state -anchor -bitmap -image -justify -wraplength);
+my @TAB_OPTIONS = qw(
+    -anchor -bitmap -image -justify -label -state -underline -wraplength
+);
+
+my %TAB_DEFAULTS = (
+    '-anchor'     => 'center',
+    '-bitmap'     => undef,
+    '-image'      => '',
+    '-justify'    => 'center',
+    '-label'      => '',
+    '-state'      => 'normal',
+    '-underline'  => -1,
+    '-wraplength' =>  0,
+);
+
+my %TAB_ROW_DEFAULTS = (
+    '-anchor'     => 'c',
+    '-bitmap'     => undef,
+    '-image'      => '',
+    '-justify'    => 'center',
+    '-label'      => undef,
+    '-state'      => 'normal',
+    '-underline'  => -1,
+    '-wraplength' =>  0,
+);
 
 sub new ( $class, $parent, %args ) {
     my %custom;
@@ -131,100 +156,191 @@ sub _apply_style ($self) {
 
 sub add ( $self, $name, %args ) {
     Carp::croak ("page $name already exists") if exists $self->{_pages}{$name};
-    my $label    = delete $args{-label} // $name;
-    my $state    = delete $args{-state} // 'normal';
+    my %tab_options = %TAB_DEFAULTS;
+    my $label       = delete $args{-label};
+    my $state       = delete $args{-state};
+    my $underline   = delete $args{-underline};
+    for my $option (@TAB_OPTIONS) {
+        next if $option eq '-underline' || $option eq '-label' || $option eq '-state';
+        next unless exists $args{$option};
+        $tab_options{$option} = delete $args{$option};
+    }
+    $label               = $name    unless defined($label);
+    $state               = 'normal' unless defined($state);
+    $tab_options{-label} = $label;
+    $tab_options{-state} = $state;
+    $tab_options{-underline} =
+          defined($underline)                      ? $underline
+        : defined( $self->{_options}{-underline} ) ? $self->{_options}{-underline}
+        :                                            $TAB_DEFAULTS{-underline};
     my $page     = Tk86::Frame->new ( $self->{_body}, -relief => 'raised' );
     my %tab_args = (
         -text      => $label,
-        -underline =>
-            ( defined( $self->{_options}{-underline} ) ? $self->{_options}{-underline} : 0 ),
-        -command => sub { $self->activate ($name) },
-        -state   => $state eq 'disabled' ? 'disabled' : 'normal',
+        -underline => $tab_options{-underline},
+        -command   => sub { $self->activate ($name) },
+        -state     => $state eq 'disabled' ? 'disabled' : 'normal',
     );
+
+    for my $option (qw(-anchor -justify -wraplength)) {
+        $tab_args{$option} = $tab_options{$option}
+            if defined $tab_options{$option};
+    }
+    $tab_args{-bitmap} = $tab_options{-bitmap}
+        if defined $tab_options{-bitmap};
+    $tab_args{-image} = $tab_options{-image}
+        if defined( $tab_options{-image} ) && length( $tab_options{-image} );
     $tab_args{-font} = $self->{_options}{-font} if defined( $self->{_options}{-font} );
     my $tab = Tk86::Button->new ( $self->{_tabs}, %tab_args );
     $tab->pack ( -side => 'left', -padx => $self->{_options}{-gap} );
     $self->{_pages}{$name} = {
-        page  => $page,
-        tab   => $tab,
-        label => $label,
-        state => $state,
-        args  => {%args},
+        page        => $page,
+        tab         => $tab,
+        label       => $label,
+        state       => $state,
+        args        => {%args},
+        tab_options => \%tab_options,
     };
-    my %tab_options = %args;
-    delete $tab_options{-label};
-    delete $tab_options{-state};
-    $self->_configure_tab ( $tab, %tab_options ) if %tab_options;
     push @{ $self->{_order} }, $name;
     $self->_apply_style;
     $self->_layout_tabs;
-    $self->activate ($name) unless defined $self->{_active};
+
+    if ( !defined $self->{_active} && !$self->{_initial_pack} ) {
+        $page->pack ( -expand => 1, -fill => 'both' );
+        $self->{_initial_pack} = 1;
+    }
     return $page;
 }
 
 sub pages ($self) { return @{ $self->{_order} } }
 
-sub activate ( $self, $name ) {
-    my $entry = $self->{_pages}{$name} or return;
+sub _validate_side ( $self, $side ) {
+    return 1 if defined($side) && $side eq 'acrosstop';
+    return 1 if defined($side) && $side =~ /\A(?:top|bottom|left|right)\z/;
+    Carp::croak (qq{bad side "$side": must be top, bottom, left, or right});
+}
+
+sub activate ( $self, $name = undef ) {
+    if ( !defined($name) || $name eq '' ) {
+        $self->{_active} = undef;
+        $self->{_focus}  = undef;
+        $_->{page}->packForget for values %{ $self->{_pages} };
+        return undef;
+    }
+    my $entry = $self->{_pages}{$name}
+        or Carp::croak ( qq{unknown tab "} . $self->PathName . qq{"} );
     $_->{page}->packForget for values %{ $self->{_pages} };
     $entry->{page}->pack ( -expand => 1, -fill => 'both' );
     $self->{_active} = $name;
-    return $entry->{page};
+    $self->{_focus}  = $name;
+    return undef;
+}
+
+sub focus ( $self, @args ) {
+    return $self->{_focus} unless @args;
+    my $name = $args[0];
+    if ( !defined($name) || $name eq '' ) {
+        $self->{_focus} = undef;
+        return undef;
+    }
+    Carp::croak ( qq{unknown tab "} . $self->PathName . qq{"} )
+        unless exists $self->{_pages}{$name};
+    $self->{_focus} = $name;
+    return undef;
 }
 
 sub delete ( $self, $name, $destroy = 0 ) {
-    my $entry = delete $self->{_pages}{$name} or return;
+    my $entry = delete $self->{_pages}{$name}
+        or Carp::croak (qq{Unknown tab "$name"});
     $entry->{tab}->destroy;
-    $entry->{page}->destroy if $destroy;
+    $entry->{page}->destroy if $destroy || eval { $entry->{page}->Exists };
     @{ $self->{_order} } = grep { $_ ne $name } @{ $self->{_order} };
     $self->_layout_tabs;
-    if ( ( $self->{_active} // '' ) eq $name ) {
-        $self->{_active} = undef;
-        $self->activate ( $self->{_order}[0] ) if @{ $self->{_order} };
+    $self->{_active} = undef if ( $self->{_active} // '' ) eq $name;
+    $self->{_focus}  = undef if ( $self->{_focus}  // '' ) eq $name;
+    return undef;
+}
+
+sub _tab_option ( $self, $entry, $option ) {
+    my $key           = $option =~ /\A-/ ? $option : "-$option";
+    my $entry_options = $entry->{tab_options} || {};
+    return $entry->{label} if $key eq '-label';
+    return $entry->{state} if $key eq '-state';
+    if ( $key eq '-image' ) {
+        my $value = eval { $entry->{tab}->cget ('-image') };
+        return defined($value) ? $value : '';
     }
-    return;
+    if ( $key eq '-underline' ) {
+        my $value = eval { $entry->{tab}->cget ('-underline') };
+        return defined($value) ? $value : $TAB_DEFAULTS{-underline};
+    }
+    if ( exists $entry_options->{$key} && defined $entry_options->{$key} ) {
+        my $value = eval { $entry->{tab}->cget ($key) };
+        return $value if defined($value) && !$@;
+        return $entry_options->{$key};
+    }
+    my $value = eval { $entry->{tab}->cget ($key) };
+    return $value                 if defined($value) && !$@;
+    return $entry_options->{$key} if exists $entry_options->{$key};
+    return $TAB_DEFAULTS{$key};
 }
 
 sub pagecget ( $self, $name, $option ) {
-    my $entry = $self->{_pages}{$name} or return;
-    my $key   = $option =~ s/\A-//r;
-    return $entry->{state} if $key eq 'state';
-    return $entry->{label} if $key eq 'label';
-    my $tab_option = $key eq 'label' ? '-text' : $option;
-    my $value      = eval { $entry->{tab}->cget ($tab_option) };
-    return $value if defined($value) && !$@;
-    return $entry->{args}{$option};
+    my $entry = $self->{_pages}{$name}
+        or Carp::croak (qq{Unknown tab "$name"});
+    my $key = $option =~ /\A-/ ? $option : "-$option";
+    Carp::croak (qq{unknown option "$option"}) unless exists $TAB_DEFAULTS{$key};
+    return $self->_tab_option ( $entry, $key );
 }
 
 sub _page_option_row ( $self, $name, $option ) {
-    my $entry = $self->{_pages}{$name} or return;
-    my $key   = $option =~ s/\A-//r;
-    return [ $option, $key, ucfirst($key), undef, $self->pagecget ( $name, $option ) ];
+    my $entry = $self->{_pages}{$name}
+        or Carp::croak (qq{Unknown tab "$name"});
+    my $key = $option =~ /\A-/ ? $option : "-$option";
+    Carp::croak (qq{unknown option "$option"}) unless exists $TAB_DEFAULTS{$key};
+    return [ $key, undef, undef, $TAB_ROW_DEFAULTS{$key}, $self->pagecget ( $name, $key ), ];
 }
 
 sub pageconfigure ( $self, $name, @args ) {
-    my $entry = $self->{_pages}{$name} or return $self;
+    my $entry = $self->{_pages}{$name}
+        or Carp::croak (qq{Unknown tab "$name"});
     if ( !@args ) {
         my @rows = map { $self->_page_option_row ( $name, $_ ) } @TAB_OPTIONS;
         return Tk86::list_result ( \@rows );
     }
-    return Tk86::list_result ( $self->_page_option_row ( $name, $args[0] ) ) if @args == 1;
+    if ( @args == 1 ) {
+        return Tk86::list_result ( $self->_page_option_row ( $name, $args[0] ) );
+    }
     Carp::croak ('odd number of arguments to pageconfigure') if @args % 2;
     my %args = @args;
-    if ( exists $args{-label} ) {
-        $entry->{label} = $args{-label};
-        $entry->{tab}->configure ( -text => $args{-label} );
-        $self->_layout_tabs;
+    for my $option ( keys %args ) {
+        my $key = $option =~ /\A-/ ? $option : "-$option";
+        Carp::croak (qq{Bad option `$option'}) unless exists $TAB_DEFAULTS{$key};
     }
-    if ( exists $args{-state} ) {
-        $entry->{state} = $args{-state};
-        $entry->{tab}->configure ( -state => $args{-state} eq 'disabled' ? 'disabled' : 'normal' );
+    my %tab_args;
+    for my $option ( keys %args ) {
+        my $key   = $option =~ /\A-/ ? $option : "-$option";
+        my $value = $args{$option};
+        if ( $key eq '-label' ) {
+            $entry->{label} = $value;
+            $entry->{tab_options}{-label} = $value;
+            $entry->{tab}->configure ( -text => $value );
+            $self->_layout_tabs;
+        }
+        elsif ( $key eq '-state' ) {
+            $entry->{state} = $value;
+            $entry->{tab_options}{-state} = $value;
+            $entry->{tab}->configure ( -state => $value eq 'disabled' ? 'disabled' : 'normal' );
+        }
+        else {
+            $entry->{tab_options}{$key} = $value;
+            $tab_args{$key} = $value if defined($value);
+        }
     }
-    my %tab_args = %args;
-    delete @tab_args{qw(-label -state)};
-    $self->_configure_tab ( $entry->{tab}, %tab_args ) if %tab_args;
+    if (%tab_args) {
+        $self->_configure_tab ( $entry->{tab}, %tab_args );
+    }
     @{ $entry->{args} }{ keys %args } = values %args;
-    return $self;
+    return undef;
 }
 
 sub move ( $self, $name, $before = undef ) {
@@ -241,7 +357,7 @@ sub move ( $self, $name, $before = undef ) {
     splice @order, $index, 0, $name;
     $self->{_order} = \@order;
     $self->_layout_tabs;
-    return $self;
+    return undef;
 }
 
 sub _forget_tabs ($self) {
@@ -387,35 +503,71 @@ sub info ( $self, @args ) {
     if ( !@args ) {
         return map { ( $_ => $self->{_pages}{$_}{label} ) } @{ $self->{_order} };
     }
-    my $name = shift @args;
-    return unless exists $self->{_pages}{$name};
-    return $self->pagecget ( $name, $args[0] ) if @args;
-    return $self->{_pages}{$name}{page};
+    my $subcommand = shift @args;
+    if ( !@args ) {
+        if ( $subcommand eq 'pages' ) {
+            return Tk86::list_result ( [ @{ $self->{_order} } ] );
+        }
+        if ( $subcommand eq 'active' ) {
+            return $self->{_active};
+        }
+        if ( $subcommand eq 'focus' ) {
+            return $self->{_focus};
+        }
+        if ( $subcommand eq 'focusnext' ) {
+            my $focus = $self->{_focus};
+            return undef unless defined($focus);
+            my @order = @{ $self->{_order} };
+            my ($index) = grep { $order[$_] eq $focus } 0 .. $#order;
+            return undef unless defined($index) && @order;
+            return $order[ ( $index + 1 ) % @order ];
+        }
+        if ( $subcommand eq 'focusprev' ) {
+            my @order = @{ $self->{_order} };
+            return undef unless @order;
+            my $focus = $self->{_focus};
+            return $order[-1] unless defined($focus);
+            my ($index) = grep { $order[$_] eq $focus } 0 .. $#order;
+            return undef unless defined($index);
+            return $order[ $index == 0 ? $#order : $index - 1 ];
+        }
+    }
+    if ( exists $self->{_pages}{$subcommand} ) {
+        if (@args) {
+            return $self->pagecget ( $subcommand, $args[0] );
+        }
+        return $self->{_pages}{$subcommand}{page};
+    }
+    Carp::croak ('wrong number of arguments or unknown option');
 }
 
 sub geometryinfo ($self) {
-    return $self->{_tabs}->Height || $self->{_tabs}->ReqHeight;
+    my $tabs = $self->{_tabs};
+    if ( ( eval { $tabs->ReqWidth } || 0 ) <= 1 ) {
+        eval { $tabs->updateIdletasks };
+    }
+    my $width  = eval { $tabs->ReqWidth } || eval { $tabs->Width }     || 0;
+    my $height = eval { $tabs->Height }   || eval { $tabs->ReqHeight } || 0;
+    return Tk86::list_result ( [ $width, $height ] );
 }
 
 sub identify ( $self, $x, $y ) {
     return undef unless defined $x && defined $y && $y >= 0;
+    my $tabs_height = eval { $self->{_tabs}->Height } || eval { $self->{_tabs}->ReqHeight } || 0;
+    return undef if $y >= $tabs_height;
     for my $name ( @{ $self->{_order} } ) {
-        my $tab = $self->{_pages}{$name}{tab};
+        my $entry = $self->{_pages}{$name};
+        next if ( $entry->{state} // 'normal' ) eq 'disabled';
+        my $tab = $entry->{tab};
         my $tx  = $tab->x;
         my $ty  = $tab->y;
         return $name
             if $x >= $tx
-            && $x <= $tx + $tab->Width
+            && $x < $tx + $tab->Width
             && $y >= $ty
-            && $y <= $ty + $tab->Height;
+            && $y < $ty + $tab->Height;
     }
     return undef;
-}
-
-sub focus ( $self, $name = undef ) {
-    return $self->{_active} unless defined($name);
-    $self->{_active} = $name if exists $self->{_pages}{$name};
-    return $self->{_active};
 }
 
 sub _custom_option_meta ( $self, $option ) {
@@ -493,7 +645,7 @@ sub configure ( $self, @args ) {
         if grep { exists $custom{$_} }
         qw(-font -gap -underline -dynamiclayout -tabscroll -tabpadx -tabpady);
     Tk86::Widget::configure ( $self, %args ) if %args;
-    return $self;
+    return undef;
 }
 
 sub cget ( $self, $option ) {

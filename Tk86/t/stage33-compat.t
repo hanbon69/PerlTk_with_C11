@@ -17,21 +17,21 @@ sub row_map {
 # 1. DialogBox Tk 8.4 defaults and option metadata.
 {
     my $dialog = $mw->DialogBox ( -buttons => ['OK'] );
-    is        ( $dialog->cget ('-title'), 'Dialog', 'DialogBox title default' );
+    is        ( $dialog->cget ('-title'), 'DialogBox', 'DialogBox title default' );
     is_deeply ( $dialog->cget ('-buttons'), ['OK'], 'DialogBox buttons default' );
-    is ( $dialog->cget ('-default_button'), 'OK',    'DialogBox default_button default' );
-    is ( $dialog->cget ('-cancel_button'),  'OK',    'DialogBox single cancel_button default' );
-    is ( $dialog->cget ('-command'),        undef,   'DialogBox command default' );
-    is ( $dialog->cget ('-showcommand'),    undef,   'DialogBox showcommand default' );
-    is ( $dialog->cget ('-focus'),          undef,   'DialogBox focus default' );
-    is ( $dialog->cget ('-foreground'),     'black', 'DialogBox foreground default' );
-    is ( $dialog->cget ('-background'),     undef,   'DialogBox background default' );
+    is ( $dialog->cget ('-default_button'), 'OK',      'DialogBox default_button default' );
+    is ( $dialog->cget ('-cancel_button'),  'OK',      'DialogBox single cancel_button default' );
+    is ( $dialog->cget ('-command'),        undef,     'DialogBox command default' );
+    is ( $dialog->cget ('-showcommand'),    undef,     'DialogBox showcommand default' );
+    is ( $dialog->cget ('-focus'),          undef,     'DialogBox focus default' );
+    is ( $dialog->cget ('-foreground'),     'black',   'DialogBox foreground default' );
+    is ( $dialog->cget ('-background'),     '#d9d9d9', 'DialogBox background default' );
 
     my $title_row = $dialog->configure ('-title');
-    is ( $title_row->[1], 'title',  'DialogBox title database name' );
-    is ( $title_row->[2], 'Title',  'DialogBox title class name' );
-    is ( $title_row->[3], 'Dialog', 'DialogBox title row default' );
-    is ( $title_row->[4], 'Dialog', 'DialogBox title row current' );
+    is ( $title_row->[1], undef,       'DialogBox title database name' );
+    is ( $title_row->[2], undef,       'DialogBox title class name' );
+    is ( $title_row->[3], 'DialogBox', 'DialogBox title row default' );
+    is ( $title_row->[4], 'DialogBox', 'DialogBox title row current' );
 
     my $buttons_row = $dialog->configure ('-buttons');
     is ( $buttons_row->[1],        'buttons', 'DialogBox buttons database name' );
@@ -74,7 +74,7 @@ sub row_map {
     is ( $background_row->[1], 'background', 'DialogBox background database name' );
     is ( $background_row->[2], 'Background', 'DialogBox background class name' );
     is ( $background_row->[3], undef,        'DialogBox background row default' );
-    is ( $background_row->[4], undef,        'DialogBox background row current' );
+    is ( $background_row->[4], '#d9d9d9',    'DialogBox background row current' );
 
     my $map = row_map ($dialog);
     for my $option (

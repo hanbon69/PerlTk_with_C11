@@ -8,7 +8,7 @@ use parent 'Tk86::Toplevel';
 use Tk86 ();
 
 my %META = (
-    '-title'          => [ 'title',          'Title',          'Dialog' ],
+    '-title'          => [ 'title',          'Title',          'DialogBox' ],
     '-buttons'        => [ 'buttons',        'Buttons',        ['OK'] ],
     '-default_button' => [ 'default_button', 'Default_button', 'OK' ],
     '-cancel_button'  => [ 'cancel_button',  'Cancel_button',  undef ],
@@ -25,6 +25,9 @@ sub _custom_option_meta ( $self, $option ) {
 }
 
 sub _custom_option_row ( $self, $option ) {
+    if ( $option eq '-title' ) {
+        return [ '-title', undef, undef, $self->{_default_title}, $self->cget ('-title') ];
+    }
     return Tk86::Widget::_custom_option_row ( $self, $option )
         unless exists $META{$option};
     my $value = eval { $self->cget ($option) };
@@ -61,7 +64,10 @@ sub _merge_custom_option_rows ( $self, @rows ) {
 }
 
 sub new ( $class, $parent, %args ) {
-    my $title         = delete $args{-title}          // 'Dialog';
+    my $default_class = ref($class) || $class;
+    $default_class =~ s/.*:://;
+    my $title = delete $args{-title};
+    $title = $default_class unless defined($title);
     my $buttons       = delete $args{-buttons}        // ['OK'];
     my $defaultButton = delete $args{-default_button} // $buttons->[0];
     my $cancelButton  = delete $args{-cancel_button};
@@ -89,7 +95,9 @@ sub new ( $class, $parent, %args ) {
     $self->{_dialog_command}      = $command;
     $self->{_show_command}        = $showCommand;
     $self->{_dialog_focus}        = $focus;
+    $self->{_default_title}       = $default_class;
     $self->{_selected_button}     = undef;
+    $self->{selected_button}      = '';
     $self->{_dialog_done}         = 0;
     $self->{_buttons}             = [ @{$buttons} ];
     $self->{_default_button_name} = $defaultButton;
@@ -122,6 +130,10 @@ sub new ( $class, $parent, %args ) {
         $self->{_default_button} = $button if defined($defaultButton) && $label eq $defaultButton;
         $self->{_cancel_button}  = $button if defined($cancelButton)  && $label eq $cancelButton;
     }
+    $self->{default_button} = $self->{_default_button}
+        if defined $self->{_default_button};
+    $self->{cancel_button} = $self->{_cancel_button}
+        if defined $self->{_cancel_button};
     $self->bind ( '<Return>', sub { return $self->_invoke_default_button } )
         if $self->{_default_button};
     $self->bind     ( '<Escape>', sub { return $self->Cancel } );
@@ -195,8 +207,9 @@ sub add ( $self, $type, @args ) {
 
 sub SelectButton ( $self, $label ) {
     $self->{_selected_button} = $label;
+    $self->{selected_button}  = $label;
     $self->{_dialog_done}     = 1;
-    return;
+    return $label;
 }
 
 sub Cancel ($self) {
@@ -204,8 +217,9 @@ sub Cancel ($self) {
         return $self->{_cancel_button}->invoke;
     }
     $self->{_selected_button} = undef;
+    $self->{selected_button}  = undef;
     $self->{_dialog_done}     = 1;
-    return;
+    return undef;
 }
 
 sub Exit ($self) {
@@ -343,7 +357,12 @@ sub cget ( $self, $option ) {
     return $self->{_dialog_focus}        if $option eq '-focus';
     return $self->{_dialog_title}        if $option eq '-title';
     return $self->{_dialog_foreground}   if $option eq '-foreground';
-    return $self->{_dialog_background}   if $option eq '-background';
+
+    if ( $option eq '-background' ) {
+        return $self->{_dialog_background}
+            if defined $self->{_dialog_background};
+        return $self->SUPER::cget ($option);
+    }
     return $self->SUPER::cget ($option);
 }
 
@@ -390,7 +409,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 
@@ -405,7 +424,10 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
             return $value unless $@;
             return $self->{_exposed_options}{$option};
         }
-        return $self->$tk86_original_cget ($option);
+        my $value = eval { $self->$tk86_original_cget ($option) };
+        return $value unless $@;
+        return undef if $@ =~ /unknown option/i;
+        die $@;
     };
 }
 

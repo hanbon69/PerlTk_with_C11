@@ -44,11 +44,12 @@ is_deeply ( [ $nb->pages ], [ 'p1', 'p2', 'p3', 'p4' ],
 
 $nb->configure ( -dynamiclayout => 0 );
 is ( $nb->{_pages}{p1}{tab}->manager, 'pack', 'disabling dynamic layout returns to pack' );
-is (
-    $nb->geometryinfo,
-    $tabs->Height || $tabs->ReqHeight,
-    'geometryinfo reports the tab bar height'
-);
+my @geometry = $nb->geometryinfo;
+is ( scalar(@geometry), 2,                            'geometryinfo returns width and height' );
+is ( $geometry[1], $tabs->Height || $tabs->ReqHeight, 'geometryinfo reports the tab bar height' );
+my $geometry_scalar = $nb->geometryinfo;
+is ( ref($geometry_scalar), 'ARRAY',      'geometryinfo returns an arrayref in scalar context' );
+is ( $geometry_scalar->[1], $geometry[1], 'geometryinfo scalar height matches list result' );
 
 my $hit = $nb->identify ( $nb->{_pages}{p2}{tab}->x + 1, $nb->{_pages}{p2}{tab}->y + 1 );
 is ( $hit, 'p2', 'identify finds the tab under the pointer' );

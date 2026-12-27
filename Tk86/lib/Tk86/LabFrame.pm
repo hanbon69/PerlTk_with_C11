@@ -67,23 +67,20 @@ sub new ( $class, $parent, %args ) {
     my $border        = Tk86::Frame->new ( $self, -relief => 'groove', -bd => 2 );
     my $pad           = Tk86::Frame->new ($border);
     my $frame         = Tk86::Frame->new ($border);
-    my $labelWidget;
-
-    if ( defined($label) || defined($labelVariable) ) {
-        my %labelArgs = ( -text => defined($label) ? $label : '', -foreground => 'black' );
-        $labelArgs{-textvariable} = $labelVariable if defined($labelVariable);
-        $labelWidget = Tk86::Label->new ( $self, %labelArgs );
-    }
-    $self->{_border}    = $border;
-    $self->{_pad}       = $pad;
-    $self->{_frame}     = $frame;
-    $self->{_label}     = $labelWidget;
-    $self->{_labelside} = defined($labelSide) ? $labelSide : 'acrosstop';
-    $self->{_geom}      = '';
-    $self->Advertise      ( border => $border );
-    $self->Advertise      ( frame  => $frame );
-    $self->Advertise      ( pad    => $pad );
-    $self->Advertise      ( label  => $labelWidget ) if $labelWidget;
+    my %labelArgs     = ( -text => defined($label) ? $label : '', -foreground => 'black' );
+    $labelArgs{-textvariable} = $labelVariable if defined($labelVariable);
+    my $labelWidget = Tk86::Label->new ( $self, %labelArgs );
+    $self->{_border}      = $border;
+    $self->{_pad}         = $pad;
+    $self->{_frame}       = $frame;
+    $self->{_label}       = $labelWidget;
+    $self->{_labelside}   = defined($labelSide) ? $labelSide : 'acrosstop';
+    $self->{_layout_side} = $self->{_labelside};
+    $self->{_geom}        = '';
+    $self->Advertise ( border => $border );
+    $self->Advertise ( frame  => $frame );
+    $self->Advertise ( pad    => $pad );
+    $self->Advertise ( label  => $labelWidget );
     $self->_apply_options (%args) if %args;
     $self->_apply_layout;
     return $self;
@@ -111,7 +108,7 @@ sub _apply_layout ($self) {
     my $pad    = $self->{_pad};
     my $frame  = $self->{_frame};
     my $label  = $self->{_label};
-    my $side   = $self->{_labelside} // 'acrosstop';
+    my $side   = $self->{_layout_side} // $self->{_labelside} // 'acrosstop';
     $self->_forget_layout;
     if ( $side eq 'acrosstop' && $label ) {
         my $label_height = $label->ReqHeight;
@@ -179,8 +176,10 @@ sub _apply_options ( $self, %args ) {
             $need_layout = 1;
         }
         elsif ( $option eq '-labelside' ) {
-            $self->{_labelside} = $value;
-            $need_layout = 1;
+            $self->_validate_side ($value);
+            $self->{_labelside}   = $value;
+            $self->{_layout_side} = $value;
+            $need_layout          = 1;
         }
         elsif ( $option eq '-font' || $option eq '-foreground' ) {
             $self->_ensure_label->configure ( $option => $value );
@@ -207,12 +206,18 @@ sub _apply_options ( $self, %args ) {
     return $self;
 }
 
+sub _validate_side ( $self, $side ) {
+    return 1 if defined($side) && $side eq 'acrosstop';
+    return 1 if defined($side) && $side =~ /\A(?:top|bottom|left|right)\z/;
+    Carp::croak (qq{bad side "$side": must be top, bottom, left, or right});
+}
+
 sub labelside ( $self, $side = undef ) {
-    if ( defined($side) ) {
-        $self->{_labelside} = $side;
-        $self->_apply_layout;
-    }
-    return $self->{_labelside};
+    return $self->{_labelside} unless defined($side);
+    $self->_validate_side ($side);
+    $self->{_layout_side} = $side;
+    $self->_apply_layout;
+    return $side eq 'acrosstop' ? 'form' : 'pack';
 }
 
 sub label ( $self, $value = undef ) {
@@ -344,7 +349,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 
@@ -359,7 +364,10 @@ Tk86::WidgetOptions::register ( __PACKAGE__,
             return $value unless $@;
             return $self->{_exposed_options}{$option};
         }
-        return $self->$tk86_original_cget ($option);
+        my $value = eval { $self->$tk86_original_cget ($option) };
+        return $value unless $@;
+        return undef if $@ =~ /unknown option/i;
+        die $@;
     };
 }
 

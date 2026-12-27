@@ -14,15 +14,18 @@ isa_ok    ( $page1, 'Tk86::Frame' );
 is_deeply ( [ $nb->pages ], ['page1'], 'pages returns page names' );
 is        ( $nb->page_widget ('page1'),          $page1,    'page_widget returns the page frame' );
 is        ( $nb->pagecget ( 'page1', '-label' ), 'page(1)', 'pagecget returns metadata' );
-my @page_rows = $nb->pageconfigure ('page1');
-ok ( ( grep { ref($_) eq 'ARRAY' && $_->[0] eq '-label' } @page_rows ),
-    'pageconfigure returns page option rows' );
-my $page_label_row = $nb->pageconfigure ( 'page1', '-label' );
-is ( $page_label_row->[4], 'page(1)', 'pageconfigure queries one page option' );
-is ( $nb->FindMenu ('x'),  undef,     'FindMenu returns undef for no match' );
-is ( $nb->FindMenu ('p'),  $nb,       'FindMenu returns the notebook for a match' );
-is ( $page1->manager,      'pack',    'first page is raised' );
-is ( $nb->raised,          'page1',   'raised reports the active page' );
+my $page_query = $nb->pageconfigure ( 'page1', '-label' );
+is ( $page_query, undef, 'NoteBook pageconfigure single option returns empty query' );
+my $page_rows = $nb->pageconfigure ('page1');
+is ( $page_rows, 0, 'NoteBook pageconfigure without options returns false' );
+is ( $nb->pagecget ( 'page1', '-underline' ), -1,    'NoteBook underline defaults to -1' );
+is ( $page1->manager,                         '',    'first page is not raised on add' );
+is ( $nb->raised,                             undef, 'raised is undef before a page is raised' );
+$nb->pageconfigure ( 'page1', -underline => 0 );
+is ( $nb->FindMenu ('x'), undef,   'FindMenu returns undef for no match' );
+is ( $nb->FindMenu ('p'), $nb,     'FindMenu returns the notebook for a match' );
+is ( $page1->manager,     'pack',  'FindMenu raises the matching page' );
+is ( $nb->raised,         'page1', 'raised reports the active page' );
 
 my $page2 = $nb->add ( 'page2', -label => 'page(2)', -underline => 4 );
 $nb->raise ('page2');
@@ -217,8 +220,8 @@ ok ( !defined $nb_info->BalloonInfo ( $nb_balloon, -1000, -1000, '-balloonmsg' )
         [], 'NoteBook exposes geometry manager hooks' );
     my $geom_nb = $mw->NoteBook;
     $geom_nb->pack ( -fill => 'both', -expand => 1 );
-    my $g1 = $geom_nb->add ( 'g1', -label => 'G1' );
-    my $g2 = $geom_nb->add ( 'g2', -label => 'G2' );
+    my $g1 = $geom_nb->add ( 'g1', -label => 'G1', -underline => 0 );
+    my $g2 = $geom_nb->add ( 'g2', -label => 'G2', -underline => 0 );
     $mw->update;
     ok (
         length( Tk86::invoke ( 'bind', $g1->PathName, '<Configure>' ) ),
