@@ -179,7 +179,7 @@ sub _init ($self) {
     $self->{Bottom}        = 0;
     $self->{Right}         = 0;
     $self->{LayoutPending} = 0;
-    return $self;
+    return 0;
 }
 
 sub _sync_compat_cells ($self) {
@@ -233,16 +233,17 @@ sub FocusChildren ($self) {
 }
 
 sub Layout ($self) {
-    return $self unless eval { $self->Exists };
+    return unless eval { $self->Exists };
     $self->{LayoutPending} = 0;
     $self->_ensure_scrollbars;
     $self->_layout_cells;
-    return $self;
+    return;
 }
 
 sub QueueLayout ( $self, $why = 0 ) {
     $self->{LayoutPending} = ( $self->{LayoutPending} // 0 ) | ( $why // 0 );
-    return $self if $self->{_layout_queued};
+    my $pending = $self->{LayoutPending};
+    return $pending if $self->{_layout_queued};
     $self->{_layout_queued} = 1;
     $self->{_layout_id}     = $self->afterIdle (
         sub {
@@ -252,17 +253,17 @@ sub QueueLayout ( $self, $why = 0 ) {
             return;
         }
     );
-    return $self;
+    return $pending;
 }
 
 sub SlaveGeometryRequest ( $self, $slave = undef ) {
     $self->_sync_compat_cells;
     $self->QueueLayout (_SlaveSize);
-    return $self;
+    return;
 }
 
 sub LostSlave ( $self, $slave ) {
-    return $self unless defined($slave) && blessed ($slave);
+    return unless defined($slave) && blessed ($slave);
     my ( $row, $column );
     my $path = $slave->can ('is_lazy_cell') ? undef : eval { $slave->PathName };
     if ( defined($path) && exists $self->{Slave}{$path} ) {
@@ -279,8 +280,7 @@ sub LostSlave ( $self, $slave ) {
             if eval { $slave->Exists };
     }
     $self->_sync_compat_cells;
-    $self->QueueLayout (_SlaveChange);
-    return $self;
+    return $self->QueueLayout (_SlaveChange);
 }
 
 sub _key ( $row, $column ) {
@@ -734,6 +734,7 @@ sub totalColumns ($self) {
 }
 
 sub Posn ( $self, $widget ) {
+    return unless defined $widget;
     for my $key ( keys %{ $self->{_cells} } ) {
         my $cell = $self->{_cells}{$key};
         next
@@ -741,7 +742,8 @@ sub Posn ( $self, $widget ) {
             || ( $cell->can ('is_lazy_cell')
             && $cell->{widget}
             && $cell->{widget} == $widget );
-        return split /,/, $key;
+        my @position = split /,/, $key;
+        return wantarray ? @position : \@position;
     }
     return;
 }
@@ -766,6 +768,8 @@ sub see ( $self, @args ) {
     my $canvas      = $self->{_canvas};
     my $view_width  = $canvas->Width  || $canvas->ReqWidth  || 1;
     my $view_height = $canvas->Height || $canvas->ReqHeight || 1;
+    my $old_x       = $self->{_scroll_x} // 0;
+    my $old_y       = $self->{_scroll_y} // 0;
 
     if ( $column >= $fixed_cols ) {
         my $x = $x_prefix->[$column];
@@ -784,7 +788,9 @@ sub see ( $self, @args ) {
             if $y + $h - $self->{_scroll_y} > $view_height;
     }
     $self->_layout_cells;
-    return;
+    my $new_x = $self->{_scroll_x} // 0;
+    my $new_y = $self->{_scroll_y} // 0;
+    return ( $old_x == $new_x && $old_y == $new_y ) ? 1 : 0;
 }
 
 sub clear ($self) {
