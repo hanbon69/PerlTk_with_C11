@@ -30,7 +30,6 @@ sub InitObject ($self) {
     $self->SUPER::InitObject;
     $self->{INDENT_STRING}               = "\t";
     $self->{LINE_COMMENT_STRING}         = '#';
-    $self->{GUI_CALLBACK_ARRAY_REF}      = [];
     $self->{GUI_CALLBACK_ARRAY_INDEX}    = 0;
     $self->{UPDATE_WIDGET_PERIOD}        = 300;
     $self->{WINDOW_PLUS_AND_MINUS_VALUE} = 80;
@@ -125,9 +124,23 @@ sub UncommentSelectedLines ($self) {
 
 sub GetScreenWindowCoordinates {
     my $self = shift;
-    $_[0] = $self->Index ('1.0') if @_ > 0;
-    $_[1] = $self->Index ('end') if @_ > 1;
-    return;
+    my ( $top_frac, $bot_frac ) = $self->yview;
+    $top_frac //= 0;
+    $bot_frac //= 0;
+    my $end_index = $self->Index ('end');
+    my ( $lines, $columns ) = split /\./, $end_index;
+    $lines   //= 0;
+    $columns //= 0;
+    my $window   = $self->{WINDOW_PLUS_AND_MINUS_VALUE} // 80;
+    my $top_line = int( ( $top_frac * $lines ) - $window );
+    $top_line = 0 if $top_line < 0;
+    my $bot_line = int( ( $bot_frac * $lines ) + $window );
+    $bot_line = $lines if $bot_line > $lines;
+    my $top_index = $top_line . '.0';
+    my $bot_index = $bot_line . '.0';
+    $_[0] = $top_index;
+    $_[1] = $bot_index;
+    return $bot_index;
 }
 
 sub IndicesLookGood ( $self, $start, $end, $singleLine = 0 ) {
@@ -142,9 +155,8 @@ sub IndicesLookGood ( $self, $start, $end, $singleLine = 0 ) {
 }
 
 sub SetGUICallbacks ( $self, $callbacks ) {
-    $self->{GUI_CALLBACK_ARRAY_REF}   = $callbacks;
-    $self->{GUI_CALLBACK_ARRAY_INDEX} = 0;
-    return;
+    $self->{GUI_CALLBACK_ARRAY_REF} = $callbacks;
+    return $self->SetGUICallbackIndex (0);
 }
 
 sub GetGUICallbacks ($self) {
@@ -153,7 +165,7 @@ sub GetGUICallbacks ($self) {
 
 sub SetGUICallbackIndex ( $self, $index ) {
     $self->{GUI_CALLBACK_ARRAY_INDEX} = $index;
-    return;
+    return $index;
 }
 
 sub GetGUICallbackIndex ($self) {
@@ -161,7 +173,9 @@ sub GetGUICallbackIndex ($self) {
 }
 
 sub NoMoreGUICallbacksToCall ($self) {
-    my $callbacks = $self->{GUI_CALLBACK_ARRAY_REF} // [];
+    my $callbacks = $self->{GUI_CALLBACK_ARRAY_REF};
+    return 0 unless defined $callbacks && ref($callbacks) eq 'ARRAY';
+    return 0 unless defined $self->{GUI_CALLBACK_ARRAY_INDEX};
     return $self->{GUI_CALLBACK_ARRAY_INDEX} >= @{$callbacks};
 }
 
@@ -171,17 +185,18 @@ sub IncrementGUICallbackIndex ($self) {
 
 sub CallNextGUICallback ($self) {
     return if $self->NoMoreGUICallbacksToCall;
-    my $index    = $self->{GUI_CALLBACK_ARRAY_INDEX};
-    my $callback = $self->{GUI_CALLBACK_ARRAY_REF}[$index];
+    my $index     = $self->{GUI_CALLBACK_ARRAY_INDEX};
+    my $callbacks = $self->{GUI_CALLBACK_ARRAY_REF};
+    my $callback  = ref($callbacks) eq 'ARRAY' ? $callbacks->[$index] : undef;
     $callback-> () if ref($callback) eq 'CODE';
-    $self->IncrementGUICallbackIndex;
-    return;
+    return $self->IncrementGUICallbackIndex;
 }
 
 sub schedule_next_callback ($self) {
+    return unless ref( $self->{GUI_CALLBACK_ARRAY_REF} ) eq 'ARRAY';
     return if $self->NoMoreGUICallbacksToCall;
     return if $self->{UPDATE_WIDGET_AFTER_REFERENCE};
-    $self->{UPDATE_WIDGET_AFTER_REFERENCE} = $self->after (
+    my $after = $self->after (
         $self->{UPDATE_WIDGET_PERIOD},
         sub {
             delete $self->{UPDATE_WIDGET_AFTER_REFERENCE};
@@ -190,7 +205,8 @@ sub schedule_next_callback ($self) {
             return;
         }
     );
-    return;
+    $self->{UPDATE_WIDGET_AFTER_REFERENCE} = $after;
+    return $after;
 }
 
 sub cancel_current_gui_callback_and_restart_from_beginning ($self) {
@@ -198,8 +214,7 @@ sub cancel_current_gui_callback_and_restart_from_beginning ($self) {
         $self->afterCancel ($id);
     }
     $self->SetGUICallbackIndex (0);
-    $self->schedule_next_callback;
-    return;
+    return $self->schedule_next_callback;
 }
 
 sub SetCursor ( $self, @args ) {
