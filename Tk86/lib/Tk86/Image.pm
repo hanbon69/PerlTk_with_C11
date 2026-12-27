@@ -170,7 +170,7 @@ sub configure ( $self, @args ) {
     Carp::croak ('Tk86 image configure requires option/value pairs')
         if @args % 2;
     Tk86::invoke ( $self->{_name}, 'configure', map { _image_value ($_) } @args );
-    return $self;
+    return wantarray ? () : '';
 }
 
 sub cget ( $self, $option ) {

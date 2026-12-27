@@ -197,13 +197,18 @@ sub _jpeg_ppm ( $bytes, $format_options ) {
 }
 
 sub _load_ppm ( $self, $ppm, @generic_options ) {
-    return $self->_dispatch ( 'put', Tk86::binary ($ppm) ) unless @generic_options;
-    my $temporary = File::Temp->new ( SUFFIX => '.ppm' );
-    my $path      = $temporary->filename;
-    binmode( $temporary, ':raw' ) or croak ("cannot set Tk86 PPM binary mode: $!");
-    print {$temporary} $ppm       or croak ("cannot write Tk86 PPM: $!");
-    close($temporary)             or croak ("cannot close Tk86 PPM: $!");
-    return $self->_dispatch ( 'read', $path, '-format', 'ppm', @generic_options );
+    if (@generic_options) {
+        my $temporary = File::Temp->new ( SUFFIX => '.ppm' );
+        my $path      = $temporary->filename;
+        binmode( $temporary, ':raw' ) or croak ("cannot set Tk86 PPM binary mode: $!");
+        print {$temporary} $ppm       or croak ("cannot write Tk86 PPM: $!");
+        close($temporary)             or croak ("cannot close Tk86 PPM: $!");
+        $self->_dispatch ( 'read', $path, '-format', 'ppm', @generic_options );
+    }
+    else {
+        $self->_dispatch ( 'put', Tk86::binary ($ppm) );
+    }
+    return undef;
 }
 
 sub read ( $self, @args ) {
@@ -260,12 +265,15 @@ sub read ( $self, @args ) {
         $bytes = _jpeg_bytes ($data) if defined($data);
         $bytes = _read_file_bytes ($file) unless defined($bytes);
         my $ppm = _jpeg_ppm ( $bytes, $format_options );
-        return _load_ppm ( $self, $ppm, @generic_options );
+        _load_ppm ( $self, $ppm, @generic_options );
+        return undef;
     }
     if ( !defined($file) && defined($data) ) {
-        return $self->_dispatch ( 'put', $data, defined($format) ? ( -format => $format ) : () );
+        $self->_dispatch ( 'put', $data, defined($format) ? ( -format => $format ) : () );
+        return undef;
     }
-    return $self->_dispatch ( 'read', @original );
+    $self->_dispatch ( 'read', @original );
+    return undef;
 }
 
 sub put ( $self, @args ) {
@@ -293,10 +301,14 @@ sub put ( $self, @args ) {
     {
         $jpeg = _looks_like_jpeg ( _binary_bytes ($data) );
     }
-    return $self->_dispatch ( 'put', @original ) unless $jpeg;
+    if ( !$jpeg ) {
+        $self->_dispatch ( 'put', @original );
+        return undef;
+    }
     my ( undef, $format_options ) = _format_spec ($format);
     my $ppm = _jpeg_ppm ( _jpeg_bytes ($data), $format_options );
-    return $self->_dispatch ( 'put', Tk86::binary ($ppm), @to ? ( -to => @to ) : () );
+    $self->_dispatch ( 'put', Tk86::binary ($ppm), @to ? ( -to => @to ) : () );
+    return undef;
 }
 
 sub _jpeg_boolean ( $value, $name ) {
@@ -467,19 +479,24 @@ sub get ( $self, @args ) {
 }
 
 sub copy ( $self, @args ) {
-    return $self->_dispatch ( 'copy', map { Tk86::Image::_image_value ($_) } @args );
+    $self->_dispatch ( 'copy', map { Tk86::Image::_image_value ($_) } @args );
+    return undef;
 }
 
 sub transparency ( $self, @args ) {
-    return $self->_dispatch ( 'transparency', @args );
+    my $result = $self->_dispatch ( 'transparency', @args );
+    return undef if @args && ( $args[0] eq 'set' || $args[0] eq '-set' );
+    return $result;
 }
 
 sub blank ($self) {
-    return $self->_dispatch ('blank');
+    $self->_dispatch ('blank');
+    return undef;
 }
 
 sub redither ($self) {
-    return $self->_dispatch ('redither');
+    $self->_dispatch ('redither');
+    return undef;
 }
 
 sub formats ($self) {
