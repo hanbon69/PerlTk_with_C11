@@ -221,6 +221,7 @@ sub configure ( $self, @args ) {
         my $known = eval { Tk86::invoke ( $self->{_path}, 'configure', $option ); 1 };
         Carp::croak (qq{unknown option "$option"}) unless $known;
     }
+    return wantarray ? () : [] if !%args;
     return $self->SUPER::configure (%args);
 }
 

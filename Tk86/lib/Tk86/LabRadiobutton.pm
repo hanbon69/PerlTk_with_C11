@@ -171,7 +171,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__, qw( -radiobuttons -variable -value 
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 
@@ -186,7 +186,10 @@ Tk86::WidgetOptions::register ( __PACKAGE__, qw( -radiobuttons -variable -value 
             return $value unless $@;
             return $self->{_exposed_options}{$option};
         }
-        return $self->$tk86_original_cget ($option);
+        my $value = eval { $self->$tk86_original_cget ($option) };
+        return $value unless $@;
+        return undef if $@ =~ /unknown option/i;
+        die $@;
     };
 }
 
