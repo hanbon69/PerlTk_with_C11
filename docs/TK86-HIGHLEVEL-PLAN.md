@@ -135,4 +135,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - 이미지·사진 Image·Photo·Bitmap 공개 메서드 반환·조회 계약 래퍼
 - 핵심 버튼·메시지 Button·Checkbutton·Radiobutton·Label·Message 공개 메서드 반환·조회 계약 래퍼
 - 메뉴 버튼 Menubutton·Optionmenu 공개 메서드 반환·조회 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **184개 프로그램·41097건 통과**
+- Animation 공개 메서드 반환·조회·재생 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **185개 프로그램·41214건 통과**

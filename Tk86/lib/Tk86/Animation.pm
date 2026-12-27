@@ -21,7 +21,6 @@ sub new ( $class, $parent, %args ) {
     $self->{_disposal}     = 0;
     $self->{_blank_}       = 0;
     $self->{_playing}      = 0;
-    $self->{_playing_}     = 0;
     $self->{_after}        = undef;
     $self->{_MainWIndow_}  = eval { $parent->MainWindow };
 
@@ -72,7 +71,8 @@ sub _gif_photo_frames ( $self, $kind, $source ) {
     my @frames;
     for my $index ( 0 .. 1000 ) {
         my $frame = eval {
-            Tk86::Photo->new (
+            Tk86::Photo::new (
+                'Tk86::Animation',
                 $self->MainWindow,
                 $kind   => $source,
                 -format => "gif -index $index",
@@ -253,7 +253,7 @@ sub _composite_frames ( $self, $append, @raw ) {
             $before->copy ($base);
         }
         $base->copy ( $raw[$index], -compositingrule => 'over' );
-        my $snapshot = Tk86::Photo->new ( $self->MainWindow );
+        my $snapshot = Tk86::Photo::new ( 'Tk86::Animation', $self->MainWindow );
         $snapshot->copy ($base);
         push @composited, $snapshot;
         my $disposal = $info[$index]{disposal} // 0;
@@ -292,11 +292,15 @@ sub _get_gif_info ($obj) {
 
 sub _next_image ( $obj, $delta = undef, $in_animation = 0 ) {
     return unless ref($obj);
-    $delta //= $obj->{_delta} // $obj->{_delta_} // 1;
+    unless ($delta) {
+        if    ( exists $obj->{_delta_} ) { $delta = $obj->{_delta_} // 0 }
+        elsif ( exists $obj->{_delta} )  { $delta = $obj->{_delta} // 0 }
+        else                             { $delta = 1 }
+    }
     my $frames = $obj->{_frames_} // $obj->{_frames};
     return unless $frames && @{$frames};
     my $next = ( $obj->{_frame_index_} // $obj->{_frame_index} // 0 ) + $delta;
-    if (   $next >= @{$frames}
+    if (   $next > @{$frames}
         && $in_animation
         && ( $obj->{_loop_} // $obj->{_loop} // 'forever' ) ne 'forever' )
     {
@@ -309,9 +313,7 @@ sub _next_image ( $obj, $delta = undef, $in_animation = 0 ) {
 
 sub next_image_in_animation ( $obj, $delta = undef ) {
     my $continue = $obj->_next_image ( $delta, 1 );
-    if ( !$continue && ( $obj->{_playing} || $obj->{_playing_} ) ) {
-        $obj->pause_animation;
-    }
+    return undef unless $continue;
     return '';
 }
 
@@ -339,9 +341,10 @@ sub frame_count ($self) {
 }
 
 sub set_disposal_method ( $self, $blank = 1 ) {
+    $blank             = 1 if !defined $blank;
+    $self->{_blank_}   = $blank;
     $self->{_disposal} = $blank ? 1 : 0;
-    $self->{_blank_}   = $self->{_disposal};
-    return $self->{_blank_};
+    return $blank;
 }
 
 sub set_image ( $self, $index ) {
@@ -368,72 +371,62 @@ sub prev_image ($self) {
 sub start_animation ( $self, $period = undef ) {
     my $frames = $self->{_frames_} // $self->{_frames};
     return unless $frames && @{$frames};
-    if ( defined($period) ) {
-        $self->{_period}  = $period;
+    my $widget = $self->MainWindow;
+    $self->stop_animation;
+    if ($period) {
         $self->{_period_} = $period;
     }
-    $self->stop_animation;
-    $self->{_playing}  = 1;
-    $self->{_playing_} = 1;
-    $self->_schedule;
-    return $self;
-}
-
-sub _schedule ($self) {
-    return unless $self->{_playing} || $self->{_playing_};
-    my $id = Tk86::after (
-        $self->{_period_} // $self->{_period} // 100,
-        sub {
-            return unless $self->{_playing} || $self->{_playing_};
-            $self->next_image;
-            $self->_schedule;
-            return;
-        }
-    );
-    $self->{_after}   = $id;
+    $self->{_period}  = $self->{_period_};
+    $self->{_playing} = 1;
+    my $id = $widget->repeat ( $self->{_period_}, [ $self => 'next_image_in_animation' ] );
     $self->{_NextId_} = $id;
-    return;
+    $self->{_after}   = $id;
+    return $id;
 }
 
 sub pause_animation ($self) {
-    $self->{_playing}  = 0;
-    $self->{_playing_} = 0;
-    my $after = delete $self->{_after} // delete $self->{_NextId_};
-    delete $self->{_NextId_};
+    $self->{_playing} = 0;
+    my $id = delete $self->{_NextId_};
     delete $self->{_after};
-    if ( defined($after) && !ref($after) && length($after) ) {
-        eval { Tk86::afterCancel ($after) };
+    if ($id) {
+        eval { $id->cancel };
     }
-    elsif ( ref($after) && $after->can ('cancel') ) {
-        eval { $after->cancel };
-    }
-    return;
+    return $id;
 }
 
 sub resume_animation ( $self, $period = undef ) {
-    if ( defined($period) ) {
-        $self->{_period}  = $period;
-        $self->{_period_} = $period;
+    if ( !defined $self->{_period_} ) {
+        $self->{_period_} = defined($period) ? $period : 100;
     }
-    $self->start_animation;
-    return $self;
+    $self->{_period} = $self->{_period_};
+    my $widget = $self->MainWindow;
+    $self->{_playing} = 1;
+    my $id = $widget->repeat ( $self->{_period_}, [ $self => 'next_image_in_animation' ] );
+    $self->{_NextId_} = $id;
+    $self->{_after}   = $id;
+    return $id;
 }
 
 sub stop_animation ($self) {
     $self->pause_animation;
-    $self->set_image (0);
-    return $self;
+    return $self->set_image (0);
 }
 
-sub fast_forward ( $self, $delta = 1 ) {
+sub fast_forward ( $self, $delta = undef ) {
     $self->{_delta}  = $delta;
     $self->{_delta_} = $delta;
-    $self->start_animation unless $self->{_playing} || $self->{_playing_};
-    return $self;
+    if ( !exists $self->{_playing_} ) {
+        my $playing = exists $self->{_NextId_} ? 1 : 0;
+        $self->{_playing_} = $playing ? 1 : '';
+        return $playing ? '' : $self->resume_animation;
+    }
+    my $playing = delete $self->{_playing_};
+    return '' if $playing;
+    return $self->pause_animation;
 }
 
-sub fast_reverse ( $self, $delta = 1 ) {
-    return $self->fast_forward ( -$delta );
+sub fast_reverse ( $self, $delta = undef ) {
+    return $self->fast_forward ($delta);
 }
 
 sub set_period ( $self, $period ) {

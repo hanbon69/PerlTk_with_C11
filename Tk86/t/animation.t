@@ -69,7 +69,7 @@ $manual->set_period (50);
 is ( $manual->period, 50, 'set_period updates the period' );
 $manual->resume_animation (25);
 ok ( $manual->{_playing}, 'resume_animation restarts playback' );
-is ( $manual->period, 25, 'resume_animation updates the period' );
+is ( $manual->period, 50, 'resume_animation keeps existing period' );
 $manual->stop_animation;
 ok ( !$manual->{_playing}, 'stop_animation stops playback' );
 is ( $manual->{_frame_index}, 0, 'stop_animation resets to the first frame' );
