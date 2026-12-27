@@ -525,7 +525,7 @@ sub Cancel ($self) {
     $self->{_selected} = undef;
     $self->{_done}     = 1;
     $self->withdraw unless $self->{_transient};
-    return;
+    return 1;
 }
 
 sub Accept_dir ( $self, $name = undef ) {
@@ -571,7 +571,7 @@ sub regexp ( $self, $regexp = undef ) {
 sub defaultextension ( $self, $extension = undef ) {
     if ( defined($extension) ) {
         $extension = ".$extension" if $extension !~ /^\./;
-        $self->filter ("*$extension");
+        return $self->filter ("*$extension");
     }
     my ($ext) = ( $self->{_filter} // '' ) =~ /(\.[^.]*)\z/;
     return $ext;
@@ -619,7 +619,7 @@ sub validateDir ( $self, $name ) {
     else {
         $self->directory ($name);
     }
-    return;
+    return wantarray ? () : [];
 }
 
 sub validateFile ( $self, $name ) {
@@ -630,7 +630,8 @@ sub validateFile ( $self, $name ) {
             return $self->Accept;
         }
     }
-    return $self->Accept;
+    return $self->Accept if $self->{_create};
+    return 0;
 }
 
 sub Selected ($self) {
@@ -781,7 +782,7 @@ sub configure ( $self, @args ) {
         qw(-initialfile -defaultextension -multiple -filetypes -typevariable -confirmoverwrite)};
     my $result = $self->SUPER::configure (%args);
     $self->_propagate_color_options (@colors) if @colors;
-    return $result;
+    return wantarray ? () : [];
 }
 
 sub cget ( $self, $option ) {
@@ -822,7 +823,10 @@ sub cget ( $self, $option ) {
     return $self->{_directory_only}   if $option eq '-directoryonly';
     return $self->{_width}            if $option eq '-width';
     return $self->{_height}           if $option eq '-height';
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 sub _run_dialog {
@@ -963,7 +967,7 @@ Tk86::WidgetOptions::register (
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 

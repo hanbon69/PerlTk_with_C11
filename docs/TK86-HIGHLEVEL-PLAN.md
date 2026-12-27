@@ -131,4 +131,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Tixish LabEntry·LabRadiobutton·Dialog·MsgBox·ErrorDialog 공개 메서드 반환·조회 계약 래퍼
 - 복합 스크롤·조정·아이콘 위젯 Scrolled·AddScrollbars·Adjuster·IconList 공개 메서드 반환·조회 계약 래퍼
 - 색상 선택·편집·대화상자 ColorSelect·ColorDialog·ColorEditor 공개 메서드 반환·조회 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **180개 프로그램·40921건 통과**
+- 파일 선택 대화상자 FileSelect·FBox 공개 메서드 반환·조회 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **181개 프로그램·40962건 통과**
