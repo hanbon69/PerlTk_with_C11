@@ -308,44 +308,44 @@ sub _hide_drag_line ($self) {
 
 sub SizeChange ($self) {
     $self->_configure_side;
-    return $self;
+    return '';
 }
 
 sub Mapped ($self) {
     $self->_prepare_resize;
-    return $self;
+    return 0;
 }
 
 sub delta_width ( $self, $dx = 0 ) {
-    my $drag = $self->{_drag} or return $self;
+    my $drag = $self->{_drag} or return undef;
     my $root_x =
         $self->{_side} eq 'right' ? $drag->{root_x} - $dx : $drag->{root_x} + $dx;
     $self->_apply_resize ( $root_x, $drag->{root_y} );
-    return $self;
+    return undef;
 }
 
 sub delta_height ( $self, $dy = 0 ) {
-    my $drag = $self->{_drag} or return $self;
+    my $drag = $self->{_drag} or return undef;
     my $root_y =
         $self->{_side} eq 'bottom' ? $drag->{root_y} - $dy : $drag->{root_y} + $dy;
     $self->_apply_resize ( $drag->{root_x}, $root_y );
-    return $self;
+    return undef;
 }
 
 sub delta_width_bar ( $self, $dx = 0 ) {
-    my $drag = $self->{_drag} or return $self;
+    my $drag = $self->{_drag} or return undef;
     my $root_x =
         $self->{_side} eq 'right' ? $drag->{root_x} - $dx : $drag->{root_x} + $dx;
     $self->_drag_motion ( $root_x, $drag->{root_y} );
-    return $self;
+    return undef;
 }
 
 sub delta_height_bar ( $self, $dy = 0 ) {
-    my $drag = $self->{_drag} or return $self;
+    my $drag = $self->{_drag} or return undef;
     my $root_y =
         $self->{_side} eq 'bottom' ? $drag->{root_y} - $dy : $drag->{root_y} + $dy;
     $self->_drag_motion ( $drag->{root_x}, $root_y );
-    return $self;
+    return undef;
 }
 
 sub slave ($self) { return $self->{_slave} }
@@ -368,9 +368,9 @@ sub vert ($self) {
 
 sub packed ( $self, $widget = undef, %args ) {
     $widget //= $self->{_slave};
-    return unless $widget;
+    return $self unless $widget;
     $widget->pack ( %args, -fill => ( $self->vert ? 'y' : 'x' ) );
-    return;
+    return $self;
 }
 
 sub packAfter ( $self, $slave, %args ) {
@@ -387,19 +387,19 @@ sub packForget ( $self, $forget_slave = undef ) {
     Tk86::Widget::packForget ($self);
     my $slave = $self->{_slave};
     $slave->packForget if $forget_slave && $slave && $slave->manager eq 'pack';
-    return $self;
+    return undef;
 }
 
 sub slave_expand_off ($self) {
     $self->_prepare_resize;
-    return $self;
+    return 0;
 }
 
 sub Restore ($self) {
-    return $self unless $self->{_slave};
-    return $self unless $self->cget ('-restore');
+    return undef unless $self->{_slave};
+    return undef unless $self->cget ('-restore');
     $self->_restore_size;
-    return $self;
+    return undef;
 }
 
 sub packAdjust ( $self, %args ) {
@@ -413,7 +413,7 @@ sub packAdjust ( $self, %args ) {
 
 sub gridded ( $self, @args ) {
     $self->{_slave}->grid (@args) if $self->{_slave};
-    return;
+    return $self;
 }
 
 sub _custom_option_meta ( $self, $option ) {
@@ -485,7 +485,14 @@ sub configure ( $self, @args ) {
         || exists $args{-fg};
     my $result = %args ? $self->SUPER::configure (%args) : $self;
     $self->_apply_colors if $colors;
-    return $result;
+    return wantarray ? () : [];
+}
+
+sub cget ( $self, $option ) {
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 use Tk86::WidgetOptions ();

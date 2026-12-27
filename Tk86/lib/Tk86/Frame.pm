@@ -340,7 +340,7 @@ sub AddScrollbars ( $self, $widget ) {
     my %options = map { $_->[0] => $_ } $widget->configure;
     my $has_x   = exists $options{'-xscrollcommand'};
     my $has_y   = exists $options{'-yscrollcommand'};
-    return $self unless $has_x || $has_y;
+    return 0 unless $has_x || $has_y;
 
     require Tk86::Scrollbar;
     my $scrollbar = 'Tk86::Scrollbar';
@@ -368,7 +368,8 @@ sub AddScrollbars ( $self, $widget ) {
     $self->Advertise ( 'yscrollbar' => $ysb ) if $ysb;
     $self->Advertise ( 'corner'     => $corner );
     $self->_layout_scrollbars;
-    return $self;
+    my $specs = $self->ConfigSpecs;
+    return $specs;
 }
 
 sub _scrollbar_set ( $self, $axis, @args ) {

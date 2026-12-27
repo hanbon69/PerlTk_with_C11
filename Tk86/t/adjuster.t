@@ -125,7 +125,7 @@ $delta_tl->geometry ('300x220');
 my $delta_slave = $delta_tl->Frame         ( -width => 120, -height => 80 );
 my $delta_adj   = $delta_slave->packAdjust ( -delay => 0 )->adjuster;
 $delta_tl->update;
-is ( $delta_adj->SizeChange, $delta_adj, 'Adjuster SizeChange returns the adjuster' );
+is ( $delta_adj->SizeChange, '', 'Adjuster SizeChange returns empty string' );
 $delta_adj->Mapped;
 ok ( $delta_adj->{_resize_ready}, 'Adjuster Mapped prepares the resize target' );
 my $delta_start_height = $delta_slave->Height;

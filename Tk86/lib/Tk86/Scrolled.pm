@@ -336,13 +336,16 @@ sub configure ( $self, @args ) {
     $self->cornerBackground ($background) if exists $args{-background};
     $self->scrollbars       ($scrollbars) if defined($scrollbars);
     $self->{_autohidetime} = $autohidetime if defined($autohidetime);
-    return $self;
+    return wantarray ? () : [];
 }
 
 sub cget ( $self, $option ) {
     return $self->scrollbars      if $option eq '-scrollbars';
     return $self->{_autohidetime} if $option eq '-autohidetime';
-    return $self->{_scrolled}->cget ($option);
+    my $value = eval { $self->{_scrolled}->cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 sub AUTOLOAD ( $self, @args ) {
@@ -394,7 +397,7 @@ Tk86::WidgetOptions::register ( __PACKAGE__, qw( -scrollbars -autohidetime ) );
                 }
             }
         }
-        return $self;
+        return wantarray ? () : [];
     };
 }
 

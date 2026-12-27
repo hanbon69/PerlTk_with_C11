@@ -193,7 +193,8 @@ sub row_map {
 {
     my $frame = $mw->Frame;
     my $text  = $frame->Text ( -width => 10, -height => 3 );
-    is ( $frame->AddScrollbars ($text), $frame, 'AddScrollbars returns the frame' );
+    is ( ref( $frame->AddScrollbars ($text) ),
+        'HASH', 'AddScrollbars returns configuration specs hashref' );
     isa_ok ( $frame->Subwidget ('scrolled'), 'Tk86::Text',
         'AddScrollbars advertises inner widget' );
     isa_ok ( $frame->Subwidget ('xscrollbar'),
@@ -229,7 +230,7 @@ sub row_map {
     my $plain = $mw->Frame;
     my $label = $plain->Label ( -text => 'plain' );
     is ( $plain->AddScrollbars ($label),
-        $plain, 'AddScrollbars ignores widgets without scroll commands' );
+        0, 'AddScrollbars ignores widgets without scroll commands' );
     ok ( !defined( $plain->Subwidget ('xscrollbar') ),
         'AddScrollbars creates no x bar for a non-scrollable widget' );
     ok ( !defined( $plain->Subwidget ('yscrollbar') ),

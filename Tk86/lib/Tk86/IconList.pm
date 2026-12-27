@@ -70,7 +70,10 @@ sub cget ( $self, $option ) {
     if ( $option eq '-foreground' || $option eq '-fg' ) {
         return $self->{_exposed_options}{-foreground};
     }
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 sub configure ( $self, @args ) {
@@ -81,7 +84,7 @@ sub configure ( $self, @args ) {
     my @colors = grep { exists $argmap{$_} } qw(-background -bg -foreground -fg);
     my $result = $self->SUPER::configure (@args);
     $self->_propagate_color_options (@colors) if @colors;
-    return $result;
+    return wantarray ? () : [];
 }
 
 sub _bind_events ( $self, $canvas ) {
@@ -132,18 +135,18 @@ sub _option ( $self, $name, $default = undef ) {
 
 sub _callback ( $self, $name, $value, $index = undef ) {
     my $callback = $self->_option ($name);
-    return unless defined $callback;
+    return undef unless defined $callback;
     if ( ref($callback) eq 'CODE' ) {
-        $callback-> ( $self, $value, $index );
+        return $callback-> ( $self, $value, $index );
     }
-    elsif ( ref($callback) eq 'ARRAY' ) {
+    if ( ref($callback) eq 'ARRAY' ) {
         my ( $target, $method, @extra ) = @{$callback};
-        $target->$method ( @extra, $value, $index );
+        return $target->$method ( @extra, $value, $index );
     }
-    elsif ( ref($callback) && $callback->can ('Call') ) {
-        $callback->Call ( $self, $value, $index );
+    if ( ref($callback) && $callback->can ('Call') ) {
+        return $callback->Call ( $self, $value, $index );
     }
-    return;
+    return undef;
 }
 
 sub Add ( $self, $image, @items ) {
@@ -199,7 +202,7 @@ sub Add ( $self, $image, @items ) {
         $self->{_max_th} = $th if $th > $self->{_max_th};
     }
     $self->Arrange;
-    return;
+    return '';
 }
 
 sub insert ( $self, @args ) { return $self->Add (@args) }
@@ -519,8 +522,7 @@ sub Invoke ( $self, $index = undef ) {
     }
     return unless defined($index);
     my $value = $self->Get ($index);
-    $self->_callback ( '-command', $value, $index );
-    return $value;
+    return $self->_callback ( '-command', $value, $index );
 }
 
 sub _point_index ( $self, $x, $y ) {
