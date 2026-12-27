@@ -761,6 +761,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - ttk theme/style/layout·widget state·Entry/Combobox/Spinbox·Treeview/Notebook/Panedwindow/Scale 계약 패리티 보강: `Tk86::Ttk`의 `themes` 패턴 조회와 `themeCreate` `-parent`/`-settings` 옵션, `Style::lookup` 기본값·상태 처리, `Style::layoutTree`의 중첩 `-children` 및 다중 요소 트리 파싱, style `configure`/`map` 홀수 인자 오류, 직접 `Style` 생성 시 ttk 로드, 전역 `layout` 문맥 반환을 정렬했다. `Ttk::Widget` `state` 목록 문맥 반환과 `instate` script 결과·CODE callback 토큰 정리, `identify`를 보강했다. `Ttk::Entry`에 `get`·`insert`·`delete`·`index`·`icursor`·`bbox`·`selection`·`validate`·`xview`를 추가해 `Combobox`·`Spinbox`가 상속하도록 하고, `Scale::get` 좌표 인자, `Treeview` `children` 설정자·`set`/`tag`/`selection`/`xview`/`yview` 반환과 다중 항목 처리, `Panedwindow::sashpos`를 정렬했다. 회귀 `t/stage67-compat.t` 187건 추가.
 - Canvas·Text Tk 8.4 alias·조회 반환·스크롤 설정자 패리티 보강: `Tk86::Text`의 일반 `tag`/`mark`/`image`/`window`/`peer` 조회에서 `names`/`ranges`/`nextrange`/`prevrange`/`configure`/`bind` 목록 결과를 list/arrayref 문맥과 빈 결과 undef/empty로 정규화하고 `xview`/`yview` 설정자 호출이 빈 문자열을 반환하도록 정렬했다. `Tk86::Canvas`에 Tk 8.4 alias `CanvasBind`(Widget bind 위임)·`CanvasFocus`를 추가하고 CanvasBind callback 등록·조회·해제 토큰 정리를 검증했다. 회귀 `t/stage68-compat.t` 71건 추가.
 - Tk86::Tk appname 동기화·Tk86::After 수명·콜백 계약 패리티 보강: `Tk86::Tk::appname` setter가 Tcl `tk appname`을 갱신하고 getter가 현재 Tcl application name을 읽어 외부 변경까지 동기화하도록 정렬했다. `Tk86::After`는 위젯 `_destroyed`/`Exists` 확인으로 파괴 후 `time`/`submit` 재예약을 차단하고, 배열 콜백의 object-method·method-object·위젯 method와 `Tk86::Callback` 객체를 `Tk86::_after_callback` 규약으로 처리하며, `Tk86::Widget::repeat`가 배열·`Callback` form을 그대로 After에 전달하도록 정리했다. 회귀 `t/stage69-compat.t` 50건 추가.
+- 91단계 핵심 버튼·메시지 Button·Checkbutton·Radiobutton·Label·Message 공개 메서드 반환·조회 계약 패리티: 공통 `Tk86::CoreWidget`의 `configure` setter가 빈 문자열(list 문맥 empty)을 반환하도록 정렬하고, Button/Checkbutton/Radiobutton `invoke`/`Invoke`가 command callback 반환을 전파하고 무명령 빈 결과를 undef로 정규화하도록 정렬, Button `flash`/`select`/`deselect`/`toggle`과 Checkbutton `select`/`deselect`/`toggle`의 void undef 반환, Label/Message `configure` setter 빈 문자열·cget 계약을 정렬했다. 회귀 t/stage91-compat.t 47건 추가
 - 90단계 이미지·사진 Image·Photo·Bitmap 공개 메서드 반환·조회 계약 패리티: Image/Photo `configure` setter 빈 문자열(list 문맥 empty)·`cget`/diagnostic·`get` 계약 정렬, Photo `put`/`read`/`copy`/`blank`/`redither`/`transparency` set void undef·`transparency get` 값 반환·`write` 빈 문자열 반환을 정렬(PNG/JPEG/GIF/PPM 확장·`Pixmap`/`TixPixmap` 유지), Bitmap `configure` setter 빈 문자열·`-foreground` 계약 정렬. stage77 `inactive` 쿼리 테스트의 ms 경계 타이밍 플레이크를 허용 오차로 안정화했다. 회귀 t/stage90-compat.t 44건 추가
 - 89단계 파일 선택 대화상자 FileSelect·FBox 공개 메서드 반환·조회 계약 패리티: FileSelect `configure` setter 빈 arrayref(list 문맥 empty)·미지원 `cget` undef·`defaultextension` setter filter 패턴 반환·`validateDir` 빈 arrayref·`validateFile` 누락 파일 0/create 경로 Accept 반환·`Cancel` 1·`filter`/`regexp`/`directory`/`reread` 계약 정렬(Tk86 `Selected`/Subwidget 확장 유지), FBox `TclFileJoin`/`TclFileSplit`/`JoinFile`/`ResolveFile`/`GetFileTypes`, FileSelect `translate`/`glob_to_re` static helper 계약을 회귀 고정. 회귀 t/stage89-compat.t 41건 추가
 - 88단계 색상 선택·편집·대화상자 ColorSelect·ColorDialog·ColorEditor 공개 메서드 반환·조회 계약 패리티: ColorSelect `configure` setter 빈 arrayref(list 문맥 empty)·미지원 `cget` undef·`scale_changed` 무인자/유인자 빈 문자열 반환·`Hex`/`rgb`/`set_scales`/`color_space` 계약 정렬(Tk86 단축 hex 표기·잘못된 색 오류·보정 HSV 변환 확장 유지), ColorDialog `configure` setter 빈 arrayref·미지원 `cget` undef·`Accept`/`Cancel` 1 반환·`color`/`color_space` accessor·cget 계약 정렬, ColorEditor `configure` setter 빈 arrayref·미지원 `cget` undef·`set_title` 빈 문자열·`delete_widgets` 빈 arrayref·menu/widget helper·color accessor 계약 정렬. 회귀 t/stage88-compat.t 62건 추가
@@ -782,7 +783,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - HList 삽입 순서·addchild 계약과 Dirlist·DirTree Tk 8.4 파일 분류·경로 패리티 보강: `Tk86::HList::add`가 `-before`/`-after`/`-at` 삽입 위치와 동일 부모 검증, 누락 부모·중복 항목·비숫자 위치 오류를 처리하고 생성 전용 옵션을 항목에 저장하지 않도록 정렬했다. `addchild`가 옵션을 받아 `parent.0`/최상위 숫자 이름과 빈 기본 텍스트를 생성하며 삭제 후에도 자식 번호를 재사용하지 않는다. 슬래시 separator의 루트 `/` 부모·깊이 해석을 보강했다. `Tk86::Dirlist`는 디렉터리·텍스트·C 소스·일반 파일에 `choose_image`별 아이콘을 적용하고, `Tk86::DirTree`는 `/` 루트와 전체 경로 체인, 대상 디렉터리의 초기 close 모드·indicator, 부모 기준 정렬 삽입, 기존 항목 표시를 Tk 8.4 의미로 정렬했다. 회귀 `t/stage72-compat.t` 91건 추가.
 - Xrm 자원 패턴·우선순위·clear 및 eventInfo/caret 문맥 계약 패리티 보강: `Tk86::Xrm`이 와일드카드·클래스 패턴을 평가하고 `widgetDefault`/`startupFile`/`userDefault`/`interactive` 숫자·약어 우선순위와 동일 우선순위 최신 항목을 선택하도록 정렬했다. `clear`는 패턴/전체 삭제 후 남은 자원을 Tcl 옵션 DB에 우선순위와 함께 재등록하며, 잘못된 우선순위를 거부하고 raw Tcl 옵션 DB fallback을 유지한다. `Tk86::Tk::caret`과 `Widget::eventInfo`는 list 문맥에서 Tcl 리스트를 분리해 반환하고 scalar 문맥은 raw 값을 유지하며, `Tk`·Widget `optionClear`가 호환 패턴 인자를 수용한다. 회귀 `t/stage71-compat.t` 38건 추가
 - Variable·ListVariable·HashVariable tie 연산·trace·rollback 패리티 보강: `Tk86::ListVariable`의 `SPLICE` 음수 길이를 Perl 의미론에 맞게 수정하고, `ListVariable`·`HashVariable` 변이 연산에 syncing/destroyed 가드를 추가했다. Tcl 쓰기 trace가 리스트 원소 인덱스·해시 키를 전달하고 반환값으로 저장 값을 갱신하도록 `_store_from_tcl`을 정렬했으며, Perl-side sync 실패 시 Perl 값과 Tcl 변수 값을 모두 이전 상태로 복원하도록 scalar·array·hash `STORE`/`FETCH`/`Set`·목록 변이 rollback을 보강했다. 회귀 `t/stage70-compat.t` 115건 추가.
-- 현재 8.6.18 빌드에서 Tk86 **182개 프로그램·41006건 통과**. 8.6.17·8.6.0에서도 전체 통과(41006건).
+- 현재 8.6.18 빌드에서 Tk86 **183개 프로그램·41053건 통과**. 8.6.17·8.6.0에서도 전체 통과(41053건).
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -804,9 +805,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
-- Tk86 ASan/UBSan: **182개 프로그램·41006건 통과**, 오류 보고 0건
-- Tk86 `make disttest`: **182개 프로그램·41006건 통과**
-- 번들 JPEG 6b: **182개 프로그램·41006건 통과**, 동적 `libjpeg` 의존성 없음
+- Tk86 ASan/UBSan: **183개 프로그램·41053건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **183개 프로그램·41053건 통과**
+- 번들 JPEG 6b: **183개 프로그램·41053건 통과**, 동적 `libjpeg` 의존성 없음
 - 8.6.0 prefix 이동(명시적 런타임 환경): `basic.t`·`ttk-options.t` 746건 통과, 환경 미지정 시 시스템 8.6.17 폴백 기동 확인
 
 ## 27. 남은 제한

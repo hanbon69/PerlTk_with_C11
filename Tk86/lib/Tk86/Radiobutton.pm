@@ -70,7 +70,8 @@ sub new ( $class, $parent, %args ) {
 }
 
 sub invoke ($self) {
-    return $self->_invoke_parts ('invoke');
+    my $result = $self->_invoke_parts ('invoke');
+    return ( defined($result) && $result eq '' ) ? undef : $result;
 }
 
 sub Invoke ($self) { return $self->invoke }

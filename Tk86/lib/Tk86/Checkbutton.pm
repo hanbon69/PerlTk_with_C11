@@ -93,7 +93,7 @@ sub _sync_value ($self) {
 sub invoke ($self) {
     my $result = $self->_invoke_parts ('invoke');
     $self->_sync_value;
-    return $result;
+    return ( defined($result) && $result eq '' ) ? undef : $result;
 }
 
 sub Invoke ($self) { return $self->invoke }
@@ -101,25 +101,25 @@ sub Invoke ($self) { return $self->invoke }
 sub select {
     my $self = shift;
     $self->_require_alive;
-    my $result = $self->_invoke_parts ( 'select', @_ );
+    $self->_invoke_parts ( 'select', @_ );
     $self->_sync_value;
-    return $result;
+    return undef;
 }
 
 sub deselect {
     my $self = shift;
     $self->_require_alive;
-    my $result = $self->_invoke_parts ( 'deselect', @_ );
+    $self->_invoke_parts ( 'deselect', @_ );
     $self->_sync_value;
-    return $result;
+    return undef;
 }
 
 sub toggle {
     my $self = shift;
     $self->_require_alive;
-    my $result = $self->_invoke_parts ( 'toggle', @_ );
+    $self->_invoke_parts ( 'toggle', @_ );
     $self->_sync_value;
-    return $result;
+    return undef;
 }
 
 1;

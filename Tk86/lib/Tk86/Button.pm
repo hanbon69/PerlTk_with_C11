@@ -67,7 +67,8 @@ sub ClassInit ( $class, $mw = undef ) {
 }
 
 sub invoke ($self) {
-    return $self->_invoke_parts ('invoke');
+    my $result = $self->_invoke_parts ('invoke');
+    return ( defined($result) && $result eq '' ) ? undef : $result;
 }
 
 sub Invoke ($self) { return $self->invoke }
@@ -181,9 +182,9 @@ sub AmpWidgetPostHook ($self) {
     return $self;
 }
 
-sub deselect { my $self = shift; return $self->_dispatch ( 'deselect', @_ ); }
-sub flash    { my $self = shift; return $self->_dispatch ( 'flash',    @_ ); }
-sub select   { my $self = shift; return $self->_dispatch ( 'select',   @_ ); }
-sub toggle   { my $self = shift; return $self->_dispatch ( 'toggle',   @_ ); }
+sub deselect { my $self = shift; $self->_dispatch ( 'deselect', @_ ); return undef; }
+sub flash    { my $self = shift; $self->_dispatch ( 'flash',    @_ ); return undef; }
+sub select   { my $self = shift; $self->_dispatch ( 'select',   @_ ); return undef; }
+sub toggle   { my $self = shift; $self->_dispatch ( 'toggle',   @_ ); return undef; }
 
 1;

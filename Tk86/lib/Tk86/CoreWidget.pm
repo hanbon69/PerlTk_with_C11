@@ -85,6 +85,15 @@ sub _merge_custom_option_rows ( $self, @rows ) {
     return @out;
 }
 
+sub configure {
+    my ( $self, @args ) = @_;
+    if ( @args > 1 && @args % 2 == 0 ) {
+        $self->SUPER::configure (@args);
+        return wantarray ? () : '';
+    }
+    return $self->SUPER::configure (@args);
+}
+
 sub cget ( $self, $option ) {
     my $aliases = $self->_option_aliases;
     $option = $aliases->{$option} if exists $aliases->{$option};
