@@ -39,7 +39,10 @@ sub cget ( $self, $option ) {
     return $self->{_linestart}    if $option eq '-linestart';
     return $self->{_toindexcmd}   if $option eq '-toindexcmd';
     return $self->{_fromindexcmd} if $option eq '-fromindexcmd';
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 sub configure ( $self, @args ) {
@@ -63,8 +66,8 @@ sub configure ( $self, @args ) {
             $self->{"_$slot"} = delete $args{$key};
         }
     }
-    return $self unless %args;
-    return $self->SUPER::configure (%args);
+    $self->SUPER::configure (%args) if %args;
+    return wantarray ? () : [];
 }
 
 sub to_index   { return Tk86::Reindex::to_index (@_) }

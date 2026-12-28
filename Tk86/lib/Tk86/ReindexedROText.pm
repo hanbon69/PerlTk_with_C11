@@ -23,4 +23,14 @@ sub ClassInit ( $class, $mw = undef ) {
     return Tk86::ROText::ClassInit ( $class, $mw );
 }
 
+sub clipEvents ($self) {
+    require Tk86::ROText;
+    return Tk86::ROText::clipEvents ($self);
+}
+
+sub menu ( $self, @args ) {
+    require Tk86::ROText;
+    return Tk86::ROText::menu ( $self, @args );
+}
+
 1;

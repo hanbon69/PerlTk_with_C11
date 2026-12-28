@@ -45,6 +45,21 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub configure ( $self, @args ) {
+    if ( @args > 1 && @args % 2 == 0 ) {
+        $self->SUPER::configure (@args);
+        return wantarray ? () : [];
+    }
+    return $self->SUPER::configure (@args);
+}
+
+sub cget ( $self, $option ) {
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
+}
+
 sub clipEvents ($self) {
     return qw(Copy);
 }
