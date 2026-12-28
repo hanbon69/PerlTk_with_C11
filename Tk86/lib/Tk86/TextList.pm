@@ -86,7 +86,10 @@ sub ClassInit ( $class, $mw = undef ) {
 
 sub cget ( $self, $option ) {
     return $self->{_selectmode} if $option eq '-selectmode';
-    return $self->SUPER::cget ($option);
+    my $value = eval { $self->SUPER::cget ($option) };
+    return $value unless $@;
+    return undef if $@ =~ /unknown option/i;
+    die $@;
 }
 
 sub configure ( $self, @args ) {
@@ -100,8 +103,8 @@ sub configure ( $self, @args ) {
             $self->{_selectmode} = delete $args{-selectmode};
             @args = %args;
         }
-        return $self unless @args;
-        return $self->SUPER::configure (@args);
+        $self->SUPER::configure (@args) if @args;
+        return wantarray ? () : [];
     }
     return $self->SUPER::configure (@args);
 }
@@ -140,7 +143,7 @@ sub insert ( $self, $index, @elements ) {
             $self->{_active} += $count;
         }
     }
-    return;
+    return 0;
 }
 
 sub delete ( $self, $first, $last = undef ) {
@@ -178,15 +181,21 @@ sub delete ( $self, $first, $last = undef ) {
 
 sub get ( $self, $first, $last = undef ) {
     return unless defined($first);
-    $last //= $first;
-    return $self->_text ( 'get', ( $first + 1 ) . '.0', ( $last + 1 ) . '.0 lineend' );
+    my $start = $self->index ($first);
+    my $end   = defined($last) ? $self->index ($last) : $start;
+    return unless defined($start) && defined($end);
+    my @items;
+    for my $line ( $start .. $end ) {
+        push @items,
+            $self->_text ( 'get', ( $line + 1 ) . '.0 linestart', ( $line + 1 ) . '.0 lineend' );
+    }
+    return @items;
 }
 
-sub index ( $self, $index ) {
-    my $target = 'insert';
-    if ( defined($index) ) {
-        $target = $index =~ /\A-?\d+\z/ ? ( $index + 1 ) . '.0' : $index;
-    }
+sub index ( $self, $index = undef ) {
+    return undef unless defined($index);
+    $index = 0 if $index =~ /\A-?\d+\z/ && $index < 0;
+    my $target = $index =~ /\A-?\d+\z/ ? ( $index + 1 ) . '.0' : $index;
     my $value  = $self->_text ( 'index', $target );
     my ($line) = split /\./, $value;
     return $line - 1;
@@ -197,7 +206,8 @@ sub bbox ( $self, $index ) {
 }
 
 sub see ( $self, $index ) {
-    return $self->_text ( 'see', ( $index + 1 ) . '.0' );
+    $self->_text ( 'see', ( $index + 1 ) . '.0' );
+    return;
 }
 
 sub activate ( $self, $index ) {
@@ -210,12 +220,17 @@ sub activate ( $self, $index ) {
 
 sub deleteChar ( $self, $index1, $index2 = undef ) {
     $index2 //= $index1 . ' +1c';
-    return $self->_text ( 'delete', $index1, $index2 );
+    $self->_text ( 'delete', $index1, $index2 );
+    return;
 }
 
-sub getChar    ( $self, @args ) { return $self->_text ( 'get',    @args ) }
-sub indexChar  ( $self, @args ) { return $self->_text ( 'index',  @args ) }
-sub insertChar ( $self, @args ) { return $self->_text ( 'insert', @args ) }
+sub getChar   ( $self, @args ) { return $self->_text ( 'get',   @args ) }
+sub indexChar ( $self, @args ) { return $self->_text ( 'index', @args ) }
+
+sub insertChar ( $self, @args ) {
+    $self->_text ( 'insert', @args );
+    return;
+}
 
 sub selectionAnchor ( $self, $element ) {
     my $line = ( $self->index ($element) + 1 ) . '.0';
@@ -263,10 +278,14 @@ sub tagPrevRange ( $self, $tag, $element1, $element2 = undef ) {
     return $line - 1;
 }
 
-sub tagAddChar ( $self, @args ) { return $self->_text ( 'tag', 'add', @args ) }
+sub tagAddChar ( $self, @args ) {
+    $self->_text ( 'tag', 'add', @args );
+    return;
+}
 
 sub tagRemoveChar ( $self, @args ) {
-    return $self->_text ( 'tag', 'remove', @args );
+    $self->_text ( 'tag', 'remove', @args );
+    return;
 }
 
 sub tagNextRangeChar( $self, @args ) {
@@ -293,7 +312,10 @@ sub markPrevious ( $self, $element ) {
     return $self->_text ( 'mark', 'previous', $line );
 }
 
-sub markSetChar ( $self, @args ) { return $self->_text ( 'mark', 'set', @args ) }
+sub markSetChar ( $self, @args ) {
+    $self->_text ( 'mark', 'set', @args );
+    return;
+}
 
 sub markNextChar ( $self, @args ) {
     return $self->_text ( 'mark', 'next', @args );
@@ -310,15 +332,35 @@ sub SetList ( $self, @items ) {
     $self->_text ( 'tag', 'remove', 'active', '1.0', 'end' )
         if $self->size;
     $self->insert ( 'end', @items );
+    return 0;
+}
+
+sub UpDown ( $self, $amount ) {
+    $self->_move_active ($amount);
     return;
 }
 
-sub UpDown          ( $self, $amount ) { return $self->_move_active ($amount) }
-sub Cntrl_Home      ($self)            { return $self->_move_active_to (0) }
-sub Cntrl_End       ($self)            { return $self->_move_active_to ('end') }
-sub Cntrl_backslash ($self)            { return $self->unselectAll }
-sub SelectAll       ($self)            { return $self->selectAll }
-sub Cancel          ($self)            { return $self->unselectAll }
+sub Cntrl_Home ($self) {
+    $self->_move_active_to (0);
+    return;
+}
+
+sub Cntrl_End ($self) {
+    $self->_move_active_to ('end');
+    return;
+}
+
+sub Cntrl_backslash ($self) {
+    my $mode = $self->cget ('-selectmode');
+    if ( $mode ne 'browse' ) {
+        $self->unselectAll;
+        return;
+    }
+    return '';
+}
+
+sub SelectAll ($self) { return $self->selectAll }
+sub Cancel    ($self) { return $self->unselectAll }
 
 sub curselection ($self) {
     my @ranges = Tk86::splitList ( $self->_text ( 'tag', 'ranges', 'sel' ) );
@@ -331,7 +373,8 @@ sub curselection ($self) {
         $last_line-- if $last =~ /\.0\z/ && $last_line > $first_line;
         $selected{ $_ - 1 } = 1 for $first_line .. $last_line;
     }
-    return sort { $a <=> $b } keys %selected;
+    my @result = sort { $a <=> $b } keys %selected;
+    return wantarray ? @result : scalar @result;
 }
 
 sub selection ( $self, $operation, @args ) {
@@ -358,8 +401,23 @@ sub selection ( $self, $operation, @args ) {
     return;
 }
 
-sub selectionSet   ( $self, @args ) { return $self->selection ( 'set', @args ) }
-sub selectionClear ($self)          { return $self->selection ('clear') }
+sub selectionSet ( $self, @args ) { return $self->selection ( 'set', @args ) }
+
+sub selectionClear ( $self, $element1 = undef, $element2 = undef ) {
+    if ( !defined($element1) ) {
+        $self->selection ('clear');
+        return;
+    }
+    my $first = $self->index ($element1);
+    my $last  = defined($element2) ? $self->index ($element2) : $first;
+    return unless defined($first) && defined($last);
+    my $start = ( $first + 1 ) . '.0';
+    my $end   = ( $last + 1 ) . '.0 lineend +1c';
+    $self->_text ( 'tag', 'remove', 'sel', $start, $end );
+    delete $self->{_selection}{$_}
+        for grep { $_ >= $first && $_ <= $last } keys %{ $self->{_selection} // {} };
+    return;
+}
 
 sub selectionIncludes ( $self, @args ) {
     return $self->selection ( 'includes', @args );
@@ -368,35 +426,36 @@ sub selectionIncludes ( $self, @args ) {
 sub selectAll ($self) {
     my $size = $self->size;
     $self->selection ( 'set', 0, $size - 1 ) if $size;
-    return $self;
+    return;
 }
 
 sub unselectAll ($self) {
     $self->selection ('clear');
-    return $self;
+    return;
 }
 
 sub getSelected ($self) {
     my @items = map { $self->get ($_) } $self->selection ('get');
-    return wantarray ? @items : ( $items[0] // '' );
+    return wantarray ? @items : $items[0];
 }
 
 sub deleteSelected ($self) {
     $self->delete ($_) for reverse $self->selection ('get');
-    return $self;
+    return '';
 }
 
 sub clipboardCopy ($self) {
     my @items = $self->getSelected;
     return unless @items;
     $self->clipboardSet ( '--', join( "\n", @items ) );
-    return;
+    return $items[0];
 }
 
 sub clipboardCut ($self) {
-    $self->clipboardCopy;
+    my $value = $self->clipboardCopy;
+    return unless defined($value);
     $self->deleteSelected;
-    return;
+    return $value;
 }
 
 sub clipboardPaste ($self) {
@@ -434,11 +493,11 @@ sub BeginSelect ( $self, $element ) {
     }
     my $takefocus = eval { $self->cget ('-takefocus') };
     $self->focus if defined($takefocus) && $takefocus;
-    return $self;
+    return;
 }
 
 sub Motion ( $self, $element ) {
-    return $self
+    return
         if defined( $self->{_previous_element} )
         && $element == $self->{_previous_element};
     if ( !@{ [ $self->curselection ] } ) {
@@ -446,13 +505,14 @@ sub Motion ( $self, $element ) {
         $self->selectionSet    ($element);
         $self->selectionAnchor ($element);
         $self->{_previous_element} = $element;
-        return $self;
+        return;
     }
     my $mode = $self->cget ('-selectmode');
     if ( $mode eq 'browse' ) {
         $self->selectionClear;
         $self->selectionSet ($element);
         $self->{_previous_element} = $element;
+        return $element;
     }
     elsif ( $mode eq 'extended' ) {
         my $anchor = $self->index ('anchor');
@@ -461,8 +521,9 @@ sub Motion ( $self, $element ) {
             $element < $anchor ? ( $element, $anchor ) : ( $anchor, $element );
         $self->selectionSet ( $first, $last );
         $self->{_previous_element} = $element;
+        return $element;
     }
-    return $self;
+    return '';
 }
 
 sub BeginExtend ( $self, $element ) {
@@ -471,34 +532,32 @@ sub BeginExtend ( $self, $element ) {
         $self->selectionSet    ($element);
         $self->selectionAnchor ($element);
         $self->{_previous_element} = $element;
-        return $self;
+        return;
     }
     if ( $self->cget ('-selectmode') eq 'extended' ) {
         my $anchor = $self->index ('anchor');
-        $self->Motion ($element)
-            if defined($anchor)
-            && $anchor >= 0
-            && $self->selectionIncludes ($anchor);
+        if ( defined($anchor) && $anchor >= 0 && $self->selectionIncludes ($anchor) ) {
+            return $self->Motion ($element);
+        }
     }
-    return $self;
+    return '';
 }
 
 sub BeginToggle ( $self, $element ) {
-    return $self unless $self->cget ('-selectmode') eq 'extended';
+    return '' unless $self->cget ('-selectmode') eq 'extended';
     $self->selectionAnchor           ($element);
     $self->_toggle_selection_element ($element);
     $self->{_previous_element} = $element;
-    return $self;
+    return;
 }
 
 sub ExtendUpDown ( $self, $amount = 1 ) {
-    return $self unless $self->cget ('-selectmode') eq 'extended';
+    return unless $self->cget ('-selectmode') eq 'extended';
     my $active = $self->{_active} // $self->index ('insert');
     my $target = $active + $amount;
     $self->activate ($target);
     $self->see      ($target);
-    $self->Motion   ($target);
-    return $self;
+    return $self->Motion ($target);
 }
 
 sub DataExtend ( $self, $element ) {
@@ -507,16 +566,17 @@ sub DataExtend ( $self, $element ) {
         $self->activate ($element);
         $self->see      ($element);
         my $anchor = $self->index ('anchor');
-        $self->Motion ($element)
-            if defined($anchor)
-            && $anchor >= 0
-            && $self->selectionIncludes ($anchor);
+        if ( defined($anchor) && $anchor >= 0 && $self->selectionIncludes ($anchor) ) {
+            return $self->Motion ($element);
+        }
+        return '';
     }
     elsif ( $mode eq 'multiple' ) {
         $self->activate ($element);
         $self->see      ($element);
+        return;
     }
-    return $self;
+    return '';
 }
 
 sub AutoScan ( $self, $x, $y ) {
@@ -537,17 +597,18 @@ sub AutoScan ( $self, $x, $y ) {
     else {
         $self->{_autoscan}->cancel if $self->{_autoscan};
         delete $self->{_autoscan};
-        return $self;
+        return;
     }
     $self->Motion ( $self->index ( '@' . $x . ',' . $y ) );
     $self->{_autoscan}->cancel if $self->{_autoscan};
-    $self->{_autoscan} = $self->repeat ( 50, [ $self, 'AutoScan', $x, $y ] );
-    return $self;
+    my $after = $self->repeat ( 50, [ $self, 'AutoScan', $x, $y ] );
+    $self->{_autoscan} = $after;
+    return $after;
 }
 
 sub ButtonRelease_1 ( $self, $element = undef ) {
     if ( !defined($element) ) {
-        my $event = $self->XEvent or return $self;
+        my $event = $self->XEvent or return;
         my $xy    = eval { $event->xy };
         $xy = '@' . $event->x . ',' . $event->y
             if !defined($xy) && defined( eval { $event->x } );
@@ -556,7 +617,7 @@ sub ButtonRelease_1 ( $self, $element = undef ) {
     $self->{_autoscan}->cancel if $self->{_autoscan};
     delete $self->{_autoscan};
     $self->activate ($element) if defined($element);
-    return $self;
+    return;
 }
 
 sub _move_active_to ( $self, $index ) {

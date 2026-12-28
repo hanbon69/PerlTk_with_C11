@@ -16,7 +16,7 @@ is ( $list->tagNextRange ( 'custom', 0, 9 ), 1, 'custom tag starts on the second
 $list->insert ( 0, 'x' );
 is ( $list->tagNextRange ( 'custom', 0, 9 ),
     2, 'custom tag shifts down after inserting a line before it' );
-is ( $list->get (2), 'b', 'tagged line text is unchanged after insert' );
+is ( ( $list->get (2) )[0], 'b', 'tagged line text is unchanged after insert' );
 $list->delete (0);
 is ( $list->tagNextRange ( 'custom', 0, 9 ),
     1, 'custom tag shifts back after deleting a line before it' );
@@ -52,16 +52,16 @@ is ( $list->{_active}, 3, 'active line shifts after insert' );
 $list->delete (0);
 is ( $list->{_active}, 2, 'active line shifts back after delete' );
 $list->delete (2);
-is ( $list->{_active},                2,   'deleting the active line keeps a valid active index' );
-is ( $list->get ( $list->{_active} ), 'd', 'active line moves to the next entry' );
+is ( $list->{_active}, 2, 'deleting the active line keeps a valid active index' );
+is ( ( $list->get ( $list->{_active} ) )[0], 'd', 'active line moves to the next entry' );
 
 # SetList clears selection and active state.
 $list->selectAll;
 $list->activate (1);
 $list->SetList  ( 'x', 'y' );
 is_deeply ( [ $list->selection ('get') ], [], 'SetList clears the selection' );
-is ( $list->{_active}, undef, 'SetList clears the active index' );
-is ( $list->get (0),   'x',   'SetList writes the new contents' );
+is ( $list->{_active},      undef, 'SetList clears the active index' );
+is ( ( $list->get (0) )[0], 'x',   'SetList writes the new contents' );
 
 # Marks are preserved and shifted by text edits.
 $list->SetList ( 'a', 'b', 'c' );

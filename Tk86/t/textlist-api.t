@@ -22,13 +22,13 @@ $list->clipboardCopy;
 like ( $list->clipboardGet, qr/one.*two/s, 'clipboardCopy stores selected lines' );
 
 $list->clipboardCut;
-is ( $list->size,    1,       'clipboardCut removes selected lines' );
-is ( $list->get (0), 'three', 'clipboardCut keeps unselected lines' );
+is ( $list->size,           1,       'clipboardCut removes selected lines' );
+is ( ( $list->get (0) )[0], 'three', 'clipboardCut keeps unselected lines' );
 
 $list->clipboardSet ( '--', "alpha\nbeta" );
 $list->clipboardPaste;
-is ( $list->get (1), 'alpha', 'clipboardPaste appends the first line' );
-is ( $list->get (2), 'beta',  'clipboardPaste appends subsequent lines' );
+is ( ( $list->get (1) )[0], 'alpha', 'clipboardPaste appends the first line' );
+is ( ( $list->get (2) )[0], 'beta',  'clipboardPaste appends subsequent lines' );
 
 ok ( !( grep { $_ eq 'Text' } $list->bindtags ),
     'TextList bindtags do not include the Text class' );
