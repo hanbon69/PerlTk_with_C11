@@ -67,7 +67,15 @@ sub bisque ($class) {
 }
 
 sub darken ( $class, $color, $percent ) {
-    return Tk86::invoke ( 'tk::Darken', $color, $percent );
+    my $rgb = Tk86::invoke ( 'winfo', 'rgb', '.', Tk86::Widget::_tcl_value ($color) );
+    my @dark;
+    for my $component ( split ' ', $rgb ) {
+        my $value = int( $component / 256 * $percent / 100 );
+        $value = 0   if $value < 0;
+        $value = 255 if $value > 255;
+        push @dark, $value;
+    }
+    return sprintf( '#%02x%02x%02x', @dark );
 }
 
 sub messageBox ( $class, %args ) {
@@ -111,22 +119,30 @@ sub clipboardGet ( $class, @args ) {
 }
 
 sub optionAdd ( $class, @args ) {
-    return Tk86::invoke ( 'option', 'add', map { Tk86::Widget::_tcl_value ($_) } @args );
+    Tk86::invoke ( 'option', 'add', map { Tk86::Widget::_tcl_value ($_) } @args );
+    return;
 }
 
 sub optionGet ( $class, $name, $class_name = undef ) {
-    return Tk86::invoke ( 'option', 'get', '.', $name, defined($class_name) ? $class_name : $name );
+    my $value = Tk86::invoke (
+        'option', 'get', '.',
+        Tk86::Widget::_tcl_value ($name),
+        Tk86::Widget::_tcl_value ( defined($class_name) ? $class_name : $name )
+    );
+    return length($value) ? $value : undef;
 }
 
 sub optionClear ( $class, @args ) {
-    return Tk86::invoke ( 'option', 'clear' );
+    Tk86::invoke ( 'option', 'clear' );
+    return;
 }
 
 sub optionReadfile ( $class, $file, $priority = 'interactive' ) {
-    return Tk86::invoke (
+    Tk86::invoke (
         'option',                         'readfile',
         Tk86::Widget::_tcl_value ($file), Tk86::Widget::_tcl_value ($priority)
     );
+    return;
 }
 
 sub mwmDecorations ( $class, @args ) {

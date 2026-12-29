@@ -50,7 +50,8 @@ sub Ev {
     return Tk86::Ev->new (@_);
 }
 
-sub Exists ($widget) {
+sub Exists {
+    my $widget = shift;
     return 0 unless blessed ($widget);
     return eval { $widget->Exists } ? 1 : 0;
 }
@@ -500,7 +501,11 @@ sub lsearch ( $array, $value ) {
 sub catch {
     my ($code) = @_;
     my $result;
-    my $ok = eval { $result = $code-> (); 1 };
+    my $ok = eval {
+        local $SIG{__DIE__};
+        $result = $code-> ();
+        1;
+    };
     return $ok ? $result : undef;
 }
 
@@ -569,6 +574,14 @@ sub findINC {
     return undef;
 }
 
+our %font_encoding = (
+    'jis0208' => 'jis0208-raw',
+    'jis0212' => 'jis0212-raw',
+    'ksc5601' => 'ksc5601-raw',
+    'gb2312'  => 'gb2312-raw',
+    'unicode' => 'ucs-2le',
+);
+
 sub getEncoding {
     my ( $class, $name ) = @_;
     if ( @_ == 1 ) {
@@ -576,7 +589,7 @@ sub getEncoding {
         $class = __PACKAGE__;
     }
     return undef unless defined $name && length $name;
-    my $lookup = $name;
+    my $lookup = $font_encoding{$name} // $name;
     my $loaded = eval { require Encode; 1 };
     if ($loaded) {
         my $encoding = Encode::find_encoding ($lookup);

@@ -1433,28 +1433,42 @@ sub useinputmethods ( $self, $value = undef ) {
 
 sub option ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'option', map { _tcl_value ($_) } @args );
+    if ( @args && $args[0] eq 'get' ) {
+        my ( $subcommand, @query ) = @args;
+        my $value =
+            Tk86::invoke ( 'option', 'get', $self->{_path}, map { _tcl_value ($_) } @query );
+        return length($value) ? $value : undef;
+    }
+    Tk86::invoke ( 'option', map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub optionAdd ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'option', 'add', map { _tcl_value ($_) } @args );
+    Tk86::invoke ( 'option', 'add', map { _tcl_value ($_) } @args );
+    return;
 }
 
 sub optionGet ( $self, $name, $class_name = undef ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'option', 'get', $self->{_path}, $name,
-        defined($class_name) ? $class_name : $name );
+    my $value = Tk86::invoke (
+        'option', 'get', $self->{_path},
+        _tcl_value ($name),
+        _tcl_value ( defined($class_name) ? $class_name : $name )
+    );
+    return length($value) ? $value : undef;
 }
 
 sub optionClear ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'option', 'clear' );
+    Tk86::invoke ( 'option', 'clear' );
+    return;
 }
 
 sub optionReadfile ( $self, $file, $priority = 'interactive' ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'option', 'readfile', _tcl_value ($file), _tcl_value ($priority) );
+    Tk86::invoke ( 'option', 'readfile', _tcl_value ($file), _tcl_value ($priority) );
+    return;
 }
 
 sub grab ( $self, @args ) {

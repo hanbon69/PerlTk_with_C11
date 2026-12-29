@@ -164,19 +164,16 @@ is ( Tk86::Xrm->clear (), 'Tk86::Xrm', 'Xrm clear all returns class' );
         'tclvalue',
         'Tk optionAdd/optionGet contract'
     );
-    is ( Tk86::Tk->optionClear (), '', 'Tk optionClear returns Tcl result' );
-    is (
-        Tk86::Tk->optionGet ( 'stage71tk', 'Stage71Tk' ),
-        '',
-        'Tk optionClear removes added option'
-    );
+    is ( Tk86::Tk->optionClear (), undef, 'Tk optionClear returns undef' );
+    is ( Tk86::Tk->optionGet ( 'stage71tk', 'Stage71Tk' ),
+        undef, 'Tk optionClear removes added option' );
 
     my $frame = $mw->Frame;
     $frame->optionAdd ( '*stage71widget', 'widgetvalue', 60 );
     is ( $frame->optionGet ( 'stage71widget', 'Stage71Widget' ),
         'widgetvalue', 'Widget optionAdd/optionGet uses widget path' );
     is ( $frame->optionClear ('*ignored-pattern'),
-        '', 'Widget optionClear accepts compatibility pattern argument' );
+        undef, 'Widget optionClear accepts compatibility pattern argument and returns undef' );
     $frame->destroy;
 }
 
