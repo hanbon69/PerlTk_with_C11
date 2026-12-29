@@ -98,22 +98,24 @@ sub _record ( $self, $operation ) {
 
 sub Insert ( $self, @args ) {
     $self->_require_alive;
-    return $self->_record (
+    $self->_record (
         sub {
-            return Tk86::invoke ( $self->{_path}, 'insert',
-                map { Tk86::Widget::_tcl_value ($_) } @args );
+            Tk86::invoke ( $self->{_path}, 'insert', map { Tk86::Widget::_tcl_value ($_) } @args );
+            return;
         }
     );
+    return;
 }
 
 sub Delete ( $self, @args ) {
     $self->_require_alive;
-    return $self->_record (
+    $self->_record (
         sub {
-            return Tk86::invoke ( $self->{_path}, 'delete',
-                map { Tk86::Widget::_tcl_value ($_) } @args );
+            Tk86::invoke ( $self->{_path}, 'delete', map { Tk86::Widget::_tcl_value ($_) } @args );
+            return;
         }
     );
+    return;
 }
 
 sub insert_UNDO ( $self, $index, @rest ) {
@@ -175,20 +177,23 @@ sub delete_UNDO ( $self, $index1, $index2 ) {
 
 sub Replace ( $self, @args ) {
     $self->_require_alive;
-    return $self->_record (
+    $self->_record (
         sub {
-            return Tk86::invoke ( $self->{_path}, 'replace',
-                map { Tk86::Widget::_tcl_value ($_) } @args );
+            Tk86::invoke ( $self->{_path}, 'replace', map { Tk86::Widget::_tcl_value ($_) } @args );
+            return;
         }
     );
+    return;
 }
 
 sub insert ( $self, @args ) {
-    return $self->Insert (@args);
+    $self->Insert (@args);
+    return 0;
 }
 
 sub delete ( $self, @args ) {
-    return $self->Delete (@args);
+    $self->Delete (@args);
+    return;
 }
 
 sub InsertKeypress ( $self, $char ) {
@@ -196,13 +201,15 @@ sub InsertKeypress ( $self, $char ) {
     $self->_require_alive;
 
     if ( $self->OverstrikeMode ) {
-        return $self->_record (
+        $self->_record (
             sub {
                 my $current = $self->Get ('insert');
                 $self->_text_raw_delete ('insert') unless $current eq "\n";
                 $self->_text_raw_insert ( 'insert', $char );
+                return;
             }
         );
+        return;
     }
 
     my $index = $self->Index ('insert');
@@ -223,7 +230,8 @@ sub InsertKeypress ( $self, $char ) {
         return;
     }
 
-    return $self->Insert ($char);
+    $self->Insert ($char);
+    return;
 }
 
 sub clipboardCut ($self) {
@@ -243,11 +251,18 @@ sub clipboardPaste ($self) {
 }
 
 sub Column_Copy_or_Cut ( $self, $cut = 0 ) {
-    return $self->_record ( sub { $self->_column_copy_or_cut ($cut) } );
+    $self->_record (
+        sub {
+            $self->_column_copy_or_cut ($cut);
+            return;
+        }
+    );
+    return '';
 }
 
 sub clipboardColumnCut ($self) {
-    return $self->Column_Copy_or_Cut (1);
+    $self->Column_Copy_or_Cut (1);
+    return;
 }
 
 sub clipboardColumnPaste ($self) {
@@ -340,13 +355,11 @@ sub EditMenuItems ($self) {
 }
 
 sub PushUndo ( $self, @operations ) {
-    push @{ $self->{UNDO} }, @operations;
-    return;
+    return push @{ $self->{UNDO} }, @operations;
 }
 
 sub PushRedo ( $self, @operations ) {
-    push @{ $self->{REDO} }, @operations;
-    return;
+    return push @{ $self->{REDO} }, @operations;
 }
 
 sub PopUndo ($self) {
@@ -361,9 +374,9 @@ sub ShiftRedo ($self) {
     return shift @{ $self->{REDO} };
 }
 
-sub OperationMode ( $self, $mode = undef ) {
-    $self->{OPERATION_MODE} = $mode if defined($mode);
-    $self->{OPERATION_MODE} //= 'normal';
+sub OperationMode ( $self, @args ) {
+    $self->{OPERATION_MODE} = $args[0] if @args;
+    $self->{OPERATION_MODE} = 'normal' unless exists $self->{OPERATION_MODE};
     return $self->{OPERATION_MODE};
 }
 
@@ -380,18 +393,18 @@ sub addGlobStart ( $self, $who = undef ) {
         $self->{_glob_state}  = $self->_capture_state ($text);
     }
     $self->GlobCount ( $self->GlobCount + 1 );
-    return $self;
+    return $self->GlobCount;
 }
 
 sub addGlobEnd ( $self, $who = undef ) {
     my $count = $self->GlobCount;
-    return $self unless $count;
+    return unless $count;
     $count--;
     $self->GlobCount ($count);
-    return $self if $count > 0;
+    return if $count > 0;
     my $before_text  = delete $self->{_glob_before};
     my $before_state = delete $self->{_glob_state};
-    return $self unless defined($before_text);
+    return unless defined($before_text);
     my $after_text  = $self->_text;
     my $after_state = $self->_capture_state ($after_text);
 
@@ -399,7 +412,7 @@ sub addGlobEnd ( $self, $who = undef ) {
         push @{ $self->{UNDO} }, [ $before_text, $after_text, $before_state, $after_state ];
         @{ $self->{REDO} } = ();
     }
-    return $self;
+    return;
 }
 
 sub GlobStart ( $self, $who = undef ) {
@@ -407,7 +420,8 @@ sub GlobStart ( $self, $who = undef ) {
 }
 
 sub GlobEnd ( $self, $who = undef ) {
-    return $self->addGlobEnd ($who);
+    $self->addGlobEnd ($who);
+    return $self->GlobCount;
 }
 
 sub GlobStart_UNDO ( $self, $who = undef ) {
@@ -421,7 +435,7 @@ sub GlobEnd_UNDO ( $self, $who = undef ) {
 }
 
 sub CheckForRedoShuffle ($self) {
-    return $self;
+    return;
 }
 
 sub dump_array ( $self, $why = undef ) {
@@ -431,18 +445,17 @@ sub dump_array ( $self, $why = undef ) {
 sub AddOperation ( $self, @operation ) {
     my $mode = $self->OperationMode;
     if ( $mode eq 'normal' ) {
-        $self->PushUndo ( [@operation] );
+        return $self->PushUndo ( [@operation] );
     }
     elsif ( $mode eq 'undo' ) {
-        $self->PushRedo ( [@operation] );
+        return $self->PushRedo ( [@operation] );
     }
     elsif ( $mode eq 'redo' ) {
-        $self->PushUndo ( [@operation] );
+        return $self->PushUndo ( [@operation] );
     }
     else {
         Carp::croak ("invalid Tk86 undo operation mode: $mode");
     }
-    return;
 }
 
 sub MarkSelectionsSavePositions ($self) {
@@ -456,7 +469,7 @@ sub MarkSelectionsSavePositions ($self) {
         $self->markSet   ( 'MarkSelectionsSavePositions_' . ++$index, $end );
         $self->tagRemove ( 'sel', $start, $end );
     }
-    return;
+    return 0;
 }
 
 sub RestoreSelectionsMarkedSaved ($self) {
@@ -608,7 +621,7 @@ sub EmptyDocument ($self) {
     Tk86::invoke ( $self->{_path}, 'delete', '1.0', 'end' );
     $self->ResetUndo;
     $self->FileName (undef);
-    return $self;
+    return;
 }
 
 sub Load ( $self, $filename = undef ) {
@@ -673,7 +686,7 @@ sub redo ($self) {
         $self->_set_text ( $change->[1] );
     }
     push @{ $self->{UNDO} }, $change;
-    return;
+    return 'normal';
 }
 
 1;
