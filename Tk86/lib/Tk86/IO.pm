@@ -63,7 +63,7 @@ sub configure ( $fh, %args ) {
         ${*$fh}{$key} = $args{$key};
         $fh->_check_callback ($key) if $key =~ /command\z/;
     }
-    return $fh;
+    return '';
 }
 
 sub _invoke_callback ( $fh, $key, @args ) {
@@ -182,7 +182,8 @@ sub pid ($fh) {
 }
 
 sub command ($fh) {
-    my $command = ${*$fh}{-exec} // [];
+    my $command = ${*$fh}{-exec};
+    return unless defined $command;
     return wantarray ? @{$command} : $command;
 }
 
@@ -276,15 +277,16 @@ sub wait ($fh) {
 sub kill ( $fh, $signal ) {
     my $pid = $fh->pid;
     croak ('No child') unless defined $pid;
-    CORE::kill( $signal, $pid ) || croak "Cannot kill($signal,$pid):$!";
-    return;
+    my $count = CORE::kill( $signal, $pid )
+        || croak "Cannot kill($signal,$pid):$!";
+    return $count;
 }
 
 sub killpg ( $fh, $signal ) {
     my $pid = $fh->pid;
     croak ('No child') unless defined $pid;
-    CORE::kill( $signal, -$pid );
-    return;
+    my $count = CORE::kill( $signal, -$pid );
+    return $count;
 }
 
 sub close ($fh) {
