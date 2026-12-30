@@ -32,13 +32,14 @@ sub wm {
     if ( defined($subcommand) && $subcommand eq 'tracing' ) {
         return Tk86::invoke ( 'wm', 'tracing', map { Tk86::Widget::_tcl_value ($_) } @_ );
     }
-    if (   defined($subcommand)
-        && ( $subcommand eq 'protocol' || $subcommand eq 'command' )
-        && !@_ )
-    {
-        my $raw    = Tk86::invoke ( 'wm', $subcommand, $self->PathName );
+    if ( defined($subcommand) && $subcommand eq 'protocol' && !@_ ) {
+        my $raw    = Tk86::invoke ( 'wm', 'protocol', $self->PathName );
         my @values = Tk86::splitList ($raw);
-        return wantarray ? @values : \@values;
+        return wantarray ? @values : ( @values ? \@values : undef );
+    }
+    if ( defined($subcommand) && $subcommand eq 'command' && !@_ ) {
+        my $raw = Tk86::invoke ( 'wm', 'command', $self->PathName );
+        return defined($raw) && length($raw) ? $raw : undef;
     }
     my $had_args = @_ ? 1 : 0;
     if ( defined($subcommand) && $subcommand eq 'attributes' && @_ == 1 ) {
@@ -48,8 +49,20 @@ sub wm {
     my $result = Tk86::invoke_list ( 'wm', $subcommand, $self->PathName,
         map { Tk86::Widget::_tcl_value ($_) } @_ );
     if ( defined($subcommand) && $subcommand eq 'stackorder' ) {
+        return wantarray ? () : undef
+            if !defined($result) || ( !ref($result) && $result eq '' );
         my @values = Tk86::splitList ($result);
         return wantarray ? @values : \@values;
+    }
+    if (   defined($subcommand)
+        && $subcommand eq 'transient'
+        && !$had_args
+        && defined($result)
+        && !ref($result)
+        && length($result) )
+    {
+        my $widget = eval { $self->MainWindow->_find_widget ($result) };
+        return $widget if $widget;
     }
     if ( defined($subcommand) && $WM_LIST_QUERY{$subcommand} ) {
         return Tk86::list_result ($result);
@@ -84,7 +97,11 @@ sub protocol {
             $self->_delete_callback ( $entry->[0] );
             delete $callbacks->{$name};
         }
-        return length($current) ? $current : undef;
+        if ( length($current) ) {
+            require Tk86::Callback;
+            return Tk86::Callback->new ($current);
+        }
+        return undef;
     }
     my $callback = $_[0];
     $callback = '' unless defined $callback;

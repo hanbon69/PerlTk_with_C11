@@ -172,7 +172,7 @@ $mw->update;
     is ( $mw->iconposition,    undef, 'MainWindow unset iconposition returns undef' );
     is ( $mw->wm ( 'title', 'Stage78 Wm' ), undef,        'wm title setter returns undef' );
     is ( $mw->wm ('title'),                 'Stage78 Wm', 'wm title query returns title' );
-    is ( ref( $mw->wm ('command') ),        'ARRAY',      'wm command query returns arrayref' );
+    is ( $mw->wm ('command'),               undef,   'wm command query returns undef when unset' );
     is ( ref( $mw->wmStackorder ),          'ARRAY', 'MainWindow wmStackorder returns arrayref' );
     is ( ref( $mw->wm ('stackorder') ),     'ARRAY', 'wm stackorder query returns arrayref' );
 
@@ -199,7 +199,8 @@ $mw->update;
     );
     is ( $mw->protocol ( 'WM_DELETE_WINDOW', '' ), undef, 'protocol clear returns undef' );
     is ( $mw->protocol ('WM_DELETE_WINDOW'), undef, 'protocol getter returns undef after clear' );
-    ok ( !( grep { $_ eq 'WM_DELETE_WINDOW' } @{ $mw->protocol } ),
+    my @cleared_names = $mw->protocol;
+    ok ( !( grep { $_ eq 'WM_DELETE_WINDOW' } @cleared_names ),
         'protocol list omits cleared protocol' );
 }
 
@@ -215,15 +216,15 @@ $mw->update;
     {
         is ( $top->$method, undef, "Toplevel unset $method returns undef" );
     }
-    is ( $top->iconname,        '',      'Toplevel iconname default is defined empty string' );
-    is ( ref( $top->protocol ), 'ARRAY', 'Toplevel protocol query returns arrayref' );
-    is ( ref( $top->wm ('command') ), 'ARRAY', 'Toplevel wm command query returns arrayref' );
+    is ( $top->iconname,       '',    'Toplevel iconname default is defined empty string' );
+    is ( $top->protocol,       undef, 'Toplevel empty protocol query returns undef' );
+    is ( $top->wm ('command'), undef, 'Toplevel unset wm command returns undef' );
 
-    is ( $top->transient ($top2), undef,           'Toplevel transient setter returns undef' );
-    is ( $top->transient,         $top2->PathName, 'Toplevel transient query returns master path' );
-    is ( $top->group ($mw),       undef,           'Toplevel group setter returns undef' );
-    is ( $top->group,             $mw->PathName,   'Toplevel group query returns leader path' );
-    is ( $top->aspect ( 1, 1, 1, 1 ), undef,       'Toplevel aspect setter returns undef' );
+    is ( $top->transient ($top2), undef,         'Toplevel transient setter returns undef' );
+    is ( $top->transient,         $top2,         'Toplevel transient query returns master widget' );
+    is ( $top->group ($mw),       undef,         'Toplevel group setter returns undef' );
+    is ( $top->group,             $mw->PathName, 'Toplevel group query returns leader path' );
+    is ( $top->aspect ( 1, 1, 1, 1 ), undef,     'Toplevel aspect setter returns undef' );
     is_deeply ( $top->aspect, [ 1, 1, 1, 1 ], 'Toplevel aspect query' );
     is ( $top->positionfrom ('user'), undef,         'Toplevel positionfrom setter returns undef' );
     is ( $top->positionfrom,          'user',        'Toplevel positionfrom query' );

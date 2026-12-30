@@ -2,7 +2,8 @@ package Tk86::Callback;
 use v5.44;
 use Carp         ();
 use Scalar::Util qw(blessed);
-use Tk86         ();
+use overload '""' => 'as_string', fallback => 1;
+use Tk86 ();
 
 sub new ( $class, $callback, @args ) {
     if ( !ref($callback) ) {
@@ -60,7 +61,8 @@ sub Call ( $self, @args ) {
     return;
 }
 
-sub as_string ($self) {
+sub as_string {
+    my $self = shift;
     return $self->{script} if exists $self->{script};
     return Tk86::callback (
         sub {
