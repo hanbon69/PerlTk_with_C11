@@ -164,6 +164,7 @@ sub new ( $class, %args ) {
     $DISPATCH_MW = $self;
     weaken ($DISPATCH_MW);
     $self->InitBindings;
+    $self->apply_command_line;
     push @WINDOWS, $self;
     weaken ( $WINDOWS[-1] );
     return $self;
@@ -316,7 +317,10 @@ sub FindMenu ( $self, $char = undef ) {
 }
 
 sub command ( $self, @args ) {
-    $self->{_command} = $args[0] if @args;
+    if (@args) {
+        $self->{_command} = $args[0];
+        return;
+    }
     return $self->{_command};
 }
 
@@ -328,7 +332,7 @@ sub apply_command_line ($self) {
     unless ( ref( $self->{_command} ) eq 'ARRAY' && @{ $self->{_command} } ) {
         $self->{_command} = [ $0, @ARGV ];
     }
-    return $self;
+    return;
 }
 
 sub InitBindings ($self) {
@@ -386,7 +390,7 @@ sub InitBindings ($self) {
     }
     $self->bindAll ( '<Alt-KeyPress>', '::tk86MainWindowAction TraverseToMenu %W %K' );
     $self->bindAll ( '<F10>',          '::tk86MainWindowAction FirstMenu %W' );
-    return $self;
+    return;
 }
 
 sub WMSaveYourself ($self) {
@@ -418,7 +422,7 @@ sub WMSaveYourself ($self) {
     my $geometry = eval { Tk86::invoke ( 'wm', 'geometry', '.' ) };
     splice @args, 1, 0, '-geometry' => $geometry if defined($geometry);
     $self->command ( [@args] );
-    return $self;
+    return;
 }
 
 sub title ( $self, @args ) {

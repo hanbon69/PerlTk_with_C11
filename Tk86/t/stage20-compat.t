@@ -38,8 +38,8 @@ my $mw = Tk86::MainWindow->new;
         qr/^::tk86MainWindowAction FirstMenu %W/,
         'MainWindow automatically binds F10 first-menu traversal'
     );
-    is ( $mw->InitBindings, $mw, 'InitBindings returns the main window' );
-    is ( callback_count (), 0,   'InitBindings remains string-bound on repeated calls' );
+    is ( $mw->InitBindings, undef, 'InitBindings returns undef' );
+    is ( callback_count (), 0,     'InitBindings remains string-bound on repeated calls' );
     my @cut = Tk86::splitList ( Tk86::invoke ( 'event', 'info', '<<Cut>>' ) );
     ok ( ( grep { $_ eq '<Shift-Key-Delete>' } @cut ), 'MainWindow adds Shift-Delete to <<Cut>>' );
     my @copy = Tk86::splitList ( Tk86::invoke ( 'event', 'info', '<<Copy>>' ) );
