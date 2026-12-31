@@ -5,14 +5,19 @@ use parent 'Tk86::Text';
 use Tk86::Reindex ();
 
 sub new ( $class, $parent, %args ) {
-    my $linestart  = delete $args{-linestart};
-    my $to         = delete $args{-toindexcmd};
-    my $from       = delete $args{-fromindexcmd};
-    my %normalized = $class->_normalize_text_args (%args);
-    my $self       = $class->_create ( $parent, 'text', 'text', %normalized );
-    $self->{_linestart}    = defined($linestart) ? $linestart : 0;
-    $self->{_toindexcmd}   = $to;
-    $self->{_fromindexcmd} = $from;
+    my $has_linestart = exists $args{-linestart};
+    my $has_to        = exists $args{-toindexcmd};
+    my $has_from      = exists $args{-fromindexcmd};
+    my $linestart     = delete $args{-linestart};
+    my $to            = delete $args{-toindexcmd};
+    my $from          = delete $args{-fromindexcmd};
+    my %normalized    = $class->_normalize_text_args (%args);
+    my $self          = $class->_create ( $parent, 'text', 'text', %normalized );
+    $self->{_linestart}        = $has_linestart && defined($linestart) ? $linestart : 0;
+    $self->{_toindexcmd}       = $to;
+    $self->{_fromindexcmd}     = $from;
+    $self->{_toindexcmd_set}   = $has_to   ? 1 : 0;
+    $self->{_fromindexcmd_set} = $has_from ? 1 : 0;
     $class->ClassInit ( $self->MainWindow );
     return $self;
 }
@@ -63,7 +68,8 @@ sub configure ( $self, @args ) {
     for my $key (qw(-linestart -toindexcmd -fromindexcmd)) {
         if ( exists $args{$key} ) {
             ( my $slot = $key ) =~ s/\A-//;
-            $self->{"_$slot"} = delete $args{$key};
+            $self->{"_$slot"}       = delete $args{$key};
+            $self->{"_${slot}_set"} = 1 if $slot =~ /indexcmd\z/;
         }
     }
     $self->SUPER::configure (%args) if %args;
@@ -74,35 +80,17 @@ sub to_index   { return Tk86::Reindex::to_index (@_) }
 sub from_index { return Tk86::Reindex::from_index (@_) }
 
 sub _call_reindex ( $self, $direction, @indices ) {
-    my $callback = $direction eq 'to' ? $self->{_toindexcmd} : $self->{_fromindexcmd};
-    return $direction eq 'to'
-        ? Tk86::Reindex::to_index ( $self, @indices )
-        : Tk86::Reindex::from_index ( $self, @indices )
-        unless defined $callback;
-    if ( ref($callback) eq 'CODE' ) {
-        return $callback-> ( $self, @indices );
+    my $slot     = $direction eq 'to' ? '_toindexcmd'     : '_fromindexcmd';
+    my $flag     = $direction eq 'to' ? '_toindexcmd_set' : '_fromindexcmd_set';
+    my $callback = $self->{$slot};
+    if ( !defined($callback) ) {
+        return if $self->{$flag};
+        return $direction eq 'to'
+            ? Tk86::Reindex::to_index ( $self, @indices )
+            : Tk86::Reindex::from_index ( $self, @indices );
     }
-    if ( ref($callback) eq 'ARRAY' ) {
-        my ( $head, @extra ) = @{$callback};
-        if ( ref($head) eq 'CODE' ) {
-            return $head-> ( $self, @extra, @indices );
-        }
-        if ( ref($head) ) {
-            my $method = shift @extra;
-            return $head->$method ( @extra, $self, @indices );
-        }
-        if ( defined($head) ) {
-            if ( @extra && ref( $extra[0] ) && eval { $extra[0]->can ($head) } ) {
-                my $target = shift @extra;
-                return $target->$head ( @extra, $self, @indices );
-            }
-            return $self->$head ( @extra, @indices ) if $self->can ($head);
-        }
-    }
-    if ( ref($callback) && eval { $callback->can ('Call') } ) {
-        return $callback->Call ( $self, @indices );
-    }
-    return Tk86::call ( $callback, @indices );
+    return $self->$callback               (@indices) unless ref($callback);
+    return $self->_invoke_option_callback ( $callback, @indices );
 }
 
 my %REINDEX_ARGS = (

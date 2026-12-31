@@ -5,8 +5,8 @@ use Carp ();
 sub import ( $class, $base = undef ) {
     my $target = caller;
     no strict 'refs';
-    *{"${target}::_tk86_reindexbase"} = sub { $base }
-        if defined($base);
+    *{"${target}::_tk86_reindexbase"} = sub { $base };
+    *{"${target}::_reindexbase"}      = sub { $base };
     return;
 }
 
@@ -27,7 +27,15 @@ sub from_index ( $self, @indices ) {
 }
 
 sub _callbase ( $self, $method, @args ) {
-    return $self->$method (@args);
+    my $base =
+          $self->can ('_tk86_reindexbase') ? $self->_tk86_reindexbase
+        : $self->can ('_reindexbase')      ? $self->_reindexbase
+        :                                    undef;
+    Carp::croak ('Reindex base class is not configured')
+        unless defined($base) && length($base);
+    my $code = $base->can ($method)
+        or Carp::croak ("Can't locate object method \"$method\" via package \"$base\"");
+    return $self->$code (@args);
 }
 
 sub Populate ( $w, $args ) {
@@ -49,7 +57,7 @@ sub _count_options (@args) {
     while ( $idx < @args && defined( $args[$idx] ) && $args[$idx] =~ /^-/ ) {
         my $option = $args[ $idx++ ];
         $idx++ if $option =~ /^-(?:count|command)\z/;
-        last   if $option eq '-';
+        last   if $option eq '--';
     }
     return $idx;
 }
