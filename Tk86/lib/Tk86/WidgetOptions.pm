@@ -16,15 +16,17 @@ sub register {
 sub names {
     my ($class) = @_;
     my %seen;
+    my %seen_class;
     my @names;
     my @queue = ($class);
     while (@queue) {
         my $current = shift @queue;
+        next if !defined($current) || $seen_class{$current}++;
         for my $name ( sort keys %{ $OPTIONS{$current} // {} } ) {
             push @names, $name unless $seen{$name}++;
         }
         no strict 'refs';
-        push @queue, @{"${current}::ISA"};
+        push @queue, grep { defined($_) } @{"${current}::ISA"};
     }
     return @names;
 }
