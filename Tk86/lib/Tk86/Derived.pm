@@ -132,12 +132,12 @@ sub Subconfigure ( $self, $option = undef ) {
 sub ConfigSpecs ( $self, @args ) {
     if ( @args == 1 && ref( $args[0] ) eq 'HASH' ) {
         $self->{_config_specs} = $args[0];
-        return $self;
+        return $self->{_config_specs};
     }
     if (@args) {
         my %spec = @args;
         $self->{_config_specs} = { %{ $self->{_config_specs} // {} }, %spec };
-        return $self;
+        return $self->{_config_specs};
     }
     return $self->{_config_specs} // {};
 }
@@ -162,15 +162,16 @@ sub ConfigDefault ( $self, $args = undef ) {
     }
     $self->ConfigAlias ( -fg => '-foreground', -bg => '-background' );
     if ( defined($args) && ref($args) eq 'HASH' ) {
+        for my $option ( keys %{$args} ) {
+            my $spec = $specs->{$option};
+            if ( defined($spec) && !ref($spec) ) {
+                $args->{$spec} = delete $args->{$option};
+            }
+        }
         for my $option ( keys %{$specs} ) {
             next if $option eq 'DEFAULT';
             next if exists $args->{$option};
             my $spec = $specs->{$option};
-            if ( !ref($spec) ) {
-                $args->{$spec} //= $args->{$option};
-                delete $args->{$option};
-                next;
-            }
             next unless ref($spec) eq 'ARRAY';
             next unless defined $spec->[3];
             $args->{$option} = $spec->[3];
@@ -191,8 +192,12 @@ sub ConfigAlias ( $self, @pairs ) {
         elsif ( exists $specs->{$alias} ) {
             $specs->{$main} = $specs->{$alias};
         }
+        else {
+            Carp::croak ("Neither $alias nor $main exist");
+        }
     }
-    return $self;
+    Carp::croak ('Odd number of args to ConfigAlias') if @pairs;
+    return;
 }
 
 sub Delegates ( $self, @args ) {
@@ -202,16 +207,25 @@ sub Delegates ( $self, @args ) {
 sub Component ( $self, $class, $name, @args ) {
     my %args     = @args;
     my $delegate = delete $args{-delegate};
-    my $widget   = $self->$class ( Name => $name, %args );
-    $self->Advertise ( $name => $widget );
+    $args{Name} = "\l$name" if defined($name) && !exists $args{Name};
+    my $widget = $self->$class (%args);
+    $self->Advertise ( $name => $widget )                   if defined($name);
     $self->Delegates ( map { $_ => $widget } @{$delegate} ) if ref($delegate) eq 'ARRAY';
     return $widget;
 }
 
-sub Subwidget ( $self, $name = undef ) {
+sub Subwidget ( $self, @names ) {
     my $advertised = $self->{_advertised} // {};
-    return $advertised->{$name} if defined($name);
-    return wantarray ? values %{$advertised} : [ values %{$advertised} ];
+    my @result;
+    if (@names) {
+        for my $name (@names) {
+            push @result, $advertised->{$name} if exists $advertised->{$name};
+        }
+    }
+    else {
+        @result = values %{$advertised};
+    }
+    return wantarray ? @result : $result[0];
 }
 
 sub _delegate_for ( $self, $method ) {
