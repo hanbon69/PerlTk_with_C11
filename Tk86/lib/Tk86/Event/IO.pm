@@ -24,8 +24,7 @@ my %BY_EVENT_FD;
 
 sub PrintArgs {
     my $func = ( caller(1) )[3];
-    print "$func(", join( ',', @_ ), ")\n";
-    return;
+    return print "$func(", join( ',', @_ ), ")\n";
 }
 
 sub _remember ($self) {
@@ -37,13 +36,18 @@ sub _remember ($self) {
 }
 
 sub _forget ($self) {
-    delete $BY_FD{ $self->{fd} } if ( $BY_FD{ $self->{fd} } // $self ) == $self;
-    delete $BY_EVENT_FD{ $self->{event_fd} }
-        if ( $BY_EVENT_FD{ $self->{event_fd} } // $self ) == $self;
+    if ( defined $self->{fd} ) {
+        delete $BY_FD{ $self->{fd} } if ( $BY_FD{ $self->{fd} } // $self ) == $self;
+    }
+    if ( defined $self->{event_fd} ) {
+        delete $BY_EVENT_FD{ $self->{event_fd} }
+            if ( $BY_EVENT_FD{ $self->{event_fd} } // $self ) == $self;
+    }
     return;
 }
 
 sub FindByFd ( $class, $fd ) {
+    return undef unless defined $fd;
     my $object = $BY_FD{$fd} // $BY_EVENT_FD{$fd};
     return if !$object || $object->{finished};
     return $object;
@@ -99,6 +103,15 @@ sub _cancel ($self) {
     $self->{cancelled} = 1;
     Tk86::fileeventCancel ( $self->{event_fd} );
     return;
+}
+
+sub unwatch ($self) {
+    $self->_cancel;
+    return;
+}
+
+sub handle ($self) {
+    return $self->{handle};
 }
 
 sub _shutdown ( $self, $closeOriginal ) {
@@ -162,7 +175,7 @@ sub CLOSE ($self) {
 }
 
 sub FILENO ($self) {
-    return $self->{finished} ? undef : $self->{fd};
+    return $self->{finished} ? -1 : $self->{fd};
 }
 
 sub _tk86_fd ($self) {
@@ -283,7 +296,7 @@ sub GETC ($self) {
 }
 
 sub EOF ($self) {
-    return 0 if $self->{finished};
+    return 1 if $self->{finished};
     my $handle = $self->_read_handle;
     return eof($handle);
 }
