@@ -29,7 +29,7 @@ sub configure {
 
 sub bind {
     my $self = shift;
-    return $self->widget->tag ( 'bind', $self->name, @_ );
+    return $self->widget->tagBind ( $self->name, @_ );
 }
 
 sub add {

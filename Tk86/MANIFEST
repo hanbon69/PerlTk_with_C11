@@ -460,6 +460,7 @@ t/stage103-compat.t
 t/stage104-compat.t
 t/stage105-compat.t
 t/stage106-compat.t
+t/stage107-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

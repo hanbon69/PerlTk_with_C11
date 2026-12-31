@@ -45,7 +45,10 @@ sub widget ($self) {
 
 sub as_string ( $self, @ignored ) {
     my $widget = $self->Info ('W');
-    return defined($widget) ? "$widget" : '';
+    return '' unless defined $widget;
+    return $widget->PathName
+        if blessed ($widget) && $widget->can ('PathName');
+    return "$widget";
 }
 
 sub AUTOLOAD {
