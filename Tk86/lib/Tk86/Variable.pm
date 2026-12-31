@@ -310,7 +310,7 @@ sub Get ($self) {
 
 sub Set ( $self, $value ) {
     ${ $self->{_target} } = $value;
-    return $value;
+    return $self->Get;
 }
 
 sub DESTROY ($self) { return }

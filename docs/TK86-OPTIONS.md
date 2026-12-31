@@ -105,6 +105,7 @@
 - `t/stage77-compat.t` 69건: SelectionOwn/Clear/Handle 옵션·위치 인자·undef 반환, SelectionOwn -command lost callback 수명, SelectionOwner/SelectionExists widget/외부 XID/undef, SelectionGet UTF8_STRING→STRING fallback, SelectionHandle -format/빈 callback 제거, clipboard 옵션/반환, bell/Busy/Unbusy/busyHold/busyForget undef, scaling setter undef, useinputmethods 결과 상태, inactive query/reset
 - `t/stage78-compat.t` 137건: winfo parent/toplevel/containing widget 객체·cells scalar, update/idletasks/updateIdletasks undef·Tk idletasks undef/updateWidgets widget, After 객체/afterInfo mode·time·Callback/무인자 문맥, Receive 거부, Wm 빈 결과 undef·title/iconname 빈 query 보존·protocol/command 목록·stackorder arrayref·protocol getter undef/clear·MainWindow/Toplevel wm delegate·attributes 단일 옵션 scalar
 - `t/stage79-compat.t` 51건: lsearch arrayref-first 정확 비교, pre-init SplitString/splitList quotes·braces·backslash fallback, interps scalar arrayref/list, Time_So_Far high-resolution monotonic, send/Receive 래퍼, SetAmpText/AddBindTag/SetBindtags/스크롤 바인딩 헬퍼/AltKeyInDialog undef 반환
+- `t/stage105-compat.t` 89건: Variable new/Lookup/Name/Ref/Get/Set/Sync/Acquire/Release/Detach/ResetAll·scalar Set trace 결과 반환·AddTrace/RemoveTrace/TraceInfo·read/write/unset trace·List/Hash Get/Set copy/Detach/Sync/odd 오류
 - `t/stage104-compat.t` 57건: Configure default/fixed alias cget/configure option key·scalar/list 조회·오류 전파·scalar/hash tie FETCH/STORE, Submethods import/Direct 접미사·지정 이름·custom 보존, WidgetOptions register 검증·names 상속/중복/다중 상속 visited-class·registered
 - `t/stage103-compat.t` 87건: Event::IO handle/unwatch·PrintArgs 반환·close 후 FILENO -1/EOF true·FindByFd undef 안전·TIEHANDLE lifecycle·READ/READLINE/GETC/BINMODE/SEEK/TELL/STAT·PRINT/PRINTF/WRITE·handler/fileevent query/set/clear·Callback dispatch·wait/is_readable/is_writable/has_exception/FindByFd/ResetAll
 - `t/stage102-compat.t` 68건: MainWindow command setter undef·getter arrayref·CmdLine 공유·apply_command_line 초기 command/undef·InitBindings undef·WMSaveYourself undef/인자 정리·Existing scalar/list, Toplevel menu/Menubar Menu 반환·Icon 반환/재사용/label·safeGrab/safeGrabRelease self·FG_* self/callback/오류
@@ -130,8 +131,8 @@
 - `t/stage82-compat.t` 298건: HList/TList/TixGrid DItem 옵션 행·configure/cget·setter/생성/삭제/anchor/site 반환 undef, itemDelete column 0 오류·header/indicator/geometry size list/arrayref, TList insert index·nearest(x,y)·range delete·selection get/info dragsite/dropsite 오류, TixGrid raw size·clear [-1,-1]·selection/info anchor 제거·format callback 전용·bdtype 좌표 필수
 - `t/stage81-compat.t` 103건: Tree open/close/`+`/`-` 모드·setmode/autosetmode·직접 _open/_close·custom callback·add_pathimage 반환/이미지 매핑·LeftRight, DirTree/Dirlist 코드포인트 정렬·dirnames scalar count·DirTree close/open 모드 전환
 - `t/stage80-compat.t` 390건: Listbox·Entry·Spinbox·Scale·Scrollbar·Canvas·Text setter·action undef 반환, 빈 itemcget/tagCget/search/mark/identify 조회 undef 정규화, Scrollbar delta/fraction 수치 인자 절단·%g 형식
-- Tcl/Tk 8.6.18: **196개 프로그램·42180건 통과**
-- 시스템 Tcl/Tk 8.6.17: **196개 프로그램·42180건 통과**
+- Tcl/Tk 8.6.18: **197개 프로그램·42269건 통과**
+- 시스템 Tcl/Tk 8.6.17: **197개 프로그램·42269건 통과**
 
 ## 4. 적용 위젯
 
