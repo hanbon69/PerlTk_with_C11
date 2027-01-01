@@ -105,6 +105,7 @@
 - `t/stage77-compat.t` 69건: SelectionOwn/Clear/Handle 옵션·위치 인자·undef 반환, SelectionOwn -command lost callback 수명, SelectionOwner/SelectionExists widget/외부 XID/undef, SelectionGet UTF8_STRING→STRING fallback, SelectionHandle -format/빈 callback 제거, clipboard 옵션/반환, bell/Busy/Unbusy/busyHold/busyForget undef, scaling setter undef, useinputmethods 결과 상태, inactive query/reset
 - `t/stage78-compat.t` 137건: winfo parent/toplevel/containing widget 객체·cells scalar, update/idletasks/updateIdletasks undef·Tk idletasks undef/updateWidgets widget, After 객체/afterInfo mode·time·Callback/무인자 문맥, Receive 거부, Wm 빈 결과 undef·title/iconname 빈 query 보존·protocol/command 목록·stackorder arrayref·protocol getter undef/clear·MainWindow/Toplevel wm delegate·attributes 단일 옵션 scalar
 - `t/stage79-compat.t` 51건: lsearch arrayref-first 정확 비교, pre-init SplitString/splitList quotes·braces·backslash fallback, interps scalar arrayref/list, Time_So_Far high-resolution monotonic, send/Receive 래퍼, SetAmpText/AddBindTag/SetBindtags/스크롤 바인딩 헬퍼/AltKeyInDialog undef 반환
+- `t/stage113-compat.t` 79건: Frame Default Delegates DEFAULT 임의 메서드 위임·기본 위젯 옵션 cget/configure/row/all row·Frame 로컬 background/foreground/label/scrollbars 보존·selection 위임, ConfigDelegate Tk86::Configure 로드/undef 반환/비-Derived 직접 위임 옵션 cget/configure/row/all row·skip 옵션, label/labelVariable/labelPack 계약
 - `t/stage112-compat.t` 79건: Panedwindow ClassInit Button/Motion/Release/Leave 바인딩·eventGenerate sash drag, MarkSash/DragSash/ReleaseSash/Motion/Cursor/Leave void 반환, add/forget/proxy/sash void setter, panes/proxy coord/sash coord/identify list/scalar arrayref, 빈 panes undef/empty·잘못된 subcommand 오류
 - `t/stage111-compat.t` 121건: Image names/types list/scalar arrayref·new_existing wrapper 캐시/파괴 후 교체·delete 멱등/파괴 후 차단·Photo formats list/scalar arrayref·get/data/copy/transparency/submethod/write/read·Bitmap/Pixmap type/metadata·XPM 고정폭 cpp 공백/다중 문자 key·None 투명 mask·#RGB/#RRGGBB/rgb: 색상·XPM 오류·TixPixmap alias
 - `t/stage110-compat.t` 115건: Canvas focus/focusItem·CanvasFocus 위젯 focus 분리·type 빈 결과 undef/empty·get_corners 빈 scrollregion 0·표준/grid/group itemcget `-tags`/`-dash`/`-offset`/`-outlineoffset`/`-members`/`-state` list/scalar 문맥·itemconfigure row DB/class/default undef·목록 옵션 current arrayref
@@ -138,8 +139,8 @@
 - `t/stage82-compat.t` 298건: HList/TList/TixGrid DItem 옵션 행·configure/cget·setter/생성/삭제/anchor/site 반환 undef, itemDelete column 0 오류·header/indicator/geometry size list/arrayref, TList insert index·nearest(x,y)·range delete·selection get/info dragsite/dropsite 오류, TixGrid raw size·clear [-1,-1]·selection/info anchor 제거·format callback 전용·bdtype 좌표 필수
 - `t/stage81-compat.t` 103건: Tree open/close/`+`/`-` 모드·setmode/autosetmode·직접 _open/_close·custom callback·add_pathimage 반환/이미지 매핑·LeftRight, DirTree/Dirlist 코드포인트 정렬·dirnames scalar count·DirTree close/open 모드 전환
 - `t/stage80-compat.t` 390건: Listbox·Entry·Spinbox·Scale·Scrollbar·Canvas·Text setter·action undef 반환, 빈 itemcget/tagCget/search/mark/identify 조회 undef 정규화, Scrollbar delta/fraction 수치 인자 절단·%g 형식
-- Tcl/Tk 8.6.18: **204개 프로그램·42962건 통과**
-- 시스템 Tcl/Tk 8.6.17: **204개 프로그램·42962건 통과**
+- Tcl/Tk 8.6.18: **205개 프로그램·43041건 통과**
+- 시스템 Tcl/Tk 8.6.17: **205개 프로그램·43041건 통과**
 
 ## 4. 적용 위젯
 

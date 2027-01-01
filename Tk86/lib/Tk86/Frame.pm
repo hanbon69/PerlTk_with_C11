@@ -147,23 +147,37 @@ sub new ( $class, $parent, %args ) {
 }
 
 sub ConfigDelegate ( $cw, $name, @skip ) {
+    require Tk86::Configure;
     my $sw = $cw->Subwidget ($name);
-    return $cw unless $sw;
+    return unless $sw;
     my %skip = map { $_ => 1 } @skip;
     my @specs;
+    my $direct = $cw->isa ('Tk86::Derived') ? 0 : 1;
+    $cw->{_frame_config_delegate} //= {} if $direct;
     for my $row ( $sw->configure ) {
         my @info = @{$row};
         next if @info == 2;
-        my $option = $info[0];
-        next unless defined $option;
-        next if $skip{$option};
+        my $source_option = $info[0];
+        next unless defined $source_option;
+        next if $skip{$source_option};
+        my $option = $source_option;
         $option =~ s/^-(.*)/-$name\u$1/;
-        $info[0] = Tk86::Configure->new ( $sw, $info[0] );
+        if ($direct) {
+            $cw->{_frame_config_delegate}{$option} = {
+                widget  => $sw,
+                option  => $source_option,
+                db      => $info[1],
+                class   => $info[2],
+                default => $info[3],
+            };
+            next;
+        }
+        $info[0] = Tk86::Configure->new ( $sw, $source_option );
         pop @info;
         push @specs, $option => \@info;
     }
-    $cw->ConfigSpecs (@specs) if @specs && $cw->isa ('Tk86::Derived');
-    return $cw;
+    $cw->ConfigSpecs (@specs) if !$direct && @specs;
+    return;
 }
 
 sub CreateOptions {
@@ -235,9 +249,32 @@ sub Default ( $self, $name, $widget ) {
     confess 'No name' unless defined($name);
     croak 'No widget' unless defined($widget);
     $self->{_default_widget} = $widget;
+    $self->Delegates ( DEFAULT => $widget );
     $widget->pack    ( -expand => 1, -fill => 'both' ) unless $widget->manager;
     $self->Advertise ( $name, $widget );
     return $self;
+}
+
+sub _frame_default_widget ($self) {
+    my $widget = $self->{_default_widget};
+    return $widget if ref($widget) && eval { $widget->Exists };
+    return;
+}
+
+sub _frame_default_option_widget ( $self, $option ) {
+    return unless defined($option) && length($option);
+    return if $option =~ /\A-(?:label(?:Pack|Variable)?|scrollbars|background|bg|foreground|fg)\z/i;
+    my $widget = $self->_frame_default_widget or return;
+    my $row    = eval { $widget->configure ($option) };
+    return unless ref($row) eq 'ARRAY' && @{$row};
+    return unless defined $row->[0]    && lc( $row->[0] ) eq lc($option);
+    return $widget;
+}
+
+sub _frame_config_delegate_row ( $self, $option ) {
+    my $delegate = $self->{_frame_config_delegate}{$option} or return;
+    my $value    = eval { $delegate->{widget}->cget ( $delegate->{option} ) };
+    return [ $option, $delegate->{db}, $delegate->{class}, $delegate->{default}, $value, ];
 }
 
 sub bind ( $self, @args ) {
@@ -263,6 +300,7 @@ sub menu ( $self, @args ) {
 
 sub selection ( $self, @args ) {
     if ( my $widget = $self->{_default_widget} ) {
+        return $widget->selection (@args) if $widget->can ('selection');
         return $widget->_dispatch ( 'selection', @args );
     }
     return $self->_dispatch ( 'selection', @args );
@@ -533,7 +571,25 @@ sub _label_option_normalize ($option) {
 }
 
 sub configure ( $self, @args ) {
+    if ( !@args ) {
+        my $native = $self->SUPER::configure (@args);
+        my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ($native);
+        if ( my $delegated = $self->{_frame_config_delegate} ) {
+            for my $option ( sort keys %{$delegated} ) {
+                my $row = $self->_frame_config_delegate_row ($option);
+                push @rows, $row if $row;
+            }
+        }
+        return wantarray ? @rows : \@rows;
+    }
     if ( @args == 1 ) {
+        if ( my $row = $self->_frame_config_delegate_row ( $args[0] ) ) {
+            return Tk86::list_result ($row);
+        }
+        if ( my $default = $self->_frame_default_option_widget ( $args[0] ) ) {
+            my $row = eval { $default->configure ( $args[0] ) };
+            return $row if ref($row) eq 'ARRAY';
+        }
         my $label_option = _label_option_normalize ( $args[0] );
         if ( defined($label_option) ) {
             my $value =
@@ -616,6 +672,12 @@ sub configure ( $self, @args ) {
 
 sub cget ( $self, $option ) {
     return $self->scrollbars if $option eq '-scrollbars';
+    if ( my $delegate = $self->{_frame_config_delegate}{$option} ) {
+        return $delegate->{widget}->cget ( $delegate->{option} );
+    }
+    if ( my $default = $self->_frame_default_option_widget ($option) ) {
+        return $default->cget ($option);
+    }
     if ( my $target = $LABEL_DELEGATE{$option} ) {
         my $label = $self->Subwidget ('label');
         return $label ? $label->cget ($target) : undef;
@@ -683,6 +745,13 @@ Tk86::WidgetOptions::register (
             return wantarray ? @merged : \@merged;
         }
         if ( @args == 1 ) {
+            if ( my $row = $self->_frame_config_delegate_row ( $args[0] ) ) {
+                return Tk86::list_result ($row);
+            }
+            if ( my $default = $self->_frame_default_option_widget ( $args[0] ) ) {
+                my $row = eval { $default->configure ( $args[0] ) };
+                return Tk86::list_result ($row) if ref($row) eq 'ARRAY';
+            }
             if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
                 return Tk86::list_result ($row);
             }
@@ -692,6 +761,14 @@ Tk86::WidgetOptions::register (
         }
         for ( my $index = 0 ; $index < @args ; $index += 2 ) {
             my ( $option, $value ) = @args[ $index, $index + 1 ];
+            if ( my $delegate = $self->{_frame_config_delegate}{$option} ) {
+                $delegate->{widget}->configure ( $delegate->{option} => $value );
+                next;
+            }
+            if ( my $default = $self->_frame_default_option_widget ($option) ) {
+                $default->configure ( $option => $value );
+                next;
+            }
             if ( $self->_custom_option_registered ($option) && !defined($value) ) {
                 $self->_exposed_option_set ( $option, $value );
                 next;
