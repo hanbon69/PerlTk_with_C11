@@ -329,6 +329,9 @@ sub CmdLine ($self) {
 }
 
 sub apply_command_line ($self) {
+    if ( defined &Tk86::CmdLine::apply_current ) {
+        return Tk86::CmdLine::apply_current ($self);
+    }
     unless ( ref( $self->{_command} ) eq 'ARRAY' && @{ $self->{_command} } ) {
         $self->{_command} = [ $0, @ARGV ];
     }

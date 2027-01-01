@@ -143,4 +143,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Image names/types·Photo formats·new_existing 캐시·Pixmap XPM 고정폭 key·None 투명 마스크 계약 래퍼
 - Panedwindow ClassInit mouse binding·sash/proxy void/list 계약 래퍼
 - Frame Default Delegates DEFAULT·기본 위젯 옵션/메서드 위임·ConfigDelegate 직접 위임 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **205개 프로그램·43041건 통과**
+- 누락 Tk 호환 모듈 English·CmdLine·LabRadio 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **206개 프로그램·43101건 통과**

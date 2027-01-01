@@ -181,6 +181,7 @@ lib/Tk86/Callback.pm
 lib/Tk86/Canvas.pm
 lib/Tk86/Checkbutton.pm
 lib/Tk86/Clipboard.pm
+lib/Tk86/CmdLine.pm
 lib/Tk86/ColorDialog.pm
 lib/Tk86/ColorEditor.pm
 lib/Tk86/ColorSelect.pm
@@ -193,6 +194,7 @@ lib/Tk86/DirTree.pm
 lib/Tk86/DirTreeDialog.pm
 lib/Tk86/Dirlist.pm
 lib/Tk86/DummyEncode.pm
+lib/Tk86/English.pm
 lib/Tk86/Entry.pm
 lib/Tk86/ErrorDialog.pm
 lib/Tk86/Ev.pm
@@ -211,6 +213,7 @@ lib/Tk86/Image.pm
 lib/Tk86/ItemStyle.pm
 lib/Tk86/LabEntry.pm
 lib/Tk86/LabFrame.pm
+lib/Tk86/LabRadio.pm
 lib/Tk86/LabRadiobutton.pm
 lib/Tk86/Label.pm
 lib/Tk86/Labelframe.pm
@@ -467,6 +470,7 @@ t/stage110-compat.t
 t/stage111-compat.t
 t/stage112-compat.t
 t/stage113-compat.t
+t/stage114-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t
