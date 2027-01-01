@@ -148,4 +148,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Canvas PostScript glyph 테이블·CreatePostscriptEncoding Unicode/DummyEncode/custom decode 계약 래퍼
 - 나머지 Tk 빌드 모듈 MakeDepend·MMutil 호환 래퍼
 - ErrorDialog import 옵션·직접 ROText/Scrollbar·deiconify 공개 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **210개 프로그램·43247건 통과**
+- Tix Mwm decorations·ismwmrunning·protocol·transientfor 확장 호환 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **211개 프로그램·43348건 통과**

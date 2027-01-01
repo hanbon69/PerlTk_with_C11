@@ -1,7 +1,8 @@
 package Tk86::Tk;
 use v5.44;
-use Carp ();
-use Tk86 ();
+use Carp         ();
+use Scalar::Util qw(blessed);
+use Tk86         ();
 
 sub scaling ( $class, $factor = undef ) {
     return Tk86::invoke ( 'tk', 'scaling' ) if !defined($factor);
@@ -145,20 +146,38 @@ sub optionReadfile ( $class, $file, $priority = 'interactive' ) {
     return;
 }
 
+sub _mwm_target ( $class, @args ) {
+    require Tk86::Mwm;
+    require Tk86::MainWindow;
+    if (   @args
+        && blessed ( $args[0] )
+        && eval { $args[0]->isa ('Tk86::Widget') } )
+    {
+        return ( shift @args, \@args );
+    }
+    my ($window) = Tk86::MainWindow->Existing;
+    Carp::croak ('Usage $widget->mwm(...)') unless $window;
+    return ( $window, \@args );
+}
+
 sub mwmDecorations ( $class, @args ) {
-    return Tk86::invoke ( 'mwm', 'decorations', map { Tk86::Widget::_tcl_value ($_) } @args );
+    my ( $widget, $rest ) = _mwm_target ( $class, @args );
+    return $widget->mwm ( 'decorations', @{$rest} );
 }
 
 sub mwmIsmwmrunning ($class) {
-    return Tk86::invoke ( 'mwm', 'ismwmrunning' );
+    my ($widget) = _mwm_target ($class);
+    return $widget->mwm ('ismwmrunning');
 }
 
 sub mwmProtocol ( $class, @args ) {
-    return Tk86::invoke ( 'mwm', 'protocol', map { Tk86::Widget::_tcl_value ($_) } @args );
+    my ( $widget, $rest ) = _mwm_target ( $class, @args );
+    return $widget->mwm ( 'protocol', @{$rest} );
 }
 
 sub mwmTransientfor ( $class, @args ) {
-    return Tk86::invoke ( 'mwm', 'transientfor', map { Tk86::Widget::_tcl_value ($_) } @args );
+    my ( $widget, $rest ) = _mwm_target ( $class, @args );
+    return $widget->mwm ( 'transientfor', @{$rest} );
 }
 
 1;
