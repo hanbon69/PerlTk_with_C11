@@ -88,7 +88,15 @@ sub _ensure_mainwindow_dispatch ($mw) {
 }
 
 sub new ( $class, %args ) {
-    Tk86::new                 ();
+    Tk86::new ();
+    if ( defined &Tk86::CmdLine::CreateArgs ) {
+        my $cmd_args = eval { Tk86::CmdLine->CreateArgs };
+        if ( ref($cmd_args) eq 'HASH' ) {
+            for my $key ( keys %{$cmd_args} ) {
+                $args{$key} = $cmd_args->{$key} unless exists $args{$key};
+            }
+        }
+    }
     Tk86::resetAfterCallbacks ();
     Tk86::resetFileEvents     ();
     require Tk86::Tk;

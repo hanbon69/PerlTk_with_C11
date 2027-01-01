@@ -185,6 +185,7 @@ lib/Tk86/CmdLine.pm
 lib/Tk86/ColorDialog.pm
 lib/Tk86/ColorEditor.pm
 lib/Tk86/ColorSelect.pm
+lib/Tk86/Config.pm
 lib/Tk86/Configure.pm
 lib/Tk86/CoreWidget.pm
 lib/Tk86/Derived.pm
@@ -210,6 +211,7 @@ lib/Tk86/HList.pm
 lib/Tk86/IO.pm
 lib/Tk86/IconList.pm
 lib/Tk86/Image.pm
+lib/Tk86/install.pm
 lib/Tk86/ItemStyle.pm
 lib/Tk86/LabEntry.pm
 lib/Tk86/LabFrame.pm
@@ -219,6 +221,7 @@ lib/Tk86/Label.pm
 lib/Tk86/Labelframe.pm
 lib/Tk86/Listbox.pm
 lib/Tk86/MainWindow.pm
+lib/Tk86/MMtry.pm
 lib/Tk86/Menu.pm
 lib/Tk86/Menu/Item.pm
 lib/Tk86/Menubar.pm
@@ -471,6 +474,7 @@ t/stage111-compat.t
 t/stage112-compat.t
 t/stage113-compat.t
 t/stage114-compat.t
+t/stage115-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t
