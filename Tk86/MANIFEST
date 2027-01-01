@@ -179,6 +179,7 @@ lib/Tk86/BrowseEntry.pm
 lib/Tk86/Button.pm
 lib/Tk86/Callback.pm
 lib/Tk86/Canvas.pm
+lib/Tk86/Canvas/Postscript.pm
 lib/Tk86/Checkbutton.pm
 lib/Tk86/Clipboard.pm
 lib/Tk86/CmdLine.pm
@@ -475,6 +476,7 @@ t/stage112-compat.t
 t/stage113-compat.t
 t/stage114-compat.t
 t/stage115-compat.t
+t/stage116-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t

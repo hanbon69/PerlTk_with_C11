@@ -105,6 +105,7 @@
 - `t/stage77-compat.t` 69건: SelectionOwn/Clear/Handle 옵션·위치 인자·undef 반환, SelectionOwn -command lost callback 수명, SelectionOwner/SelectionExists widget/외부 XID/undef, SelectionGet UTF8_STRING→STRING fallback, SelectionHandle -format/빈 callback 제거, clipboard 옵션/반환, bell/Busy/Unbusy/busyHold/busyForget undef, scaling setter undef, useinputmethods 결과 상태, inactive query/reset
 - `t/stage78-compat.t` 137건: winfo parent/toplevel/containing widget 객체·cells scalar, update/idletasks/updateIdletasks undef·Tk idletasks undef/updateWidgets widget, After 객체/afterInfo mode·time·Callback/무인자 문맥, Receive 거부, Wm 빈 결과 undef·title/iconname 빈 query 보존·protocol/command 목록·stackorder arrayref·protocol getter undef/clear·MainWindow/Toplevel wm delegate·attributes 단일 옵션 scalar
 - `t/stage79-compat.t` 51건: lsearch arrayref-first 정확 비교, pre-init SplitString/splitList quotes·braces·backslash fallback, interps scalar arrayref/list, Time_So_Far high-resolution monotonic, send/Receive 래퍼, SetAmpText/AddBindTag/SetBindtags/스크롤 바인딩 헬퍼/AltKeyInDialog undef 반환
+- `t/stage116-compat.t` 53건: Canvas::Postscript 1051 glyph 테이블·glyph helper ASCII/Latin-1/Greek/Euro/FB4B/unknown fallback, CreatePostscriptEncoding default/iso8859-1/canvas-instance/custom encoding decode mapping·undef/empty/exception space fallback, 결정성·34줄 header/32 glyph lines/footer 레이아웃
 - `t/stage115-compat.t` 30건: Tk86::Config export/$win_arch, Tk86::MMtry try_compile/try_run valid·invalid C, Tk86::install installbin shebang/body/0555·missing source 오류, MainWindow CmdLine CreateArgs -name/-class/-title 기본값 병합·명시 인자 우선 격리 프로세스 검증
 - `t/stage114-compat.t` 60건: Tk86::English 261 상수 export·lowercase 반환·예약어 export 목록, Tk86::LabRadio shim·LabRadiobutton 로드, Tk86::CmdLine new/SetArguments/GetArguments/cget/CreateArgs/process/aliases/--option=value/flags/unknown skip/missing arg, SetResources/LoadResources comments/continuation/echo/missing, apply_to interactive options/resources/geometry/protocol/command·MainWindow apply_command_line 위임
 - `t/stage113-compat.t` 79건: Frame Default Delegates DEFAULT 임의 메서드 위임·기본 위젯 옵션 cget/configure/row/all row·Frame 로컬 background/foreground/label/scrollbars 보존·selection 위임, ConfigDelegate Tk86::Configure 로드/undef 반환/비-Derived 직접 위임 옵션 cget/configure/row/all row·skip 옵션, label/labelVariable/labelPack 계약
@@ -141,8 +142,8 @@
 - `t/stage82-compat.t` 298건: HList/TList/TixGrid DItem 옵션 행·configure/cget·setter/생성/삭제/anchor/site 반환 undef, itemDelete column 0 오류·header/indicator/geometry size list/arrayref, TList insert index·nearest(x,y)·range delete·selection get/info dragsite/dropsite 오류, TixGrid raw size·clear [-1,-1]·selection/info anchor 제거·format callback 전용·bdtype 좌표 필수
 - `t/stage81-compat.t` 103건: Tree open/close/`+`/`-` 모드·setmode/autosetmode·직접 _open/_close·custom callback·add_pathimage 반환/이미지 매핑·LeftRight, DirTree/Dirlist 코드포인트 정렬·dirnames scalar count·DirTree close/open 모드 전환
 - `t/stage80-compat.t` 390건: Listbox·Entry·Spinbox·Scale·Scrollbar·Canvas·Text setter·action undef 반환, 빈 itemcget/tagCget/search/mark/identify 조회 undef 정규화, Scrollbar delta/fraction 수치 인자 절단·%g 형식
-- Tcl/Tk 8.6.18: **207개 프로그램·43131건 통과**
-- 시스템 Tcl/Tk 8.6.17: **207개 프로그램·43131건 통과**
+- Tcl/Tk 8.6.18: **208개 프로그램·43184건 통과**
+- 시스템 Tcl/Tk 8.6.17: **208개 프로그램·43184건 통과**
 
 ## 4. 적용 위젯
 
