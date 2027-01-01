@@ -146,4 +146,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - 누락 Tk 호환 모듈 English·CmdLine·LabRadio 계약 래퍼
 - 빌드 호환 모듈 Config·MMtry·install 및 MainWindow CmdLine CreateArgs 통합 래퍼
 - Canvas PostScript glyph 테이블·CreatePostscriptEncoding Unicode/DummyEncode/custom decode 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **208개 프로그램·43184건 통과**
+- 나머지 Tk 빌드 모듈 MakeDepend·MMutil 호환 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **209개 프로그램·43208건 통과**
