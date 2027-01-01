@@ -853,7 +853,7 @@ sub Button1 ( $self, $x = undef, $y = undef, $state = 0 ) {
     my $canvas = $self->Subwidget ('canvas');
     if ($canvas) {
         my $takefocus = eval { $self->cget ('-takefocus') };
-        $canvas->focus if defined($takefocus) && $takefocus ne '' && $takefocus ne '0';
+        $canvas->CanvasFocus if defined($takefocus) && $takefocus ne '' && $takefocus ne '0';
     }
     $self->_button1 ( $x // 0, $y, $state ) if defined($y);
     return $self;

@@ -1165,7 +1165,7 @@ sub _bind_overlay_events ( $self, $canvas ) {
             sub {
                 my ( undef, $x, $y, $state ) = @_;
                 my ( $mx, $my ) = $self->_translate_event ( $source, $x, $y );
-                $self->{_grid_canvas}->focus;
+                $self->{_grid_canvas}->CanvasFocus;
                 $self->_button_press ( $mx, $my, $state );
                 return;
             },

@@ -159,6 +159,10 @@ sub CanvasFocus ($self) {
     return $self;
 }
 
+sub focus ( $self, @args ) {
+    return $self->focusItem (@args);
+}
+
 sub AddTag        { my $self = shift; return $self->addtag (@_); }
 sub Delete        { my $self = shift; return $self->delete (@_); }
 sub DTag          { my $self = shift; return $self->dtag (@_); }
@@ -199,12 +203,18 @@ sub get_corners ($self) {
         ref($region) eq 'ARRAY'
         ? @{$region}
         : Tk86::splitList ( defined($region) ? $region : '' );
-    return unless @xview >= 2 && @yview >= 2 && @region >= 4;
+    @region = ( 0, 0, 0, 0 ) unless @region >= 4;
+    my ( $x0, $x1 ) = @xview[ 0, 1 ];
+    my ( $y0, $y1 ) = @yview[ 0, 1 ];
+    $x0 //= 0;
+    $x1 //= 0;
+    $y0 //= 0;
+    $y1 //= 0;
     return (
-        $xview[0] * ( $region[2] - $region[0] ) + $region[0],
-        $yview[0] * ( $region[3] - $region[1] ) + $region[1],
-        $xview[1] * ( $region[2] - $region[0] ) + $region[0],
-        $yview[1] * ( $region[3] - $region[1] ) + $region[1],
+        $x0 * ( $region[2] - $region[0] ) + $region[0],
+        $y0 * ( $region[3] - $region[1] ) + $region[1],
+        $x1 * ( $region[2] - $region[0] ) + $region[0],
+        $y1 * ( $region[3] - $region[1] ) + $region[1],
     );
 }
 
@@ -463,29 +473,92 @@ sub itemBind ( $self, @args ) {
     return $self->tagBind (@args);
 }
 
+sub _normalize_itemcget_value ( $self, $option, $value ) {
+    $option = $self->_compat_option ($option) if defined $option;
+    if ( defined($option) && $option eq '-tags' ) {
+        my @parts = Tk86::splitList ( defined($value) ? $value : '' );
+        return wantarray ? @parts : \@parts;
+    }
+    if ( defined($option) && $option eq '-members' ) {
+        my @parts =
+            ref($value) eq 'ARRAY'
+            ? @{$value}
+            : Tk86::splitList ( defined($value) ? $value : '' );
+        return wantarray ? @parts : \@parts;
+    }
+    if ( defined($option) && $option eq '-dash' ) {
+        my @parts = Tk86::splitList ( defined($value) ? $value : '' );
+        return Tk86::list_result ( \@parts );
+    }
+    if ( defined($option) && ( $option eq '-offset' || $option eq '-outlineoffset' ) ) {
+        my @parts = grep { length($_) } split /[\s,]+/, ( defined($value) ? $value : '' );
+        return Tk86::list_result ( \@parts );
+    }
+    if ( defined($option) && $option eq '-state' ) {
+        return defined($value) ? $value : '';
+    }
+    return Tk86::list_result ($value);
+}
+
 sub itemcget ( $self, $id, $option ) {
-    my $entry = $self->_compat_entry ($id);
-    return Tk86::list_result ( scalar $self->_dispatch ( 'itemcget', $id, $option ) )
-        unless $entry;
-    $option = $self->_compat_option ($option);
+    my $entry             = $self->_compat_entry ($id);
+    my $normalized_option = defined($option) ? $self->_compat_option ($option) : $option;
+    unless ($entry) {
+        my $value = scalar $self->_dispatch ( 'itemcget', $id, $normalized_option );
+        return $self->_normalize_itemcget_value ( $normalized_option, $value );
+    }
+    $option = $normalized_option;
     $option = '-color' if $entry->{type} eq 'grid' && $option eq '-fill';
-    if ( $entry->{type} eq 'group' && $option eq '-members' ) {
-        return Tk86::list ( @{ $entry->{members} // [] } );
-    }
     if ( exists $entry->{options}{$option} ) {
-        my $value = $entry->{options}{$option};
-        return Tk86::list_result ($value) if !ref($value) && $value eq '';
-        return $value;
+        return $self->_normalize_itemcget_value ( $option, $entry->{options}{$option} );
     }
-    return Tk86::list_result ( scalar $self->_dispatch ( 'itemcget', $entry->{anchor}, $option ) );
+    my $value = scalar $self->_dispatch ( 'itemcget', $entry->{anchor}, $option );
+    return $self->_normalize_itemcget_value ( $option, $value );
 }
 
 sub _item_option_row ( $self, $entry, $option ) {
     my $name  = $option =~ s/\A-//r;
     my $value = $entry->{options}{$option};
-    $value = Tk86::list ( @{ $entry->{members} // [] } )
-        if $entry->{type} eq 'group' && $option eq '-members';
+    if ( $entry->{type} eq 'group' && $option eq '-members' ) {
+        $value = [ @{ $entry->{members} // [] } ];
+    }
+    elsif ( $option eq '-tags' ) {
+        my @tags =
+            ref($value) eq 'ARRAY'
+            ? @{$value}
+            : Tk86::splitList ( defined($value) ? $value : '' );
+        $value = \@tags;
+    }
     return [ $option, $name, ucfirst($name), undef, $value ];
+}
+
+sub _normalize_itemconfigure_row ( $self, $row ) {
+    return $row unless ref($row) eq 'ARRAY' && @{$row} >= 5;
+    for my $index ( 1 .. 3 ) {
+        $row->[$index] = undef
+            if defined( $row->[$index] ) && !ref( $row->[$index] ) && $row->[$index] eq '';
+    }
+    my $option = $row->[0];
+    my $raw    = $row->[4];
+    if ( defined($option) && $option eq '-tags' ) {
+        my @parts = Tk86::splitList ( defined($raw) ? $raw : '' );
+        $row->[4] = \@parts;
+    }
+    elsif ( defined($option) && ( $option eq '-offset' || $option eq '-outlineoffset' ) ) {
+        my @parts = grep { length($_) } split /[\s,]+/, ( defined($raw) ? $raw : '' );
+        $row->[4] = \@parts;
+    }
+    elsif ( defined($option) && $option eq '-dash' ) {
+        my @parts = Tk86::splitList ( defined($raw) ? $raw : '' );
+        $row->[4] = @parts ? \@parts : undef;
+    }
+    elsif ( defined($option) && $option eq '-state' ) {
+        $row->[4] = '' unless defined $row->[4];
+    }
+    elsif ( defined( $row->[4] ) && !ref( $row->[4] ) && $row->[4] eq '' ) {
+        $row->[4] = undef;
+    }
+    return $row;
 }
 
 sub itemconfigure ( $self, $id, @args ) {
@@ -493,13 +566,14 @@ sub itemconfigure ( $self, $id, @args ) {
     if ( !$entry ) {
         if ( !@args ) {
             my $raw  = scalar $self->_dispatch ( 'itemconfigure', $id );
-            my @rows = map { [ Tk86::splitList ($_) ] } Tk86::splitList ($raw);
+            my @rows = map { $self->_normalize_itemconfigure_row ( [ Tk86::splitList ($_) ] ) }
+                Tk86::splitList ($raw);
             return Tk86::list_result ( \@rows );
         }
         if ( @args == 1 ) {
             my $raw = scalar $self->_dispatch ( 'itemconfigure', $id, $args[0] );
-            my @row = Tk86::splitList ($raw);
-            return Tk86::list_result ( \@row );
+            my $row = $self->_normalize_itemconfigure_row ( [ Tk86::splitList ($raw) ] );
+            return Tk86::list_result ($row);
         }
         return $self->_dispatch_void ( 'itemconfigure', $id, @args );
     }
@@ -579,7 +653,7 @@ sub select ( $self, @args ) {
 sub type ( $self, @args ) {
     my $entry = $self->_compat_entry ( $args[0] );
     return $entry->{type} if $entry;
-    return $self->_dispatch ( 'type', @args );
+    return Tk86::list_result ( scalar $self->_dispatch ( 'type', @args ) );
 }
 
 sub tagBind ( $self, $tag, @args ) {

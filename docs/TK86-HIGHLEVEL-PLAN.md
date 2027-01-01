@@ -139,4 +139,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - TextEdit 공개 GUI 콜백·화면 좌표·편집 보조 메서드 계약 래퍼
 - Ttk 위젯·Style 공개 메서드 반환·조회 계약 래퍼
 - Reindex·ReindexedText·ReindexedROText 공개 콜백·인덱스 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **201개 프로그램·42647건 통과**
+- Canvas 아이템 focus·type·get_corners·itemcget 목록 옵션·itemconfigure 행 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **202개 프로그램·42762건 통과**

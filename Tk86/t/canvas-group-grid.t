@@ -49,8 +49,15 @@ is_deeply ( [ Tk86::splitList ( $canvas->find ('all') ) ], [], 'grid delete remo
 my $left  = $canvas->createRectangle ( 10, 10, 30, 30, -fill => 'red' );
 my $right = $canvas->createOval      ( 50, 20, 80, 50, -fill => 'green' );
 my $group = $canvas->createGroup     ( 0, 0, -members => [ $left, $right ], -tags => 'grouptag' );
-is ( $canvas->type ($group),                   'group',        'createGroup returns a group item' );
-is ( $canvas->itemcget ( $group, '-members' ), "$left $right", 'group members option' );
+is ( $canvas->type ($group), 'group', 'createGroup returns a group item' );
+my $group_members = $canvas->itemcget ( $group, '-members' );
+is        ( ref($group_members), 'ARRAY', 'group members scalar arrayref' );
+is_deeply ( [ map { 0 + $_ } @{$group_members} ], [ $left, $right ], 'group members option' );
+is_deeply (
+    [ map { 0 + $_ } $canvas->itemcget ( $group, '-members' ) ],
+    [ $left, $right ],
+    'group members list'
+);
 is_deeply ( nums ( $canvas->coords ($group) ), [ 0, 0 ], 'group position' );
 my @left_box  = Tk86::splitList ( $canvas->bbox ($left) );
 my @right_box = Tk86::splitList ( $canvas->bbox ($right) );
@@ -75,7 +82,9 @@ $canvas->scale ( $group, 0, 0, 2, 2 );
 is_deeply ( nums ( $canvas->coords ($right) ), [ 100, 40, 160, 100 ],
     'group scale scales members' );
 $canvas->itemconfigure ( $group, '-members', [$right] );
-is ( $canvas->itemcget ( $group, '-members' ), "$right", 'group members can be replaced' );
+my $replaced_members = $canvas->itemcget ( $group, '-members' );
+is        ( ref($replaced_members), 'ARRAY', 'replaced group members scalar arrayref' );
+is_deeply ( [ map { 0 + $_ } @{$replaced_members} ], [$right], 'group members can be replaced' );
 $canvas->delete ($group);
 is ( $canvas->type ($left), 'rectangle', 'group delete keeps its members' );
 
