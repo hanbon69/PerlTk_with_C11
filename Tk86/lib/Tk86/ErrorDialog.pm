@@ -7,6 +7,20 @@ use parent 'Tk86::Toplevel';
 use Tk86 ();
 
 my %ERROR_DIALOGS;
+my %OPTIONS = (
+    -buttons => [ 'OK', 'Skip Messages', 'Stack trace' ],
+    -bitmap  => 'error',
+);
+
+sub import ( $class, @args ) {
+    while (@args) {
+        my $key = shift @args;
+        my $val = shift @args;
+        next unless defined $key;
+        $OPTIONS{$key} = $val;
+    }
+    return;
+}
 
 my %META = (
     '-cleanupcode'     => [ 'cleanupcode',     'Cleanupcode',     undef ],
@@ -86,28 +100,34 @@ sub new ( $class, $parent, %args ) {
     $self->{_cleanupcode}     = $cleanup;
     $self->{_appendtraceback} = $append;
 
-    my $text = $self->Scrolled (
-        'ROText',
-        -scrollbars => 'se',
-        -relief     => 'sunken',
-        -bd         => 2,
-        -setgrid    => 'true',
-        -width      => 60,
-        -height     => 20
+    my $text = $self->ROText (
+        -relief  => 'sunken',
+        -bd      => 2,
+        -setgrid => 'true',
+        -width   => 60,
+        -height  => 20,
     );
+    my $scroll = $self->Scrollbar (
+        -relief  => 'sunken',
+        -command => [ 'yview', $text ],
+    );
+    $text->configure ( -yscrollcommand => [ 'set', $scroll ] );
     my $close = $self->Button (
         -text    => 'OK',
         -command => sub { return $self->withdraw }
     );
     $close->pack     ( -side => 'bottom', -padx   => '3m', -pady => '2m' );
-    $text->pack      ( -side => 'left',   -expand => 1,    -fill => 'both' );
+    $scroll->pack    ( -side => 'right',  -fill   => 'y' );
+    $text->pack      ( -side => 'left',   -expand => 1, -fill => 'both' );
     $self->Advertise ( 'text' => $text );
 
+    my $buttons = $OPTIONS{-buttons};
+    $buttons = [ ref($buttons) eq 'ARRAY' ? @{$buttons} : ('OK') ];
     my $dialog = $parent->Dialog (
-        -title   => 'Error',
+        -title   => 'Error in ' . $parent->MainWindow->name,
         -text    => '',
-        -bitmap  => 'error',
-        -buttons => [ 'OK', 'Skip Messages', 'Stack trace' ]
+        -bitmap  => $OPTIONS{-bitmap},
+        -buttons => $buttons,
     );
     $self->{_error_dialog} = $dialog;
     $self->Advertise ( 'error_dialog' => $dialog );
@@ -146,15 +166,25 @@ sub _invoke_cleanup ($self) {
 
 sub ShowError ( $self, $error, @messages ) {
     $self->_require_alive;
+    my $grab = eval { $self->grabCurrent };
+    eval { $grab->Unbusy }
+        if defined($grab) && ref($grab) && $grab->can ('Unbusy');
+    my $main = $self->MainWindow;
+    if ( $main && eval { $main->Exists } ) {
+        my $state = eval { Tk86::invoke ( 'wm', 'state', $main->PathName ) };
+        eval { $main->deiconify }
+            if defined($state) && $state ne 'normal';
+    }
     my $dialog = $self->Subwidget ('error_dialog');
-    $dialog->configure ( -text => "Error: $error" );
+    $dialog->configure ( -text => "Error:  $error" );
     Tk86::invoke ('bell');
     my $answer = $dialog->Show;
     my $text   = $self->Subwidget ('text');
-    $text->Delete ( '1.0', 'end' ) unless $self->{_appendtraceback};
-    $text->Insert ( 'end', "\n--- Begin Traceback ---\n$error\n" );
-    $text->Insert ( 'end', "$_\n" ) for @messages;
-    $text->See    ('end');
+    $text->Delete  ( '1.0', 'end' ) unless $self->{_appendtraceback};
+    $text->Insert  ( 'end', "\n--- Begin Traceback ---\n$error\n" );
+    $text->Insert  ( 'end', "$_\n" ) for @messages;
+    $text->markSet ( 'ltb', 'end' );
+    $text->yview   ('ltb');
     $self->deiconify if defined($answer) && $answer =~ /trace/i;
     $self->_invoke_cleanup;
     return $answer;
