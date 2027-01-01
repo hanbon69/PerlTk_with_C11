@@ -108,7 +108,9 @@ sub new_existing ( $class, $parent, $name ) {
         _generation => $Tk86::BACKEND_GENERATION,
         _destroyed  => 0,
     }, $implementation;
-    $parent->{_images}{$name} //= $self;
+    my $existing = $parent->{_images}{$name};
+    return $existing if $existing && eval { $existing->_image_exists };
+    $parent->{_images}{$name} = $self;
     return $self;
 }
 
@@ -187,7 +189,8 @@ sub names ($class) {
 }
 
 sub types ($class) {
-    return map { ucfirst($_) } Tk86::splitList ( Tk86::invoke ( 'image', 'types' ) );
+    my @types = map { ucfirst($_) } Tk86::splitList ( Tk86::invoke ( 'image', 'types' ) );
+    return wantarray ? @types : \@types;
 }
 
 sub Name ($self) { return $self->{_name} }

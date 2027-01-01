@@ -500,7 +500,8 @@ sub redither ($self) {
 }
 
 sub formats ($self) {
-    return qw(JPEG PNG GIF PPM);
+    my @formats = qw(JPEG PNG GIF PPM);
+    return wantarray ? @formats : \@formats;
 }
 
 use Tk86::Submethods ( 'transparency' => [qw(get set)] );
