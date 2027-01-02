@@ -149,4 +149,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - 나머지 Tk 빌드 모듈 MakeDepend·MMutil 호환 래퍼
 - ErrorDialog import 옵션·직접 ROText/Scrollbar·deiconify 공개 계약 래퍼
 - Tix Mwm decorations·ismwmrunning·protocol·transientfor 확장 호환 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **211개 프로그램·43348건 통과**
+- 누락 Tk 코어 호환 모듈 Event·InputO 계약 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **212개 프로그램·43425건 통과**

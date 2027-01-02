@@ -659,6 +659,10 @@ sub _autoload_widget ( $self, $method, @args ) {
         require Tk86::X11Font;
         return Tk86::X11Font->new ( $self, @args );
     }
+    if ( $method eq 'InputO' ) {
+        require Tk86::InputO;
+        return Tk86::InputO->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk86/$method.pm";
         require $file;
@@ -3510,7 +3514,7 @@ sub SrclTixGrid ( $self, @args ) {
 }
 
 for my $name (
-    qw(Button Canvas Checkbutton Entry Frame Label Labelframe Listbox Menu
+    qw(Button Canvas Checkbutton Entry Frame InputO Label Labelframe Listbox Menu
     Menubutton Message Optionmenu Panedwindow Photo Pixmap Bitmap
     Radiobutton Scale Scrollbar Spinbox Text Toplevel)
     )

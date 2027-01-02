@@ -224,6 +224,8 @@ lib/Tk86/Listbox.pm
 lib/Tk86/MainWindow.pm
 lib/Tk86/MMtry.pm
 lib/Tk86/MMutil.pm
+lib/Tk86/Event.pm
+lib/Tk86/InputO.pm
 lib/Tk86/Mwm.pm
 lib/Tk86/MakeDepend.pm
 lib/Tk86/Menu.pm
@@ -483,6 +485,7 @@ t/stage116-compat.t
 t/stage117-compat.t
 t/stage118-compat.t
 t/stage119-compat.t
+t/stage120-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t
