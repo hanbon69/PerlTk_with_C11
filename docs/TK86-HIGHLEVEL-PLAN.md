@@ -151,4 +151,5 @@ Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있
 - Tix Mwm decorations·ismwmrunning·protocol·transientfor 확장 호환 래퍼
 - 누락 Tk 코어 호환 모듈 Event·InputO 계약 래퍼
 - Text 검색 순환·current mark·치환 임시 mark/insert 커서 계약 래퍼
-- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **213개 프로그램·43499건 통과**
+- JPEG·PNG 로더 호환 모듈 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **214개 프로그램·43546건 통과**

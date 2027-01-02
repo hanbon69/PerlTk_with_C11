@@ -226,6 +226,8 @@ lib/Tk86/MMtry.pm
 lib/Tk86/MMutil.pm
 lib/Tk86/Event.pm
 lib/Tk86/InputO.pm
+lib/Tk86/JPEG.pm
+lib/Tk86/PNG.pm
 lib/Tk86/Mwm.pm
 lib/Tk86/MakeDepend.pm
 lib/Tk86/Menu.pm
@@ -487,6 +489,7 @@ t/stage118-compat.t
 t/stage119-compat.t
 t/stage120-compat.t
 t/stage121-compat.t
+t/stage122-compat.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/text-api.t
