@@ -105,6 +105,7 @@
 - `t/stage77-compat.t` 69건: SelectionOwn/Clear/Handle 옵션·위치 인자·undef 반환, SelectionOwn -command lost callback 수명, SelectionOwner/SelectionExists widget/외부 XID/undef, SelectionGet UTF8_STRING→STRING fallback, SelectionHandle -format/빈 callback 제거, clipboard 옵션/반환, bell/Busy/Unbusy/busyHold/busyForget undef, scaling setter undef, useinputmethods 결과 상태, inactive query/reset
 - `t/stage78-compat.t` 137건: winfo parent/toplevel/containing widget 객체·cells scalar, update/idletasks/updateIdletasks undef·Tk idletasks undef/updateWidgets widget, After 객체/afterInfo mode·time·Callback/무인자 문맥, Receive 거부, Wm 빈 결과 undef·title/iconname 빈 query 보존·protocol/command 목록·stackorder arrayref·protocol getter undef/clear·MainWindow/Toplevel wm delegate·attributes 단일 옵션 scalar
 - `t/stage79-compat.t` 51건: lsearch arrayref-first 정확 비교, pre-init SplitString/splitList quotes·braces·backslash fallback, interps scalar arrayref/list, Time_So_Far high-resolution monotonic, send/Receive 래퍼, SetAmpText/AddBindTag/SetBindtags/스크롤 바인딩 헬퍼/AltKeyInDialog undef 반환
+- `t/stage121-compat.t` 74건: Text FindNext forward/backward 경계 순환·current mark·same-match 0 반환·nocase/regexp 순환·no match insert 보존, FindAll 비순환 범위·개수, ReplaceSelectionsWith 다중/멀티문자/빈 문자열/no selection·insert 마지막 치환 끝·mark_sel_* 정리, FindAndReplaceAll 치환어 포함 검색어 bounded 완료·TextUndo 1 change·undo 복원
 - `t/stage120-compat.t` 77건: Tk86::Event VERSION/XS_VERSION·6개 이벤트 상수 export·Tk86::Event::IO 로드, Tk86::InputO Widget `InputO` 팩토리·Tcl class/bindtags·`-cursor`/`-height`/`-width` configure row/접두어·픽셀 변환·GeometryRequest·생성자/direct constructor·미지원 옵션·홀수 인자 오류
 - `t/stage119-compat.t` 101건: Tk86::Mwm Widget/Toplevel 메서드 노출·decorations 기본/조회/설정/`-all`/접두어/불리언·`_MOTIF_WM_HINTS` 보존, ismwmrunning 루트 `_MOTIF_WM_INFO`, protocol add/중복/activate/deactivate/delete·property 동기화·위젯별 격리, transientfor `WM_TRANSIENT_FOR`·오류, mwm 디스패처·Tk86::Tk 위임
 - `t/stage118-compat.t` 39건: ErrorDialog import -buttons/-bitmap 사용자화·기본값 복원, inner Dialog 제목 `Error in <appname>`, 직접 ROText text subwidget·전용 Scrollbar·iconname·ltb mark, ShowError withdrawn MainWindow deiconify·singleton appendtraceback·cleanup callback
@@ -146,8 +147,8 @@
 - `t/stage82-compat.t` 298건: HList/TList/TixGrid DItem 옵션 행·configure/cget·setter/생성/삭제/anchor/site 반환 undef, itemDelete column 0 오류·header/indicator/geometry size list/arrayref, TList insert index·nearest(x,y)·range delete·selection get/info dragsite/dropsite 오류, TixGrid raw size·clear [-1,-1]·selection/info anchor 제거·format callback 전용·bdtype 좌표 필수
 - `t/stage81-compat.t` 103건: Tree open/close/`+`/`-` 모드·setmode/autosetmode·직접 _open/_close·custom callback·add_pathimage 반환/이미지 매핑·LeftRight, DirTree/Dirlist 코드포인트 정렬·dirnames scalar count·DirTree close/open 모드 전환
 - `t/stage80-compat.t` 390건: Listbox·Entry·Spinbox·Scale·Scrollbar·Canvas·Text setter·action undef 반환, 빈 itemcget/tagCget/search/mark/identify 조회 undef 정규화, Scrollbar delta/fraction 수치 인자 절단·%g 형식
-- Tcl/Tk 8.6.18: **212개 프로그램·43425건 통과**
-- 시스템 Tcl/Tk 8.6.17: **212개 프로그램·43425건 통과**
+- Tcl/Tk 8.6.18: **213개 프로그램·43499건 통과**
+- 시스템 Tcl/Tk 8.6.17: **213개 프로그램·43499건 통과**
 
 ## 4. 적용 위젯
 

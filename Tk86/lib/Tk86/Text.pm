@@ -1284,33 +1284,52 @@ sub GotoLineNumberPopUp ($self) {
     return;
 }
 
-sub _search_next_index ( $self, $direction, $mode, $case, $pattern, $start ) {
+sub _search_next_index ( $self, $direction, $mode, $case, $pattern, $start, $wrap = 0 ) {
     my $count_name = '::tk86SearchCount';
     Tk86::eval ("set $count_name 0");
     my @args = grep { defined($_) && length($_) } ( $direction, $mode );
     push @args, '-nocase' if defined($case) && $case eq '-nocase';
-    my $stop = defined($direction) && $direction =~ /\A-b/ ? '1.0' : 'end';
-    push @args, '-count', $count_name, '--', $pattern, $start, $stop;
+    push @args, '-count', $count_name, '--', $pattern, $start;
+    unless ($wrap) {
+        my $stop = defined($direction) && $direction =~ /\A-b/ ? '1.0' : 'end';
+        push @args, $stop;
+    }
     my $index = $self->Search (@args);
     my $count = Tk86::eval ("set $count_name");
     return unless defined($index) && length($index);
     return ( $index, 0 + $count );
 }
 
-sub FindNext ( $self, $direction, $mode, $case, $pattern ) {
+sub _find_next ( $self, $direction, $mode, $case, $pattern, $wrap ) {
     my $forward = defined($direction) && $direction =~ /\A-f/;
-    eval { $self->markSet ( 'insert', $forward ? 'sel.last' : 'sel.first' ); };
-    my $start = $self->Index ('insert');
+    eval {
+        if ($forward) {
+            $self->markSet ( 'insert',  'sel.last' );
+            $self->markSet ( 'current', 'sel.last' );
+        }
+        else {
+            $self->markSet ( 'insert',  'sel.first' );
+            $self->markSet ( 'current', 'sel.first' );
+        }
+    };
+    my $saved_index = $self->Index ('insert');
     $self->unselectAll;
     my ( $index, $count ) =
-        $self->_search_next_index ( $direction, $mode, $case, $pattern, $start );
-    return 0 unless defined($index);
+        $self->_search_next_index ( $direction, $mode, $case, $pattern, $saved_index, $wrap );
+    return 0 unless defined($index) && length($index);
     my ( $line, $column ) = split /\./, $index;
     my $end = $line . '.' . ( $column + $count );
-    $self->tagAdd  ( 'sel', $index, $end );
-    $self->See     ($index);
-    $self->markSet ( 'insert', $forward ? $end : $index );
-    return 1;
+    $self->tagAdd ( 'sel', $index, $end );
+    $self->See    ($index);
+    my $new_index = $forward ? $end : $index;
+    $self->markSet ( 'insert',  $new_index );
+    $self->markSet ( 'current', $new_index );
+    my $compared_index = $self->Index ('insert');
+    return $compared_index eq $saved_index ? 0 : 1;
+}
+
+sub FindNext ( $self, $direction, $mode, $case, $pattern ) {
+    return $self->_find_next ( $direction, $mode, $case, $pattern, 1 );
 }
 
 sub FindSelectionNext ($self) {
@@ -1345,11 +1364,18 @@ sub FindAll ( $self, $mode, $case, $pattern ) {
 sub _replace_selections_with ( $self, $text ) {
     my @ranges = Tk86::splitList ( $self->tagRanges ('sel') );
     return unless @ranges;
-    for ( my $index = $#ranges ; $index >= 1 ; $index -= 2 ) {
-        my $first = $ranges[ $index - 1 ];
-        my $last  = $ranges[$index];
+    for ( my $index = 0 ; $index < @ranges ; $index++ ) {
+        $self->markSet ( 'mark_sel_' . $index, $ranges[$index] );
+    }
+    for ( my $index = 0 ; $index < @ranges ; $index += 2 ) {
+        my $first = $self->index ( 'mark_sel_' . $index );
+        my $last  = $self->index ( 'mark_sel_' . ( $index + 1 ) );
+        Tk86::invoke ( $self->{_path}, 'insert', $last,  $text );
         Tk86::invoke ( $self->{_path}, 'delete', $first, $last );
-        Tk86::invoke ( $self->{_path}, 'insert', $first, $text );
+    }
+    $self->markSet ( 'insert', $self->index ( 'mark_sel_' . ($#ranges) ) );
+    for ( my $index = 0 ; $index < @ranges ; $index++ ) {
+        $self->markUnset ( 'mark_sel_' . $index );
     }
     return;
 }
@@ -1363,7 +1389,7 @@ sub FindAndReplaceAll ( $self, $mode, $case, $find, $replace ) {
     $self->markSet ( 'insert', '1.0' );
     $self->unselectAll;
     my $count = 0;
-    while ( $self->FindNext ( '-forward', $mode, $case, $find ) ) {
+    while ( $self->_find_next ( '-forward', $mode, $case, $find, 0 ) ) {
         $self->_replace_selections_with ($replace);
         $count++;
     }
