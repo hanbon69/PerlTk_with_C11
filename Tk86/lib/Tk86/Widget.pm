@@ -663,6 +663,10 @@ sub _autoload_widget ( $self, $method, @args ) {
         require Tk86::InputO;
         return Tk86::InputO->new ( $self, @args );
     }
+    if ( $method eq 'Compound' ) {
+        require Tk86::Compound;
+        return Tk86::Compound->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk86/$method.pm";
         require $file;
@@ -3230,7 +3234,8 @@ sub imageNames ($self) {
 }
 
 sub imageTypes ($self) {
-    return map { ucfirst($_) } Tk86::splitList ( Tk86::invoke ( 'image', 'types' ) );
+    require Tk86::Image;
+    return Tk86::Image->types;
 }
 
 sub Exists ($self) {
@@ -3514,7 +3519,7 @@ sub SrclTixGrid ( $self, @args ) {
 }
 
 for my $name (
-    qw(Button Canvas Checkbutton Entry Frame InputO Label Labelframe Listbox Menu
+    qw(Button Canvas Checkbutton Compound Entry Frame InputO Label Labelframe Listbox Menu
     Menubutton Message Optionmenu Panedwindow Photo Pixmap Bitmap
     Radiobutton Scale Scrollbar Spinbox Text Toplevel)
     )

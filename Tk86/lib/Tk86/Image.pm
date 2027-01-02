@@ -190,6 +190,9 @@ sub names ($class) {
 
 sub types ($class) {
     my @types = map { ucfirst($_) } Tk86::splitList ( Tk86::invoke ( 'image', 'types' ) );
+    if ( defined $Tk86::Compound::AVAILABLE && $Tk86::Compound::AVAILABLE ) {
+        push @types, 'Compound' unless grep { lc($_) eq 'compound' } @types;
+    }
     return wantarray ? @types : \@types;
 }
 
